@@ -164,13 +164,12 @@ const matches: Match[] = [
   // Domenica 27 dicembre - 1 posticipo
   { id: 'sl-69', date: '2026-12-27', time: '18:00', home: 'Allianz Milano', away: 'Vero Volley Monza', venue: 'Allianz Cloud, Milano', competition: 'superlega', round: 'G.12', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
 
-  // ===== A1 FEMMINILE - G.16 (25-26 dicembre 2026) =====
-  // Venerdì 25 dicembre - 4 gare
-  { id: 'a1f-3110', date: '2026-12-25', time: '16:00', home: 'CBF Balducci HR Macerata', away: 'Omag Consolini Volley 1907', venue: 'Palasport Fontescodella, Macerata', competition: 'a1f', round: 'G.16', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3112', date: '2026-12-25', time: '17:00', home: 'Prosecco Doc A.Carraro Imoco', away: 'CDA Volley Talmassons', venue: 'PalaVerde, Villorba', competition: 'a1f', round: 'G.16', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3107', date: '2026-12-25', time: '18:00', home: 'Igor Gorgonzola Novara', away: 'Numia Vero Volley Milano', venue: 'Unipol Forum, Assago', competition: 'a1f', round: 'G.16', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
-  { id: 'a1f-3109', date: '2026-12-25', time: '20:00', home: 'Choruslife Volley Bergamo', away: 'Laica Uyba Busto Arsizio', venue: 'Choruslife Arena, Bergamo', competition: 'a1f', round: 'G.16', tv: 'DAZN', streaming: ['VBTV', 'DAZN'] },
-  // Sabato 26 dicembre - 3 gare
+  // ===== A1 FEMMINILE - G.16 (26 dicembre 2026) =====
+  // Sabato 26 dicembre - 7 gare
+  { id: 'a1f-3110', date: '2026-12-26', time: '16:00', home: 'CBF Balducci HR Macerata', away: 'Omag Consolini Volley 1907', venue: 'Palasport Fontescodella, Macerata', competition: 'a1f', round: 'G.16', tv: 'VBTV', streaming: ['VBTV'] },
+  { id: 'a1f-3112', date: '2026-12-26', time: '17:00', home: 'Prosecco Doc A.Carraro Imoco', away: 'CDA Volley Talmassons', venue: 'PalaVerde, Villorba', competition: 'a1f', round: 'G.16', tv: 'VBTV', streaming: ['VBTV'] },
+  { id: 'a1f-3107', date: '2026-12-26', time: '18:00', home: 'Igor Gorgonzola Novara', away: 'Numia Vero Volley Milano', venue: 'Unipol Forum, Assago', competition: 'a1f', round: 'G.16', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
+  { id: 'a1f-3109', date: '2026-12-26', time: '20:00', home: 'Choruslife Volley Bergamo', away: 'Laica Uyba Busto Arsizio', venue: 'Choruslife Arena, Bergamo', competition: 'a1f', round: 'G.16', tv: 'DAZN', streaming: ['VBTV', 'DAZN'] },
   { id: 'a1f-3111', date: '2026-12-26', time: '15:30', home: 'Il Bisonte Firenze', away: 'Savino Del Bene Scandicci', venue: 'Pala Big Mat, Firenze', competition: 'a1f', round: 'G.16', tv: 'VBTV', streaming: ['VBTV'] },
   { id: 'a1f-3108', date: '2026-12-26', time: '17:00', home: 'Megabox Ond.Savio Vallefoglia', away: 'Banca Valsabbina Millennium', venue: 'PalaMegabox, Pesaro', competition: 'a1f', round: 'G.16', tv: 'VBTV', streaming: ['VBTV'] },
   { id: 'a1f-3106', date: '2026-12-26', time: '18:00', home: 'Reale Mutua Fenera Chieri', away: 'Granda Volley', venue: 'PalaFenera, Chieri', competition: 'a1f', round: 'G.16', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
@@ -668,12 +667,8 @@ export default function App() {
           <h3 className="font-bold text-green-900 text-lg mb-3">📅 Date chiave periodo natalizio</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
             <div className="p-3 rounded-xl bg-white border border-green-200">
-              <p className="font-bold text-green-800">25 Dicembre (Ven)</p>
-              <p className="text-gray-600 mt-1">A1 Femminile (G.16: 4 gare)</p>
-            </div>
-            <div className="p-3 rounded-xl bg-white border border-green-200">
               <p className="font-bold text-green-800">26 Dicembre (Sab)</p>
-              <p className="text-gray-600 mt-1">SuperLega (G.12: 5 gare) • A1F (G.16: 3 gare)</p>
+              <p className="text-gray-600 mt-1">SuperLega (G.12: 5 gare) • A1F (G.16: 7 gare)</p>
             </div>
             <div className="p-3 rounded-xl bg-white border border-green-200">
               <p className="font-bold text-green-800">27 Dicembre (Dom)</p>
@@ -693,7 +688,7 @@ export default function App() {
             </div>
           </div>
           <p className="mt-3 text-xs text-green-700">
-            <strong>Nota:</strong> Serie B, B1, B2 in pausa dal 20 dicembre al 9 gennaio 2027.
+            <strong>Nota:</strong> 25 Dicembre (Natale): nessuna gara. Serie B, B1, B2 in pausa dal 20 dicembre al 9 gennaio 2027.
           </p>
         </div>
 
