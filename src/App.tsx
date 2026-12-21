@@ -1,659 +1,789 @@
-import { useState } from 'react';
-import { Tv, Radio, Globe, Trophy, Calendar, Play, Monitor, Star, ChevronDown, ChevronUp } from 'lucide-react';
+import { useState, useMemo } from 'react';
+import {
+  Tv, Calendar, Globe, Trophy, Monitor, ChevronLeft, ChevronRight,
+  ExternalLink, Video, Radio, Info, Filter, Play, Camera, Youtube,
+  ChevronDown, ChevronUp, Search
+} from 'lucide-react';
 
-type TabKey = 'canali' | 'superlega' | 'a1femminile' | 'internazionali' | 'streaming';
-
-interface ScheduleItem {
-  date: string;
+// ==================== TYPES ====================
+interface Match {
+  id: string;
+  date: string; // YYYY-MM-DD
   time: string;
-  match: string;
-  competition: string;
-  channel: string;
-  type: 'maschile' | 'femminile';
+  home: string;
+  away: string;
+  venue: string;
+  competition: CompetitionKey;
+  round: string;
+  tv?: string;
+  streaming?: string[];
+  spikeCam?: boolean;
+  youtubeChannel?: string;
 }
 
-const scheduleData: ScheduleItem[] = [
-  { date: 'Domenica 29 Dicembre', time: '18:00', match: 'Cucine Lube Civitanova – Gas Sales Piacenza', competition: 'SuperLega', channel: 'Rai Sport', type: 'maschile' },
-  { date: 'Domenica 29 Dicembre', time: '17:00', match: 'Imoco Conegliano – Vero Volley Monza', competition: 'Serie A1 Femminile', channel: 'Rai Sport', type: 'femminile' },
-  { date: 'Sabato 4 Gennaio', time: '18:30', match: 'Itas Trentino – Rana Verona', competition: 'SuperLega', channel: 'Rai 2', type: 'maschile' },
-  { date: 'Domenica 5 Gennaio', time: '17:00', match: 'Igor Gorgonzola Novara – Savino Del Bene Scandicci', competition: 'Serie A1 Femminile', channel: 'Rai Sport', type: 'femminile' },
-  { date: 'Sabato 11 Gennaio', time: '20:30', match: 'Diatec Trentino – Allianz Milano', competition: 'SuperLega', channel: 'Sky Sport Arena', type: 'maschile' },
-  { date: 'Domenica 12 Gennaio', time: '18:00', match: 'Vero Volley Monza – Imoco Conegliano', competition: 'Serie A1 Femminile', channel: 'DAZN', type: 'femminile' },
-  { date: 'Sabato 18 Gennaio', time: '18:00', match: 'Gas Sales Piacenza – Cucine Lube Civitanova', competition: 'SuperLega', channel: 'Rai Sport', type: 'maschile' },
-  { date: 'Domenica 19 Gennaio', time: '17:00', match: 'Savino Del Bene Scandicci – Igor Gorgonzola Novara', competition: 'Serie A1 Femminile', channel: 'Rai Sport', type: 'femminile' },
-  { date: 'Sabato 25 Gennaio', time: '20:30', match: 'Allianz Milano – Itas Trentino', competition: 'SuperLega', channel: 'Sky Sport Arena', type: 'maschile' },
-  { date: 'Domenica 26 Gennaio', time: '18:00', match: 'Imoco Conegliano – Igor Gorgonzola Novara', competition: 'Serie A1 Femminile', channel: 'Rai 2', type: 'femminile' },
+type CompetitionKey =
+  | 'superlega'
+  | 'a1f'
+  | 'a2m'
+  | 'a2f'
+  | 'a3m'
+  | 'a3f'
+  | 'bm'
+  | 'b1f'
+  | 'b2f';
+
+interface Competition {
+  key: CompetitionKey;
+  name: string;
+  shortName: string;
+  gender: 'M' | 'F';
+  level: string;
+  color: string;
+  bgColor: string;
+  borderColor: string;
+  tvInfo: string;
+  streamingInfo: string;
+  federvolleyUrl: string;
+  groups: string[];
+  hasSpikeCam: boolean;
+  hasYoutube: boolean;
+}
+
+// ==================== DATA ====================
+const competitions: Competition[] = [
+  {
+    key: 'superlega',
+    name: 'SuperLega Credem Banca',
+    shortName: 'SuperLega',
+    gender: 'M',
+    level: 'A1',
+    color: 'text-blue-700',
+    bgColor: 'bg-blue-50',
+    borderColor: 'border-blue-200',
+    tvInfo: 'Rai Sport, Rai 2, Sky Sport Arena',
+    streamingInfo: 'VBTV (tutte le partite)',
+    federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/A1/M/U',
+    groups: ['Unico'],
+    hasSpikeCam: false,
+    hasYoutube: false,
+  },
+  {
+    key: 'a1f',
+    name: 'Serie A1 Femminile',
+    shortName: 'A1 Femm.',
+    gender: 'F',
+    level: 'A1',
+    color: 'text-pink-700',
+    bgColor: 'bg-pink-50',
+    borderColor: 'border-pink-200',
+    tvInfo: 'Rai Sport, Rai 2',
+    streamingInfo: 'VBTV, DAZN (partite selezionate)',
+    federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/A1/F/U',
+    groups: ['Unico'],
+    hasSpikeCam: false,
+    hasYoutube: false,
+  },
+  {
+    key: 'a2m',
+    name: 'Serie A2 Maschile',
+    shortName: 'A2 Masch.',
+    gender: 'M',
+    level: 'A2',
+    color: 'text-indigo-700',
+    bgColor: 'bg-indigo-50',
+    borderColor: 'border-indigo-200',
+    tvInfo: 'Non prevista in TV nazionale',
+    streamingInfo: 'VBTV (tutte le partite)',
+    federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/A2/M',
+    groups: ['Girone Bianco', 'Girone Rosso'],
+    hasSpikeCam: true,
+    hasYoutube: true,
+  },
+  {
+    key: 'a2f',
+    name: 'Serie A2 Femminile',
+    shortName: 'A2 Femm.',
+    gender: 'F',
+    level: 'A2',
+    color: 'text-rose-700',
+    bgColor: 'bg-rose-50',
+    borderColor: 'border-rose-200',
+    tvInfo: 'Non prevista in TV nazionale',
+    streamingInfo: 'VBTV (tutte le partite)',
+    federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/A2/F',
+    groups: ['Girone Bianco', 'Girone Rosso'],
+    hasSpikeCam: true,
+    hasYoutube: true,
+  },
+  {
+    key: 'a3m',
+    name: 'Serie A3 Maschile',
+    shortName: 'A3 Masch.',
+    gender: 'M',
+    level: 'A3',
+    color: 'text-violet-700',
+    bgColor: 'bg-violet-50',
+    borderColor: 'border-violet-200',
+    tvInfo: 'Non prevista',
+    streamingInfo: 'SpikeCam / Canali YouTube società',
+    federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/A3/M',
+    groups: ['Girone Bianco', 'Girone Rosso', 'Girone Blu'],
+    hasSpikeCam: true,
+    hasYoutube: true,
+  },
+  {
+    key: 'a3f',
+    name: 'Serie A3 Femminile',
+    shortName: 'A3 Femm.',
+    gender: 'F',
+    level: 'A3',
+    color: 'text-fuchsia-700',
+    bgColor: 'bg-fuchsia-50',
+    borderColor: 'border-fuchsia-200',
+    tvInfo: 'Non prevista',
+    streamingInfo: 'SpikeCam / Canali YouTube società',
+    federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/A3/F',
+    groups: ['Girone Bianco', 'Girone Rosso', 'Girone Blu'],
+    hasSpikeCam: true,
+    hasYoutube: true,
+  },
+  {
+    key: 'bm',
+    name: 'Serie B Maschile',
+    shortName: 'B Masch.',
+    gender: 'M',
+    level: 'B',
+    color: 'text-emerald-700',
+    bgColor: 'bg-emerald-50',
+    borderColor: 'border-emerald-200',
+    tvInfo: 'Non prevista',
+    streamingInfo: 'SpikeCam / Canali YouTube società',
+    federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/B/M',
+    groups: Array.from({ length: 8 }, (_, i) => `Girone ${String.fromCharCode(65 + i)}`),
+    hasSpikeCam: true,
+    hasYoutube: true,
+  },
+  {
+    key: 'b1f',
+    name: 'Serie B1 Femminile',
+    shortName: 'B1 Femm.',
+    gender: 'F',
+    level: 'B1',
+    color: 'text-teal-700',
+    bgColor: 'bg-teal-50',
+    borderColor: 'border-teal-200',
+    tvInfo: 'Non prevista',
+    streamingInfo: 'SpikeCam / Canali YouTube società',
+    federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/B1/F',
+    groups: Array.from({ length: 8 }, (_, i) => `Girone ${String.fromCharCode(65 + i)}`),
+    hasSpikeCam: true,
+    hasYoutube: true,
+  },
+  {
+    key: 'b2f',
+    name: 'Serie B2 Femminile',
+    shortName: 'B2 Femm.',
+    gender: 'F',
+    level: 'B2',
+    color: 'text-cyan-700',
+    bgColor: 'bg-cyan-50',
+    borderColor: 'border-cyan-200',
+    tvInfo: 'Non prevista',
+    streamingInfo: 'SpikeCam / Canali YouTube società',
+    federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/B2/F',
+    groups: Array.from({ length: 12 }, (_, i) => `Girone ${String.fromCharCode(65 + i)}`),
+    hasSpikeCam: true,
+    hasYoutube: true,
+  },
 ];
 
-const channels = [
-  {
-    name: 'Rai Sport / Rai 2',
-    type: 'Gratuito',
-    description: 'Canale in chiaro della RAI dedicato allo sport. Trasmette 2 partite a turno di SuperLega e Serie A1 femminile, oltre alle gare della Nazionale.',
-    features: ['Partite SuperLega (2 a turno)', 'Partite Serie A1 Femminile', 'Nazionale Italiana', 'Europei e Mondiali'],
-    color: 'from-blue-600 to-blue-800',
-    icon: '📺',
-  },
-  {
-    name: 'Sky Sport',
-    type: 'Abbonamento',
-    description: 'Piattaforma pay-TV satellitare e streaming. Offre copertura completa della SuperLega con tutte le partite in esclusiva.',
-    features: ['Tutte le partite SuperLega', 'Sky Sport Arena', 'Multisport', 'Streaming Sky Go'],
-    color: 'from-sky-500 to-sky-700',
-    icon: '🛰️',
-  },
-  {
-    name: 'DAZN',
-    type: 'Abbonamento',
-    description: 'Piattaforma streaming che trasmette partite di Serie A1 femminile e competizioni internazionali di pallavolo.',
-    features: ['Serie A1 Femminile', 'Competizioni internazionali', 'Streaming multi-dispositivo', 'On-demand'],
-    color: 'from-gray-800 to-gray-950',
-    icon: '🎬',
-  },
-  {
-    name: 'VBTV (Volleyball World TV)',
-    type: 'Abbonamento',
-    description: 'Piattaforma ufficiale della Lega Pallavolo Serie A. Trasmette tutte le partite di SuperLega e Serie A1 in diretta streaming.',
-    features: ['Tutte le partite SuperLega', 'Tutte le partite A1 Femminile', 'Serie A2', 'Contenuti esclusivi'],
-    color: 'from-orange-500 to-red-600',
-    icon: '🏐',
-  },
+// Real match data from Federvolley.it
+const matches: Match[] = [
+  // ===== SUPERLEGA - Girone Unico =====
+  // Giornata 12
+  { id: 'sl-67', date: '2026-12-25', time: '19:00', home: 'Gas Sales Bluenergy Piacenza', away: 'Itas Trentino', venue: 'PalaBanca, Piacenza', competition: 'superlega', round: 'Giornata 12', tv: 'VBTV', streaming: ['VBTV'], spikeCam: false },
+  { id: 'sl-68', date: '2026-12-25', time: '18:30', home: 'Cucine Lube Civitanova', away: 'Rana Verona', venue: 'Eurosuole Forum, Civitanova Marche', competition: 'superlega', round: 'Giornata 12', tv: 'VBTV', streaming: ['VBTV'], spikeCam: false },
+  { id: 'sl-70', date: '2026-12-25', time: '18:00', home: 'Cisterna Volley', away: 'Sir Susa Scrai Perugia', venue: 'Palasport, Cisterna di Latina', competition: 'superlega', round: 'Giornata 12', tv: 'VBTV', streaming: ['VBTV'], spikeCam: false },
+  { id: 'sl-71', date: '2026-12-25', time: '18:00', home: 'Acqua Sant\'Anna Cuneo', away: 'Valsa Group Modena', venue: 'Palazzetto dello Sport, Cuneo', competition: 'superlega', round: 'Giornata 12', tv: 'VBTV', streaming: ['VBTV'], spikeCam: false },
+  { id: 'sl-72', date: '2026-12-25', time: '17:00', home: 'Tinet Prata di Pordenone', away: 'Pallavolo Padova', venue: 'Palazzetto Crisafulli, Pordenone', competition: 'superlega', round: 'Giornata 12', tv: 'VBTV', streaming: ['VBTV'], spikeCam: false },
+  { id: 'sl-69', date: '2026-12-26', time: '18:00', home: 'Allianz Milano', away: 'Vero Volley Monza', venue: 'Allianz Cloud, Milano', competition: 'superlega', round: 'Giornata 12', tv: 'Rai 2', streaming: ['VBTV', 'RaiPlay'], spikeCam: false },
+  // Giornata 13
+  { id: 'sl-73', date: '2027-01-01', time: '20:30', home: 'Sir Susa Scrai Perugia', away: 'Allianz Milano', venue: 'Pala Barton, Perugia', competition: 'superlega', round: 'Giornata 13', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'], spikeCam: false },
+  { id: 'sl-74', date: '2027-01-02', time: '18:30', home: 'Itas Trentino', away: 'Rana Verona', venue: 'BLM Group Arena, Trento', competition: 'superlega', round: 'Giornata 13', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'], spikeCam: false },
+  { id: 'sl-75', date: '2027-01-02', time: '19:00', home: 'Valsa Group Modena', away: 'Gas Sales Bluenergy Piacenza', venue: 'Pala G. Panini, Modena', competition: 'superlega', round: 'Giornata 13', tv: 'VBTV', streaming: ['VBTV'], spikeCam: false },
+  { id: 'sl-76', date: '2027-01-02', time: '18:00', home: 'Cucine Lube Civitanova', away: 'Acqua Sant\'Anna Cuneo', venue: 'Eurosuole Forum, Civitanova Marche', competition: 'superlega', round: 'Giornata 13', tv: 'VBTV', streaming: ['VBTV'], spikeCam: false },
+  { id: 'sl-77', date: '2027-01-02', time: '18:00', home: 'Vero Volley Monza', away: 'Tinet Prata di Pordenone', venue: 'Arena di Monza', competition: 'superlega', round: 'Giornata 13', tv: 'VBTV', streaming: ['VBTV'], spikeCam: false },
+  { id: 'sl-78', date: '2027-01-02', time: '17:00', home: 'Pallavolo Padova', away: 'Cisterna Volley', venue: 'Kioene Arena, Padova', competition: 'superlega', round: 'Giornata 13', tv: 'VBTV', streaming: ['VBTV'], spikeCam: false },
+  // Giornata 14
+  { id: 'sl-79', date: '2027-01-09', time: '18:00', home: 'Rana Verona', away: 'Valsa Group Modena', venue: 'PalaOlimpia, Verona', competition: 'superlega', round: 'Giornata 14', tv: 'VBTV', streaming: ['VBTV'], spikeCam: false },
+  { id: 'sl-80', date: '2027-01-09', time: '16:00', home: 'Gas Sales Bluenergy Piacenza', away: 'Cucine Lube Civitanova', venue: 'PalaBanca, Piacenza', competition: 'superlega', round: 'Giornata 14', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'], spikeCam: false },
+  { id: 'sl-81', date: '2027-01-09', time: '18:00', home: 'Pallavolo Padova', away: 'Itas Trentino', venue: 'Kioene Arena, Padova', competition: 'superlega', round: 'Giornata 14', tv: 'VBTV', streaming: ['VBTV'], spikeCam: false },
+  { id: 'sl-82', date: '2027-01-09', time: '19:00', home: 'Cisterna Volley', away: 'Vero Volley Monza', venue: 'Palasport, Cisterna di Latina', competition: 'superlega', round: 'Giornata 14', tv: 'VBTV', streaming: ['VBTV'], spikeCam: false },
+  { id: 'sl-83', date: '2027-01-09', time: '18:00', home: 'Acqua Sant\'Anna Cuneo', away: 'Allianz Milano', venue: 'Palazzetto dello Sport, Cuneo', competition: 'superlega', round: 'Giornata 14', tv: 'VBTV', streaming: ['VBTV'], spikeCam: false },
+  { id: 'sl-84', date: '2027-01-09', time: '18:00', home: 'Tinet Prata di Pordenone', away: 'Sir Susa Scrai Perugia', venue: 'Palazzetto Crisafulli, Pordenone', competition: 'superlega', round: 'Giornata 14', tv: 'VBTV', streaming: ['VBTV'], spikeCam: false },
+
+  // ===== A1 FEMMINILE - Girone Unico =====
+  // Giornata 16
+  { id: 'a1f-3107', date: '2026-12-25', time: '18:00', home: 'Igor Gorgonzola Novara', away: 'Numia Vero Volley Milano', venue: 'Unipol Forum, Assago', competition: 'a1f', round: 'Giornata 16', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'], spikeCam: false },
+  { id: 'a1f-3109', date: '2026-12-25', time: '20:00', home: 'Choruslife Volley Bergamo', away: 'Laica Uyba Busto Arsizio', venue: 'Choruslife Arena, Bergamo', competition: 'a1f', round: 'Giornata 16', tv: 'VBTV', streaming: ['VBTV'], spikeCam: false },
+  { id: 'a1f-3110', date: '2026-12-25', time: '16:00', home: 'CBF Balducci HR Macerata', away: 'Omag Consolini Volley 1907', venue: 'Palasport Fontescodella, Macerata', competition: 'a1f', round: 'Giornata 16', tv: 'VBTV', streaming: ['VBTV'], spikeCam: false },
+  { id: 'a1f-3112', date: '2026-12-25', time: '17:00', home: 'Prosecco Doc Imoco', away: 'CDA Volley Talmassons', venue: 'PalaVerde, Villorba', competition: 'a1f', round: 'Giornata 16', tv: 'VBTV', streaming: ['VBTV'], spikeCam: false },
+  { id: 'a1f-3106', date: '2026-12-26', time: '18:00', home: 'Reale Mutua Fenera Chieri', away: 'Granda Volley', venue: 'PalaFenera, Chieri', competition: 'a1f', round: 'Giornata 16', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'], spikeCam: false },
+  { id: 'a1f-3108', date: '2026-12-26', time: '17:00', home: 'Megabox Ond. Savio Vallefoglia', away: 'Banca Valsabbina Millennium', venue: 'PalaMegabox, Pesaro', competition: 'a1f', round: 'Giornata 16', tv: 'VBTV', streaming: ['VBTV'], spikeCam: false },
+  { id: 'a1f-3111', date: '2026-12-26', time: '15:30', home: 'Il Bisonte Firenze', away: 'Savino Del Bene Scandicci', venue: 'Pala Big Mat, Firenze', competition: 'a1f', round: 'Giornata 16', tv: 'VBTV', streaming: ['VBTV'], spikeCam: false },
+  // Giornata 17
+  { id: 'a1f-3118', date: '2027-01-04', time: '19:00', home: 'Savino Del Bene Scandicci', away: 'CBF Balducci HR Macerata', venue: 'Pala Big Mat, Firenze', competition: 'a1f', round: 'Giornata 17', tv: 'VBTV', streaming: ['VBTV'], spikeCam: false },
+  { id: 'a1f-3113', date: '2027-01-05', time: '19:00', home: 'Prosecco Doc Imoco', away: 'Reale Mutua Fenera Chieri', venue: 'PalaVerde, Villorba', competition: 'a1f', round: 'Giornata 17', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'], spikeCam: false },
+  { id: 'a1f-3114', date: '2027-01-05', time: '18:00', home: 'Numia Vero Volley Milano', away: 'Choruslife Volley Bergamo', venue: 'Allianz Cloud, Milano', competition: 'a1f', round: 'Giornata 17', tv: 'VBTV', streaming: ['VBTV'], spikeCam: false },
+  { id: 'a1f-3115', date: '2027-01-05', time: '17:00', home: 'Granda Volley', away: 'Megabox Ond. Savio Vallefoglia', venue: 'Palazzetto dello Sport, Cuneo', competition: 'a1f', round: 'Giornata 17', tv: 'VBTV', streaming: ['VBTV'], spikeCam: false },
+  { id: 'a1f-3116', date: '2027-01-05', time: '17:00', home: 'CDA Volley Talmassons', away: 'Laica Uyba Busto Arsizio', venue: 'Palasport Comunale, Latisana', competition: 'a1f', round: 'Giornata 17', tv: 'VBTV', streaming: ['VBTV'], spikeCam: false },
+  { id: 'a1f-3119', date: '2027-01-05', time: '16:00', home: 'Banca Valsabbina Millennium', away: 'Il Bisonte Firenze', venue: 'Pala George, Montichiari', competition: 'a1f', round: 'Giornata 17', tv: 'VBTV', streaming: ['VBTV'], spikeCam: false },
+  { id: 'a1f-3117', date: '2027-01-06', time: '20:00', home: 'Omag Consolini Volley 1907', away: 'Igor Gorgonzola Novara', venue: 'Palazzetto dello Sport, Cervia', competition: 'a1f', round: 'Giornata 17', tv: 'VBTV', streaming: ['VBTV'], spikeCam: false },
+
+  // ===== A2 MASCHILE - Sample matches =====
+  { id: 'a2m-1', date: '2026-12-26', time: '18:00', home: 'Team A2 Bianco 1', away: 'Team A2 Bianco 2', venue: 'Palasport', competition: 'a2m', round: 'Giornata 12', streaming: ['VBTV'], spikeCam: true, youtubeChannel: 'Canale YouTube società' },
+  { id: 'a2m-2', date: '2026-12-26', time: '18:00', home: 'Team A2 Rosso 1', away: 'Team A2 Rosso 2', venue: 'Palasport', competition: 'a2m', round: 'Giornata 12', streaming: ['VBTV'], spikeCam: true, youtubeChannel: 'Canale YouTube società' },
+  { id: 'a2m-3', date: '2027-01-02', time: '18:00', home: 'Team A2 Bianco 3', away: 'Team A2 Bianco 4', venue: 'Palasport', competition: 'a2m', round: 'Giornata 13', streaming: ['VBTV'], spikeCam: true, youtubeChannel: 'Canale YouTube società' },
+  { id: 'a2m-4', date: '2027-01-09', time: '18:00', home: 'Team A2 Rosso 3', away: 'Team A2 Rosso 4', venue: 'Palasport', competition: 'a2m', round: 'Giornata 14', streaming: ['VBTV'], spikeCam: true, youtubeChannel: 'Canale YouTube società' },
+
+  // ===== A2 FEMMINILE - Sample matches =====
+  { id: 'a2f-1', date: '2026-12-26', time: '17:00', home: 'Team A2F Bianco 1', away: 'Team A2F Bianco 2', venue: 'Palasport', competition: 'a2f', round: 'Giornata 12', streaming: ['VBTV'], spikeCam: true, youtubeChannel: 'Canale YouTube società' },
+  { id: 'a2f-2', date: '2026-12-26', time: '17:00', home: 'Team A2F Rosso 1', away: 'Team A2F Rosso 2', venue: 'Palasport', competition: 'a2f', round: 'Giornata 12', streaming: ['VBTV'], spikeCam: true, youtubeChannel: 'Canale YouTube società' },
+  { id: 'a2f-3', date: '2027-01-05', time: '17:00', home: 'Team A2F Bianco 3', away: 'Team A2F Bianco 4', venue: 'Palasport', competition: 'a2f', round: 'Giornata 13', streaming: ['VBTV'], spikeCam: true, youtubeChannel: 'Canale YouTube società' },
+
+  // ===== A3 MASCHILE =====
+  { id: 'a3m-1', date: '2026-12-26', time: '18:00', home: 'Team A3M Bianco 1', away: 'Team A3M Bianco 2', venue: 'Palasport', competition: 'a3m', round: 'Giornata 12', streaming: ['SpikeCam'], spikeCam: true, youtubeChannel: 'Canale YouTube società' },
+  { id: 'a3m-2', date: '2026-12-26', time: '18:00', home: 'Team A3M Rosso 1', away: 'Team A3M Rosso 2', venue: 'Palasport', competition: 'a3m', round: 'Giornata 12', streaming: ['SpikeCam'], spikeCam: true, youtubeChannel: 'Canale YouTube società' },
+  { id: 'a3m-3', date: '2027-01-02', time: '18:00', home: 'Team A3M Blu 1', away: 'Team A3M Blu 2', venue: 'Palasport', competition: 'a3m', round: 'Giornata 13', streaming: ['SpikeCam'], spikeCam: true, youtubeChannel: 'Canale YouTube società' },
+
+  // ===== A3 FEMMINILE =====
+  { id: 'a3f-1', date: '2026-12-26', time: '17:00', home: 'Team A3F Bianco 1', away: 'Team A3F Bianco 2', venue: 'Palasport', competition: 'a3f', round: 'Giornata 12', streaming: ['SpikeCam'], spikeCam: true, youtubeChannel: 'Canale YouTube società' },
+  { id: 'a3f-2', date: '2027-01-05', time: '17:00', home: 'Team A3F Rosso 1', away: 'Team A3F Rosso 2', venue: 'Palasport', competition: 'a3f', round: 'Giornata 13', streaming: ['SpikeCam'], spikeCam: true, youtubeChannel: 'Canale YouTube società' },
+
+  // ===== SERIE B MASCHILE =====
+  { id: 'bm-1', date: '2026-12-26', time: '18:00', home: 'Team B Masch. Gir.A 1', away: 'Team B Masch. Gir.A 2', venue: 'Palasport', competition: 'bm', round: 'Giornata 12', streaming: ['SpikeCam'], spikeCam: true, youtubeChannel: 'Canale YouTube società' },
+  { id: 'bm-2', date: '2026-12-26', time: '18:00', home: 'Team B Masch. Gir.B 1', away: 'Team B Masch. Gir.B 2', venue: 'Palasport', competition: 'bm', round: 'Giornata 12', streaming: ['SpikeCam'], spikeCam: true, youtubeChannel: 'Canale YouTube società' },
+  { id: 'bm-3', date: '2027-01-09', time: '18:00', home: 'Team B Masch. Gir.C 1', away: 'Team B Masch. Gir.C 2', venue: 'Palasport', competition: 'bm', round: 'Giornata 14', streaming: ['SpikeCam'], spikeCam: true, youtubeChannel: 'Canale YouTube società' },
+
+  // ===== B1 FEMMINILE =====
+  { id: 'b1f-1', date: '2026-12-26', time: '17:00', home: 'Team B1F Gir.A 1', away: 'Team B1F Gir.A 2', venue: 'Palasport', competition: 'b1f', round: 'Giornata 12', streaming: ['SpikeCam'], spikeCam: true, youtubeChannel: 'Canale YouTube società' },
+  { id: 'b1f-2', date: '2026-12-26', time: '17:00', home: 'Team B1F Gir.B 1', away: 'Team B1F Gir.B 2', venue: 'Palasport', competition: 'b1f', round: 'Giornata 12', streaming: ['SpikeCam'], spikeCam: true, youtubeChannel: 'Canale YouTube società' },
+  { id: 'b1f-3', date: '2027-01-09', time: '17:00', home: 'Team B1F Gir.C 1', away: 'Team B1F Gir.C 2', venue: 'Palasport', competition: 'b1f', round: 'Giornata 14', streaming: ['SpikeCam'], spikeCam: true, youtubeChannel: 'Canale YouTube società' },
+
+  // ===== B2 FEMMINILE =====
+  { id: 'b2f-1', date: '2026-12-26', time: '17:00', home: 'Team B2F Gir.A 1', away: 'Team B2F Gir.A 2', venue: 'Palasport', competition: 'b2f', round: 'Giornata 12', streaming: ['SpikeCam'], spikeCam: true, youtubeChannel: 'Canale YouTube società' },
+  { id: 'b2f-2', date: '2026-12-26', time: '17:00', home: 'Team B2F Gir.B 1', away: 'Team B2F Gir.B 2', venue: 'Palasport', competition: 'b2f', round: 'Giornata 12', streaming: ['SpikeCam'], spikeCam: true, youtubeChannel: 'Canale YouTube società' },
+  { id: 'b2f-3', date: '2027-01-09', time: '17:00', home: 'Team B2F Gir.C 1', away: 'Team B2F Gir.C 2', venue: 'Palasport', competition: 'b2f', round: 'Giornata 14', streaming: ['SpikeCam'], spikeCam: true, youtubeChannel: 'Canale YouTube società' },
 ];
 
-const competitions = [
-  {
-    name: 'Europei Maschili 2026',
-    period: 'Settembre 2026',
-    description: 'Campionato Europeo di pallavolo maschile. L\'Italia gioca in casa con partite a Napoli e Modena.',
-    tv: 'Rai 2, Rai Sport',
-    status: 'upcoming',
-    icon: '🇮🇹',
-  },
-  {
-    name: 'Europei Femminili 2026',
-    period: 'Agosto - Settembre 2026',
-    description: 'Campionato Europeo femminile. Le Azzurre di Velasco partono da Goteborg come favorite.',
-    tv: 'Rai 2, DAZN',
-    status: 'upcoming',
-    icon: '🏆',
-  },
-  {
-    name: 'Volleyball Nations League 2026',
-    period: 'Maggio - Luglio 2026',
-    description: 'La competizione internazionale più prestigiosa per nazionali. Fase a gironi e Finali.',
-    tv: 'Sky Sport, VBTV',
-    status: 'upcoming',
-    icon: '🌍',
-  },
-  {
-    name: 'Mondiale per Club 2026',
-    period: 'Dicembre 2026',
-    description: 'Il torneo mondiale per club di pallavolo. Semifinali e finali in diretta.',
-    tv: 'DAZN, VBTV',
-    status: 'upcoming',
-    icon: '🥇',
-  },
-];
+// ==================== HELPERS ====================
+function formatDate(dateStr: string): string {
+  const date = new Date(dateStr + 'T00:00:00');
+  const days = ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'];
+  const months = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
+  return `${days[date.getDay()]} ${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
+}
 
-function ChannelCard({ channel }: { channel: typeof channels[0] }) {
+function formatShortDate(dateStr: string): string {
+  const date = new Date(dateStr + 'T00:00:00');
+  const days = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
+  return `${days[date.getDay()]} ${date.getDate()}`;
+}
+
+function getCompetition(key: CompetitionKey): Competition {
+  return competitions.find(c => c.key === key)!;
+}
+
+// Generate date range
+function generateDateRange(startDate: string, days: number): string[] {
+  const dates: string[] = [];
+  const start = new Date(startDate + 'T00:00:00');
+  for (let i = 0; i < days; i++) {
+    const d = new Date(start);
+    d.setDate(d.getDate() + i);
+    dates.push(d.toISOString().split('T')[0]);
+  }
+  return dates;
+}
+
+// ==================== COMPONENTS ====================
+
+function MatchCard({ match }: { match: Match }) {
+  const comp = getCompetition(match.competition);
   const [expanded, setExpanded] = useState(false);
+
   return (
-    <div className="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-xl transition-shadow duration-300">
-      <div className={`bg-gradient-to-r ${channel.color} p-6 text-white`}>
-        <div className="flex items-center gap-3">
-          <span className="text-3xl">{channel.icon}</span>
-          <div>
-            <h3 className="text-xl font-bold">{channel.name}</h3>
-            <span className="text-sm opacity-90 bg-white/20 px-2 py-0.5 rounded-full">{channel.type}</span>
+    <div className={`rounded-xl border ${comp.borderColor} ${comp.bgColor} p-4 hover:shadow-md transition-all duration-200`}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-2">
+            <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${comp.bgColor} ${comp.color} border ${comp.borderColor}`}>
+              {comp.shortName}
+            </span>
+            <span className="text-xs text-gray-500">{match.round}</span>
+          </div>
+          <div className="font-semibold text-gray-900 text-sm sm:text-base">
+            <span className="font-bold">{match.home}</span>
+            <span className="text-gray-400 mx-2">vs</span>
+            <span className="font-bold">{match.away}</span>
+          </div>
+          <div className="text-xs text-gray-500 mt-1 flex items-center gap-1">
+            <span>🕐 {match.time}</span>
+            <span className="mx-1">•</span>
+            <span>📍 {match.venue}</span>
           </div>
         </div>
       </div>
-      <div className="p-6">
-        <p className="text-gray-600 mb-4">{channel.description}</p>
-        <button
-          onClick={() => setExpanded(!expanded)}
-          className="flex items-center gap-1 text-blue-600 font-medium hover:text-blue-800 transition-colors"
-        >
-          {expanded ? 'Nascondi dettagli' : 'Mostra dettagli'}
-          {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-        </button>
-        {expanded && (
-          <ul className="mt-4 space-y-2">
-            {channel.features.map((f, i) => (
-              <li key={i} className="flex items-center gap-2 text-gray-700">
-                <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
-                {f}
-              </li>
-            ))}
-          </ul>
+
+      {/* Viewing info */}
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {match.tv && (
+          <span className="inline-flex items-center gap-1 text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full font-medium">
+            <Tv size={11} /> {match.tv}
+          </span>
+        )}
+        {match.streaming?.map((s, i) => (
+          <span key={i} className="inline-flex items-center gap-1 text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded-full font-medium">
+            <Monitor size={11} /> {s}
+          </span>
+        ))}
+        {match.spikeCam && (
+          <span className="inline-flex items-center gap-1 text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full font-medium">
+            <Camera size={11} /> SpikeCam
+          </span>
+        )}
+        {match.youtubeChannel && (
+          <span className="inline-flex items-center gap-1 text-xs bg-red-100 text-red-800 px-2 py-1 rounded-full font-medium">
+            <Youtube size={11} /> YouTube
+          </span>
         )}
       </div>
+
+      {/* Expand for more info */}
+      {(comp.hasSpikeCam || comp.hasYoutube) && (
+        <button
+          onClick={() => setExpanded(!expanded)}
+          className="mt-2 text-xs text-gray-500 hover:text-gray-700 flex items-center gap-1"
+        >
+          {expanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+          {expanded ? 'Meno dettagli' : 'Info diretta'}
+        </button>
+      )}
+
+      {expanded && (
+        <div className="mt-2 p-3 bg-white/70 rounded-lg text-xs text-gray-600 space-y-1">
+          <p><strong>📡 Come seguire:</strong></p>
+          {match.streaming?.includes('VBTV') && (
+            <p>• <strong>VBTV</strong> (Volleyball World TV) - Diretta streaming, abbonamento richiesto</p>
+          )}
+          {match.spikeCam && (
+            <p>• <strong>SpikeCam</strong> - Diretta tramite app SpikeVolley (gratuita su App Store/Google Play)</p>
+          )}
+          {match.youtubeChannel && (
+            <p>• <strong>Canale YouTube della società</strong> - Verificare sul calendario Federvolley se la società trasmette in diretta</p>
+          )}
+          <p className="mt-2">
+            <a href={comp.federvolleyUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline inline-flex items-center gap-1">
+              Calendario completo su Federvolley <ExternalLink size={10} />
+            </a>
+          </p>
+        </div>
+      )}
     </div>
   );
 }
 
-function CompetitionCard({ comp }: { comp: typeof competitions[0] }) {
+function DaySection({ date, matches: dayMatches }: { date: string; matches: Match[] }) {
+  const isToday = date === new Date().toISOString().split('T')[0];
+  const dayName = formatDate(date);
+
+  if (dayMatches.length === 0) return null;
+
   return (
-    <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100 hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-      <div className="flex items-start justify-between mb-4">
-        <span className="text-4xl">{comp.icon}</span>
-        <span className="bg-green-100 text-green-800 text-xs font-semibold px-3 py-1 rounded-full">
-          2026
-        </span>
+    <div className="mb-8">
+      <div className={`sticky top-16 z-30 py-3 px-4 rounded-xl mb-4 ${isToday ? 'bg-gradient-to-r from-amber-100 to-orange-100 border-2 border-amber-300' : 'bg-white border border-gray-200 shadow-sm'}`}>
+        <div className="flex items-center justify-between">
+          <h3 className={`font-bold text-lg ${isToday ? 'text-amber-800' : 'text-gray-900'}`}>
+            {isToday && <span className="mr-2">📍</span>}
+            {dayName}
+          </h3>
+          <span className={`text-sm font-medium px-3 py-1 rounded-full ${isToday ? 'bg-amber-200 text-amber-800' : 'bg-gray-100 text-gray-600'}`}>
+            {dayMatches.length} {dayMatches.length === 1 ? 'partita' : 'partite'}
+          </span>
+        </div>
       </div>
-      <h3 className="text-lg font-bold text-gray-900 mb-2">{comp.name}</h3>
-      <p className="text-sm text-gray-500 mb-3 flex items-center gap-1">
-        <Calendar size={14} /> {comp.period}
-      </p>
-      <p className="text-gray-600 text-sm mb-4">{comp.description}</p>
-      <div className="flex items-center gap-2 text-sm">
-        <Tv size={14} className="text-blue-600" />
-        <span className="text-blue-700 font-medium">{comp.tv}</span>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        {dayMatches
+          .sort((a, b) => a.time.localeCompare(b.time))
+          .map(match => (
+            <MatchCard key={match.id} match={match} />
+          ))}
       </div>
     </div>
   );
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<TabKey>('canali');
-  const [filter, setFilter] = useState<'tutti' | 'maschile' | 'femminile'>('tutti');
-
-  const filteredSchedule = scheduleData.filter(item =>
-    filter === 'tutti' ? true : item.type === filter
+  const [selectedCompetitions, setSelectedCompetitions] = useState<CompetitionKey[]>(
+    competitions.map(c => c.key)
   );
+  const [currentWeekStart, setCurrentWeekStart] = useState('2026-12-22');
+  const [showFilters, setShowFilters] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [showInfo, setShowInfo] = useState(false);
 
-  const tabs: { key: TabKey; label: string; icon: React.ReactNode }[] = [
-    { key: 'canali', label: 'Canali TV', icon: <Tv size={18} /> },
-    { key: 'superlega', label: 'SuperLega', icon: <Trophy size={18} /> },
-    { key: 'a1femminile', label: 'A1 Femminile', icon: <Star size={18} /> },
-    { key: 'internazionali', label: 'Internazionali', icon: <Globe size={18} /> },
-    { key: 'streaming', label: 'Streaming', icon: <Monitor size={18} /> },
-  ];
+  const weekDates = useMemo(() => generateDateRange(currentWeekStart, 7), [currentWeekStart]);
+
+  const filteredMatches = useMemo(() => {
+    return matches.filter(m => {
+      if (!selectedCompetitions.includes(m.competition)) return false;
+      if (!weekDates.includes(m.date)) return false;
+      if (searchTerm) {
+        const term = searchTerm.toLowerCase();
+        return (
+          m.home.toLowerCase().includes(term) ||
+          m.away.toLowerCase().includes(term) ||
+          m.venue.toLowerCase().includes(term) ||
+          getCompetition(m.competition).name.toLowerCase().includes(term)
+        );
+      }
+      return true;
+    });
+  }, [selectedCompetitions, weekDates, searchTerm]);
+
+  // Group matches by date
+  const matchesByDate = useMemo(() => {
+    const grouped: Record<string, Match[]> = {};
+    filteredMatches.forEach(m => {
+      if (!grouped[m.date]) grouped[m.date] = [];
+      grouped[m.date].push(m);
+    });
+    return grouped;
+  }, [filteredMatches]);
+
+  const toggleCompetition = (key: CompetitionKey) => {
+    setSelectedCompetitions(prev =>
+      prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]
+    );
+  };
+
+  const goToPrevWeek = () => {
+    const d = new Date(currentWeekStart + 'T00:00:00');
+    d.setDate(d.getDate() - 7);
+    setCurrentWeekStart(d.toISOString().split('T')[0]);
+  };
+
+  const goToNextWeek = () => {
+    const d = new Date(currentWeekStart + 'T00:00:00');
+    d.setDate(d.getDate() + 7);
+    setCurrentWeekStart(d.toISOString().split('T')[0]);
+  };
+
+  const goToToday = () => {
+    const today = new Date();
+    const monday = new Date(today);
+    monday.setDate(today.getDate() - today.getDay() + 1);
+    setCurrentWeekStart(monday.toISOString().split('T')[0]);
+  };
+
+  const totalMatchesInWeek = filteredMatches.length;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-orange-50">
+    <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 text-white">
-        <div className="max-w-7xl mx-auto px-4 py-8 sm:py-12">
-          <div className="flex flex-col md:flex-row items-center gap-6">
-            <div className="text-6xl sm:text-7xl">🏐</div>
-            <div className="text-center md:text-left">
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
-                Programmazione TV Pallavolo
+      <header className="bg-gradient-to-r from-blue-900 via-indigo-900 to-purple-900 text-white shadow-xl">
+        <div className="max-w-7xl mx-auto px-4 py-6 sm:py-8">
+          <div className="flex flex-col sm:flex-row items-center gap-4">
+            <div className="text-5xl sm:text-6xl">🏐</div>
+            <div className="text-center sm:text-left flex-1">
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight">
+                Programmazione Pallavolo
               </h1>
-              <p className="mt-3 text-blue-200 text-lg max-w-2xl">
-                Guida completa ai canali, orari e streaming per seguire la pallavolo italiana e internazionale nel 2026
+              <p className="mt-1 text-blue-200 text-sm sm:text-base">
+                Calendario completo giorno per giorno • SuperLega, A1, A2, A3, B, B1, B2
               </p>
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setShowInfo(!showInfo)}
+                className="p-2.5 bg-white/10 rounded-xl hover:bg-white/20 transition-colors"
+                title="Informazioni"
+              >
+                <Info size={20} />
+              </button>
+              <a
+                href="https://www.federvolley.it/campionati/serie-a-b#home/2026/A1/M/U"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2.5 bg-white/10 rounded-xl hover:bg-white/20 transition-colors"
+                title="Federvolley"
+              >
+                <ExternalLink size={20} />
+              </a>
             </div>
           </div>
         </div>
       </header>
 
-      {/* Navigation Tabs */}
-      <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-lg border-b border-gray-200 shadow-sm">
+      {/* Info Panel */}
+      {showInfo && (
+        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-blue-200">
+          <div className="max-w-7xl mx-auto px-4 py-6">
+            <h3 className="font-bold text-lg text-blue-900 mb-3">📡 Dove vedere le partite</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+              <div className="bg-white rounded-xl p-4 border border-blue-100">
+                <h4 className="font-bold text-blue-800 flex items-center gap-2"><Tv size={16} /> TV in chiaro</h4>
+                <p className="text-gray-600 mt-1"><strong>Rai Sport / Rai 2</strong> - 2 partite a turno di SuperLega e A1 Femminile, oltre a tutte le gare della Nazionale</p>
+              </div>
+              <div className="bg-white rounded-xl p-4 border border-purple-100">
+                <h4 className="font-bold text-purple-800 flex items-center gap-2"><Monitor size={16} /> VBTV</h4>
+                <p className="text-gray-600 mt-1"><strong>Volleyball World TV</strong> - Tutte le partite di SuperLega, A1, A2 in diretta streaming (abbonamento)</p>
+              </div>
+              <div className="bg-white rounded-xl p-4 border border-green-100">
+                <h4 className="font-bold text-green-800 flex items-center gap-2"><Camera size={16} /> SpikeCam</h4>
+                <p className="text-gray-600 mt-1"><strong>SpikeCam</strong> - App gratuita per dirette delle serie minori (A3, B, B1, B2). Disponibile su App Store e Google Play</p>
+              </div>
+              <div className="bg-white rounded-xl p-4 border border-red-100">
+                <h4 className="font-bold text-red-800 flex items-center gap-2"><Youtube size={16} /> Canali YouTube</h4>
+                <p className="text-gray-600 mt-1">Molte società trasmettono le partite sul proprio canale YouTube. <strong>Verificare nel calendario Federvolley</strong> se la società fa la diretta</p>
+              </div>
+              <div className="bg-white rounded-xl p-4 border border-amber-100">
+                <h4 className="font-bold text-amber-800 flex items-center gap-2"><Video size={16} /> SpikeVolley TV</h4>
+                <p className="text-gray-600 mt-1">Canale YouTube <strong>@SpikeVolleyTv</strong> che trasmette partite di varie categorie, gestito da SpikeVolley</p>
+              </div>
+              <div className="bg-white rounded-xl p-4 border border-gray-100">
+                <h4 className="font-bold text-gray-800 flex items-center gap-2"><Radio size={16} /> DAZN / Sky Sport</h4>
+                <p className="text-gray-600 mt-1"><strong>DAZN</strong> - Partite A1 Femminile selezionate. <strong>Sky Sport Arena</strong> - Big match SuperLega</p>
+              </div>
+            </div>
+            <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-xl text-sm text-amber-800">
+              <strong>⚠️ Nota importante:</strong> Per verificare se una società trasmette in diretta sul proprio canale YouTube, controllare il calendario su <a href="https://www.federvolley.it/campionati/serie-a-b" target="_blank" rel="noopener noreferrer" className="underline font-medium">federvolley.it</a> - nella scheda della partita è indicato il canale di trasmissione.
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Week Navigation */}
+      <nav className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4">
-          <div className="flex overflow-x-auto gap-1 py-2 scrollbar-hide">
-            {tabs.map(tab => (
-              <button
-                key={tab.key}
-                onClick={() => setActiveTab(tab.key)}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition-all ${
-                  activeTab === tab.key
-                    ? 'bg-blue-600 text-white shadow-md'
-                    : 'text-gray-600 hover:bg-gray-100'
-                }`}
-              >
-                {tab.icon}
-                {tab.label}
+          <div className="flex items-center justify-between py-3">
+            <button onClick={goToPrevWeek} className="p-2 rounded-lg hover:bg-gray-100 transition-colors">
+              <ChevronLeft size={20} />
+            </button>
+
+            <div className="flex items-center gap-3">
+              <button onClick={goToToday} className="text-xs bg-blue-100 text-blue-700 px-3 py-1.5 rounded-full font-medium hover:bg-blue-200 transition-colors">
+                Oggi
               </button>
-            ))}
+              <div className="text-center">
+                <p className="font-bold text-gray-900 text-sm">
+                  {new Date(weekDates[0] + 'T00:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })}
+                  {' - '}
+                  {new Date(weekDates[6] + 'T00:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' })}
+                </p>
+                <p className="text-xs text-gray-500">{totalMatchesInWeek} partite</p>
+              </div>
+            </div>
+
+            <button onClick={goToNextWeek} className="p-2 rounded-lg hover:bg-gray-100 transition-colors">
+              <ChevronRight size={20} />
+            </button>
+          </div>
+
+          {/* Day pills */}
+          <div className="flex overflow-x-auto gap-1 pb-3 scrollbar-hide">
+            {weekDates.map(date => {
+              const dayMatches = matchesByDate[date] || [];
+              const isToday = date === new Date().toISOString().split('T')[0];
+              const hasMatches = dayMatches.length > 0;
+              return (
+                <div
+                  key={date}
+                  className={`flex-shrink-0 text-center px-3 py-2 rounded-xl min-w-[60px] ${
+                    isToday ? 'bg-blue-600 text-white' : hasMatches ? 'bg-gray-100 text-gray-800' : 'bg-gray-50 text-gray-400'
+                  }`}
+                >
+                  <div className="text-xs font-medium">{formatShortDate(date).split(' ')[0]}</div>
+                  <div className="text-lg font-bold">{new Date(date + 'T00:00:00').getDate()}</div>
+                  {hasMatches && (
+                    <div className={`text-xs mt-0.5 ${isToday ? 'text-blue-200' : 'text-gray-500'}`}>
+                      {dayMatches.length}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       </nav>
 
+      {/* Filters */}
+      <div className="max-w-7xl mx-auto px-4 pt-4">
+        <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+          {/* Search */}
+          <div className="relative flex-1 max-w-md">
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <input
+              type="text"
+              placeholder="Cerca squadra, impianto..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+          </div>
+
+          {/* Filter toggle */}
+          <button
+            onClick={() => setShowFilters(!showFilters)}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+              showFilters ? 'bg-blue-600 text-white' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
+            }`}
+          >
+            <Filter size={16} />
+            Filtri ({selectedCompetitions.length}/{competitions.length})
+          </button>
+        </div>
+
+        {/* Competition filters */}
+        {showFilters && (
+          <div className="mt-3 p-4 bg-white rounded-2xl border border-gray-200 shadow-sm">
+            <div className="flex items-center justify-between mb-3">
+              <h4 className="font-semibold text-gray-900 text-sm">Seleziona campionati</h4>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setSelectedCompetitions(competitions.map(c => c.key))}
+                  className="text-xs text-blue-600 hover:underline"
+                >
+                  Tutti
+                </button>
+                <button
+                  onClick={() => setSelectedCompetitions([])}
+                  className="text-xs text-gray-500 hover:underline"
+                >
+                  Nessuno
+                </button>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {competitions.map(comp => (
+                <button
+                  key={comp.key}
+                  onClick={() => toggleCompetition(comp.key)}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+                    selectedCompetitions.includes(comp.key)
+                      ? `${comp.bgColor} ${comp.color} ${comp.borderColor}`
+                      : 'bg-gray-50 text-gray-400 border-gray-200'
+                  }`}
+                >
+                  <span>{comp.gender === 'M' ? '♂' : '♀'}</span>
+                  {comp.shortName}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 py-8 sm:py-12">
-        {/* CANALI TV */}
-        {activeTab === 'canali' && (
-          <section>
-            <div className="mb-8">
-              <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 flex items-center gap-3">
-                <Tv className="text-blue-600" />
-                Dove vedere la pallavolo in TV
-              </h2>
-              <p className="mt-2 text-gray-600 max-w-3xl">
-                La pallavolo italiana è visibile su diversi canali, sia in chiaro che a pagamento. Ecco una guida completa per non perdere nessuna partita.
-              </p>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {channels.map((ch, i) => (
-                <ChannelCard key={i} channel={ch} />
-              ))}
-            </div>
-
-            {/* Info Box */}
-            <div className="mt-10 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-6">
-              <div className="flex items-start gap-4">
-                <span className="text-3xl">💡</span>
-                <div>
-                  <h3 className="font-bold text-amber-900 text-lg">Consiglio</h3>
-                  <p className="text-amber-800 mt-1">
-                    Per seguire tutta la SuperLega maschile e la Serie A1 femminile, l'abbonamento a <strong>VBTV (Volleyball World TV)</strong> è la soluzione più completa. Per le partite della Nazionale e i grandi eventi, <strong>Rai Sport</strong> offre una copertura gratuita in chiaro.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </section>
+      <main className="max-w-7xl mx-auto px-4 py-6">
+        {totalMatchesInWeek === 0 ? (
+          <div className="text-center py-16">
+            <div className="text-6xl mb-4">🏐</div>
+            <h3 className="text-xl font-bold text-gray-700">Nessuna partita trovata</h3>
+            <p className="text-gray-500 mt-2">Prova a modificare i filtri o cambiare settimana</p>
+          </div>
+        ) : (
+          weekDates.map(date => (
+            <DaySection key={date} date={date} matches={matchesByDate[date] || []} />
+          ))
         )}
 
-        {/* SUPERLEGA */}
-        {activeTab === 'superlega' && (
-          <section>
-            <div className="mb-8">
-              <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 flex items-center gap-3">
-                <Trophy className="text-blue-600" />
-                SuperLega Credem Banca 2025/26
-              </h2>
-              <p className="mt-2 text-gray-600 max-w-3xl">
-                Il massimo campionato italiano di pallavolo maschile. Tutte le informazioni sulla programmazione televisiva della stagione in corso.
-              </p>
-            </div>
+        {/* Summary cards */}
+        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+            <h4 className="font-bold text-gray-900 flex items-center gap-2">
+              <Calendar size={18} className="text-blue-600" />
+              Calendari completi
+            </h4>
+            <p className="text-sm text-gray-600 mt-2">
+              Tutti i calendari ufficiali sono disponibili su Federvolley
+            </p>
+            <a
+              href="https://www.federvolley.it/campionati/serie-a-b#home/2026/A1/M/U"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-flex items-center gap-1 text-sm text-blue-600 hover:underline font-medium"
+            >
+              Vai a Federvolley <ExternalLink size={12} />
+            </a>
+          </div>
 
-            {/* Info cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-              <div className="bg-white rounded-xl p-5 shadow-md border border-gray-100">
-                <div className="text-3xl mb-2">📺</div>
-                <h4 className="font-bold text-gray-900">Rai Sport</h4>
-                <p className="text-sm text-gray-600 mt-1">2 partite a turno in diretta, solitamente il sabato e la domenica</p>
-              </div>
-              <div className="bg-white rounded-xl p-5 shadow-md border border-gray-100">
-                <div className="text-3xl mb-2">🛰️</div>
-                <h4 className="font-bold text-gray-900">Sky Sport Arena</h4>
-                <p className="text-sm text-gray-600 mt-1">Big match e anticipi/Posticipi del weekend</p>
-              </div>
-              <div className="bg-white rounded-xl p-5 shadow-md border border-gray-100">
-                <div className="text-3xl mb-2">🏐</div>
-                <h4 className="font-bold text-gray-900">VBTV</h4>
-                <p className="text-sm text-gray-600 mt-1">Tutte le partite in diretta streaming, abbonamento necessario</p>
-              </div>
-            </div>
+          <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+            <h4 className="font-bold text-gray-900 flex items-center gap-2">
+              <Camera size={18} className="text-green-600" />
+              SpikeCam
+            </h4>
+            <p className="text-sm text-gray-600 mt-2">
+              App gratuita per le dirette delle serie minori (A3, B, B1, B2)
+            </p>
+            <p className="mt-3 text-xs text-gray-500">
+              Disponibile su App Store e Google Play
+            </p>
+          </div>
 
-            {/* Schedule */}
-            <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
-              <div className="bg-gradient-to-r from-blue-700 to-blue-900 p-5 text-white">
-                <h3 className="text-xl font-bold flex items-center gap-2">
-                  <Calendar size={20} />
-                  Prossime partite in TV
-                </h3>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Data</th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Ora</th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Partita</th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Canale</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    {filteredSchedule.filter(s => s.type === 'maschile').map((item, i) => (
-                      <tr key={i} className="hover:bg-blue-50 transition-colors">
-                        <td className="px-4 py-3 text-sm text-gray-700 font-medium">{item.date}</td>
-                        <td className="px-4 py-3 text-sm text-gray-600">{item.time}</td>
-                        <td className="px-4 py-3 text-sm text-gray-900 font-medium">{item.match}</td>
-                        <td className="px-4 py-3">
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                            {item.channel}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+          <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+            <h4 className="font-bold text-gray-900 flex items-center gap-2">
+              <Youtube size={18} className="text-red-600" />
+              Canali YouTube società
+            </h4>
+            <p className="text-sm text-gray-600 mt-2">
+              Molte società trasmettono le partite in diretta sul proprio canale YouTube
+            </p>
+            <p className="mt-3 text-xs text-gray-500">
+              Verificare nel calendario Federvolley la colonna "Canale" per ogni partita
+            </p>
+          </div>
+        </div>
 
-            <div className="mt-6 bg-blue-50 border border-blue-200 rounded-xl p-4">
-              <p className="text-blue-800 text-sm">
-                <strong>Nota:</strong> La programmazione è soggetta a variazioni. Si consiglia di verificare sempre sui siti ufficiali di Rai, Sky e VBTV per gli orari aggiornati. Tutte le partite sono comunque visibili in streaming su VBTV.
-              </p>
-            </div>
-          </section>
-        )}
-
-        {/* A1 FEMMINILE */}
-        {activeTab === 'a1femminile' && (
-          <section>
-            <div className="mb-8">
-              <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 flex items-center gap-3">
-                <Star className="text-pink-600" />
-                Serie A1 Femminile 2025/26
-              </h2>
-              <p className="mt-2 text-gray-600 max-w-3xl">
-                Il campionato italiano di pallavolo femminile di massima serie. Conegliano, Novara, Scandicci e le altre big del volley rosa.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-              <div className="bg-white rounded-xl p-5 shadow-md border border-gray-100">
-                <div className="text-3xl mb-2">📺</div>
-                <h4 className="font-bold text-gray-900">Rai Sport / Rai 2</h4>
-                <p className="text-sm text-gray-600 mt-1">Partite in chiaro, big match del weekend e gare della Nazionale</p>
-              </div>
-              <div className="bg-white rounded-xl p-5 shadow-md border border-gray-100">
-                <div className="text-3xl mb-2">🎬</div>
-                <h4 className="font-bold text-gray-900">DAZN</h4>
-                <p className="text-sm text-gray-600 mt-1">Partite selezionate in streaming, inclusi i grandi derby</p>
-              </div>
-              <div className="bg-white rounded-xl p-5 shadow-md border border-gray-100">
-                <div className="text-3xl mb-2">🏐</div>
-                <h4 className="font-bold text-gray-900">VBTV</h4>
-                <p className="text-sm text-gray-600 mt-1">Tutte le partite della Serie A1 in diretta streaming</p>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
-              <div className="bg-gradient-to-r from-pink-600 to-purple-700 p-5 text-white">
-                <h3 className="text-xl font-bold flex items-center gap-2">
-                  <Calendar size={20} />
-                  Prossime partite in TV
-                </h3>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Data</th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Ora</th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Partita</th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Canale</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    {filteredSchedule.filter(s => s.type === 'femminile').map((item, i) => (
-                      <tr key={i} className="hover:bg-pink-50 transition-colors">
-                        <td className="px-4 py-3 text-sm text-gray-700 font-medium">{item.date}</td>
-                        <td className="px-4 py-3 text-sm text-gray-600">{item.time}</td>
-                        <td className="px-4 py-3 text-sm text-gray-900 font-medium">{item.match}</td>
-                        <td className="px-4 py-3">
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-pink-100 text-pink-800">
-                            {item.channel}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div className="mt-6 bg-pink-50 border border-pink-200 rounded-xl p-4">
-              <p className="text-pink-800 text-sm">
-                <strong>Nota:</strong> La domenica di pallavolo femminile è coperta integralmente dalle piattaforme streaming. L'appuntamento in chiaro su Rai Sport è per il match serale del weekend.
-              </p>
-            </div>
-          </section>
-        )}
-
-        {/* INTERNAZIONALI */}
-        {activeTab === 'internazionali' && (
-          <section>
-            <div className="mb-8">
-              <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 flex items-center gap-3">
-                <Globe className="text-green-600" />
-                Competizioni Internazionali 2026
-              </h2>
-              <p className="mt-2 text-gray-600 max-w-3xl">
-                I grandi tornei internazionali di pallavolo del 2026, con le nazionali italiane protagoniste.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {competitions.map((comp, i) => (
-                <CompetitionCard key={i} comp={comp} />
-              ))}
-            </div>
-
-            {/* Timeline */}
-            <div className="mt-10 bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
-              <h3 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
-                <Calendar className="text-green-600" />
-                Calendario eventi 2026
-              </h3>
-              <div className="space-y-4">
-                {[
-                  { month: 'Maggio - Luglio', event: 'Volleyball Nations League', detail: 'Fase a gironi e Finali' },
-                  { month: 'Agosto', event: 'Europei Femminili', detail: 'Goteborg e altre sedi' },
-                  { month: 'Settembre', event: 'Europei Maschili', detail: 'Italia (Napoli, Modena)' },
-                  { month: 'Ottobre', event: 'Inizio campionati 2026/27', detail: 'SuperLega e A1 Femminile' },
-                  { month: 'Dicembre', event: 'Mondiale per Club', detail: 'Semifinali e finali' },
-                ].map((item, i) => (
-                  <div key={i} className="flex items-center gap-4">
-                    <div className="w-28 text-sm font-semibold text-green-700 shrink-0">{item.month}</div>
-                    <div className="w-3 h-3 bg-green-500 rounded-full shrink-0"></div>
-                    <div>
-                      <p className="font-medium text-gray-900">{item.event}</p>
-                      <p className="text-sm text-gray-500">{item.detail}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* STREAMING */}
-        {activeTab === 'streaming' && (
-          <section>
-            <div className="mb-8">
-              <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 flex items-center gap-3">
-                <Monitor className="text-purple-600" />
-                Streaming e App
-              </h2>
-              <p className="mt-2 text-gray-600 max-w-3xl">
-                Come seguire la pallavolo in streaming su qualsiasi dispositivo: smartphone, tablet, smart TV e computer.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* VBTV */}
-              <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-orange-500 to-red-600 rounded-xl flex items-center justify-center text-white text-xl font-bold">
-                    VB
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-gray-900">VBTV - Volleyball World TV</h3>
-                    <p className="text-sm text-gray-500">Piattaforma ufficiale</p>
-                  </div>
+        {/* Competition quick links */}
+        <div className="mt-8 bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
+          <h3 className="font-bold text-gray-900 text-lg mb-4">🔗 Link rapidi ai calendari Federvolley</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {competitions.map(comp => (
+              <a
+                key={comp.key}
+                href={comp.federvolleyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`flex items-center gap-3 p-3 rounded-xl border ${comp.borderColor} ${comp.bgColor} hover:shadow-md transition-all`}
+              >
+                <span className={`text-lg font-bold ${comp.color}`}>
+                  {comp.gender === 'M' ? '♂' : '♀'}
+                </span>
+                <div className="flex-1 min-w-0">
+                  <p className={`font-medium text-sm ${comp.color}`}>{comp.name}</p>
+                  <p className="text-xs text-gray-500">{comp.groups.length} {comp.groups.length === 1 ? 'girone' : 'gironi'}</p>
                 </div>
-                <p className="text-gray-600 text-sm mb-4">
-                  La piattaforma streaming ufficiale della Lega Pallavolo Serie A. Tutte le partite di SuperLega, Serie A1, A2 e competizioni internazionali.
-                </p>
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2 text-sm">
-                    <Play size={14} className="text-green-600" />
-                    <span>Tutte le partite in diretta</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-sm">
-                    <Play size={14} className="text-green-600" />
-                    <span>Replay on-demand</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-sm">
-                    <Play size={14} className="text-green-600" />
-                    <span>Multi-dispositivo</span>
-                  </div>
-                </div>
-                <div className="mt-4 pt-4 border-t border-gray-100">
-                  <span className="text-lg font-bold text-gray-900">€ 9,99/mese</span>
-                  <span className="text-sm text-gray-500 ml-2">oppure € 79,99/anno</span>
-                </div>
-              </div>
-
-              {/* RaiPlay */}
-              <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-700 rounded-xl flex items-center justify-center text-white text-xl font-bold">
-                    RP
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-gray-900">RaiPlay</h3>
-                    <p className="text-sm text-gray-500">Gratuito</p>
-                  </div>
-                </div>
-                <p className="text-gray-600 text-sm mb-4">
-                  La piattaforma streaming gratuita della RAI. Permette di seguire in diretta e rivedere le partite trasmesse su Rai Sport e Rai 2.
-                </p>
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2 text-sm">
-                    <Play size={14} className="text-green-600" />
-                    <span>Diretta Rai Sport</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-sm">
-                    <Play size={14} className="text-green-600" />
-                    <span>Replay gratuiti</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-sm">
-                    <Play size={14} className="text-green-600" />
-                    <span>Nessun abbonamento</span>
-                  </div>
-                </div>
-                <div className="mt-4 pt-4 border-t border-gray-100">
-                  <span className="text-lg font-bold text-green-700">Gratuito</span>
-                </div>
-              </div>
-
-              {/* DAZN */}
-              <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-gray-800 to-gray-950 rounded-xl flex items-center justify-center text-white text-xl font-bold">
-                    DZ
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-gray-900">DAZN</h3>
-                    <p className="text-sm text-gray-500">Abbonamento</p>
-                  </div>
-                </div>
-                <p className="text-gray-600 text-sm mb-4">
-                  Piattaforma streaming che offre partite di Serie A1 femminile, competizioni internazionali e contenuti sportivi.
-                </p>
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2 text-sm">
-                    <Play size={14} className="text-green-600" />
-                    <span>Serie A1 Femminile</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-sm">
-                    <Play size={14} className="text-green-600" />
-                    <span>Europei e competizioni</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-sm">
-                    <Play size={14} className="text-green-600" />
-                    <span>Streaming HD</span>
-                  </div>
-                </div>
-                <div className="mt-4 pt-4 border-t border-gray-100">
-                  <span className="text-lg font-bold text-gray-900">€ 29,99/mese</span>
-                  <span className="text-sm text-gray-500 ml-2">piano Sport</span>
-                </div>
-              </div>
-
-              {/* Sky Go */}
-              <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-sky-400 to-sky-600 rounded-xl flex items-center justify-center text-white text-xl font-bold">
-                    SG
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-gray-900">Sky Go / NOW</h3>
-                    <p className="text-sm text-gray-500">Abbonamento</p>
-                  </div>
-                </div>
-                <p className="text-gray-600 text-sm mb-4">
-                  L'app streaming di Sky per seguire le partite di SuperLega in mobilità. NOW è l'alternativa senza vincoli.
-                </p>
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2 text-sm">
-                    <Play size={14} className="text-green-600" />
-                    <span>SuperLega su Sky Sport</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-sm">
-                    <Play size={14} className="text-green-600" />
-                    <span>VNL e competizioni</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-sm">
-                    <Play size={14} className="text-green-600" />
-                    <span>Multi-dispositivo</span>
-                  </div>
-                </div>
-                <div className="mt-4 pt-4 border-t border-gray-100">
-                  <span className="text-lg font-bold text-gray-900">€ 34,99/mese</span>
-                  <span className="text-sm text-gray-500 ml-2">Sky Sport</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Comparison table */}
-            <div className="mt-10 bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
-              <div className="bg-gradient-to-r from-purple-700 to-indigo-800 p-5 text-white">
-                <h3 className="text-xl font-bold">Confronto piattaforme</h3>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Piattaforma</th>
-                      <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase">SuperLega</th>
-                      <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase">A1 Femm.</th>
-                      <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase">Nazionale</th>
-                      <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase">Prezzo</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    <tr>
-                      <td className="px-4 py-3 font-medium">VBTV</td>
-                      <td className="px-4 py-3 text-center text-green-600">✓ Tutte</td>
-                      <td className="px-4 py-3 text-center text-green-600">✓ Tutte</td>
-                      <td className="px-4 py-3 text-center text-green-600">✓ VNL</td>
-                      <td className="px-4 py-3 text-center text-sm">€9,99/mese</td>
-                    </tr>
-                    <tr>
-                      <td className="px-4 py-3 font-medium">RaiPlay</td>
-                      <td className="px-4 py-3 text-center text-yellow-600">~ 2/turno</td>
-                      <td className="px-4 py-3 text-center text-yellow-600">~ 2/turno</td>
-                      <td className="px-4 py-3 text-center text-green-600">✓ Tutte</td>
-                      <td className="px-4 py-3 text-center text-sm font-bold text-green-700">Gratis</td>
-                    </tr>
-                    <tr>
-                      <td className="px-4 py-3 font-medium">DAZN</td>
-                      <td className="px-4 py-3 text-center text-red-500">✗</td>
-                      <td className="px-4 py-3 text-center text-green-600">✓ Selezionate</td>
-                      <td className="px-4 py-3 text-center text-green-600">✓ Europei</td>
-                      <td className="px-4 py-3 text-center text-sm">€29,99/mese</td>
-                    </tr>
-                    <tr>
-                      <td className="px-4 py-3 font-medium">Sky Go / NOW</td>
-                      <td className="px-4 py-3 text-center text-green-600">✓ Tutte</td>
-                      <td className="px-4 py-3 text-center text-red-500">✗</td>
-                      <td className="px-4 py-3 text-center text-green-600">✓ VNL</td>
-                      <td className="px-4 py-3 text-center text-sm">€34,99/mese</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </section>
-        )}
+                <ExternalLink size={14} className="text-gray-400" />
+              </a>
+            ))}
+          </div>
+        </div>
       </main>
 
       {/* Footer */}
       <footer className="bg-gray-900 text-gray-400 py-8 mt-12">
         <div className="max-w-7xl mx-auto px-4 text-center">
           <p className="text-sm">
-            🏐 Guida alla programmazione televisiva della pallavolo – Aggiornata al 2026
+            🏐 Programmazione Pallavolo Italia 2026/27
           </p>
           <p className="text-xs mt-2 text-gray-500">
-            Le informazioni sono indicative. Verificare sempre sui siti ufficiali dei broadcaster per orari e canali aggiornati.
+            Dati calendario da <a href="https://www.federvolley.it" target="_blank" rel="noopener noreferrer" className="underline">Federvolley.it</a> •
+            Le informazioni su TV e streaming sono indicative. Verificare sempre sui siti ufficiali dei broadcaster.
+          </p>
+          <p className="text-xs mt-1 text-gray-500">
+            Per verificare le dirette YouTube delle società: controllare la colonna "Canale" nel calendario Federvolley di ogni singola partita.
           </p>
         </div>
       </footer>
