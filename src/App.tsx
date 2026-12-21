@@ -1,13 +1,13 @@
 import { useState, useMemo } from 'react';
 import {
   Tv, Calendar, ExternalLink, Monitor, Info, Filter, Camera, Youtube,
-  ChevronDown, ChevronUp, Search, ChevronLeft, ChevronRight, Pause, Play
+  ChevronDown, ChevronUp, Search, ChevronLeft, ChevronRight
 } from 'lucide-react';
 
 // ==================== TYPES ====================
 interface Match {
   id: string;
-  date: string; // YYYY-MM-DD
+  date: string;
   time: string;
   home: string;
   away: string;
@@ -16,8 +16,6 @@ interface Match {
   round: string;
   tv?: string;
   streaming?: string[];
-  spikeCam?: boolean;
-  youtubeChannel?: boolean;
 }
 
 type CompetitionKey =
@@ -46,242 +44,229 @@ interface Competition {
   groups: string[];
   hasSpikeCam: boolean;
   hasYoutube: boolean;
-  // Pausa natalizia
-  lastMatchBeforeXmas?: string;
-  resumeDate?: string;
-  resumeNote?: string;
 }
 
-// ==================== DATA ====================
+// ==================== COMPETITIONS ====================
 const competitions: Competition[] = [
   {
     key: 'superlega',
     name: 'SuperLega Credem Banca',
     shortName: 'SuperLega',
-    gender: 'M',
-    level: 'A1',
-    color: 'text-blue-700',
-    bgColor: 'bg-blue-50',
-    borderColor: 'border-blue-200',
+    gender: 'M', level: 'A1',
+    color: 'text-blue-700', bgColor: 'bg-blue-50', borderColor: 'border-blue-200',
     tvInfo: 'Rai Sport, Rai 2, Sky Sport Arena',
     streamingInfo: 'VBTV (tutte le partite)',
     federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/A1/M/U',
-    groups: ['Girone Unico'],
-    hasSpikeCam: false,
-    hasYoutube: false,
-    lastMatchBeforeXmas: '2026-12-26',
-    resumeDate: '2027-01-01',
-    resumeNote: 'G.13 il 1-2 gennaio 2027',
+    groups: ['Girone Unico'], hasSpikeCam: false, hasYoutube: false,
   },
   {
     key: 'a1f',
     name: 'Serie A1 Femminile',
     shortName: 'A1 Femm.',
-    gender: 'F',
-    level: 'A1',
-    color: 'text-pink-700',
-    bgColor: 'bg-pink-50',
-    borderColor: 'border-pink-200',
+    gender: 'F', level: 'A1',
+    color: 'text-pink-700', bgColor: 'bg-pink-50', borderColor: 'border-pink-200',
     tvInfo: 'Rai Sport, Rai 2',
     streamingInfo: 'VBTV, DAZN (partite selezionate)',
     federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/A1/F/U',
-    groups: ['Girone Unico'],
-    hasSpikeCam: false,
-    hasYoutube: false,
-    lastMatchBeforeXmas: '2026-12-26',
-    resumeDate: '2027-01-04',
-    resumeNote: 'G.17 il 4-6 gennaio 2027',
+    groups: ['Girone Unico'], hasSpikeCam: false, hasYoutube: false,
   },
   {
     key: 'a2m',
     name: 'Serie A2 Maschile',
     shortName: 'A2 Masch.',
-    gender: 'M',
-    level: 'A2',
-    color: 'text-indigo-700',
-    bgColor: 'bg-indigo-50',
-    borderColor: 'border-indigo-200',
+    gender: 'M', level: 'A2',
+    color: 'text-indigo-700', bgColor: 'bg-indigo-50', borderColor: 'border-indigo-200',
     tvInfo: 'Non in TV nazionale',
     streamingInfo: 'VBTV (tutte le partite)',
     federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/A2/M',
-    groups: ['Girone Bianco', 'Girone Rosso'],
-    hasSpikeCam: true,
-    hasYoutube: true,
-    lastMatchBeforeXmas: '2026-12-20',
-    resumeDate: '2027-01-10',
-    resumeNote: 'Inizio girone di ritorno il 10 gennaio 2027',
+    groups: ['Girone Unico'], hasSpikeCam: true, hasYoutube: true,
   },
   {
     key: 'a2f',
     name: 'Serie A2 Femminile',
     shortName: 'A2 Femm.',
-    gender: 'F',
-    level: 'A2',
-    color: 'text-rose-700',
-    bgColor: 'bg-rose-50',
-    borderColor: 'border-rose-200',
+    gender: 'F', level: 'A2',
+    color: 'text-rose-700', bgColor: 'bg-rose-50', borderColor: 'border-rose-200',
     tvInfo: 'Non in TV nazionale',
     streamingInfo: 'VBTV (tutte le partite)',
     federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/A2/F',
-    groups: ['Girone Bianco', 'Girone Rosso'],
-    hasSpikeCam: true,
-    hasYoutube: true,
-    lastMatchBeforeXmas: '2026-12-20',
-    resumeDate: '2027-01-10',
-    resumeNote: 'Inizio girone di ritorno il 10 gennaio 2027',
+    groups: ['Girone Bianco', 'Girone Rosso'], hasSpikeCam: true, hasYoutube: true,
   },
   {
     key: 'a3m',
     name: 'Serie A3 Maschile',
     shortName: 'A3 Masch.',
-    gender: 'M',
-    level: 'A3',
-    color: 'text-violet-700',
-    bgColor: 'bg-violet-50',
-    borderColor: 'border-violet-200',
+    gender: 'M', level: 'A3',
+    color: 'text-violet-700', bgColor: 'bg-violet-50', borderColor: 'border-violet-200',
     tvInfo: 'Non prevista',
     streamingInfo: 'SpikeCam / Canali YouTube società',
     federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/A3/M',
-    groups: ['Girone Bianco', 'Girone Rosso', 'Girone Blu'],
-    hasSpikeCam: true,
-    hasYoutube: true,
-    lastMatchBeforeXmas: '2026-12-20',
-    resumeDate: '2027-01-10',
-    resumeNote: 'Inizio girone di ritorno il 10 gennaio 2027',
+    groups: ['Girone Bianco', 'Girone Rosso', 'Girone Blu'], hasSpikeCam: true, hasYoutube: true,
   },
   {
     key: 'a3f',
     name: 'Serie A3 Femminile',
     shortName: 'A3 Femm.',
-    gender: 'F',
-    level: 'A3',
-    color: 'text-fuchsia-700',
-    bgColor: 'bg-fuchsia-50',
-    borderColor: 'border-fuchsia-200',
+    gender: 'F', level: 'A3',
+    color: 'text-fuchsia-700', bgColor: 'bg-fuchsia-50', borderColor: 'border-fuchsia-200',
     tvInfo: 'Non prevista',
     streamingInfo: 'SpikeCam / Canali YouTube società',
     federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/A3/F',
-    groups: ['Girone Bianco', 'Girone Rosso', 'Girone Blu'],
-    hasSpikeCam: true,
-    hasYoutube: true,
-    lastMatchBeforeXmas: '2026-12-20',
-    resumeDate: '2027-01-09',
-    resumeNote: 'Ripresa sabato 9 gennaio 2027',
+    groups: ['Girone Bianco', 'Girone Rosso', 'Girone Blu'], hasSpikeCam: true, hasYoutube: true,
   },
   {
     key: 'bm',
     name: 'Serie B Maschile',
     shortName: 'B Masch.',
-    gender: 'M',
-    level: 'B',
-    color: 'text-emerald-700',
-    bgColor: 'bg-emerald-50',
-    borderColor: 'border-emerald-200',
+    gender: 'M', level: 'B',
+    color: 'text-emerald-700', bgColor: 'bg-emerald-50', borderColor: 'border-emerald-200',
     tvInfo: 'Non prevista',
     streamingInfo: 'SpikeCam / Canali YouTube società',
     federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/B/M',
     groups: Array.from({ length: 8 }, (_, i) => `Girone ${String.fromCharCode(65 + i)}`),
-    hasSpikeCam: true,
-    hasYoutube: true,
-    lastMatchBeforeXmas: '2026-12-20',
-    resumeDate: '2027-01-09',
-    resumeNote: 'Ripresa sabato 9 gennaio 2027',
+    hasSpikeCam: true, hasYoutube: true,
   },
   {
     key: 'b1f',
     name: 'Serie B1 Femminile',
     shortName: 'B1 Femm.',
-    gender: 'F',
-    level: 'B1',
-    color: 'text-teal-700',
-    bgColor: 'bg-teal-50',
-    borderColor: 'border-teal-200',
+    gender: 'F', level: 'B1',
+    color: 'text-teal-700', bgColor: 'bg-teal-50', borderColor: 'border-teal-200',
     tvInfo: 'Non prevista',
     streamingInfo: 'SpikeCam / Canali YouTube società',
     federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/B1/F',
     groups: Array.from({ length: 8 }, (_, i) => `Girone ${String.fromCharCode(65 + i)}`),
-    hasSpikeCam: true,
-    hasYoutube: true,
-    lastMatchBeforeXmas: '2026-12-20',
-    resumeDate: '2027-01-09',
-    resumeNote: 'Ripresa sabato 9 gennaio 2027',
+    hasSpikeCam: true, hasYoutube: true,
   },
   {
     key: 'b2f',
     name: 'Serie B2 Femminile',
     shortName: 'B2 Femm.',
-    gender: 'F',
-    level: 'B2',
-    color: 'text-cyan-700',
-    bgColor: 'bg-cyan-50',
-    borderColor: 'border-cyan-200',
+    gender: 'F', level: 'B2',
+    color: 'text-cyan-700', bgColor: 'bg-cyan-50', borderColor: 'border-cyan-200',
     tvInfo: 'Non prevista',
     streamingInfo: 'SpikeCam / Canali YouTube società',
     federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/B2/F',
     groups: Array.from({ length: 12 }, (_, i) => `Girone ${String.fromCharCode(65 + i)}`),
-    hasSpikeCam: true,
-    hasYoutube: true,
-    lastMatchBeforeXmas: '2026-12-20',
-    resumeDate: '2027-01-09',
-    resumeNote: 'Ripresa sabato 9 gennaio 2027',
+    hasSpikeCam: true, hasYoutube: true,
   },
 ];
 
-// Real match data from Federvolley.it - SUPERLEGA
+// ==================== MATCHES (Real data from Federvolley.it & Lega Volley PDF) ====================
 const matches: Match[] = [
-  // ===== SUPERLEGA - Girone Unico - Giornata 12 =====
-  { id: 'sl-67', date: '2026-12-25', time: '19:00', home: 'Gas Sales Bluenergy Piacenza', away: 'Itas Trentino', venue: 'PalaBanca, Piacenza', competition: 'superlega', round: 'Giornata 12', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-68', date: '2026-12-25', time: '18:30', home: 'Cucine Lube Civitanova', away: 'Rana Verona', venue: 'Eurosuole Forum, Civitanova Marche', competition: 'superlega', round: 'Giornata 12', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-70', date: '2026-12-25', time: '18:00', home: 'Cisterna Volley', away: 'Sir Susa Scrai Perugia', venue: 'Palasport, Cisterna di Latina', competition: 'superlega', round: 'Giornata 12', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-71', date: '2026-12-25', time: '18:00', home: 'Acqua Sant\'Anna Cuneo', away: 'Valsa Group Modena', venue: 'Palazzetto dello Sport, Cuneo', competition: 'superlega', round: 'Giornata 12', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-72', date: '2026-12-25', time: '17:00', home: 'Tinet Prata di Pordenone', away: 'Pallavolo Padova', venue: 'Palazzetto Crisafulli, Pordenone', competition: 'superlega', round: 'Giornata 12', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-69', date: '2026-12-26', time: '18:00', home: 'Allianz Milano', away: 'Vero Volley Monza', venue: 'Allianz Cloud, Milano', competition: 'superlega', round: 'Giornata 12', tv: 'Rai 2', streaming: ['VBTV', 'RaiPlay'] },
+  // ===== SUPERLEGA - G.12 (25-26 dicembre 2026) =====
+  { id: 'sl-72', date: '2026-12-25', time: '17:00', home: 'Tinet Prata di Pordenone', away: 'Pallavolo Padova', venue: 'Palazzetto Crisafulli, Pordenone', competition: 'superlega', round: 'G.12', streaming: ['VBTV'] },
+  { id: 'sl-71', date: '2026-12-25', time: '18:00', home: 'Acqua Sant\'Anna Cuneo', away: 'Valsa Group Modena', venue: 'Palazzetto dello Sport, Cuneo', competition: 'superlega', round: 'G.12', streaming: ['VBTV'] },
+  { id: 'sl-70', date: '2026-12-25', time: '18:00', home: 'Cisterna Volley', away: 'Sir Susa Scrai Perugia', venue: 'Palasport, Cisterna di Latina', competition: 'superlega', round: 'G.12', streaming: ['VBTV'] },
+  { id: 'sl-68', date: '2026-12-25', time: '18:30', home: 'Cucine Lube Civitanova', away: 'Rana Verona', venue: 'Eurosuole Forum, Civitanova Marche', competition: 'superlega', round: 'G.12', streaming: ['VBTV'] },
+  { id: 'sl-67', date: '2026-12-25', time: '19:00', home: 'Gas Sales Bluenergy Piacenza', away: 'Itas Trentino', venue: 'PalaBanca, Piacenza', competition: 'superlega', round: 'G.12', streaming: ['VBTV'] },
+  { id: 'sl-69', date: '2026-12-26', time: '18:00', home: 'Allianz Milano', away: 'Vero Volley Monza', venue: 'Allianz Cloud, Milano', competition: 'superlega', round: 'G.12', tv: 'Rai 2', streaming: ['VBTV', 'RaiPlay'] },
 
-  // ===== SUPERLEGA - Girone Unico - Giornata 13 =====
-  { id: 'sl-73', date: '2027-01-01', time: '20:30', home: 'Sir Susa Scrai Perugia', away: 'Allianz Milano', venue: 'Pala Barton, Perugia', competition: 'superlega', round: 'Giornata 13', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
-  { id: 'sl-74', date: '2027-01-02', time: '18:30', home: 'Itas Trentino', away: 'Rana Verona', venue: 'BLM Group Arena, Trento', competition: 'superlega', round: 'Giornata 13', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
-  { id: 'sl-75', date: '2027-01-02', time: '19:00', home: 'Valsa Group Modena', away: 'Gas Sales Bluenergy Piacenza', venue: 'Pala G. Panini, Modena', competition: 'superlega', round: 'Giornata 13', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-76', date: '2027-01-02', time: '18:00', home: 'Cucine Lube Civitanova', away: 'Acqua Sant\'Anna Cuneo', venue: 'Eurosuole Forum, Civitanova Marche', competition: 'superlega', round: 'Giornata 13', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-77', date: '2027-01-02', time: '18:00', home: 'Vero Volley Monza', away: 'Tinet Prata di Pordenone', venue: 'Arena di Monza', competition: 'superlega', round: 'Giornata 13', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-78', date: '2027-01-02', time: '17:00', home: 'Pallavolo Padova', away: 'Cisterna Volley', venue: 'Kioene Arena, Padova', competition: 'superlega', round: 'Giornata 13', tv: 'VBTV', streaming: ['VBTV'] },
+  // ===== SUPERLEGA - G.13 (3 gennaio 2027) =====
+  { id: 'sl-73', date: '2027-01-03', time: '18:00', home: 'Sir Susa Scrai Perugia', away: 'Allianz Milano', venue: 'Pala Barton, Perugia', competition: 'superlega', round: 'G.13', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
+  { id: 'sl-74', date: '2027-01-03', time: '18:00', home: 'Itas Trentino', away: 'Rana Verona', venue: 'BLM Group Arena, Trento', competition: 'superlega', round: 'G.13', streaming: ['VBTV'] },
+  { id: 'sl-75', date: '2027-01-03', time: '18:00', home: 'Valsa Group Modena', away: 'Gas Sales Bluenergy Piacenza', venue: 'Pala G. Panini, Modena', competition: 'superlega', round: 'G.13', streaming: ['VBTV'] },
+  { id: 'sl-76', date: '2027-01-03', time: '18:00', home: 'Cucine Lube Civitanova', away: 'Cuneo Volley', venue: 'Eurosuole Forum, Civitanova Marche', competition: 'superlega', round: 'G.13', streaming: ['VBTV'] },
+  { id: 'sl-77', date: '2027-01-03', time: '18:00', home: 'Vero Volley Monza', away: 'Tinet Prata di Pordenone', venue: 'Arena di Monza', competition: 'superlega', round: 'G.13', streaming: ['VBTV'] },
+  { id: 'sl-78', date: '2027-01-03', time: '18:00', home: 'Pallavolo Padova', away: 'Cisterna Volley', venue: 'Kioene Arena, Padova', competition: 'superlega', round: 'G.13', streaming: ['VBTV'] },
 
-  // ===== SUPERLEGA - Girone Unico - Giornata 14 =====
-  { id: 'sl-79', date: '2027-01-09', time: '18:00', home: 'Rana Verona', away: 'Valsa Group Modena', venue: 'PalaOlimpia, Verona', competition: 'superlega', round: 'Giornata 14', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-80', date: '2027-01-09', time: '16:00', home: 'Gas Sales Bluenergy Piacenza', away: 'Cucine Lube Civitanova', venue: 'PalaBanca, Piacenza', competition: 'superlega', round: 'Giornata 14', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
-  { id: 'sl-81', date: '2027-01-09', time: '18:00', home: 'Pallavolo Padova', away: 'Itas Trentino', venue: 'Kioene Arena, Padova', competition: 'superlega', round: 'Giornata 14', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-82', date: '2027-01-09', time: '19:00', home: 'Cisterna Volley', away: 'Vero Volley Monza', venue: 'Palasport, Cisterna di Latina', competition: 'superlega', round: 'Giornata 14', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-83', date: '2027-01-09', time: '18:00', home: 'Acqua Sant\'Anna Cuneo', away: 'Allianz Milano', venue: 'Palazzetto dello Sport, Cuneo', competition: 'superlega', round: 'Giornata 14', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-84', date: '2027-01-09', time: '18:00', home: 'Tinet Prata di Pordenone', away: 'Sir Susa Scrai Perugia', venue: 'Palazzetto Crisafulli, Pordenone', competition: 'superlega', round: 'Giornata 14', tv: 'VBTV', streaming: ['VBTV'] },
+  // ===== SUPERLEGA - G.14 (10 gennaio 2027) =====
+  { id: 'sl-80', date: '2027-01-10', time: '16:00', home: 'Gas Sales Bluenergy Piacenza', away: 'Cucine Lube Civitanova', venue: 'PalaBanca, Piacenza', competition: 'superlega', round: 'G.14', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
+  { id: 'sl-79', date: '2027-01-10', time: '18:00', home: 'Rana Verona', away: 'Valsa Group Modena', venue: 'PalaOlimpia, Verona', competition: 'superlega', round: 'G.14', streaming: ['VBTV'] },
+  { id: 'sl-81', date: '2027-01-10', time: '18:00', home: 'Pallavolo Padova', away: 'Itas Trentino', venue: 'Kioene Arena, Padova', competition: 'superlega', round: 'G.14', streaming: ['VBTV'] },
+  { id: 'sl-83', date: '2027-01-10', time: '18:00', home: 'Cuneo Volley', away: 'Allianz Milano', venue: 'Palazzetto dello Sport, Cuneo', competition: 'superlega', round: 'G.14', streaming: ['VBTV'] },
+  { id: 'sl-84', date: '2027-01-10', time: '18:00', home: 'Tinet Prata di Pordenone', away: 'Sir Susa Scrai Perugia', venue: 'Palazzetto Crisafulli, Pordenone', competition: 'superlega', round: 'G.14', streaming: ['VBTV'] },
+  { id: 'sl-82', date: '2027-01-10', time: '19:00', home: 'Cisterna Volley', away: 'Vero Volley Monza', venue: 'Palasport, Cisterna di Latina', competition: 'superlega', round: 'G.14', streaming: ['VBTV'] },
 
-  // ===== A1 FEMMINILE - Girone Unico - Giornata 16 =====
-  { id: 'a1f-3107', date: '2026-12-25', time: '18:00', home: 'Igor Gorgonzola Novara', away: 'Numia Vero Volley Milano', venue: 'Unipol Forum, Assago', competition: 'a1f', round: 'Giornata 16', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
-  { id: 'a1f-3109', date: '2026-12-25', time: '20:00', home: 'Choruslife Volley Bergamo', away: 'Laica Uyba Busto Arsizio', venue: 'Choruslife Arena, Bergamo', competition: 'a1f', round: 'Giornata 16', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3110', date: '2026-12-25', time: '16:00', home: 'CBF Balducci HR Macerata', away: 'Omag Consolini Volley 1907', venue: 'Palasport Fontescodella, Macerata', competition: 'a1f', round: 'Giornata 16', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3112', date: '2026-12-25', time: '17:00', home: 'Prosecco Doc Imoco', away: 'CDA Volley Talmassons', venue: 'PalaVerde, Villorba', competition: 'a1f', round: 'Giornata 16', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3106', date: '2026-12-26', time: '18:00', home: 'Reale Mutua Fenera Chieri', away: 'Granda Volley', venue: 'PalaFenera, Chieri', competition: 'a1f', round: 'Giornata 16', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
-  { id: 'a1f-3108', date: '2026-12-26', time: '17:00', home: 'Megabox Ond. Savio Vallefoglia', away: 'Banca Valsabbina Millennium', venue: 'PalaMegabox, Pesaro', competition: 'a1f', round: 'Giornata 16', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3111', date: '2026-12-26', time: '15:30', home: 'Il Bisonte Firenze', away: 'Savino Del Bene Scandicci', venue: 'Pala Big Mat, Firenze', competition: 'a1f', round: 'Giornata 16', tv: 'VBTV', streaming: ['VBTV'] },
+  // ===== A1 FEMMINILE - G.16 (25-26 dicembre 2026) =====
+  { id: 'a1f-3110', date: '2026-12-25', time: '16:00', home: 'CBF Balducci HR Macerata', away: 'Omag Consolini Volley 1907', venue: 'Palasport Fontescodella, Macerata', competition: 'a1f', round: 'G.16', streaming: ['VBTV'] },
+  { id: 'a1f-3112', date: '2026-12-25', time: '17:00', home: 'Prosecco Doc A.Carraro Imoco', away: 'CDA Volley Talmassons', venue: 'PalaVerde, Villorba', competition: 'a1f', round: 'G.16', streaming: ['VBTV'] },
+  { id: 'a1f-3107', date: '2026-12-25', time: '18:00', home: 'Igor Gorgonzola Novara', away: 'Numia Vero Volley Milano', venue: 'Unipol Forum, Assago', competition: 'a1f', round: 'G.16', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
+  { id: 'a1f-3109', date: '2026-12-25', time: '20:00', home: 'Choruslife Volley Bergamo', away: 'Laica Uyba Busto Arsizio', venue: 'Choruslife Arena, Bergamo', competition: 'a1f', round: 'G.16', streaming: ['VBTV'] },
+  { id: 'a1f-3111', date: '2026-12-26', time: '15:30', home: 'Il Bisonte Firenze', away: 'Savino Del Bene Scandicci', venue: 'Pala Big Mat, Firenze', competition: 'a1f', round: 'G.16', streaming: ['VBTV'] },
+  { id: 'a1f-3108', date: '2026-12-26', time: '17:00', home: 'Megabox Ond.Savio Vallefoglia', away: 'Banca Valsabbina Millennium', venue: 'PalaMegabox, Pesaro', competition: 'a1f', round: 'G.16', streaming: ['VBTV'] },
+  { id: 'a1f-3106', date: '2026-12-26', time: '18:00', home: 'Reale Mutua Fenera Chieri', away: 'Granda Volley', venue: 'PalaFenera, Chieri', competition: 'a1f', round: 'G.16', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
 
-  // ===== A1 FEMMINILE - Girone Unico - Giornata 17 =====
-  { id: 'a1f-3118', date: '2027-01-04', time: '19:00', home: 'Savino Del Bene Scandicci', away: 'CBF Balducci HR Macerata', venue: 'Pala Big Mat, Firenze', competition: 'a1f', round: 'Giornata 17', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3113', date: '2027-01-05', time: '19:00', home: 'Prosecco Doc Imoco', away: 'Reale Mutua Fenera Chieri', venue: 'PalaVerde, Villorba', competition: 'a1f', round: 'Giornata 17', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
-  { id: 'a1f-3114', date: '2027-01-05', time: '18:00', home: 'Numia Vero Volley Milano', away: 'Choruslife Volley Bergamo', venue: 'Allianz Cloud, Milano', competition: 'a1f', round: 'Giornata 17', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3115', date: '2027-01-05', time: '17:00', home: 'Granda Volley', away: 'Megabox Ond. Savio Vallefoglia', venue: 'Palazzetto dello Sport, Cuneo', competition: 'a1f', round: 'Giornata 17', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3116', date: '2027-01-05', time: '17:00', home: 'CDA Volley Talmassons', away: 'Laica Uyba Busto Arsizio', venue: 'Palasport Comunale, Latisana', competition: 'a1f', round: 'Giornata 17', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3119', date: '2027-01-05', time: '16:00', home: 'Banca Valsabbina Millennium', away: 'Il Bisonte Firenze', venue: 'Pala George, Montichiari', competition: 'a1f', round: 'Giornata 17', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3117', date: '2027-01-06', time: '20:00', home: 'Omag Consolini Volley 1907', away: 'Igor Gorgonzola Novara', venue: 'Palazzetto dello Sport, Cervia', competition: 'a1f', round: 'Giornata 17', tv: 'VBTV', streaming: ['VBTV'] },
+  // ===== A1 FEMMINILE - G.17 (4-6 gennaio 2027) =====
+  { id: 'a1f-3118', date: '2027-01-04', time: '19:00', home: 'Savino Del Bene Scandicci', away: 'CBF Balducci HR Macerata', venue: 'Pala Big Mat, Firenze', competition: 'a1f', round: 'G.17', streaming: ['VBTV'] },
+  { id: 'a1f-3113', date: '2027-01-05', time: '19:00', home: 'Prosecco Doc A.Carraro Imoco', away: 'Reale Mutua Fenera Chieri', venue: 'PalaVerde, Villorba', competition: 'a1f', round: 'G.17', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
+  { id: 'a1f-3114', date: '2027-01-05', time: '18:00', home: 'Numia Vero Volley Milano', away: 'Choruslife Volley Bergamo', venue: 'Allianz Cloud, Milano', competition: 'a1f', round: 'G.17', streaming: ['VBTV'] },
+  { id: 'a1f-3115', date: '2027-01-05', time: '17:00', home: 'Granda Volley', away: 'Megabox Ond.Savio Vallefoglia', venue: 'Palazzetto dello Sport, Cuneo', competition: 'a1f', round: 'G.17', streaming: ['VBTV'] },
+  { id: 'a1f-3116', date: '2027-01-05', time: '17:00', home: 'CDA Volley Talmassons', away: 'Laica Uyba Busto Arsizio', venue: 'Palasport Comunale, Latisana', competition: 'a1f', round: 'G.17', streaming: ['VBTV'] },
+  { id: 'a1f-3119', date: '2027-01-05', time: '16:00', home: 'Banca Valsabbina Millennium', away: 'Il Bisonte Firenze', venue: 'Pala George, Montichiari', competition: 'a1f', round: 'G.17', streaming: ['VBTV'] },
+  { id: 'a1f-3117', date: '2027-01-06', time: '20:00', home: 'Omag Consolini Volley 1907', away: 'Igor Gorgonzola Novara', venue: 'Palazzetto dello Sport, Cervia', competition: 'a1f', round: 'G.17', streaming: ['VBTV'] },
 
-  // ===== A1 FEMMINILE - Giornata 14 (recupero) =====
-  { id: 'a1f-3097', date: '2027-01-19', time: '18:30', home: 'Granda Volley', away: 'Prosecco Doc Imoco', venue: 'Palazzetto dello Sport, Cuneo', competition: 'a1f', round: 'Giornata 14 (recupero)', tv: 'VBTV', streaming: ['VBTV'] },
+  // ===== A1 FEMMINILE - G.18 (8-9 gennaio 2027) =====
+  { id: 'a1f-3124', date: '2027-01-08', time: '18:00', home: 'Il Bisonte Firenze', away: 'Granda Volley', venue: 'Pala Big Mat, Firenze', competition: 'a1f', round: 'G.18', streaming: ['VBTV'] },
+  { id: 'a1f-3120', date: '2027-01-09', time: '15:00', home: 'Reale Mutua Fenera Chieri', away: 'CDA Volley Talmassons', venue: 'PalaFenera, Chieri', competition: 'a1f', round: 'G.18', streaming: ['VBTV'] },
+  { id: 'a1f-3125', date: '2027-01-09', time: '16:00', home: 'CBF Balducci HR Macerata', away: 'Banca Valsabbina Millennium', venue: 'Palasport Fontescodella, Macerata', competition: 'a1f', round: 'G.18', streaming: ['VBTV'] },
+  { id: 'a1f-3126', date: '2027-01-09', time: '16:00', home: 'Igor Gorgonzola Novara', away: 'Savino Del Bene Scandicci', venue: 'Pala Igor, Novara', competition: 'a1f', round: 'G.18', streaming: ['VBTV'] },
+  { id: 'a1f-3122', date: '2027-01-09', time: '17:00', home: 'Megabox Ond.Savio Vallefoglia', away: 'Prosecco Doc A.Carraro Imoco', venue: 'Vitrifrigo Arena, Pesaro', competition: 'a1f', round: 'G.18', streaming: ['VBTV'] },
+  { id: 'a1f-3123', date: '2027-01-09', time: '17:00', home: 'Choruslife Volley Bergamo', away: 'Omag Consolini Volley 1907', venue: 'PalaFacchetti, Treviglio', competition: 'a1f', round: 'G.18', streaming: ['VBTV'] },
+  { id: 'a1f-3121', date: '2027-01-09', time: '18:00', home: 'Laica Uyba Busto Arsizio', away: 'Numia Vero Volley Milano', venue: 'Hype Forum Biella', competition: 'a1f', round: 'G.18', streaming: ['VBTV'] },
 
-  // ===== A1 FEMMINILE - Giornata 18 =====
-  { id: 'a1f-3124', date: '2027-01-08', time: '18:00', home: 'Il Bisonte Firenze', away: 'Granda Volley', venue: 'Pala Big Mat, Firenze', competition: 'a1f', round: 'Giornata 18', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3120', date: '2027-01-09', time: '15:00', home: 'Reale Mutua Fenera Chieri', away: 'CDA Volley Talmassons', venue: 'PalaFenera, Chieri', competition: 'a1f', round: 'Giornata 18', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3121', date: '2027-01-09', time: '18:00', home: 'Laica Uyba Busto Arsizio', away: 'Numia Vero Volley Milano', venue: 'Hype Forum Biella', competition: 'a1f', round: 'Giornata 18', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3122', date: '2027-01-09', time: '17:00', home: 'Megabox Ond. Savio Vallefoglia', away: 'Prosecco Doc Imoco', venue: 'Vitrifrigo Arena, Pesaro', competition: 'a1f', round: 'Giornata 18', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3123', date: '2027-01-09', time: '17:00', home: 'Choruslife Volley Bergamo', away: 'Omag Consolini Volley 1907', venue: 'PalaFacchetti, Treviglio', competition: 'a1f', round: 'Giornata 18', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3125', date: '2027-01-09', time: '16:00', home: 'CBF Balducci HR Macerata', away: 'Banca Valsabbina Millennium', venue: 'Palasport Fontescodella, Macerata', competition: 'a1f', round: 'Giornata 18', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3126', date: '2027-01-09', time: '16:00', home: 'Igor Gorgonzola Novara', away: 'Savino Del Bene Scandicci', venue: 'Pala Igor, Novara', competition: 'a1f', round: 'Giornata 18', tv: 'VBTV', streaming: ['VBTV'] },
+  // ===== A2 MASCHILE - G.10 (20 dicembre 2026) - Ultima prima di Natale =====
+  // (Giornata già giocata, non mostrata nella settimana 22-28 dic)
+
+  // ===== A2 MASCHILE - G.11 (27 dicembre 2026) =====
+  { id: 'a2m-g11-1', date: '2026-12-27', time: '18:00', home: 'Yuasa Battery Grottazzolina', away: 'Associati Fisiomed Macerata', venue: 'Palasport, Grottazzolina', competition: 'a2m', round: 'G.11', streaming: ['VBTV'] },
+  { id: 'a2m-g11-2', date: '2026-12-27', time: '18:00', home: 'Abba Pineto', away: 'Virtus Volley Napoli', venue: 'Palasport, Pineto', competition: 'a2m', round: 'G.11', streaming: ['VBTV'] },
+  { id: 'a2m-g11-3', date: '2026-12-27', time: '18:00', home: 'Consoli Sferc Brescia', away: 'Conad Reggio Emilia', venue: 'Palasport, Brescia', competition: 'a2m', round: 'G.11', streaming: ['VBTV'] },
+  { id: 'a2m-g11-4', date: '2026-12-27', time: '18:00', home: 'Essence Hotels Fano', away: 'Consar Ravenna', venue: 'Palasport, Fano', competition: 'a2m', round: 'G.11', streaming: ['VBTV'] },
+  { id: 'a2m-g11-5', date: '2026-12-27', time: '18:00', home: 'Domotek Reggio Calabria', away: 'Sviluppo Sud Palmi', venue: 'Palasport, Reggio Calabria', competition: 'a2m', round: 'G.11', streaming: ['VBTV'] },
+  { id: 'a2m-g11-6', date: '2026-12-27', time: '18:00', home: 'Belluno Volley', away: 'Alva Inox Porto Viro', venue: 'Palasport, Belluno', competition: 'a2m', round: 'G.11', streaming: ['VBTV'] },
+  { id: 'a2m-g11-7', date: '2026-12-27', time: '18:00', home: 'JV Gioia del Colle', away: 'Rinascita Lagonegro', venue: 'Palasport, Gioia del Colle', competition: 'a2m', round: 'G.11', streaming: ['VBTV'] },
+
+  // ===== A2 MASCHILE - G.12 (3 gennaio 2027) =====
+  { id: 'a2m-g12-1', date: '2027-01-03', time: '18:00', home: 'Virtus Volley Napoli', away: 'Consar Ravenna', venue: 'Palasport, Napoli', competition: 'a2m', round: 'G.12', streaming: ['VBTV'] },
+  { id: 'a2m-g12-2', date: '2027-01-03', time: '18:00', home: 'Associati Fisiomed Macerata', away: 'Consoli Sferc Brescia', venue: 'Palasport, Macerata', competition: 'a2m', round: 'G.12', streaming: ['VBTV'] },
+  { id: 'a2m-g12-3', date: '2027-01-03', time: '18:00', home: 'Alva Inox Porto Viro', away: 'Abba Pineto', venue: 'Palasport, Porto Viro', competition: 'a2m', round: 'G.12', streaming: ['VBTV'] },
+  { id: 'a2m-g12-4', date: '2027-01-03', time: '18:00', home: 'Essence Hotels Fano', away: 'Conad Reggio Emilia', venue: 'Palasport, Fano', competition: 'a2m', round: 'G.12', streaming: ['VBTV'] },
+  { id: 'a2m-g12-5', date: '2027-01-03', time: '18:00', home: 'Belluno Volley', away: 'Domotek Reggio Calabria', venue: 'Palasport, Belluno', competition: 'a2m', round: 'G.12', streaming: ['VBTV'] },
+  { id: 'a2m-g12-6', date: '2027-01-03', time: '18:00', home: 'JV Gioia del Colle', away: 'Yuasa Battery Grottazzolina', venue: 'Palasport, Gioia del Colle', competition: 'a2m', round: 'G.12', streaming: ['VBTV'] },
+  { id: 'a2m-g12-7', date: '2027-01-03', time: '18:00', home: 'Sviluppo Sud Palmi', away: 'Rinascita Lagonegro', venue: 'Palasport, Palmi', competition: 'a2m', round: 'G.12', streaming: ['VBTV'] },
+
+  // ===== A2 MASCHILE - G.13 (6 gennaio 2027) =====
+  { id: 'a2m-g13-1', date: '2027-01-06', time: '18:00', home: 'Yuasa Battery Grottazzolina', away: 'Virtus Volley Napoli', venue: 'Palasport, Grottazzolina', competition: 'a2m', round: 'G.13', streaming: ['VBTV'] },
+  { id: 'a2m-g13-2', date: '2027-01-06', time: '18:00', home: 'Abba Pineto', away: 'Belluno Volley', venue: 'Palasport, Pineto', competition: 'a2m', round: 'G.13', streaming: ['VBTV'] },
+  { id: 'a2m-g13-3', date: '2027-01-06', time: '18:00', home: 'Consoli Sferc Brescia', away: 'JV Gioia del Colle', venue: 'Palasport, Brescia', competition: 'a2m', round: 'G.13', streaming: ['VBTV'] },
+  { id: 'a2m-g13-4', date: '2027-01-06', time: '18:00', home: 'Consar Ravenna', away: 'Sviluppo Sud Palmi', venue: 'Palasport, Ravenna', competition: 'a2m', round: 'G.13', streaming: ['VBTV'] },
+  { id: 'a2m-g13-5', date: '2027-01-06', time: '18:00', home: 'Rinascita Lagonegro', away: 'Essence Hotels Fano', venue: 'Palasport, Lagonegro', competition: 'a2m', round: 'G.13', streaming: ['VBTV'] },
+  { id: 'a2m-g13-6', date: '2027-01-06', time: '18:00', home: 'Conad Reggio Emilia', away: 'Associati Fisiomed Macerata', venue: 'Palasport, Reggio Emilia', competition: 'a2m', round: 'G.13', streaming: ['VBTV'] },
+  { id: 'a2m-g13-7', date: '2027-01-06', time: '18:00', home: 'Domotek Reggio Calabria', away: 'Alva Inox Porto Viro', venue: 'Palasport, Reggio Calabria', competition: 'a2m', round: 'G.13', streaming: ['VBTV'] },
+
+  // ===== A3 MASCHILE - G.10 (20 dicembre 2026) =====
+  // (Giornata già giocata)
+
+  // ===== A3 MASCHILE - G.11 (27 dicembre 2026) =====
+  // Girone Bianco
+  { id: 'a3m-b-g11-1', date: '2026-12-27', time: '18:00', home: 'Campi Reali Cantù', away: 'Allianz Brugherio', venue: 'Palasport, Cantù', competition: 'a3m', round: 'G.11 - Girone Bianco', streaming: ['VBTV'] },
+  { id: 'a3m-b-g11-2', date: '2026-12-27', time: '18:00', home: 'ErmGroup Altotevere', away: 'Kerakoll Sassuolo', venue: 'Palasport, Altotevere', competition: 'a3m', round: 'G.11 - Girone Bianco', streaming: ['VBTV'] },
+  { id: 'a3m-b-g11-3', date: '2026-12-27', time: '18:00', home: 'Sarlux Sarroch', away: 'CUS Cagliari', venue: 'Palasport, Sarroch', competition: 'a3m', round: 'G.11 - Girone Bianco', streaming: ['VBTV'] },
+  { id: 'a3m-b-g11-4', date: '2026-12-27', time: '18:00', home: 'Negrini CTE Acqui Terme', away: 'Gabbiano Farmamed Mantova', venue: 'Palasport, Acqui Terme', competition: 'a3m', round: 'G.11 - Girone Bianco', streaming: ['VBTV'] },
+  { id: 'a3m-b-g11-5', date: '2026-12-27', time: '18:00', home: 'Monge Gerbaudo Savigliano', away: 'BP Termosanitari Ciriè', venue: 'Palasport, Savigliano', competition: 'a3m', round: 'G.11 - Girone Bianco', streaming: ['VBTV'] },
+  { id: 'a3m-b-g11-6', date: '2026-12-27', time: '18:00', home: 'Sav Trebaseleghe', away: 'Personal Time San Donà', venue: 'Palasport, Trebaseleghe', competition: 'a3m', round: 'G.11 - Girone Bianco', streaming: ['VBTV'] },
+  // Girone Blu
+  { id: 'a3m-bl-g11-1', date: '2026-12-27', time: '18:00', home: 'BCC Tecbus Castellana Grotte', away: 'Green Volley Galatone', venue: 'Palasport, Castellana Grotte', competition: 'a3m', round: 'G.11 - Girone Blu', streaming: ['VBTV'] },
+  { id: 'a3m-bl-g11-2', date: '2026-12-27', time: '18:00', home: 'Aurispa DFV Capo di Leuca', away: 'PAG Taviano', venue: 'Palasport, Capo di Leuca', competition: 'a3m', round: 'G.11 - Girone Blu', streaming: ['VBTV'] },
+  { id: 'a3m-bl-g11-3', date: '2026-12-27', time: '18:00', home: 'Plus Volleyball Sabaudia', away: 'Terni Volley Academy', venue: 'Palasport, Sabaudia', competition: 'a3m', round: 'G.11 - Girone Blu', streaming: ['VBTV'] },
+  { id: 'a3m-bl-g11-4', date: '2026-12-27', time: '18:00', home: 'Tonno Callipo Vibo Valentia', away: 'Corigliano Volley', venue: 'Palasport, Vibo Valentia', competition: 'a3m', round: 'G.11 - Girone Blu', streaming: ['VBTV'] },
+  { id: 'a3m-bl-g11-5', date: '2026-12-27', time: '18:00', home: 'Romeo Sorrento', away: 'EnergyTime Campobasso', venue: 'Palasport, Sorrento', competition: 'a3m', round: 'G.11 - Girone Blu', streaming: ['VBTV'] },
+
+  // ===== A3 MASCHILE - G.1 ritorno (3 gennaio 2027) =====
+  // Girone Bianco
+  { id: 'a3m-b-g1r-1', date: '2027-01-03', time: '18:00', home: 'ErmGroup Altotevere', away: 'Negrini CTE Acqui Terme', venue: 'Palasport, Altotevere', competition: 'a3m', round: 'G.1 Ritorno - Girone Bianco', streaming: ['VBTV'] },
+  { id: 'a3m-b-g1r-2', date: '2027-01-03', time: '18:00', home: 'Sarlux Sarroch', away: 'BP Termosanitari Ciriè', venue: 'Palasport, Sarroch', competition: 'a3m', round: 'G.1 Ritorno - Girone Bianco', streaming: ['VBTV'] },
+  { id: 'a3m-b-g1r-3', date: '2027-01-03', time: '18:00', home: 'Gabbiano Farmamed Mantova', away: 'Campi Reali Cantù', venue: 'Palasport, Mantova', competition: 'a3m', round: 'G.1 Ritorno - Girone Bianco', streaming: ['VBTV'] },
+  { id: 'a3m-b-g1r-4', date: '2027-01-03', time: '18:00', home: 'Monge Gerbaudo Savigliano', away: 'Sav Trebaseleghe', venue: 'Palasport, Savigliano', competition: 'a3m', round: 'G.1 Ritorno - Girone Bianco', streaming: ['VBTV'] },
+  { id: 'a3m-b-g1r-5', date: '2027-01-03', time: '18:00', home: 'Kerakoll Sassuolo', away: 'CUS Cagliari', venue: 'Palasport, Sassuolo', competition: 'a3m', round: 'G.1 Ritorno - Girone Bianco', streaming: ['VBTV'] },
+  { id: 'a3m-b-g1r-6', date: '2027-01-03', time: '18:00', home: 'Allianz Brugherio', away: 'Personal Time San Donà', venue: 'Palasport, Brugherio', competition: 'a3m', round: 'G.1 Ritorno - Girone Bianco', streaming: ['VBTV'] },
+  // Girone Blu
+  { id: 'a3m-bl-g1r-1', date: '2027-01-03', time: '18:00', home: 'BCC Tecbus Castellana Grotte', away: 'Avimec Modica', venue: 'Palasport, Castellana Grotte', competition: 'a3m', round: 'G.1 Ritorno - Girone Blu', streaming: ['VBTV'] },
+  { id: 'a3m-bl-g1r-2', date: '2027-01-03', time: '18:00', home: 'Plus Volleyball Sabaudia', away: 'Tonno Callipo Vibo Valentia', venue: 'Palasport, Sabaudia', competition: 'a3m', round: 'G.1 Ritorno - Girone Blu', streaming: ['VBTV'] },
+  { id: 'a3m-bl-g1r-3', date: '2027-01-03', time: '18:00', home: 'EnergyTime Campobasso', away: 'PAG Taviano', venue: 'Palasport, Campobasso', competition: 'a3m', round: 'G.1 Ritorno - Girone Blu', streaming: ['VBTV'] },
+  { id: 'a3m-bl-g1r-4', date: '2027-01-03', time: '18:00', home: 'Green Volley Galatone', away: 'Corigliano Volley', venue: 'Palasport, Galatone', competition: 'a3m', round: 'G.1 Ritorno - Girone Blu', streaming: ['VBTV'] },
+  { id: 'a3m-bl-g1r-5', date: '2027-01-03', time: '18:00', home: 'Romeo Sorrento', away: 'Terni Volley Academy', venue: 'Palasport, Sorrento', competition: 'a3m', round: 'G.1 Ritorno - Girone Blu', streaming: ['VBTV'] },
 ];
 
 // ==================== HELPERS ====================
@@ -296,13 +281,6 @@ function formatShortDate(dateStr: string): string {
   const date = new Date(dateStr + 'T00:00:00');
   const days = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
   return `${days[date.getDay()]} ${date.getDate()}`;
-}
-
-function formatResumeDate(dateStr: string): string {
-  const date = new Date(dateStr + 'T00:00:00');
-  const days = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
-  const months = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
-  return `${days[date.getDay()]} ${date.getDate()} ${months[date.getMonth()]}`;
 }
 
 function getCompetition(key: CompetitionKey): Competition {
@@ -349,7 +327,6 @@ function MatchCard({ match }: { match: Match }) {
         </div>
       </div>
 
-      {/* Viewing info */}
       <div className="mt-3 flex flex-wrap gap-1.5">
         {match.tv && (
           <span className="inline-flex items-center gap-1 text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full font-medium">
@@ -363,7 +340,6 @@ function MatchCard({ match }: { match: Match }) {
         ))}
       </div>
 
-      {/* Expand for more info */}
       <button
         onClick={() => setExpanded(!expanded)}
         className="mt-2 text-xs text-gray-500 hover:text-gray-700 flex items-center gap-1"
@@ -384,6 +360,12 @@ function MatchCard({ match }: { match: Match }) {
           {match.tv && match.tv.includes('Rai') && (
             <p>• <strong>{match.tv}</strong> - Canale in chiaro</p>
           )}
+          {comp.hasSpikeCam && (
+            <p>• <strong>SpikeCam</strong> - Verificare sul calendario Federvolley se la società trasmette</p>
+          )}
+          {comp.hasYoutube && (
+            <p>• <strong>Canale YouTube società</strong> - Verificare nel calendario Federvolley la colonna "Canale"</p>
+          )}
           <p className="mt-2">
             <a href={comp.federvolleyUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline inline-flex items-center gap-1">
               Calendario completo su Federvolley <ExternalLink size={10} />
@@ -395,50 +377,11 @@ function MatchCard({ match }: { match: Match }) {
   );
 }
 
-function PauseCard({ comp }: { comp: Competition }) {
-  return (
-    <div className={`rounded-xl border ${comp.borderColor} ${comp.bgColor} p-4 opacity-80`}>
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center">
-          <Pause size={18} className="text-amber-600" />
-        </div>
-        <div className="flex-1">
-          <div className="flex items-center gap-2 mb-1">
-            <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${comp.bgColor} ${comp.color} border ${comp.borderColor}`}>
-              {comp.shortName}
-            </span>
-          </div>
-          <p className="text-sm text-gray-700 font-medium">⏸ Pausa natalizia</p>
-          <p className="text-xs text-gray-500 mt-0.5">
-            ▶ Ripresa: <strong>{formatResumeDate(comp.resumeDate!)}</strong>
-          </p>
-          {comp.resumeNote && (
-            <p className="text-xs text-gray-500">{comp.resumeNote}</p>
-          )}
-          <a
-            href={comp.federvolleyUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs text-blue-600 hover:underline inline-flex items-center gap-1 mt-1"
-          >
-            Vedi calendario <ExternalLink size={10} />
-          </a>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function DaySection({ date, dayMatches, pausedCompetitions }: {
-  date: string;
-  dayMatches: Match[];
-  pausedCompetitions: Competition[];
-}) {
+function DaySection({ date, dayMatches }: { date: string; dayMatches: Match[] }) {
   const isToday = date === new Date().toISOString().split('T')[0];
   const dayName = formatDate(date);
-  const totalItems = dayMatches.length + pausedCompetitions.length;
 
-  if (totalItems === 0) return null;
+  if (dayMatches.length === 0) return null;
 
   return (
     <div className="mb-8">
@@ -448,40 +391,19 @@ function DaySection({ date, dayMatches, pausedCompetitions }: {
             {isToday && <span className="mr-2">📍</span>}
             {dayName}
           </h3>
-          <div className="flex items-center gap-2">
-            {dayMatches.length > 0 && (
-              <span className="text-sm font-medium px-3 py-1 rounded-full bg-green-100 text-green-700">
-                {dayMatches.length} {dayMatches.length === 1 ? 'partita' : 'partite'}
-              </span>
-            )}
-            {pausedCompetitions.length > 0 && (
-              <span className="text-sm font-medium px-3 py-1 rounded-full bg-amber-100 text-amber-700">
-                {pausedCompetitions.length} in pausa
-              </span>
-            )}
-          </div>
+          <span className={`text-sm font-medium px-3 py-1 rounded-full ${isToday ? 'bg-amber-200 text-amber-800' : 'bg-green-100 text-green-700'}`}>
+            {dayMatches.length} {dayMatches.length === 1 ? 'partita' : 'partite'}
+          </span>
         </div>
       </div>
 
-      {/* Matches */}
-      {dayMatches.length > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-4">
-          {dayMatches
-            .sort((a, b) => a.time.localeCompare(b.time))
-            .map(match => (
-              <MatchCard key={match.id} match={match} />
-            ))}
-        </div>
-      )}
-
-      {/* Paused competitions */}
-      {pausedCompetitions.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {pausedCompetitions.map(comp => (
-            <PauseCard key={comp.key} comp={comp} />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        {dayMatches
+          .sort((a, b) => a.time.localeCompare(b.time))
+          .map(match => (
+            <MatchCard key={match.id} match={match} />
           ))}
-        </div>
-      )}
+      </div>
     </div>
   );
 }
@@ -514,7 +436,6 @@ export default function App() {
     });
   }, [selectedCompetitions, weekDates, searchTerm]);
 
-  // Group matches by date
   const matchesByDate = useMemo(() => {
     const grouped: Record<string, Match[]> = {};
     filteredMatches.forEach(m => {
@@ -523,31 +444,6 @@ export default function App() {
     });
     return grouped;
   }, [filteredMatches]);
-
-  // For each date, determine which selected competitions are in pause
-  const pausedByDate = useMemo(() => {
-    const result: Record<string, Competition[]> = {};
-    weekDates.forEach(date => {
-      const paused: Competition[] = [];
-      competitions.forEach(comp => {
-        if (!selectedCompetitions.includes(comp.key)) return;
-        // Check if this competition has matches on this date
-        const hasMatchesOnDate = filteredMatches.some(m => m.date === date && m.competition === comp.key);
-        // Check if competition is in pause period
-        if (comp.resumeDate && comp.lastMatchBeforeXmas) {
-          const lastMatch = new Date(comp.lastMatchBeforeXmas + 'T00:00:00');
-          const resume = new Date(comp.resumeDate + 'T00:00:00');
-          const currentDate = new Date(date + 'T00:00:00');
-          const isPaused = currentDate > lastMatch && currentDate < resume;
-          if (isPaused && !hasMatchesOnDate) {
-            paused.push(comp);
-          }
-        }
-      });
-      result[date] = paused;
-    });
-    return result;
-  }, [weekDates, selectedCompetitions, filteredMatches]);
 
   const toggleCompetition = (key: CompetitionKey) => {
     setSelectedCompetitions(prev =>
@@ -591,7 +487,7 @@ export default function App() {
                 Calendario giorno per giorno • SuperLega, A1, A2, A3, B, B1, B2
               </p>
               <p className="mt-1 text-blue-300 text-xs">
-                Dati da <a href="https://www.federvolley.it/campionati/serie-a-b" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">federvolley.it</a>
+                Dati da <a href="https://www.federvolley.it/campionati/serie-a-b" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">federvolley.it</a> e <a href="https://www.legavolley.it" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">legavolley.it</a>
               </p>
             </div>
             <div className="flex gap-2">
@@ -624,22 +520,22 @@ export default function App() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
               <div className="bg-white rounded-xl p-4 border border-blue-100">
                 <h4 className="font-bold text-blue-800 flex items-center gap-2"><Tv size={16} /> TV in chiaro</h4>
-                <p className="text-gray-600 mt-1"><strong>Rai Sport / Rai 2</strong> - 2 partite a turno di SuperLega e A1 Femminile, oltre a tutte le gare della Nazionale</p>
+                <p className="text-gray-600 mt-1"><strong>Rai Sport / Rai 2</strong> - Partite di SuperLega e A1 Femminile, oltre a tutte le gare della Nazionale</p>
               </div>
               <div className="bg-white rounded-xl p-4 border border-purple-100">
                 <h4 className="font-bold text-purple-800 flex items-center gap-2"><Monitor size={16} /> VBTV</h4>
-                <p className="text-gray-600 mt-1"><strong>Volleyball World TV</strong> - Tutte le partite di SuperLega, A1, A2 in diretta streaming (abbonamento)</p>
+                <p className="text-gray-600 mt-1"><strong>Volleyball World TV</strong> - Tutte le partite di SuperLega, A1, A2, A3 in diretta streaming (abbonamento)</p>
               </div>
               <div className="bg-white rounded-xl p-4 border border-green-100">
                 <h4 className="font-bold text-green-800 flex items-center gap-2"><Camera size={16} /> SpikeCam</h4>
-                <p className="text-gray-600 mt-1"><strong>SpikeCam</strong> - App gratuita per dirette delle serie minori (A3, B, B1, B2). Disponibile su App Store e Google Play</p>
+                <p className="text-gray-600 mt-1"><strong>SpikeCam</strong> - App gratuita per dirette delle serie minori (B, B1, B2). Disponibile su App Store e Google Play</p>
               </div>
               <div className="bg-white rounded-xl p-4 border border-red-100">
                 <h4 className="font-bold text-red-800 flex items-center gap-2"><Youtube size={16} /> Canali YouTube</h4>
-                <p className="text-gray-600 mt-1">Molte società trasmettono le partite sul proprio canale YouTube. <strong>Verificare nel calendario Federvolley</strong> la colonna "Canale" per ogni partita</p>
+                <p className="text-gray-600 mt-1">Molte società trasmettono le partite sul proprio canale YouTube. <strong>Verificare nel calendario Federvolley</strong> la colonna "Canale"</p>
               </div>
               <div className="bg-white rounded-xl p-4 border border-amber-100">
-                <h4 className="font-bold text-amber-800 flex items-center gap-2"><Play size={16} /> SpikeVolley TV</h4>
+                <h4 className="font-bold text-amber-800 flex items-center gap-2">📺 SpikeVolley TV</h4>
                 <p className="text-gray-600 mt-1">Canale YouTube <strong>@SpikeVolleyTv</strong> che trasmette partite di varie categorie</p>
               </div>
               <div className="bg-white rounded-xl p-4 border border-gray-100">
@@ -681,26 +577,23 @@ export default function App() {
             </button>
           </div>
 
-          {/* Day pills */}
           <div className="flex overflow-x-auto gap-1 pb-3 scrollbar-hide">
             {weekDates.map(date => {
               const dayMatches = matchesByDate[date] || [];
-              const paused = pausedByDate[date] || [];
               const isToday = date === new Date().toISOString().split('T')[0];
-              const hasContent = dayMatches.length > 0 || paused.length > 0;
+              const hasMatches = dayMatches.length > 0;
               return (
                 <div
                   key={date}
                   className={`flex-shrink-0 text-center px-3 py-2 rounded-xl min-w-[60px] ${
-                    isToday ? 'bg-blue-600 text-white' : hasContent ? 'bg-gray-100 text-gray-800' : 'bg-gray-50 text-gray-400'
+                    isToday ? 'bg-blue-600 text-white' : hasMatches ? 'bg-gray-100 text-gray-800' : 'bg-gray-50 text-gray-400'
                   }`}
                 >
                   <div className="text-xs font-medium">{formatShortDate(date).split(' ')[0]}</div>
                   <div className="text-lg font-bold">{new Date(date + 'T00:00:00').getDate()}</div>
-                  {hasContent && (
+                  {hasMatches && (
                     <div className={`text-xs mt-0.5 ${isToday ? 'text-blue-200' : 'text-gray-500'}`}>
-                      {dayMatches.length > 0 && <span>🏐{dayMatches.length}</span>}
-                      {paused.length > 0 && <span className="ml-1">⏸{paused.length}</span>}
+                      🏐{dayMatches.length}
                     </div>
                   )}
                 </div>
@@ -766,36 +659,7 @@ export default function App() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-6">
-        {/* Summary of the week */}
-        <div className="mb-6 bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
-          <h3 className="font-bold text-gray-900 mb-3">📋 Riepilogo settimana</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {competitions.filter(c => selectedCompetitions.includes(c.key)).map(comp => {
-              const compMatches = filteredMatches.filter(m => m.competition === comp.key);
-              const isPausedThisWeek = weekDates.some(d => {
-                const paused = pausedByDate[d] || [];
-                return paused.some(p => p.key === comp.key);
-              });
-              return (
-                <div key={comp.key} className={`flex items-center gap-3 p-3 rounded-xl border ${comp.borderColor} ${comp.bgColor}`}>
-                  <span className={`text-lg font-bold ${comp.color}`}>{comp.gender === 'M' ? '♂' : '♀'}</span>
-                  <div className="flex-1 min-w-0">
-                    <p className={`font-medium text-sm ${comp.color} truncate`}>{comp.shortName}</p>
-                    <p className="text-xs text-gray-500">
-                      {compMatches.length > 0
-                        ? `${compMatches.length} partite questa settimana`
-                        : isPausedThisWeek
-                          ? '⏸ In pausa'
-                          : 'Nessuna partita'}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {totalMatchesInWeek === 0 && weekDates.every(d => (pausedByDate[d] || []).length === 0) ? (
+        {totalMatchesInWeek === 0 ? (
           <div className="text-center py-16">
             <div className="text-6xl mb-4">🏐</div>
             <h3 className="text-xl font-bold text-gray-700">Nessuna partita trovata</h3>
@@ -803,12 +667,7 @@ export default function App() {
           </div>
         ) : (
           weekDates.map(date => (
-            <DaySection
-              key={date}
-              date={date}
-              dayMatches={matchesByDate[date] || []}
-              pausedCompetitions={pausedByDate[date] || []}
-            />
+            <DaySection key={date} date={date} dayMatches={matchesByDate[date] || []} />
           ))
         )}
 
@@ -832,9 +691,7 @@ export default function App() {
                 </span>
                 <div className="flex-1 min-w-0">
                   <p className={`font-medium text-sm ${comp.color}`}>{comp.name}</p>
-                  <p className="text-xs text-gray-500">
-                    {comp.resumeDate ? `Ripresa: ${formatResumeDate(comp.resumeDate)}` : `${comp.groups.length} ${comp.groups.length === 1 ? 'girone' : 'gironi'}`}
-                  </p>
+                  <p className="text-xs text-gray-500">{comp.groups.length} {comp.groups.length === 1 ? 'girone' : 'gironi'}</p>
                 </div>
                 <ExternalLink size={14} className="text-gray-400" />
               </a>
@@ -842,22 +699,38 @@ export default function App() {
           </div>
         </div>
 
-        {/* Pause schedule */}
-        <div className="mt-6 bg-amber-50 rounded-2xl p-6 border border-amber-200">
-          <h3 className="font-bold text-amber-900 text-lg mb-3">⏸ Pausa natalizia - Date di ripresa</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {competitions.map(comp => (
-              <div key={comp.key} className={`p-3 rounded-xl bg-white border ${comp.borderColor}`}>
-                <p className={`font-bold text-sm ${comp.color}`}>{comp.name}</p>
-                <p className="text-xs text-gray-600 mt-1">
-                  Ultima giornata prima Natale: <strong>{comp.lastMatchBeforeXmas ? new Date(comp.lastMatchBeforeXmas + 'T00:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long' }) : '-'}</strong>
-                </p>
-                <p className="text-xs text-green-700 mt-1 font-medium">
-                  ▶ Ripresa: {comp.resumeDate ? formatResumeDate(comp.resumeDate) : '-'}
-                </p>
-              </div>
-            ))}
+        {/* Calendar reference */}
+        <div className="mt-6 bg-green-50 rounded-2xl p-6 border border-green-200">
+          <h3 className="font-bold text-green-900 text-lg mb-3">📅 Date chiave periodo natalizio</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
+            <div className="p-3 rounded-xl bg-white border border-green-200">
+              <p className="font-bold text-green-800">25-26 Dicembre</p>
+              <p className="text-gray-600 mt-1">SuperLega (G.12) • A1 Femminile (G.16)</p>
+            </div>
+            <div className="p-3 rounded-xl bg-white border border-green-200">
+              <p className="font-bold text-green-800">27 Dicembre</p>
+              <p className="text-gray-600 mt-1">A2 Maschile (G.11) • A3 Maschile (G.11)</p>
+            </div>
+            <div className="p-3 rounded-xl bg-white border border-green-200">
+              <p className="font-bold text-green-800">3 Gennaio</p>
+              <p className="text-gray-600 mt-1">SuperLega (G.13) • A2 Maschile (G.12) • A3 Maschile (G.1 ritorno)</p>
+            </div>
+            <div className="p-3 rounded-xl bg-white border border-green-200">
+              <p className="font-bold text-green-800">4-6 Gennaio</p>
+              <p className="text-gray-600 mt-1">A1 Femminile (G.17) • A2 Maschile (G.13 il 6)</p>
+            </div>
+            <div className="p-3 rounded-xl bg-white border border-green-200">
+              <p className="font-bold text-green-800">8-9 Gennaio</p>
+              <p className="text-gray-600 mt-1">A1 Femminile (G.18) • SuperLega (G.14)</p>
+            </div>
+            <div className="p-3 rounded-xl bg-white border border-green-200">
+              <p className="font-bold text-green-800">10 Gennaio</p>
+              <p className="text-gray-600 mt-1">A2 Maschile (G.1 ritorno) • A3 Maschile (G.2 ritorno)</p>
+            </div>
           </div>
+          <p className="mt-3 text-xs text-green-700">
+            <strong>Nota:</strong> La Serie A (SuperLega, A1, A2, A3) gioca regolarmente durante il periodo natalizio, senza pausa. I calendari completi con tutte le giornate sono disponibili sul PDF ufficiale <a href="https://www.legavolley.it/wp-content/uploads/2026/07/CALENDARI_2026-27.pdf" target="_blank" rel="noopener noreferrer" className="underline">Lega Pallavolo Serie A</a>.
+          </p>
         </div>
       </main>
 
@@ -866,8 +739,7 @@ export default function App() {
         <div className="max-w-7xl mx-auto px-4 text-center">
           <p className="text-sm">🏐 Programmazione Pallavolo Italia 2026/27</p>
           <p className="text-xs mt-2 text-gray-500">
-            Dati calendario da <a href="https://www.federvolley.it" target="_blank" rel="noopener noreferrer" className="underline">Federvolley.it</a> •
-            Le informazioni su TV e streaming sono indicative. Verificare sempre sui siti ufficiali.
+            Dati calendario da <a href="https://www.federvolley.it" target="_blank" rel="noopener noreferrer" className="underline">Federvolley.it</a> e <a href="https://www.legavolley.it" target="_blank" rel="noopener noreferrer" className="underline">Lega Pallavolo Serie A</a>
           </p>
           <p className="text-xs mt-1 text-gray-500">
             Per le dirette YouTube delle società: controllare la colonna "Canale" nel calendario Federvolley di ogni partita.
