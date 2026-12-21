@@ -154,13 +154,13 @@ const competitions: Competition[] = [
 
 // ==================== MATCHES (Real data from Federvolley.it & Lega Volley PDF) ====================
 const matches: Match[] = [
-  // ===== SUPERLEGA - G.12 (25-26 dicembre 2026) =====
-  { id: 'sl-72', date: '2026-12-25', time: '17:00', home: 'Tinet Prata di Pordenone', away: 'Pallavolo Padova', venue: 'Palazzetto Crisafulli, Pordenone', competition: 'superlega', round: 'G.12', streaming: ['VBTV'] },
-  { id: 'sl-71', date: '2026-12-25', time: '18:00', home: 'Acqua Sant\'Anna Cuneo', away: 'Valsa Group Modena', venue: 'Palazzetto dello Sport, Cuneo', competition: 'superlega', round: 'G.12', streaming: ['VBTV'] },
-  { id: 'sl-70', date: '2026-12-25', time: '18:00', home: 'Cisterna Volley', away: 'Sir Susa Scrai Perugia', venue: 'Palasport, Cisterna di Latina', competition: 'superlega', round: 'G.12', streaming: ['VBTV'] },
-  { id: 'sl-68', date: '2026-12-25', time: '18:30', home: 'Cucine Lube Civitanova', away: 'Rana Verona', venue: 'Eurosuole Forum, Civitanova Marche', competition: 'superlega', round: 'G.12', streaming: ['VBTV'] },
-  { id: 'sl-67', date: '2026-12-25', time: '19:00', home: 'Gas Sales Bluenergy Piacenza', away: 'Itas Trentino', venue: 'PalaBanca, Piacenza', competition: 'superlega', round: 'G.12', streaming: ['VBTV'] },
-  { id: 'sl-69', date: '2026-12-26', time: '18:00', home: 'Allianz Milano', away: 'Vero Volley Monza', venue: 'Allianz Cloud, Milano', competition: 'superlega', round: 'G.12', tv: 'Rai 2', streaming: ['VBTV', 'RaiPlay'] },
+  // ===== SUPERLEGA - G.12 (26-27 dicembre 2026) =====
+  { id: 'sl-67', date: '2026-12-26', time: '19:00', home: 'Gas Sales Bluenergy Piacenza', away: 'Itas Trentino', venue: 'PalaBanca, Piacenza', competition: 'superlega', round: 'G.12', tv: 'VBTV', streaming: ['VBTV'] },
+  { id: 'sl-68', date: '2026-12-26', time: '18:30', home: 'Cucine Lube Civitanova', away: 'Rana Verona', venue: 'Eurosuole Forum, Civitanova Marche', competition: 'superlega', round: 'G.12', tv: 'VBTV', streaming: ['VBTV'] },
+  { id: 'sl-70', date: '2026-12-26', time: '18:00', home: 'Cisterna Volley', away: 'Sir Susa Scrai Perugia', venue: 'Palasport, Cisterna di Latina', competition: 'superlega', round: 'G.12', tv: 'VBTV', streaming: ['VBTV'] },
+  { id: 'sl-71', date: '2026-12-26', time: '18:00', home: 'Acqua Sant\'Anna Cuneo', away: 'Valsa Group Modena', venue: 'Palazzetto dello Sport, Cuneo', competition: 'superlega', round: 'G.12', tv: 'VBTV', streaming: ['VBTV'] },
+  { id: 'sl-72', date: '2026-12-26', time: '17:00', home: 'Tinet Prata di Pordenone', away: 'Pallavolo Padova', venue: 'Palazzetto Crisafulli, Pordenone', competition: 'superlega', round: 'G.12', tv: 'VBTV', streaming: ['VBTV'] },
+  { id: 'sl-69', date: '2026-12-27', time: '18:00', home: 'Allianz Milano', away: 'Vero Volley Monza', venue: 'Allianz Cloud, Milano', competition: 'superlega', round: 'G.12', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
 
   // ===== SUPERLEGA - G.13 (3 gennaio 2027) =====
   { id: 'sl-73', date: '2027-01-03', time: '18:00', home: 'Sir Susa Scrai Perugia', away: 'Allianz Milano', venue: 'Pala Barton, Perugia', competition: 'superlega', round: 'G.13', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
@@ -711,11 +711,11 @@ export default function App() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
             <div className="p-3 rounded-xl bg-white border border-green-200">
               <p className="font-bold text-green-800">25-26 Dicembre</p>
-              <p className="text-gray-600 mt-1">SuperLega (G.12) • A1 Femminile (G.16)</p>
+              <p className="text-gray-600 mt-1">A1 Femminile (G.16) • SuperLega (G.12: 5 gare il 26, 1 il 27)</p>
             </div>
             <div className="p-3 rounded-xl bg-white border border-green-200">
               <p className="font-bold text-green-800">27 Dicembre</p>
-              <p className="text-gray-600 mt-1">A2 Maschile (G.11) • A3 Maschile (G.11)</p>
+              <p className="text-gray-600 mt-1">SuperLega (posticipo G.12) • A2 Maschile (G.11) • A3 Maschile (G.11)</p>
             </div>
             <div className="p-3 rounded-xl bg-white border border-green-200">
               <p className="font-bold text-green-800">3 Gennaio</p>
@@ -726,12 +726,12 @@ export default function App() {
               <p className="text-gray-600 mt-1">A1 Femminile (G.17) • A2 Maschile (G.13 il 6)</p>
             </div>
             <div className="p-3 rounded-xl bg-white border border-green-200">
-              <p className="font-bold text-green-800">8-9 Gennaio</p>
-              <p className="text-gray-600 mt-1">A1 Femminile (G.18) • SuperLega (G.14)</p>
+              <p className="font-bold text-green-800">8-10 Gennaio</p>
+              <p className="text-gray-600 mt-1">A1 Femminile (G.18) • SuperLega (G.14) • A2/A3 ritorno</p>
             </div>
             <div className="p-3 rounded-xl bg-white border border-green-200">
-              <p className="font-bold text-green-800">10 Gennaio</p>
-              <p className="text-gray-600 mt-1">A2 Maschile (G.1 ritorno) • A3 Maschile (G.2 ritorno)</p>
+              <p className="font-bold text-green-800">29 Dicembre</p>
+              <p className="text-gray-600 mt-1">Coppa Italia SuperLega (Quarti)</p>
             </div>
           </div>
           <p className="mt-3 text-xs text-green-700">
