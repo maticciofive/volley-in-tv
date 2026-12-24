@@ -191,6 +191,24 @@ async function fetchFipavCalendars() {
     )));
     if (index + 2 < groups.length) await new Promise(resolve => setTimeout(resolve, 300));
   }
+
+  const flatResults = results.flat();
+  for (const [series, gender, group] of groups) {
+    if (series !== 'B' && series !== 'B1' && series !== 'B2') continue;
+    const groupMatches = flatResults.filter(match =>
+      match.id?.startsWith(`fipav-${series}-${gender}-${group}-`)
+    );
+    const roundNumbers = new Set(
+      groupMatches
+        .map(match => Number(match.round.match(/Giornata (\d+)/)?.[1]))
+        .filter(Number.isFinite)
+    );
+    if (roundNumbers.size < 26) {
+      throw new Error(
+        `Calendario ${series}/${gender} girone ${group} incompleto: trovate ${roundNumbers.size} giornate su 26`
+      );
+    }
+  }
   return results.flat();
 }
 
