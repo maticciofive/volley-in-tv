@@ -1,3 +1,7 @@
+on:
+  push:
+    branches: [main, "television-broadcast-of-volleyball-479ff"]
+  workflow_dispatch:
 name: Deploy to GitHub Pages
 
 on:
