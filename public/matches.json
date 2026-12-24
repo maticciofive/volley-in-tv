@@ -1,7 +1,73 @@
 {
-  "generatedAt": "2026-12-24T23:49:07.898Z",
+  "generatedAt": "2026-12-24T23:55:44.304Z",
   "season": 2026,
   "matches": [
+    {
+      "id": "fipav-B-M-B-7203",
+      "date": "2026-10-17",
+      "time": "",
+      "home": "SCANZOROSCIATE VOLLEY BG",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 1 - Girone B",
+      "restingTeam": "SCANZOROSCIATE VOLLEY BG"
+    },
+    {
+      "id": "fipav-B-M-C-7403",
+      "date": "2026-10-17",
+      "time": "",
+      "home": "VOLLEY 2001 GARLASCO PV",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 1 - Girone C",
+      "restingTeam": "VOLLEY 2001 GARLASCO PV"
+    },
+    {
+      "id": "fipav-B-M-G-8201",
+      "date": "2026-10-17",
+      "time": "",
+      "home": "VIBROTEK VOL. TARANTO 2025 TA",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 1 - Girone G",
+      "restingTeam": "VIBROTEK VOL. TARANTO 2025 TA"
+    },
+    {
+      "id": "fipav-B-M-G-8203",
+      "date": "2026-10-17",
+      "time": "",
+      "home": "PRIME ENERGY BARI BA",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 1 - Girone G",
+      "restingTeam": "PRIME ENERGY BARI BA"
+    },
+    {
+      "id": "fipav-B-M-H-8407",
+      "date": "2026-10-17",
+      "time": "",
+      "home": "ASD GIARRATANA VOLLEY RG",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 1 - Girone H",
+      "restingTeam": "ASD GIARRATANA VOLLEY RG"
+    },
+    {
+      "id": "fipav-B2-F-I-11603",
+      "date": "2026-10-17",
+      "time": "",
+      "home": "ENZO FLV CERIGNOLA FG",
+      "away": "",
+      "venue": "",
+      "competition": "b2f",
+      "round": "Giornata 1 - Girone I",
+      "restingTeam": "ENZO FLV CERIGNOLA FG"
+    },
     {
       "id": "fipav-B1-F-D-9607",
       "date": "2026-10-17",
@@ -4523,72 +4589,6 @@
       }
     },
     {
-      "id": "fipav-B-M-B-7203",
-      "date": "2026-10-18",
-      "time": "",
-      "home": "SCANZOROSCIATE VOLLEY BG",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 1 - Girone B",
-      "restingTeam": "SCANZOROSCIATE VOLLEY BG"
-    },
-    {
-      "id": "fipav-B-M-C-7403",
-      "date": "2026-10-18",
-      "time": "",
-      "home": "VOLLEY 2001 GARLASCO PV",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 1 - Girone C",
-      "restingTeam": "VOLLEY 2001 GARLASCO PV"
-    },
-    {
-      "id": "fipav-B-M-G-8201",
-      "date": "2026-10-18",
-      "time": "",
-      "home": "VIBROTEK VOL. TARANTO 2025 TA",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 1 - Girone G",
-      "restingTeam": "VIBROTEK VOL. TARANTO 2025 TA"
-    },
-    {
-      "id": "fipav-B-M-G-8203",
-      "date": "2026-10-18",
-      "time": "",
-      "home": "PRIME ENERGY BARI BA",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 1 - Girone G",
-      "restingTeam": "PRIME ENERGY BARI BA"
-    },
-    {
-      "id": "fipav-B-M-H-8407",
-      "date": "2026-10-18",
-      "time": "",
-      "home": "ASD GIARRATANA VOLLEY RG",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 1 - Girone H",
-      "restingTeam": "ASD GIARRATANA VOLLEY RG"
-    },
-    {
-      "id": "fipav-B2-F-I-11603",
-      "date": "2026-10-18",
-      "time": "",
-      "home": "ENZO FLV CERIGNOLA FG",
-      "away": "",
-      "venue": "",
-      "competition": "b2f",
-      "round": "Giornata 1 - Girone I",
-      "restingTeam": "ENZO FLV CERIGNOLA FG"
-    },
-    {
       "id": "fipav-B2-F-L-11802",
       "date": "2026-10-18",
       "time": "15:00",
@@ -5701,6 +5701,28 @@
       }
     },
     {
+      "id": "fipav-B-M-B-7214",
+      "date": "2026-10-24",
+      "time": "",
+      "home": "A.S.D. DESIO VOLLEY BRIANZA MB",
+      "away": "",
+      "venue": "PALESTRA SCOLASTICA PERTINI, DESIO",
+      "competition": "bm",
+      "round": "Giornata 2 - Girone B",
+      "restingTeam": "A.S.D. DESIO VOLLEY BRIANZA MB"
+    },
+    {
+      "id": "fipav-B-M-C-7414",
+      "date": "2026-10-24",
+      "time": "",
+      "home": "ALBISOLA PALLAVOLO SSD R.L. SV",
+      "away": "",
+      "venue": "PALASPORT BESIO, ALBISOLA SUPERIORE",
+      "competition": "bm",
+      "round": "Giornata 2 - Girone C",
+      "restingTeam": "ALBISOLA PALLAVOLO SSD R.L. SV"
+    },
+    {
       "id": "fipav-B-M-G-8208",
       "date": "2026-10-24",
       "time": "",
@@ -5710,6 +5732,39 @@
       "competition": "bm",
       "round": "Giornata 2 - Girone G",
       "restingTeam": "PRIME ENERGY BARI BA"
+    },
+    {
+      "id": "fipav-B-M-G-8214",
+      "date": "2026-10-24",
+      "time": "",
+      "home": "AFRAGOLA VOLLEY A.S.D. NA",
+      "away": "",
+      "venue": "Impianto Da Omologare, Località da Definire",
+      "competition": "bm",
+      "round": "Giornata 2 - Girone G",
+      "restingTeam": "AFRAGOLA VOLLEY A.S.D. NA"
+    },
+    {
+      "id": "fipav-B-M-H-8410",
+      "date": "2026-10-24",
+      "time": "",
+      "home": "SCALIA VOLLEY SCIACCA  AG",
+      "away": "",
+      "venue": "PALATENDA NINO ROCCAZZELLA, SCIACCA",
+      "competition": "bm",
+      "round": "Giornata 2 - Girone H",
+      "restingTeam": "SCALIA VOLLEY SCIACCA  AG"
+    },
+    {
+      "id": "fipav-B2-F-I-11614",
+      "date": "2026-10-24",
+      "time": "",
+      "home": "AS LABRUNA MONOPOLI BA",
+      "away": "",
+      "venue": "PALAZZETTO DELLO SPORT -N. GENTILE-, MONOPOLI",
+      "competition": "b2f",
+      "round": "Giornata 2 - Girone I",
+      "restingTeam": "AS LABRUNA MONOPOLI BA"
     },
     {
       "id": "fipav-B1-F-A-9013",
@@ -9820,61 +9875,6 @@
       }
     },
     {
-      "id": "fipav-B-M-B-7214",
-      "date": "2026-10-25",
-      "time": "",
-      "home": "A.S.D. DESIO VOLLEY BRIANZA MB",
-      "away": "",
-      "venue": "PALESTRA SCOLASTICA PERTINI, DESIO",
-      "competition": "bm",
-      "round": "Giornata 2 - Girone B",
-      "restingTeam": "A.S.D. DESIO VOLLEY BRIANZA MB"
-    },
-    {
-      "id": "fipav-B-M-C-7414",
-      "date": "2026-10-25",
-      "time": "",
-      "home": "ALBISOLA PALLAVOLO SSD R.L. SV",
-      "away": "",
-      "venue": "PALASPORT BESIO, ALBISOLA SUPERIORE",
-      "competition": "bm",
-      "round": "Giornata 2 - Girone C",
-      "restingTeam": "ALBISOLA PALLAVOLO SSD R.L. SV"
-    },
-    {
-      "id": "fipav-B-M-G-8214",
-      "date": "2026-10-25",
-      "time": "",
-      "home": "AFRAGOLA VOLLEY A.S.D. NA",
-      "away": "",
-      "venue": "Impianto Da Omologare, Località da Definire",
-      "competition": "bm",
-      "round": "Giornata 2 - Girone G",
-      "restingTeam": "AFRAGOLA VOLLEY A.S.D. NA"
-    },
-    {
-      "id": "fipav-B-M-H-8410",
-      "date": "2026-10-25",
-      "time": "",
-      "home": "SCALIA VOLLEY SCIACCA  AG",
-      "away": "",
-      "venue": "PALATENDA NINO ROCCAZZELLA, SCIACCA",
-      "competition": "bm",
-      "round": "Giornata 2 - Girone H",
-      "restingTeam": "SCALIA VOLLEY SCIACCA  AG"
-    },
-    {
-      "id": "fipav-B2-F-I-11614",
-      "date": "2026-10-25",
-      "time": "",
-      "home": "AS LABRUNA MONOPOLI BA",
-      "away": "",
-      "venue": "PALAZZETTO DELLO SPORT -N. GENTILE-, MONOPOLI",
-      "competition": "b2f",
-      "round": "Giornata 2 - Girone I",
-      "restingTeam": "AS LABRUNA MONOPOLI BA"
-    },
-    {
       "id": "fipav-B2-F-H-11414",
       "date": "2026-10-25",
       "time": "15:00",
@@ -11321,6 +11321,72 @@
           }
         ]
       }
+    },
+    {
+      "id": "fipav-B-M-B-7221",
+      "date": "2026-10-31",
+      "time": "",
+      "home": "FERRAMENTA ASTORI MONTICHI. BS",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 3 - Girone B",
+      "restingTeam": "FERRAMENTA ASTORI MONTICHI. BS"
+    },
+    {
+      "id": "fipav-B-M-C-7421",
+      "date": "2026-10-31",
+      "time": "",
+      "home": "SANT'ANNA TOMCAR TO",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 3 - Girone C",
+      "restingTeam": "SANT'ANNA TOMCAR TO"
+    },
+    {
+      "id": "fipav-B-M-G-8220",
+      "date": "2026-10-31",
+      "time": "",
+      "home": "AFRAGOLA VOLLEY A.S.D. NA",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 3 - Girone G",
+      "restingTeam": "AFRAGOLA VOLLEY A.S.D. NA"
+    },
+    {
+      "id": "fipav-B-M-G-8221",
+      "date": "2026-10-31",
+      "time": "",
+      "home": "BCC LEVERANO LE",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 3 - Girone G",
+      "restingTeam": "BCC LEVERANO LE"
+    },
+    {
+      "id": "fipav-B-M-H-8419",
+      "date": "2026-10-31",
+      "time": "",
+      "home": "CUS UNICAL CS",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 3 - Girone H",
+      "restingTeam": "CUS UNICAL CS"
+    },
+    {
+      "id": "fipav-B2-F-I-11621",
+      "date": "2026-10-31",
+      "time": "",
+      "home": "EURIMPIANTI ORIA BR",
+      "away": "",
+      "venue": "",
+      "competition": "b2f",
+      "round": "Giornata 3 - Girone I",
+      "restingTeam": "EURIMPIANTI ORIA BR"
     },
     {
       "id": "fipav-B1-F-A-9015",
@@ -15623,72 +15689,6 @@
       }
     },
     {
-      "id": "fipav-B-M-B-7221",
-      "date": "2026-11-01",
-      "time": "",
-      "home": "FERRAMENTA ASTORI MONTICHI. BS",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 3 - Girone B",
-      "restingTeam": "FERRAMENTA ASTORI MONTICHI. BS"
-    },
-    {
-      "id": "fipav-B-M-C-7421",
-      "date": "2026-11-01",
-      "time": "",
-      "home": "SANT'ANNA TOMCAR TO",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 3 - Girone C",
-      "restingTeam": "SANT'ANNA TOMCAR TO"
-    },
-    {
-      "id": "fipav-B-M-G-8220",
-      "date": "2026-11-01",
-      "time": "",
-      "home": "AFRAGOLA VOLLEY A.S.D. NA",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 3 - Girone G",
-      "restingTeam": "AFRAGOLA VOLLEY A.S.D. NA"
-    },
-    {
-      "id": "fipav-B-M-G-8221",
-      "date": "2026-11-01",
-      "time": "",
-      "home": "BCC LEVERANO LE",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 3 - Girone G",
-      "restingTeam": "BCC LEVERANO LE"
-    },
-    {
-      "id": "fipav-B-M-H-8419",
-      "date": "2026-11-01",
-      "time": "",
-      "home": "CUS UNICAL CS",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 3 - Girone H",
-      "restingTeam": "CUS UNICAL CS"
-    },
-    {
-      "id": "fipav-B2-F-I-11621",
-      "date": "2026-11-01",
-      "time": "",
-      "home": "EURIMPIANTI ORIA BR",
-      "away": "",
-      "venue": "",
-      "competition": "b2f",
-      "round": "Giornata 3 - Girone I",
-      "restingTeam": "EURIMPIANTI ORIA BR"
-    },
-    {
       "id": "fipav-A2-M-U-520",
       "date": "2026-11-01",
       "time": "16:00",
@@ -17073,6 +17073,39 @@
       }
     },
     {
+      "id": "fipav-B-M-B-7225",
+      "date": "2026-11-07",
+      "time": "",
+      "home": "ML INFORMATICA P. MISSAGLIA LC",
+      "away": "",
+      "venue": "Impianto Da Omologare, Località da Definire",
+      "competition": "bm",
+      "round": "Giornata 4 - Girone B",
+      "restingTeam": "ML INFORMATICA P. MISSAGLIA LC"
+    },
+    {
+      "id": "fipav-B-M-C-7425",
+      "date": "2026-11-07",
+      "time": "",
+      "home": "ASD PALLAVOLO CREMONESE CR",
+      "away": "",
+      "venue": "PALESTRA CAMBONINO, CREMONA",
+      "competition": "bm",
+      "round": "Giornata 4 - Girone C",
+      "restingTeam": "ASD PALLAVOLO CREMONESE CR"
+    },
+    {
+      "id": "fipav-B-M-G-8225",
+      "date": "2026-11-07",
+      "time": "",
+      "home": "VALDIANO VOLLEY SSDARL SA",
+      "away": "",
+      "venue": "PALAZZETTO DELLO SPORT, SANT'ARSENIO",
+      "competition": "bm",
+      "round": "Giornata 4 - Girone G",
+      "restingTeam": "VALDIANO VOLLEY SSDARL SA"
+    },
+    {
       "id": "fipav-B-M-G-8226",
       "date": "2026-11-07",
       "time": "",
@@ -17082,6 +17115,28 @@
       "competition": "bm",
       "round": "Giornata 4 - Girone G",
       "restingTeam": "G.S.A.PALLAVOLO ARIANO ASD AV"
+    },
+    {
+      "id": "fipav-B-M-H-8424",
+      "date": "2026-11-07",
+      "time": "",
+      "home": "TIESSE VOLLEY LETOJANNI ME",
+      "away": "",
+      "venue": "PALESTRA COMUNALE LETTERIO BARCA, LETOIANNI",
+      "competition": "bm",
+      "round": "Giornata 4 - Girone H",
+      "restingTeam": "TIESSE VOLLEY LETOJANNI ME"
+    },
+    {
+      "id": "fipav-B2-F-I-11625",
+      "date": "2026-11-07",
+      "time": "",
+      "home": "LEO CONSTRUCTIONS MONTERONI LE",
+      "away": "",
+      "venue": "PALLONE TENSOSTATICO, MONTERONI DI LECCE",
+      "competition": "b2f",
+      "round": "Giornata 4 - Girone I",
+      "restingTeam": "LEO CONSTRUCTIONS MONTERONI LE"
     },
     {
       "id": "fipav-B1-F-A-9026",
@@ -21324,61 +21379,6 @@
       }
     },
     {
-      "id": "fipav-B-M-B-7225",
-      "date": "2026-11-08",
-      "time": "",
-      "home": "ML INFORMATICA P. MISSAGLIA LC",
-      "away": "",
-      "venue": "Impianto Da Omologare, Località da Definire",
-      "competition": "bm",
-      "round": "Giornata 4 - Girone B",
-      "restingTeam": "ML INFORMATICA P. MISSAGLIA LC"
-    },
-    {
-      "id": "fipav-B-M-C-7425",
-      "date": "2026-11-08",
-      "time": "",
-      "home": "ASD PALLAVOLO CREMONESE CR",
-      "away": "",
-      "venue": "PALESTRA CAMBONINO, CREMONA",
-      "competition": "bm",
-      "round": "Giornata 4 - Girone C",
-      "restingTeam": "ASD PALLAVOLO CREMONESE CR"
-    },
-    {
-      "id": "fipav-B-M-G-8225",
-      "date": "2026-11-08",
-      "time": "",
-      "home": "VALDIANO VOLLEY SSDARL SA",
-      "away": "",
-      "venue": "PALAZZETTO DELLO SPORT, SANT'ARSENIO",
-      "competition": "bm",
-      "round": "Giornata 4 - Girone G",
-      "restingTeam": "VALDIANO VOLLEY SSDARL SA"
-    },
-    {
-      "id": "fipav-B-M-H-8424",
-      "date": "2026-11-08",
-      "time": "",
-      "home": "TIESSE VOLLEY LETOJANNI ME",
-      "away": "",
-      "venue": "PALESTRA COMUNALE LETTERIO BARCA, LETOIANNI",
-      "competition": "bm",
-      "round": "Giornata 4 - Girone H",
-      "restingTeam": "TIESSE VOLLEY LETOJANNI ME"
-    },
-    {
-      "id": "fipav-B2-F-I-11625",
-      "date": "2026-11-08",
-      "time": "",
-      "home": "LEO CONSTRUCTIONS MONTERONI LE",
-      "away": "",
-      "venue": "PALLONE TENSOSTATICO, MONTERONI DI LECCE",
-      "competition": "b2f",
-      "round": "Giornata 4 - Girone I",
-      "restingTeam": "LEO CONSTRUCTIONS MONTERONI LE"
-    },
-    {
       "id": "fipav-B1-F-D-9623",
       "date": "2026-11-08",
       "time": "15:30",
@@ -22753,6 +22753,72 @@
           }
         ]
       }
+    },
+    {
+      "id": "fipav-B-M-B-7233",
+      "date": "2026-11-14",
+      "time": "",
+      "home": "YAKA VOLLEY MALNATE VA",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 5 - Girone B",
+      "restingTeam": "YAKA VOLLEY MALNATE VA"
+    },
+    {
+      "id": "fipav-B-M-C-7433",
+      "date": "2026-11-14",
+      "time": "",
+      "home": "POLIEDRASANITÀ PVC PINEROLO TO",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 5 - Girone C",
+      "restingTeam": "POLIEDRASANITÀ PVC PINEROLO TO"
+    },
+    {
+      "id": "fipav-B-M-G-8232",
+      "date": "2026-11-14",
+      "time": "",
+      "home": "F4 ING. SFL PIGNOLA PZ",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 5 - Girone G",
+      "restingTeam": "F4 ING. SFL PIGNOLA PZ"
+    },
+    {
+      "id": "fipav-B-M-G-8233",
+      "date": "2026-11-14",
+      "time": "",
+      "home": "G.S.A.PALLAVOLO ARIANO ASD AV",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 5 - Girone G",
+      "restingTeam": "G.S.A.PALLAVOLO ARIANO ASD AV"
+    },
+    {
+      "id": "fipav-B-M-H-8431",
+      "date": "2026-11-14",
+      "time": "",
+      "home": "SICILY F.LLI ANASTASI ME",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 5 - Girone H",
+      "restingTeam": "SICILY F.LLI ANASTASI ME"
+    },
+    {
+      "id": "fipav-B2-F-I-11633",
+      "date": "2026-11-14",
+      "time": "",
+      "home": "FACILERENT MOLINARI NAPOLI NA.",
+      "away": "",
+      "venue": "",
+      "competition": "b2f",
+      "round": "Giornata 5 - Girone I",
+      "restingTeam": "FACILERENT MOLINARI NAPOLI NA."
     },
     {
       "id": "fipav-B1-F-A-9033",
@@ -27183,72 +27249,6 @@
       }
     },
     {
-      "id": "fipav-B-M-B-7233",
-      "date": "2026-11-15",
-      "time": "",
-      "home": "YAKA VOLLEY MALNATE VA",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 5 - Girone B",
-      "restingTeam": "YAKA VOLLEY MALNATE VA"
-    },
-    {
-      "id": "fipav-B-M-C-7433",
-      "date": "2026-11-15",
-      "time": "",
-      "home": "POLIEDRASANITÀ PVC PINEROLO TO",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 5 - Girone C",
-      "restingTeam": "POLIEDRASANITÀ PVC PINEROLO TO"
-    },
-    {
-      "id": "fipav-B-M-G-8232",
-      "date": "2026-11-15",
-      "time": "",
-      "home": "F4 ING. SFL PIGNOLA PZ",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 5 - Girone G",
-      "restingTeam": "F4 ING. SFL PIGNOLA PZ"
-    },
-    {
-      "id": "fipav-B-M-G-8233",
-      "date": "2026-11-15",
-      "time": "",
-      "home": "G.S.A.PALLAVOLO ARIANO ASD AV",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 5 - Girone G",
-      "restingTeam": "G.S.A.PALLAVOLO ARIANO ASD AV"
-    },
-    {
-      "id": "fipav-B-M-H-8431",
-      "date": "2026-11-15",
-      "time": "",
-      "home": "SICILY F.LLI ANASTASI ME",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 5 - Girone H",
-      "restingTeam": "SICILY F.LLI ANASTASI ME"
-    },
-    {
-      "id": "fipav-B2-F-I-11633",
-      "date": "2026-11-15",
-      "time": "",
-      "home": "FACILERENT MOLINARI NAPOLI NA.",
-      "away": "",
-      "venue": "",
-      "competition": "b2f",
-      "round": "Giornata 5 - Girone I",
-      "restingTeam": "FACILERENT MOLINARI NAPOLI NA."
-    },
-    {
       "id": "fipav-B1-F-D-9631",
       "date": "2026-11-15",
       "time": "15:30",
@@ -28359,6 +28359,72 @@
           }
         ]
       }
+    },
+    {
+      "id": "fipav-B-M-B-7238",
+      "date": "2026-11-21",
+      "time": "",
+      "home": "RES VOLLEY A.S.D. CO",
+      "away": "",
+      "venue": "PALAZZETTO COMUNALE, MOZZATE",
+      "competition": "bm",
+      "round": "Giornata 6 - Girone B",
+      "restingTeam": "RES VOLLEY A.S.D. CO"
+    },
+    {
+      "id": "fipav-B-M-C-7438",
+      "date": "2026-11-21",
+      "time": "",
+      "home": "CANOTTIERI ONGINA  PC",
+      "away": "",
+      "venue": "PALASPORT EDISON, MONTICELLI D'ONGINA",
+      "competition": "bm",
+      "round": "Giornata 6 - Girone C",
+      "restingTeam": "CANOTTIERI ONGINA  PC"
+    },
+    {
+      "id": "fipav-B-M-G-8238",
+      "date": "2026-11-21",
+      "time": "",
+      "home": "F4 ING. SFL PIGNOLA PZ",
+      "away": "",
+      "venue": "PALAZZETTO, PIGNOLA",
+      "competition": "bm",
+      "round": "Giornata 6 - Girone G",
+      "restingTeam": "F4 ING. SFL PIGNOLA PZ"
+    },
+    {
+      "id": "fipav-B-M-G-8239",
+      "date": "2026-11-21",
+      "time": "",
+      "home": "BCC LEVERANO LE",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 6 - Girone G",
+      "restingTeam": "BCC LEVERANO LE"
+    },
+    {
+      "id": "fipav-B-M-H-8437",
+      "date": "2026-11-21",
+      "time": "",
+      "home": "CONSORZIO LR CICLOPE VOLLEY CT",
+      "away": "",
+      "venue": "PALAZZETTO DELLO SPORT A. MELI, BRONTE",
+      "competition": "bm",
+      "round": "Giornata 6 - Girone H",
+      "restingTeam": "CONSORZIO LR CICLOPE VOLLEY CT"
+    },
+    {
+      "id": "fipav-B2-F-I-11638",
+      "date": "2026-11-21",
+      "time": "",
+      "home": "PALLAVOLO ROSSANO A.S.D. CS",
+      "away": "",
+      "venue": "PALASPORT F. CALABRO', ROSSANO",
+      "competition": "b2f",
+      "round": "Giornata 6 - Girone I",
+      "restingTeam": "PALLAVOLO ROSSANO A.S.D. CS"
     },
     {
       "id": "fipav-B2-F-B-10237",
@@ -32753,72 +32819,6 @@
       }
     },
     {
-      "id": "fipav-B-M-B-7238",
-      "date": "2026-11-22",
-      "time": "",
-      "home": "RES VOLLEY A.S.D. CO",
-      "away": "",
-      "venue": "PALAZZETTO COMUNALE, MOZZATE",
-      "competition": "bm",
-      "round": "Giornata 6 - Girone B",
-      "restingTeam": "RES VOLLEY A.S.D. CO"
-    },
-    {
-      "id": "fipav-B-M-C-7438",
-      "date": "2026-11-22",
-      "time": "",
-      "home": "CANOTTIERI ONGINA  PC",
-      "away": "",
-      "venue": "PALASPORT EDISON, MONTICELLI D'ONGINA",
-      "competition": "bm",
-      "round": "Giornata 6 - Girone C",
-      "restingTeam": "CANOTTIERI ONGINA  PC"
-    },
-    {
-      "id": "fipav-B-M-G-8238",
-      "date": "2026-11-22",
-      "time": "",
-      "home": "F4 ING. SFL PIGNOLA PZ",
-      "away": "",
-      "venue": "PALAZZETTO, PIGNOLA",
-      "competition": "bm",
-      "round": "Giornata 6 - Girone G",
-      "restingTeam": "F4 ING. SFL PIGNOLA PZ"
-    },
-    {
-      "id": "fipav-B-M-G-8239",
-      "date": "2026-11-22",
-      "time": "",
-      "home": "BCC LEVERANO LE",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 6 - Girone G",
-      "restingTeam": "BCC LEVERANO LE"
-    },
-    {
-      "id": "fipav-B-M-H-8437",
-      "date": "2026-11-22",
-      "time": "",
-      "home": "CONSORZIO LR CICLOPE VOLLEY CT",
-      "away": "",
-      "venue": "PALAZZETTO DELLO SPORT A. MELI, BRONTE",
-      "competition": "bm",
-      "round": "Giornata 6 - Girone H",
-      "restingTeam": "CONSORZIO LR CICLOPE VOLLEY CT"
-    },
-    {
-      "id": "fipav-B2-F-I-11638",
-      "date": "2026-11-22",
-      "time": "",
-      "home": "PALLAVOLO ROSSANO A.S.D. CS",
-      "away": "",
-      "venue": "PALASPORT F. CALABRO', ROSSANO",
-      "competition": "b2f",
-      "round": "Giornata 6 - Girone I",
-      "restingTeam": "PALLAVOLO ROSSANO A.S.D. CS"
-    },
-    {
       "id": "fipav-A3-M-B-1231",
       "date": "2026-11-22",
       "time": "16:00",
@@ -34105,6 +34105,72 @@
           }
         ]
       }
+    },
+    {
+      "id": "fipav-B-M-B-7245",
+      "date": "2026-11-28",
+      "time": "",
+      "home": "ASD PALLAVOLO SARONNO VA",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 7 - Girone B",
+      "restingTeam": "ASD PALLAVOLO SARONNO VA"
+    },
+    {
+      "id": "fipav-B-M-C-7445",
+      "date": "2026-11-28",
+      "time": "",
+      "home": "ILARIO ORMEZZANO SPB BI",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 7 - Girone C",
+      "restingTeam": "ILARIO ORMEZZANO SPB BI"
+    },
+    {
+      "id": "fipav-B-M-G-8245",
+      "date": "2026-11-28",
+      "time": "",
+      "home": "UDAS PALL. CERIGNOLA ASD FG",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 7 - Girone G",
+      "restingTeam": "UDAS PALL. CERIGNOLA ASD FG"
+    },
+    {
+      "id": "fipav-B-M-G-8246",
+      "date": "2026-11-28",
+      "time": "",
+      "home": "INDECO MOLFETTA BA",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 7 - Girone G",
+      "restingTeam": "INDECO MOLFETTA BA"
+    },
+    {
+      "id": "fipav-B-M-H-8444",
+      "date": "2026-11-28",
+      "time": "",
+      "home": "SMEA VOLLEY GIBELLINA TP",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 7 - Girone H",
+      "restingTeam": "SMEA VOLLEY GIBELLINA TP"
+    },
+    {
+      "id": "fipav-B2-F-I-11645",
+      "date": "2026-11-28",
+      "time": "",
+      "home": "ACADEMY VOLLEY GIOIA BA",
+      "away": "",
+      "venue": "",
+      "competition": "b2f",
+      "round": "Giornata 7 - Girone I",
+      "restingTeam": "ACADEMY VOLLEY GIOIA BA"
     },
     {
       "id": "fipav-B1-F-A-9045",
@@ -38423,72 +38489,6 @@
       }
     },
     {
-      "id": "fipav-B-M-B-7245",
-      "date": "2026-11-29",
-      "time": "",
-      "home": "ASD PALLAVOLO SARONNO VA",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 7 - Girone B",
-      "restingTeam": "ASD PALLAVOLO SARONNO VA"
-    },
-    {
-      "id": "fipav-B-M-C-7445",
-      "date": "2026-11-29",
-      "time": "",
-      "home": "ILARIO ORMEZZANO SPB BI",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 7 - Girone C",
-      "restingTeam": "ILARIO ORMEZZANO SPB BI"
-    },
-    {
-      "id": "fipav-B-M-G-8245",
-      "date": "2026-11-29",
-      "time": "",
-      "home": "UDAS PALL. CERIGNOLA ASD FG",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 7 - Girone G",
-      "restingTeam": "UDAS PALL. CERIGNOLA ASD FG"
-    },
-    {
-      "id": "fipav-B-M-G-8246",
-      "date": "2026-11-29",
-      "time": "",
-      "home": "INDECO MOLFETTA BA",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 7 - Girone G",
-      "restingTeam": "INDECO MOLFETTA BA"
-    },
-    {
-      "id": "fipav-B-M-H-8444",
-      "date": "2026-11-29",
-      "time": "",
-      "home": "SMEA VOLLEY GIBELLINA TP",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 7 - Girone H",
-      "restingTeam": "SMEA VOLLEY GIBELLINA TP"
-    },
-    {
-      "id": "fipav-B2-F-I-11645",
-      "date": "2026-11-29",
-      "time": "",
-      "home": "ACADEMY VOLLEY GIOIA BA",
-      "away": "",
-      "venue": "",
-      "competition": "b2f",
-      "round": "Giornata 7 - Girone I",
-      "restingTeam": "ACADEMY VOLLEY GIOIA BA"
-    },
-    {
       "id": "fipav-A1-M-U-38",
       "date": "2026-11-29",
       "time": "15:00",
@@ -39901,6 +39901,39 @@
       }
     },
     {
+      "id": "fipav-B-M-B-7251",
+      "date": "2026-12-05",
+      "time": "",
+      "home": "ROSSELLA ETS CARONNO VA",
+      "away": "",
+      "venue": "PALAZZETTO DELLO SPORT, CARONNO PERTUSELLA",
+      "competition": "bm",
+      "round": "Giornata 8 - Girone B",
+      "restingTeam": "ROSSELLA ETS CARONNO VA"
+    },
+    {
+      "id": "fipav-B-M-C-7451",
+      "date": "2026-12-05",
+      "time": "",
+      "home": "VERDIANO BUSSETO VOLLEY PR",
+      "away": "",
+      "venue": "PALESTRA COMUNALE REMONDINI, BUSSETO",
+      "competition": "bm",
+      "round": "Giornata 8 - Girone C",
+      "restingTeam": "VERDIANO BUSSETO VOLLEY PR"
+    },
+    {
+      "id": "fipav-B-M-G-8251",
+      "date": "2026-12-05",
+      "time": "",
+      "home": "ELLE GROUP ALTAMURA BA",
+      "away": "",
+      "venue": "PALA BALDASSARRA, ALTAMURA",
+      "competition": "bm",
+      "round": "Giornata 8 - Girone G",
+      "restingTeam": "ELLE GROUP ALTAMURA BA"
+    },
+    {
       "id": "fipav-B-M-G-8252",
       "date": "2026-12-05",
       "time": "",
@@ -39910,6 +39943,28 @@
       "competition": "bm",
       "round": "Giornata 8 - Girone G",
       "restingTeam": "UDAS PALL. CERIGNOLA ASD FG"
+    },
+    {
+      "id": "fipav-B-M-H-8450",
+      "date": "2026-12-05",
+      "time": "",
+      "home": "PALLAVOLO MILANI CS",
+      "away": "",
+      "venue": "PALAZZETTO DELLO SPORT -PALA EUROPA-, RENDE",
+      "competition": "bm",
+      "round": "Giornata 8 - Girone H",
+      "restingTeam": "PALLAVOLO MILANI CS"
+    },
+    {
+      "id": "fipav-B2-F-I-11651",
+      "date": "2026-12-05",
+      "time": "",
+      "home": "CUCCVOLLEY NA",
+      "away": "",
+      "venue": "TENSOSTRUTTURA DOTT. CARLO SASSI, META",
+      "competition": "b2f",
+      "round": "Giornata 8 - Girone I",
+      "restingTeam": "CUCCVOLLEY NA"
     },
     {
       "id": "fipav-B2-F-B-10252",
@@ -44280,61 +44335,6 @@
       }
     },
     {
-      "id": "fipav-B-M-B-7251",
-      "date": "2026-12-06",
-      "time": "",
-      "home": "ROSSELLA ETS CARONNO VA",
-      "away": "",
-      "venue": "PALAZZETTO DELLO SPORT, CARONNO PERTUSELLA",
-      "competition": "bm",
-      "round": "Giornata 8 - Girone B",
-      "restingTeam": "ROSSELLA ETS CARONNO VA"
-    },
-    {
-      "id": "fipav-B-M-C-7451",
-      "date": "2026-12-06",
-      "time": "",
-      "home": "VERDIANO BUSSETO VOLLEY PR",
-      "away": "",
-      "venue": "PALESTRA COMUNALE REMONDINI, BUSSETO",
-      "competition": "bm",
-      "round": "Giornata 8 - Girone C",
-      "restingTeam": "VERDIANO BUSSETO VOLLEY PR"
-    },
-    {
-      "id": "fipav-B-M-G-8251",
-      "date": "2026-12-06",
-      "time": "",
-      "home": "ELLE GROUP ALTAMURA BA",
-      "away": "",
-      "venue": "PALA BALDASSARRA, ALTAMURA",
-      "competition": "bm",
-      "round": "Giornata 8 - Girone G",
-      "restingTeam": "ELLE GROUP ALTAMURA BA"
-    },
-    {
-      "id": "fipav-B-M-H-8450",
-      "date": "2026-12-06",
-      "time": "",
-      "home": "PALLAVOLO MILANI CS",
-      "away": "",
-      "venue": "PALAZZETTO DELLO SPORT -PALA EUROPA-, RENDE",
-      "competition": "bm",
-      "round": "Giornata 8 - Girone H",
-      "restingTeam": "PALLAVOLO MILANI CS"
-    },
-    {
-      "id": "fipav-B2-F-I-11651",
-      "date": "2026-12-06",
-      "time": "",
-      "home": "CUCCVOLLEY NA",
-      "away": "",
-      "venue": "TENSOSTRUTTURA DOTT. CARLO SASSI, META",
-      "competition": "b2f",
-      "round": "Giornata 8 - Girone I",
-      "restingTeam": "CUCCVOLLEY NA"
-    },
-    {
       "id": "fipav-A1-M-U-50",
       "date": "2026-12-06",
       "time": "15:00",
@@ -45581,6 +45581,72 @@
           }
         ]
       }
+    },
+    {
+      "id": "fipav-B-M-B-7258",
+      "date": "2026-12-12",
+      "time": "",
+      "home": "GVC MONZA VOLLEY  MB",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 9 - Girone B",
+      "restingTeam": "GVC MONZA VOLLEY  MB"
+    },
+    {
+      "id": "fipav-B-M-C-7458",
+      "date": "2026-12-12",
+      "time": "",
+      "home": "PALL. LIGURIA VCB SV CUS GE",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 9 - Girone C",
+      "restingTeam": "PALL. LIGURIA VCB SV CUS GE"
+    },
+    {
+      "id": "fipav-B-M-G-8258",
+      "date": "2026-12-12",
+      "time": "",
+      "home": "ASD VOLLEY VOLLA SS VESUVIO NA",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 9 - Girone G",
+      "restingTeam": "ASD VOLLEY VOLLA SS VESUVIO NA"
+    },
+    {
+      "id": "fipav-B-M-G-8259",
+      "date": "2026-12-12",
+      "time": "",
+      "home": "ELLE GROUP ALTAMURA BA",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 9 - Girone G",
+      "restingTeam": "ELLE GROUP ALTAMURA BA"
+    },
+    {
+      "id": "fipav-B-M-H-8457",
+      "date": "2026-12-12",
+      "time": "",
+      "home": "PAOMAR PAPIRO FIUMEFREDDO CT",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 9 - Girone H",
+      "restingTeam": "PAOMAR PAPIRO FIUMEFREDDO CT"
+    },
+    {
+      "id": "fipav-B2-F-I-11658",
+      "date": "2026-12-12",
+      "time": "",
+      "home": "LAVINIA GROUP VOLLEY TRANI",
+      "away": "",
+      "venue": "",
+      "competition": "b2f",
+      "round": "Giornata 9 - Girone I",
+      "restingTeam": "LAVINIA GROUP VOLLEY TRANI"
     },
     {
       "id": "fipav-B1-F-D-9657",
@@ -49831,72 +49897,6 @@
       }
     },
     {
-      "id": "fipav-B-M-B-7258",
-      "date": "2026-12-13",
-      "time": "",
-      "home": "GVC MONZA VOLLEY  MB",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 9 - Girone B",
-      "restingTeam": "GVC MONZA VOLLEY  MB"
-    },
-    {
-      "id": "fipav-B-M-C-7458",
-      "date": "2026-12-13",
-      "time": "",
-      "home": "PALL. LIGURIA VCB SV CUS GE",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 9 - Girone C",
-      "restingTeam": "PALL. LIGURIA VCB SV CUS GE"
-    },
-    {
-      "id": "fipav-B-M-G-8258",
-      "date": "2026-12-13",
-      "time": "",
-      "home": "ASD VOLLEY VOLLA SS VESUVIO NA",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 9 - Girone G",
-      "restingTeam": "ASD VOLLEY VOLLA SS VESUVIO NA"
-    },
-    {
-      "id": "fipav-B-M-G-8259",
-      "date": "2026-12-13",
-      "time": "",
-      "home": "ELLE GROUP ALTAMURA BA",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 9 - Girone G",
-      "restingTeam": "ELLE GROUP ALTAMURA BA"
-    },
-    {
-      "id": "fipav-B-M-H-8457",
-      "date": "2026-12-13",
-      "time": "",
-      "home": "PAOMAR PAPIRO FIUMEFREDDO CT",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 9 - Girone H",
-      "restingTeam": "PAOMAR PAPIRO FIUMEFREDDO CT"
-    },
-    {
-      "id": "fipav-B2-F-I-11658",
-      "date": "2026-12-13",
-      "time": "",
-      "home": "LAVINIA GROUP VOLLEY TRANI",
-      "away": "",
-      "venue": "",
-      "competition": "b2f",
-      "round": "Giornata 9 - Girone I",
-      "restingTeam": "LAVINIA GROUP VOLLEY TRANI"
-    },
-    {
       "id": "fipav-A1-M-U-56",
       "date": "2026-12-13",
       "time": "16:00",
@@ -51271,6 +51271,72 @@
           }
         ]
       }
+    },
+    {
+      "id": "fipav-B-M-B-7264",
+      "date": "2026-12-19",
+      "time": "",
+      "home": "DENT. BELLINVIA  AG MILANO MI",
+      "away": "",
+      "venue": "CENTRO SCOLASTICO OMNICOMPRENSIVO, MILANO",
+      "competition": "bm",
+      "round": "Giornata 10 - Girone B",
+      "restingTeam": "DENT. BELLINVIA  AG MILANO MI"
+    },
+    {
+      "id": "fipav-B-M-C-7464",
+      "date": "2026-12-19",
+      "time": "",
+      "home": "ARREDOPARK DUAL VR",
+      "away": "",
+      "venue": "PALAZZETTO DELLO SPORT, VILLAFRANCA DI VERONA",
+      "competition": "bm",
+      "round": "Giornata 10 - Girone C",
+      "restingTeam": "ARREDOPARK DUAL VR"
+    },
+    {
+      "id": "fipav-B-M-G-8264",
+      "date": "2026-12-19",
+      "time": "",
+      "home": "TRIVIANUM A.S.D. BA",
+      "away": "",
+      "venue": "PALAZZETTO DELLO SPORT, TRIGGIANO",
+      "competition": "bm",
+      "round": "Giornata 10 - Girone G",
+      "restingTeam": "TRIVIANUM A.S.D. BA"
+    },
+    {
+      "id": "fipav-B-M-G-8270",
+      "date": "2026-12-19",
+      "time": "",
+      "home": "VALDIANO VOLLEY SSDARL SA",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 10 - Girone G",
+      "restingTeam": "VALDIANO VOLLEY SSDARL SA"
+    },
+    {
+      "id": "fipav-B-M-H-8464",
+      "date": "2026-12-19",
+      "time": "",
+      "home": "FARMACIA PARISI S.TERESA ME",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 10 - Girone H",
+      "restingTeam": "FARMACIA PARISI S.TERESA ME"
+    },
+    {
+      "id": "fipav-B2-F-I-11664",
+      "date": "2026-12-19",
+      "time": "",
+      "home": "ORSACUTI VOLLEY CAPURSO BA",
+      "away": "",
+      "venue": "PALAPADOVANO, CAPURSO",
+      "competition": "b2f",
+      "round": "Giornata 10 - Girone I",
+      "restingTeam": "ORSACUTI VOLLEY CAPURSO BA"
     },
     {
       "id": "fipav-B2-F-B-10269",
@@ -55598,72 +55664,6 @@
       }
     },
     {
-      "id": "fipav-B-M-B-7264",
-      "date": "2026-12-20",
-      "time": "",
-      "home": "DENT. BELLINVIA  AG MILANO MI",
-      "away": "",
-      "venue": "CENTRO SCOLASTICO OMNICOMPRENSIVO, MILANO",
-      "competition": "bm",
-      "round": "Giornata 10 - Girone B",
-      "restingTeam": "DENT. BELLINVIA  AG MILANO MI"
-    },
-    {
-      "id": "fipav-B-M-C-7464",
-      "date": "2026-12-20",
-      "time": "",
-      "home": "ARREDOPARK DUAL VR",
-      "away": "",
-      "venue": "PALAZZETTO DELLO SPORT, VILLAFRANCA DI VERONA",
-      "competition": "bm",
-      "round": "Giornata 10 - Girone C",
-      "restingTeam": "ARREDOPARK DUAL VR"
-    },
-    {
-      "id": "fipav-B-M-G-8264",
-      "date": "2026-12-20",
-      "time": "",
-      "home": "TRIVIANUM A.S.D. BA",
-      "away": "",
-      "venue": "PALAZZETTO DELLO SPORT, TRIGGIANO",
-      "competition": "bm",
-      "round": "Giornata 10 - Girone G",
-      "restingTeam": "TRIVIANUM A.S.D. BA"
-    },
-    {
-      "id": "fipav-B-M-G-8270",
-      "date": "2026-12-20",
-      "time": "",
-      "home": "VALDIANO VOLLEY SSDARL SA",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 10 - Girone G",
-      "restingTeam": "VALDIANO VOLLEY SSDARL SA"
-    },
-    {
-      "id": "fipav-B-M-H-8464",
-      "date": "2026-12-20",
-      "time": "",
-      "home": "FARMACIA PARISI S.TERESA ME",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 10 - Girone H",
-      "restingTeam": "FARMACIA PARISI S.TERESA ME"
-    },
-    {
-      "id": "fipav-B2-F-I-11664",
-      "date": "2026-12-20",
-      "time": "",
-      "home": "ORSACUTI VOLLEY CAPURSO BA",
-      "away": "",
-      "venue": "PALAPADOVANO, CAPURSO",
-      "competition": "b2f",
-      "round": "Giornata 10 - Girone I",
-      "restingTeam": "ORSACUTI VOLLEY CAPURSO BA"
-    },
-    {
       "id": "lvf-a1f-3102",
       "date": "2026-12-20",
       "time": "15:00",
@@ -58140,6 +58140,72 @@
       ]
     },
     {
+      "id": "fipav-B-M-B-7274",
+      "date": "2027-01-09",
+      "time": "",
+      "home": "MGR POL.ORATORIO GRASSOBBIO BG",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 11 - Girone B",
+      "restingTeam": "MGR POL.ORATORIO GRASSOBBIO BG"
+    },
+    {
+      "id": "fipav-B-M-C-7474",
+      "date": "2027-01-09",
+      "time": "",
+      "home": "VOLLEY VENETO BARDOLINO VR",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 11 - Girone C",
+      "restingTeam": "VOLLEY VENETO BARDOLINO VR"
+    },
+    {
+      "id": "fipav-B-M-G-8271",
+      "date": "2027-01-09",
+      "time": "",
+      "home": "TRIVIANUM A.S.D. BA",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 11 - Girone G",
+      "restingTeam": "TRIVIANUM A.S.D. BA"
+    },
+    {
+      "id": "fipav-B-M-G-8274",
+      "date": "2027-01-09",
+      "time": "",
+      "home": "INDECO MOLFETTA BA",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 11 - Girone G",
+      "restingTeam": "INDECO MOLFETTA BA"
+    },
+    {
+      "id": "fipav-B-M-H-8471",
+      "date": "2027-01-09",
+      "time": "",
+      "home": "BUILD UP - VOLO PALERMO PA",
+      "away": "",
+      "venue": "PALA ORETO, PALERMO",
+      "competition": "bm",
+      "round": "Giornata 11 - Girone H",
+      "restingTeam": "BUILD UP - VOLO PALERMO PA"
+    },
+    {
+      "id": "fipav-B2-F-I-11674",
+      "date": "2027-01-09",
+      "time": "",
+      "home": "G.F.C. ENERGY SOVERATO CZ",
+      "away": "",
+      "venue": "",
+      "competition": "b2f",
+      "round": "Giornata 11 - Girone I",
+      "restingTeam": "G.F.C. ENERGY SOVERATO CZ"
+    },
+    {
       "id": "fipav-B1-F-A-9071",
       "date": "2027-01-09",
       "time": "15:00",
@@ -59585,72 +59651,6 @@
       "round": "Giornata 11 - Girone G"
     },
     {
-      "id": "fipav-B-M-B-7274",
-      "date": "2027-01-10",
-      "time": "",
-      "home": "MGR POL.ORATORIO GRASSOBBIO BG",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 11 - Girone B",
-      "restingTeam": "MGR POL.ORATORIO GRASSOBBIO BG"
-    },
-    {
-      "id": "fipav-B-M-C-7474",
-      "date": "2027-01-10",
-      "time": "",
-      "home": "VOLLEY VENETO BARDOLINO VR",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 11 - Girone C",
-      "restingTeam": "VOLLEY VENETO BARDOLINO VR"
-    },
-    {
-      "id": "fipav-B-M-G-8271",
-      "date": "2027-01-10",
-      "time": "",
-      "home": "TRIVIANUM A.S.D. BA",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 11 - Girone G",
-      "restingTeam": "TRIVIANUM A.S.D. BA"
-    },
-    {
-      "id": "fipav-B-M-G-8274",
-      "date": "2027-01-10",
-      "time": "",
-      "home": "INDECO MOLFETTA BA",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 11 - Girone G",
-      "restingTeam": "INDECO MOLFETTA BA"
-    },
-    {
-      "id": "fipav-B-M-H-8471",
-      "date": "2027-01-10",
-      "time": "",
-      "home": "BUILD UP - VOLO PALERMO PA",
-      "away": "",
-      "venue": "PALA ORETO, PALERMO",
-      "competition": "bm",
-      "round": "Giornata 11 - Girone H",
-      "restingTeam": "BUILD UP - VOLO PALERMO PA"
-    },
-    {
-      "id": "fipav-B2-F-I-11674",
-      "date": "2027-01-10",
-      "time": "",
-      "home": "G.F.C. ENERGY SOVERATO CZ",
-      "away": "",
-      "venue": "",
-      "competition": "b2f",
-      "round": "Giornata 11 - Girone I",
-      "restingTeam": "G.F.C. ENERGY SOVERATO CZ"
-    },
-    {
       "id": "lvf-a1f-3120",
       "date": "2027-01-10",
       "time": "15:00",
@@ -60287,6 +60287,39 @@
       "round": "Giornata 15 - Girone U"
     },
     {
+      "id": "fipav-B-M-B-7278",
+      "date": "2027-01-16",
+      "time": "",
+      "home": "VERO VOLLEY MONZA  MB",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 12 - Girone B",
+      "restingTeam": "VERO VOLLEY MONZA  MB"
+    },
+    {
+      "id": "fipav-B-M-C-7478",
+      "date": "2027-01-16",
+      "time": "",
+      "home": "AS GULLIVER NOVI PALLAVOLO AL",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 12 - Girone C",
+      "restingTeam": "AS GULLIVER NOVI PALLAVOLO AL"
+    },
+    {
+      "id": "fipav-B-M-G-8278",
+      "date": "2027-01-16",
+      "time": "",
+      "home": "VIBROTEK VOL. TARANTO 2025 TA",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 12 - Girone G",
+      "restingTeam": "VIBROTEK VOL. TARANTO 2025 TA"
+    },
+    {
       "id": "fipav-B-M-G-8281",
       "date": "2027-01-16",
       "time": "",
@@ -60296,6 +60329,28 @@
       "competition": "bm",
       "round": "Giornata 12 - Girone G",
       "restingTeam": "ASD VOLLEY VOLLA SS VESUVIO NA"
+    },
+    {
+      "id": "fipav-B-M-H-8482",
+      "date": "2027-01-16",
+      "time": "",
+      "home": "U.S.D  AQUILA BRONTE CT",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 12 - Girone H",
+      "restingTeam": "U.S.D  AQUILA BRONTE CT"
+    },
+    {
+      "id": "fipav-B2-F-I-11678",
+      "date": "2027-01-16",
+      "time": "",
+      "home": "VILLA SORRISO PALL.S.LUCIDO CS",
+      "away": "",
+      "venue": "",
+      "competition": "b2f",
+      "round": "Giornata 12 - Girone I",
+      "restingTeam": "VILLA SORRISO PALL.S.LUCIDO CS"
     },
     {
       "id": "fipav-B1-F-A-9082",
@@ -61785,61 +61840,6 @@
       "round": "Giornata 12 - Girone B"
     },
     {
-      "id": "fipav-B-M-B-7278",
-      "date": "2027-01-17",
-      "time": "",
-      "home": "VERO VOLLEY MONZA  MB",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 12 - Girone B",
-      "restingTeam": "VERO VOLLEY MONZA  MB"
-    },
-    {
-      "id": "fipav-B-M-C-7478",
-      "date": "2027-01-17",
-      "time": "",
-      "home": "AS GULLIVER NOVI PALLAVOLO AL",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 12 - Girone C",
-      "restingTeam": "AS GULLIVER NOVI PALLAVOLO AL"
-    },
-    {
-      "id": "fipav-B-M-G-8278",
-      "date": "2027-01-17",
-      "time": "",
-      "home": "VIBROTEK VOL. TARANTO 2025 TA",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 12 - Girone G",
-      "restingTeam": "VIBROTEK VOL. TARANTO 2025 TA"
-    },
-    {
-      "id": "fipav-B-M-H-8482",
-      "date": "2027-01-17",
-      "time": "",
-      "home": "U.S.D  AQUILA BRONTE CT",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 12 - Girone H",
-      "restingTeam": "U.S.D  AQUILA BRONTE CT"
-    },
-    {
-      "id": "fipav-B2-F-I-11678",
-      "date": "2027-01-17",
-      "time": "",
-      "home": "VILLA SORRISO PALL.S.LUCIDO CS",
-      "away": "",
-      "venue": "",
-      "competition": "b2f",
-      "round": "Giornata 12 - Girone I",
-      "restingTeam": "VILLA SORRISO PALL.S.LUCIDO CS"
-    },
-    {
       "id": "lvf-a1f-3129",
       "date": "2027-01-17",
       "time": "15:00",
@@ -62509,6 +62509,50 @@
         "YouTube",
         "DAZN"
       ]
+    },
+    {
+      "id": "fipav-B-M-B-7285",
+      "date": "2027-01-23",
+      "time": "",
+      "home": "VEGA VOLLEY DOLIANOVA SU",
+      "away": "",
+      "venue": "PAL. ISTITUTO COMPRENSIVO, DOLIANOVA",
+      "competition": "bm",
+      "round": "Giornata 13 - Girone B",
+      "restingTeam": "VEGA VOLLEY DOLIANOVA SU"
+    },
+    {
+      "id": "fipav-B-M-C-7485",
+      "date": "2027-01-23",
+      "time": "",
+      "home": "GAS SALES BLUENERGY PC",
+      "away": "",
+      "venue": "PALESTRA EX GENIO PONTIERI G.SALVADE', PIACENZA",
+      "competition": "bm",
+      "round": "Giornata 13 - Girone C",
+      "restingTeam": "GAS SALES BLUENERGY PC"
+    },
+    {
+      "id": "fipav-B-M-H-8491",
+      "date": "2027-01-23",
+      "time": "",
+      "home": "ECOPLAST VOLLEY GELA CL",
+      "away": "",
+      "venue": "PALA LIVATINO, GELA",
+      "competition": "bm",
+      "round": "Giornata 13 - Girone H",
+      "restingTeam": "ECOPLAST VOLLEY GELA CL"
+    },
+    {
+      "id": "fipav-B2-F-I-11685",
+      "date": "2027-01-23",
+      "time": "",
+      "home": "SANTOROCREATIVEHUB SALERNO SA",
+      "away": "",
+      "venue": "PALESTRA COMUNALE MATTEO SENATORE- STADIO VESTUTI, SALERNO",
+      "competition": "b2f",
+      "round": "Giornata 13 - Girone I",
+      "restingTeam": "SANTOROCREATIVEHUB SALERNO SA"
     },
     {
       "id": "fipav-B1-F-A-9086",
@@ -63945,50 +63989,6 @@
       "venue": "PALESTRA LICEO GOBETTI, BAGNO A RIPOLI",
       "competition": "b2f",
       "round": "Giornata 13 - Girone G"
-    },
-    {
-      "id": "fipav-B-M-B-7285",
-      "date": "2027-01-24",
-      "time": "",
-      "home": "VEGA VOLLEY DOLIANOVA SU",
-      "away": "",
-      "venue": "PAL. ISTITUTO COMPRENSIVO, DOLIANOVA",
-      "competition": "bm",
-      "round": "Giornata 13 - Girone B",
-      "restingTeam": "VEGA VOLLEY DOLIANOVA SU"
-    },
-    {
-      "id": "fipav-B-M-C-7485",
-      "date": "2027-01-24",
-      "time": "",
-      "home": "GAS SALES BLUENERGY PC",
-      "away": "",
-      "venue": "PALESTRA EX GENIO PONTIERI G.SALVADE', PIACENZA",
-      "competition": "bm",
-      "round": "Giornata 13 - Girone C",
-      "restingTeam": "GAS SALES BLUENERGY PC"
-    },
-    {
-      "id": "fipav-B-M-H-8491",
-      "date": "2027-01-24",
-      "time": "",
-      "home": "ECOPLAST VOLLEY GELA CL",
-      "away": "",
-      "venue": "PALA LIVATINO, GELA",
-      "competition": "bm",
-      "round": "Giornata 13 - Girone H",
-      "restingTeam": "ECOPLAST VOLLEY GELA CL"
-    },
-    {
-      "id": "fipav-B2-F-I-11685",
-      "date": "2027-01-24",
-      "time": "",
-      "home": "SANTOROCREATIVEHUB SALERNO SA",
-      "away": "",
-      "venue": "PALESTRA COMUNALE MATTEO SENATORE- STADIO VESTUTI, SALERNO",
-      "competition": "b2f",
-      "round": "Giornata 13 - Girone I",
-      "restingTeam": "SANTOROCREATIVEHUB SALERNO SA"
     },
     {
       "id": "lvf-a2f-3382",
@@ -65606,6 +65606,72 @@
       ]
     },
     {
+      "id": "fipav-B-M-B-7294",
+      "date": "2027-02-13",
+      "time": "",
+      "home": "SCANZOROSCIATE VOLLEY BG",
+      "away": "",
+      "venue": "PALAZZETTO DELLO SPORT, SCANZOROSCIATE",
+      "competition": "bm",
+      "round": "Giornata 14 - Girone B",
+      "restingTeam": "SCANZOROSCIATE VOLLEY BG"
+    },
+    {
+      "id": "fipav-B-M-C-7494",
+      "date": "2027-02-13",
+      "time": "",
+      "home": "VOLLEY 2001 GARLASCO PV",
+      "away": "",
+      "venue": "PALAZZETTO DELLO SPORT, GARLASCO",
+      "competition": "bm",
+      "round": "Giornata 14 - Girone C",
+      "restingTeam": "VOLLEY 2001 GARLASCO PV"
+    },
+    {
+      "id": "fipav-B-M-G-8292",
+      "date": "2027-02-13",
+      "time": "",
+      "home": "VIBROTEK VOL. TARANTO 2025 TA",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 14 - Girone G",
+      "restingTeam": "VIBROTEK VOL. TARANTO 2025 TA"
+    },
+    {
+      "id": "fipav-B-M-G-8294",
+      "date": "2027-02-13",
+      "time": "",
+      "home": "PRIME ENERGY BARI BA",
+      "away": "",
+      "venue": "PALAZZETTO DELLO SPORT CUS BARI, BARI",
+      "competition": "bm",
+      "round": "Giornata 14 - Girone G",
+      "restingTeam": "PRIME ENERGY BARI BA"
+    },
+    {
+      "id": "fipav-B-M-H-8498",
+      "date": "2027-02-13",
+      "time": "",
+      "home": "ASD GIARRATANA VOLLEY RG",
+      "away": "",
+      "venue": "Impianto Da Omologare, Località da Definire",
+      "competition": "bm",
+      "round": "Giornata 14 - Girone H",
+      "restingTeam": "ASD GIARRATANA VOLLEY RG"
+    },
+    {
+      "id": "fipav-B2-F-I-11694",
+      "date": "2027-02-13",
+      "time": "",
+      "home": "ENZO FLV CERIGNOLA FG",
+      "away": "",
+      "venue": "PALA SALVATORE TATARELLA, CERIGNOLA",
+      "competition": "b2f",
+      "round": "Giornata 14 - Girone I",
+      "restingTeam": "ENZO FLV CERIGNOLA FG"
+    },
+    {
       "id": "fipav-B-M-B-7292",
       "date": "2027-02-13",
       "time": "15:00",
@@ -66936,72 +67002,6 @@
       "round": "Giornata 14 - Girone G"
     },
     {
-      "id": "fipav-B-M-B-7294",
-      "date": "2027-02-14",
-      "time": "",
-      "home": "SCANZOROSCIATE VOLLEY BG",
-      "away": "",
-      "venue": "PALAZZETTO DELLO SPORT, SCANZOROSCIATE",
-      "competition": "bm",
-      "round": "Giornata 14 - Girone B",
-      "restingTeam": "SCANZOROSCIATE VOLLEY BG"
-    },
-    {
-      "id": "fipav-B-M-C-7494",
-      "date": "2027-02-14",
-      "time": "",
-      "home": "VOLLEY 2001 GARLASCO PV",
-      "away": "",
-      "venue": "PALAZZETTO DELLO SPORT, GARLASCO",
-      "competition": "bm",
-      "round": "Giornata 14 - Girone C",
-      "restingTeam": "VOLLEY 2001 GARLASCO PV"
-    },
-    {
-      "id": "fipav-B-M-G-8292",
-      "date": "2027-02-14",
-      "time": "",
-      "home": "VIBROTEK VOL. TARANTO 2025 TA",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 14 - Girone G",
-      "restingTeam": "VIBROTEK VOL. TARANTO 2025 TA"
-    },
-    {
-      "id": "fipav-B-M-G-8294",
-      "date": "2027-02-14",
-      "time": "",
-      "home": "PRIME ENERGY BARI BA",
-      "away": "",
-      "venue": "PALAZZETTO DELLO SPORT CUS BARI, BARI",
-      "competition": "bm",
-      "round": "Giornata 14 - Girone G",
-      "restingTeam": "PRIME ENERGY BARI BA"
-    },
-    {
-      "id": "fipav-B-M-H-8498",
-      "date": "2027-02-14",
-      "time": "",
-      "home": "ASD GIARRATANA VOLLEY RG",
-      "away": "",
-      "venue": "Impianto Da Omologare, Località da Definire",
-      "competition": "bm",
-      "round": "Giornata 14 - Girone H",
-      "restingTeam": "ASD GIARRATANA VOLLEY RG"
-    },
-    {
-      "id": "fipav-B2-F-I-11694",
-      "date": "2027-02-14",
-      "time": "",
-      "home": "ENZO FLV CERIGNOLA FG",
-      "away": "",
-      "venue": "PALA SALVATORE TATARELLA, CERIGNOLA",
-      "competition": "b2f",
-      "round": "Giornata 14 - Girone I",
-      "restingTeam": "ENZO FLV CERIGNOLA FG"
-    },
-    {
       "id": "fipav-B1-F-D-9695",
       "date": "2027-02-14",
       "time": "15:00",
@@ -67470,6 +67470,72 @@
       "venue": "PALASPORT SAN GIUSTINO, SAN GIUSTINO",
       "competition": "a3m",
       "round": "Giornata 18 - Girone A"
+    },
+    {
+      "id": "fipav-B-M-B-7305",
+      "date": "2027-02-20",
+      "time": "",
+      "home": "A.S.D. DESIO VOLLEY BRIANZA MB",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 15 - Girone B",
+      "restingTeam": "A.S.D. DESIO VOLLEY BRIANZA MB"
+    },
+    {
+      "id": "fipav-B-M-C-7505",
+      "date": "2027-02-20",
+      "time": "",
+      "home": "ALBISOLA PALLAVOLO SSD R.L. SV",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 15 - Girone C",
+      "restingTeam": "ALBISOLA PALLAVOLO SSD R.L. SV"
+    },
+    {
+      "id": "fipav-B-M-G-8299",
+      "date": "2027-02-20",
+      "time": "",
+      "home": "PRIME ENERGY BARI BA",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 15 - Girone G",
+      "restingTeam": "PRIME ENERGY BARI BA"
+    },
+    {
+      "id": "fipav-B-M-G-8305",
+      "date": "2027-02-20",
+      "time": "",
+      "home": "AFRAGOLA VOLLEY A.S.D. NA",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 15 - Girone G",
+      "restingTeam": "AFRAGOLA VOLLEY A.S.D. NA"
+    },
+    {
+      "id": "fipav-B-M-H-8501",
+      "date": "2027-02-20",
+      "time": "",
+      "home": "SCALIA VOLLEY SCIACCA  AG",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 15 - Girone H",
+      "restingTeam": "SCALIA VOLLEY SCIACCA  AG"
+    },
+    {
+      "id": "fipav-B2-F-I-11705",
+      "date": "2027-02-20",
+      "time": "",
+      "home": "AS LABRUNA MONOPOLI BA",
+      "away": "",
+      "venue": "",
+      "competition": "b2f",
+      "round": "Giornata 15 - Girone I",
+      "restingTeam": "AS LABRUNA MONOPOLI BA"
     },
     {
       "id": "fipav-B1-F-A-9101",
@@ -68902,72 +68968,6 @@
       "round": "Giornata 15 - Girone B"
     },
     {
-      "id": "fipav-B-M-B-7305",
-      "date": "2027-02-21",
-      "time": "",
-      "home": "A.S.D. DESIO VOLLEY BRIANZA MB",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 15 - Girone B",
-      "restingTeam": "A.S.D. DESIO VOLLEY BRIANZA MB"
-    },
-    {
-      "id": "fipav-B-M-C-7505",
-      "date": "2027-02-21",
-      "time": "",
-      "home": "ALBISOLA PALLAVOLO SSD R.L. SV",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 15 - Girone C",
-      "restingTeam": "ALBISOLA PALLAVOLO SSD R.L. SV"
-    },
-    {
-      "id": "fipav-B-M-G-8299",
-      "date": "2027-02-21",
-      "time": "",
-      "home": "PRIME ENERGY BARI BA",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 15 - Girone G",
-      "restingTeam": "PRIME ENERGY BARI BA"
-    },
-    {
-      "id": "fipav-B-M-G-8305",
-      "date": "2027-02-21",
-      "time": "",
-      "home": "AFRAGOLA VOLLEY A.S.D. NA",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 15 - Girone G",
-      "restingTeam": "AFRAGOLA VOLLEY A.S.D. NA"
-    },
-    {
-      "id": "fipav-B-M-H-8501",
-      "date": "2027-02-21",
-      "time": "",
-      "home": "SCALIA VOLLEY SCIACCA  AG",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 15 - Girone H",
-      "restingTeam": "SCALIA VOLLEY SCIACCA  AG"
-    },
-    {
-      "id": "fipav-B2-F-I-11705",
-      "date": "2027-02-21",
-      "time": "",
-      "home": "AS LABRUNA MONOPOLI BA",
-      "away": "",
-      "venue": "",
-      "competition": "b2f",
-      "round": "Giornata 15 - Girone I",
-      "restingTeam": "AS LABRUNA MONOPOLI BA"
-    },
-    {
       "id": "fipav-A3-M-A-1111",
       "date": "2027-02-21",
       "time": "15:00",
@@ -69468,6 +69468,28 @@
       "round": "Giornata 21 - Girone U"
     },
     {
+      "id": "fipav-B-M-B-7312",
+      "date": "2027-02-27",
+      "time": "",
+      "home": "FERRAMENTA ASTORI MONTICHI. BS",
+      "away": "",
+      "venue": "PALESTRA SCUOLE ELEMENTARI, MONTICHIARI",
+      "competition": "bm",
+      "round": "Giornata 16 - Girone B",
+      "restingTeam": "FERRAMENTA ASTORI MONTICHI. BS"
+    },
+    {
+      "id": "fipav-B-M-C-7512",
+      "date": "2027-02-27",
+      "time": "",
+      "home": "SANT'ANNA TOMCAR TO",
+      "away": "",
+      "venue": "PALASPORT, SAN MAURO TORINESE",
+      "competition": "bm",
+      "round": "Giornata 16 - Girone C",
+      "restingTeam": "SANT'ANNA TOMCAR TO"
+    },
+    {
       "id": "fipav-B-M-G-8311",
       "date": "2027-02-27",
       "time": "",
@@ -69477,6 +69499,39 @@
       "competition": "bm",
       "round": "Giornata 16 - Girone G",
       "restingTeam": "AFRAGOLA VOLLEY A.S.D. NA"
+    },
+    {
+      "id": "fipav-B-M-G-8312",
+      "date": "2027-02-27",
+      "time": "",
+      "home": "BCC LEVERANO LE",
+      "away": "",
+      "venue": "PALASPORT, LEVERANO",
+      "competition": "bm",
+      "round": "Giornata 16 - Girone G",
+      "restingTeam": "BCC LEVERANO LE"
+    },
+    {
+      "id": "fipav-B-M-H-8510",
+      "date": "2027-02-27",
+      "time": "",
+      "home": "CUS UNICAL CS",
+      "away": "",
+      "venue": "PALACUS, RENDE",
+      "competition": "bm",
+      "round": "Giornata 16 - Girone H",
+      "restingTeam": "CUS UNICAL CS"
+    },
+    {
+      "id": "fipav-B2-F-I-11712",
+      "date": "2027-02-27",
+      "time": "",
+      "home": "EURIMPIANTI ORIA BR",
+      "away": "",
+      "venue": "PALAZZETTO DELLO SPORT, ORIA",
+      "competition": "b2f",
+      "round": "Giornata 16 - Girone I",
+      "restingTeam": "EURIMPIANTI ORIA BR"
     },
     {
       "id": "lvf-a2f-3435",
@@ -70879,61 +70934,6 @@
       "round": "Giornata 16 - Girone G"
     },
     {
-      "id": "fipav-B-M-B-7312",
-      "date": "2027-02-28",
-      "time": "",
-      "home": "FERRAMENTA ASTORI MONTICHI. BS",
-      "away": "",
-      "venue": "PALESTRA SCUOLE ELEMENTARI, MONTICHIARI",
-      "competition": "bm",
-      "round": "Giornata 16 - Girone B",
-      "restingTeam": "FERRAMENTA ASTORI MONTICHI. BS"
-    },
-    {
-      "id": "fipav-B-M-C-7512",
-      "date": "2027-02-28",
-      "time": "",
-      "home": "SANT'ANNA TOMCAR TO",
-      "away": "",
-      "venue": "PALASPORT, SAN MAURO TORINESE",
-      "competition": "bm",
-      "round": "Giornata 16 - Girone C",
-      "restingTeam": "SANT'ANNA TOMCAR TO"
-    },
-    {
-      "id": "fipav-B-M-G-8312",
-      "date": "2027-02-28",
-      "time": "",
-      "home": "BCC LEVERANO LE",
-      "away": "",
-      "venue": "PALASPORT, LEVERANO",
-      "competition": "bm",
-      "round": "Giornata 16 - Girone G",
-      "restingTeam": "BCC LEVERANO LE"
-    },
-    {
-      "id": "fipav-B-M-H-8510",
-      "date": "2027-02-28",
-      "time": "",
-      "home": "CUS UNICAL CS",
-      "away": "",
-      "venue": "PALACUS, RENDE",
-      "competition": "bm",
-      "round": "Giornata 16 - Girone H",
-      "restingTeam": "CUS UNICAL CS"
-    },
-    {
-      "id": "fipav-B2-F-I-11712",
-      "date": "2027-02-28",
-      "time": "",
-      "home": "EURIMPIANTI ORIA BR",
-      "away": "",
-      "venue": "PALAZZETTO DELLO SPORT, ORIA",
-      "competition": "b2f",
-      "round": "Giornata 16 - Girone I",
-      "restingTeam": "EURIMPIANTI ORIA BR"
-    },
-    {
       "id": "lvf-a2f-3441",
       "date": "2027-02-28",
       "time": "15:00",
@@ -71482,6 +71482,72 @@
       "venue": "Palestra Polivalente San Giuseppe Da Copertino - Lecce",
       "competition": "a2f",
       "round": "LVF A2 Fineco 11 a Giornata - Ritorno"
+    },
+    {
+      "id": "fipav-B-M-B-7316",
+      "date": "2027-03-06",
+      "time": "",
+      "home": "ML INFORMATICA P. MISSAGLIA LC",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 17 - Girone B",
+      "restingTeam": "ML INFORMATICA P. MISSAGLIA LC"
+    },
+    {
+      "id": "fipav-B-M-C-7516",
+      "date": "2027-03-06",
+      "time": "",
+      "home": "ASD PALLAVOLO CREMONESE CR",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 17 - Girone C",
+      "restingTeam": "ASD PALLAVOLO CREMONESE CR"
+    },
+    {
+      "id": "fipav-B-M-G-8316",
+      "date": "2027-03-06",
+      "time": "",
+      "home": "VALDIANO VOLLEY SSDARL SA",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 17 - Girone G",
+      "restingTeam": "VALDIANO VOLLEY SSDARL SA"
+    },
+    {
+      "id": "fipav-B-M-G-8317",
+      "date": "2027-03-06",
+      "time": "",
+      "home": "G.S.A.PALLAVOLO ARIANO ASD AV",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 17 - Girone G",
+      "restingTeam": "G.S.A.PALLAVOLO ARIANO ASD AV"
+    },
+    {
+      "id": "fipav-B-M-H-8515",
+      "date": "2027-03-06",
+      "time": "",
+      "home": "TIESSE VOLLEY LETOJANNI ME",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 17 - Girone H",
+      "restingTeam": "TIESSE VOLLEY LETOJANNI ME"
+    },
+    {
+      "id": "fipav-B2-F-I-11716",
+      "date": "2027-03-06",
+      "time": "",
+      "home": "LEO CONSTRUCTIONS MONTERONI LE",
+      "away": "",
+      "venue": "",
+      "competition": "b2f",
+      "round": "Giornata 17 - Girone I",
+      "restingTeam": "LEO CONSTRUCTIONS MONTERONI LE"
     },
     {
       "id": "fipav-B1-F-A-9117",
@@ -72874,72 +72940,6 @@
       "round": "Giornata 17 - Girone G"
     },
     {
-      "id": "fipav-B-M-B-7316",
-      "date": "2027-03-07",
-      "time": "",
-      "home": "ML INFORMATICA P. MISSAGLIA LC",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 17 - Girone B",
-      "restingTeam": "ML INFORMATICA P. MISSAGLIA LC"
-    },
-    {
-      "id": "fipav-B-M-C-7516",
-      "date": "2027-03-07",
-      "time": "",
-      "home": "ASD PALLAVOLO CREMONESE CR",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 17 - Girone C",
-      "restingTeam": "ASD PALLAVOLO CREMONESE CR"
-    },
-    {
-      "id": "fipav-B-M-G-8316",
-      "date": "2027-03-07",
-      "time": "",
-      "home": "VALDIANO VOLLEY SSDARL SA",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 17 - Girone G",
-      "restingTeam": "VALDIANO VOLLEY SSDARL SA"
-    },
-    {
-      "id": "fipav-B-M-G-8317",
-      "date": "2027-03-07",
-      "time": "",
-      "home": "G.S.A.PALLAVOLO ARIANO ASD AV",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 17 - Girone G",
-      "restingTeam": "G.S.A.PALLAVOLO ARIANO ASD AV"
-    },
-    {
-      "id": "fipav-B-M-H-8515",
-      "date": "2027-03-07",
-      "time": "",
-      "home": "TIESSE VOLLEY LETOJANNI ME",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 17 - Girone H",
-      "restingTeam": "TIESSE VOLLEY LETOJANNI ME"
-    },
-    {
-      "id": "fipav-B2-F-I-11716",
-      "date": "2027-03-07",
-      "time": "",
-      "home": "LEO CONSTRUCTIONS MONTERONI LE",
-      "away": "",
-      "venue": "",
-      "competition": "b2f",
-      "round": "Giornata 17 - Girone I",
-      "restingTeam": "LEO CONSTRUCTIONS MONTERONI LE"
-    },
-    {
       "id": "fipav-B1-F-A-9113",
       "date": "2027-03-07",
       "time": "15:00",
@@ -73288,6 +73288,72 @@
       "venue": "Pala Barton Energy - Perugia",
       "competition": "a2f",
       "round": "LVF A2 Fineco 12 a Giornata - Ritorno"
+    },
+    {
+      "id": "fipav-B-M-B-7324",
+      "date": "2027-03-13",
+      "time": "",
+      "home": "YAKA VOLLEY MALNATE VA",
+      "away": "",
+      "venue": "PALAZZETTO CENTRO POLIVALENTE, MALNATE",
+      "competition": "bm",
+      "round": "Giornata 18 - Girone B",
+      "restingTeam": "YAKA VOLLEY MALNATE VA"
+    },
+    {
+      "id": "fipav-B-M-C-7524",
+      "date": "2027-03-13",
+      "time": "",
+      "home": "POLIEDRASANITÀ PVC PINEROLO TO",
+      "away": "",
+      "venue": "PALAZZETTO DELLO SPORT, PINEROLO",
+      "competition": "bm",
+      "round": "Giornata 18 - Girone C",
+      "restingTeam": "POLIEDRASANITÀ PVC PINEROLO TO"
+    },
+    {
+      "id": "fipav-B-M-G-8323",
+      "date": "2027-03-13",
+      "time": "",
+      "home": "F4 ING. SFL PIGNOLA PZ",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 18 - Girone G",
+      "restingTeam": "F4 ING. SFL PIGNOLA PZ"
+    },
+    {
+      "id": "fipav-B-M-G-8324",
+      "date": "2027-03-13",
+      "time": "",
+      "home": "G.S.A.PALLAVOLO ARIANO ASD AV",
+      "away": "",
+      "venue": "PALAZZETTO DELLO SPORT, ARIANO IRPINO",
+      "competition": "bm",
+      "round": "Giornata 18 - Girone G",
+      "restingTeam": "G.S.A.PALLAVOLO ARIANO ASD AV"
+    },
+    {
+      "id": "fipav-B-M-H-8522",
+      "date": "2027-03-13",
+      "time": "",
+      "home": "SICILY F.LLI ANASTASI ME",
+      "away": "",
+      "venue": "PALESTRA COMUNALE GRAZIELLA CAMPAGNA, SAPONARA",
+      "competition": "bm",
+      "round": "Giornata 18 - Girone H",
+      "restingTeam": "SICILY F.LLI ANASTASI ME"
+    },
+    {
+      "id": "fipav-B2-F-I-11724",
+      "date": "2027-03-13",
+      "time": "",
+      "home": "FACILERENT MOLINARI NAPOLI NA.",
+      "away": "",
+      "venue": "PAL.C IVAN MERIGGIOLI - PALAVESUVIO, PONTICELLI",
+      "competition": "b2f",
+      "round": "Giornata 18 - Girone I",
+      "restingTeam": "FACILERENT MOLINARI NAPOLI NA."
     },
     {
       "id": "fipav-B1-F-A-9121",
@@ -74590,72 +74656,6 @@
       "round": "Giornata 18 - Girone G"
     },
     {
-      "id": "fipav-B-M-B-7324",
-      "date": "2027-03-14",
-      "time": "",
-      "home": "YAKA VOLLEY MALNATE VA",
-      "away": "",
-      "venue": "PALAZZETTO CENTRO POLIVALENTE, MALNATE",
-      "competition": "bm",
-      "round": "Giornata 18 - Girone B",
-      "restingTeam": "YAKA VOLLEY MALNATE VA"
-    },
-    {
-      "id": "fipav-B-M-C-7524",
-      "date": "2027-03-14",
-      "time": "",
-      "home": "POLIEDRASANITÀ PVC PINEROLO TO",
-      "away": "",
-      "venue": "PALAZZETTO DELLO SPORT, PINEROLO",
-      "competition": "bm",
-      "round": "Giornata 18 - Girone C",
-      "restingTeam": "POLIEDRASANITÀ PVC PINEROLO TO"
-    },
-    {
-      "id": "fipav-B-M-G-8323",
-      "date": "2027-03-14",
-      "time": "",
-      "home": "F4 ING. SFL PIGNOLA PZ",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 18 - Girone G",
-      "restingTeam": "F4 ING. SFL PIGNOLA PZ"
-    },
-    {
-      "id": "fipav-B-M-G-8324",
-      "date": "2027-03-14",
-      "time": "",
-      "home": "G.S.A.PALLAVOLO ARIANO ASD AV",
-      "away": "",
-      "venue": "PALAZZETTO DELLO SPORT, ARIANO IRPINO",
-      "competition": "bm",
-      "round": "Giornata 18 - Girone G",
-      "restingTeam": "G.S.A.PALLAVOLO ARIANO ASD AV"
-    },
-    {
-      "id": "fipav-B-M-H-8522",
-      "date": "2027-03-14",
-      "time": "",
-      "home": "SICILY F.LLI ANASTASI ME",
-      "away": "",
-      "venue": "PALESTRA COMUNALE GRAZIELLA CAMPAGNA, SAPONARA",
-      "competition": "bm",
-      "round": "Giornata 18 - Girone H",
-      "restingTeam": "SICILY F.LLI ANASTASI ME"
-    },
-    {
-      "id": "fipav-B2-F-I-11724",
-      "date": "2027-03-14",
-      "time": "",
-      "home": "FACILERENT MOLINARI NAPOLI NA.",
-      "away": "",
-      "venue": "PAL.C IVAN MERIGGIOLI - PALAVESUVIO, PONTICELLI",
-      "competition": "b2f",
-      "round": "Giornata 18 - Girone I",
-      "restingTeam": "FACILERENT MOLINARI NAPOLI NA."
-    },
-    {
       "id": "lvf-a2f-3462",
       "date": "2027-03-14",
       "time": "15:00",
@@ -75164,6 +75164,72 @@
       "venue": "PALAZZETTO DELLO SPORT - VILLA D'AGRI, MARSICO VETERE",
       "competition": "a2m",
       "round": "Giornata 22 - Girone U"
+    },
+    {
+      "id": "fipav-B-M-B-7329",
+      "date": "2027-03-20",
+      "time": "",
+      "home": "RES VOLLEY A.S.D. CO",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 19 - Girone B",
+      "restingTeam": "RES VOLLEY A.S.D. CO"
+    },
+    {
+      "id": "fipav-B-M-C-7529",
+      "date": "2027-03-20",
+      "time": "",
+      "home": "CANOTTIERI ONGINA  PC",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 19 - Girone C",
+      "restingTeam": "CANOTTIERI ONGINA  PC"
+    },
+    {
+      "id": "fipav-B-M-G-8329",
+      "date": "2027-03-20",
+      "time": "",
+      "home": "F4 ING. SFL PIGNOLA PZ",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 19 - Girone G",
+      "restingTeam": "F4 ING. SFL PIGNOLA PZ"
+    },
+    {
+      "id": "fipav-B-M-G-8330",
+      "date": "2027-03-20",
+      "time": "",
+      "home": "BCC LEVERANO LE",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 19 - Girone G",
+      "restingTeam": "BCC LEVERANO LE"
+    },
+    {
+      "id": "fipav-B-M-H-8528",
+      "date": "2027-03-20",
+      "time": "",
+      "home": "CONSORZIO LR CICLOPE VOLLEY CT",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 19 - Girone H",
+      "restingTeam": "CONSORZIO LR CICLOPE VOLLEY CT"
+    },
+    {
+      "id": "fipav-B2-F-I-11729",
+      "date": "2027-03-20",
+      "time": "",
+      "home": "PALLAVOLO ROSSANO A.S.D. CS",
+      "away": "",
+      "venue": "",
+      "competition": "b2f",
+      "round": "Giornata 19 - Girone I",
+      "restingTeam": "PALLAVOLO ROSSANO A.S.D. CS"
     },
     {
       "id": "fipav-B1-F-D-9728",
@@ -76496,72 +76562,6 @@
       "round": "Giornata 19 - Girone G"
     },
     {
-      "id": "fipav-B-M-B-7329",
-      "date": "2027-03-21",
-      "time": "",
-      "home": "RES VOLLEY A.S.D. CO",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 19 - Girone B",
-      "restingTeam": "RES VOLLEY A.S.D. CO"
-    },
-    {
-      "id": "fipav-B-M-C-7529",
-      "date": "2027-03-21",
-      "time": "",
-      "home": "CANOTTIERI ONGINA  PC",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 19 - Girone C",
-      "restingTeam": "CANOTTIERI ONGINA  PC"
-    },
-    {
-      "id": "fipav-B-M-G-8329",
-      "date": "2027-03-21",
-      "time": "",
-      "home": "F4 ING. SFL PIGNOLA PZ",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 19 - Girone G",
-      "restingTeam": "F4 ING. SFL PIGNOLA PZ"
-    },
-    {
-      "id": "fipav-B-M-G-8330",
-      "date": "2027-03-21",
-      "time": "",
-      "home": "BCC LEVERANO LE",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 19 - Girone G",
-      "restingTeam": "BCC LEVERANO LE"
-    },
-    {
-      "id": "fipav-B-M-H-8528",
-      "date": "2027-03-21",
-      "time": "",
-      "home": "CONSORZIO LR CICLOPE VOLLEY CT",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 19 - Girone H",
-      "restingTeam": "CONSORZIO LR CICLOPE VOLLEY CT"
-    },
-    {
-      "id": "fipav-B2-F-I-11729",
-      "date": "2027-03-21",
-      "time": "",
-      "home": "PALLAVOLO ROSSANO A.S.D. CS",
-      "away": "",
-      "venue": "",
-      "competition": "b2f",
-      "round": "Giornata 19 - Girone I",
-      "restingTeam": "PALLAVOLO ROSSANO A.S.D. CS"
-    },
-    {
       "id": "lvf-a2f-3472",
       "date": "2027-03-21",
       "time": "16:00",
@@ -77010,6 +77010,72 @@
       "venue": "Sanbapolis - Trento",
       "competition": "a2f",
       "round": "LVF A2 Fineco 15 a Giornata - Ritorno"
+    },
+    {
+      "id": "fipav-B-M-B-7336",
+      "date": "2027-04-03",
+      "time": "",
+      "home": "ASD PALLAVOLO SARONNO VA",
+      "away": "",
+      "venue": "PALASPORT FELICE DOZIO, SARONNO",
+      "competition": "bm",
+      "round": "Giornata 20 - Girone B",
+      "restingTeam": "ASD PALLAVOLO SARONNO VA"
+    },
+    {
+      "id": "fipav-B-M-C-7536",
+      "date": "2027-04-03",
+      "time": "",
+      "home": "ILARIO ORMEZZANO SPB BI",
+      "away": "",
+      "venue": "PALAZZETTO DELLO SPORT, BIELLA",
+      "competition": "bm",
+      "round": "Giornata 20 - Girone C",
+      "restingTeam": "ILARIO ORMEZZANO SPB BI"
+    },
+    {
+      "id": "fipav-B-M-G-8336",
+      "date": "2027-04-03",
+      "time": "",
+      "home": "UDAS PALL. CERIGNOLA ASD FG",
+      "away": "",
+      "venue": "PALA SALVATORE TATARELLA, CERIGNOLA",
+      "competition": "bm",
+      "round": "Giornata 20 - Girone G",
+      "restingTeam": "UDAS PALL. CERIGNOLA ASD FG"
+    },
+    {
+      "id": "fipav-B-M-G-8337",
+      "date": "2027-04-03",
+      "time": "",
+      "home": "INDECO MOLFETTA BA",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 20 - Girone G",
+      "restingTeam": "INDECO MOLFETTA BA"
+    },
+    {
+      "id": "fipav-B-M-H-8535",
+      "date": "2027-04-03",
+      "time": "",
+      "home": "SMEA VOLLEY GIBELLINA TP",
+      "away": "",
+      "venue": "PALAZZETTO SPORT CAVARRETTA, SALEMI",
+      "competition": "bm",
+      "round": "Giornata 20 - Girone H",
+      "restingTeam": "SMEA VOLLEY GIBELLINA TP"
+    },
+    {
+      "id": "fipav-B2-F-I-11736",
+      "date": "2027-04-03",
+      "time": "",
+      "home": "ACADEMY VOLLEY GIOIA BA",
+      "away": "",
+      "venue": "PALASPORT PINUCCIO CAPURSO, GIOIA DEL COLLE",
+      "competition": "b2f",
+      "round": "Giornata 20 - Girone I",
+      "restingTeam": "ACADEMY VOLLEY GIOIA BA"
     },
     {
       "id": "fipav-B1-F-A-9140",
@@ -78312,72 +78378,6 @@
       "round": "Giornata 20 - Girone B"
     },
     {
-      "id": "fipav-B-M-B-7336",
-      "date": "2027-04-04",
-      "time": "",
-      "home": "ASD PALLAVOLO SARONNO VA",
-      "away": "",
-      "venue": "PALASPORT FELICE DOZIO, SARONNO",
-      "competition": "bm",
-      "round": "Giornata 20 - Girone B",
-      "restingTeam": "ASD PALLAVOLO SARONNO VA"
-    },
-    {
-      "id": "fipav-B-M-C-7536",
-      "date": "2027-04-04",
-      "time": "",
-      "home": "ILARIO ORMEZZANO SPB BI",
-      "away": "",
-      "venue": "PALAZZETTO DELLO SPORT, BIELLA",
-      "competition": "bm",
-      "round": "Giornata 20 - Girone C",
-      "restingTeam": "ILARIO ORMEZZANO SPB BI"
-    },
-    {
-      "id": "fipav-B-M-G-8336",
-      "date": "2027-04-04",
-      "time": "",
-      "home": "UDAS PALL. CERIGNOLA ASD FG",
-      "away": "",
-      "venue": "PALA SALVATORE TATARELLA, CERIGNOLA",
-      "competition": "bm",
-      "round": "Giornata 20 - Girone G",
-      "restingTeam": "UDAS PALL. CERIGNOLA ASD FG"
-    },
-    {
-      "id": "fipav-B-M-G-8337",
-      "date": "2027-04-04",
-      "time": "",
-      "home": "INDECO MOLFETTA BA",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 20 - Girone G",
-      "restingTeam": "INDECO MOLFETTA BA"
-    },
-    {
-      "id": "fipav-B-M-H-8535",
-      "date": "2027-04-04",
-      "time": "",
-      "home": "SMEA VOLLEY GIBELLINA TP",
-      "away": "",
-      "venue": "PALAZZETTO SPORT CAVARRETTA, SALEMI",
-      "competition": "bm",
-      "round": "Giornata 20 - Girone H",
-      "restingTeam": "SMEA VOLLEY GIBELLINA TP"
-    },
-    {
-      "id": "fipav-B2-F-I-11736",
-      "date": "2027-04-04",
-      "time": "",
-      "home": "ACADEMY VOLLEY GIOIA BA",
-      "away": "",
-      "venue": "PALASPORT PINUCCIO CAPURSO, GIOIA DEL COLLE",
-      "competition": "b2f",
-      "round": "Giornata 20 - Girone I",
-      "restingTeam": "ACADEMY VOLLEY GIOIA BA"
-    },
-    {
       "id": "fipav-A2-M-U-670",
       "date": "2027-04-04",
       "time": "16:00",
@@ -78706,6 +78706,72 @@
       "venue": "PALESTRA COMUNALE BUCALO, SANTA TERESA DI RIVA",
       "competition": "b2f",
       "round": "Giornata 20 - Girone L"
+    },
+    {
+      "id": "fipav-B-M-B-7342",
+      "date": "2027-04-10",
+      "time": "",
+      "home": "ROSSELLA ETS CARONNO VA",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 21 - Girone B",
+      "restingTeam": "ROSSELLA ETS CARONNO VA"
+    },
+    {
+      "id": "fipav-B-M-C-7542",
+      "date": "2027-04-10",
+      "time": "",
+      "home": "VERDIANO BUSSETO VOLLEY PR",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 21 - Girone C",
+      "restingTeam": "VERDIANO BUSSETO VOLLEY PR"
+    },
+    {
+      "id": "fipav-B-M-G-8342",
+      "date": "2027-04-10",
+      "time": "",
+      "home": "ELLE GROUP ALTAMURA BA",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 21 - Girone G",
+      "restingTeam": "ELLE GROUP ALTAMURA BA"
+    },
+    {
+      "id": "fipav-B-M-G-8343",
+      "date": "2027-04-10",
+      "time": "",
+      "home": "UDAS PALL. CERIGNOLA ASD FG",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 21 - Girone G",
+      "restingTeam": "UDAS PALL. CERIGNOLA ASD FG"
+    },
+    {
+      "id": "fipav-B-M-H-8541",
+      "date": "2027-04-10",
+      "time": "",
+      "home": "PALLAVOLO MILANI CS",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 21 - Girone H",
+      "restingTeam": "PALLAVOLO MILANI CS"
+    },
+    {
+      "id": "fipav-B2-F-I-11742",
+      "date": "2027-04-10",
+      "time": "",
+      "home": "CUCCVOLLEY NA",
+      "away": "",
+      "venue": "",
+      "competition": "b2f",
+      "round": "Giornata 21 - Girone I",
+      "restingTeam": "CUCCVOLLEY NA"
     },
     {
       "id": "fipav-B1-F-A-9143",
@@ -80028,72 +80094,6 @@
       "round": "Giornata 21 - Girone G"
     },
     {
-      "id": "fipav-B-M-B-7342",
-      "date": "2027-04-11",
-      "time": "",
-      "home": "ROSSELLA ETS CARONNO VA",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 21 - Girone B",
-      "restingTeam": "ROSSELLA ETS CARONNO VA"
-    },
-    {
-      "id": "fipav-B-M-C-7542",
-      "date": "2027-04-11",
-      "time": "",
-      "home": "VERDIANO BUSSETO VOLLEY PR",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 21 - Girone C",
-      "restingTeam": "VERDIANO BUSSETO VOLLEY PR"
-    },
-    {
-      "id": "fipav-B-M-G-8342",
-      "date": "2027-04-11",
-      "time": "",
-      "home": "ELLE GROUP ALTAMURA BA",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 21 - Girone G",
-      "restingTeam": "ELLE GROUP ALTAMURA BA"
-    },
-    {
-      "id": "fipav-B-M-G-8343",
-      "date": "2027-04-11",
-      "time": "",
-      "home": "UDAS PALL. CERIGNOLA ASD FG",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 21 - Girone G",
-      "restingTeam": "UDAS PALL. CERIGNOLA ASD FG"
-    },
-    {
-      "id": "fipav-B-M-H-8541",
-      "date": "2027-04-11",
-      "time": "",
-      "home": "PALLAVOLO MILANI CS",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 21 - Girone H",
-      "restingTeam": "PALLAVOLO MILANI CS"
-    },
-    {
-      "id": "fipav-B2-F-I-11742",
-      "date": "2027-04-11",
-      "time": "",
-      "home": "CUCCVOLLEY NA",
-      "away": "",
-      "venue": "",
-      "competition": "b2f",
-      "round": "Giornata 21 - Girone I",
-      "restingTeam": "CUCCVOLLEY NA"
-    },
-    {
       "id": "fipav-B2-F-H-11547",
       "date": "2027-04-11",
       "time": "16:30",
@@ -80404,6 +80404,39 @@
       "round": "Giornata 21 - Girone I"
     },
     {
+      "id": "fipav-B-M-B-7349",
+      "date": "2027-04-17",
+      "time": "",
+      "home": "GVC MONZA VOLLEY  MB",
+      "away": "",
+      "venue": "SCUOLA MEDIA LEONARDO DA VINCI, MONZA",
+      "competition": "bm",
+      "round": "Giornata 22 - Girone B",
+      "restingTeam": "GVC MONZA VOLLEY  MB"
+    },
+    {
+      "id": "fipav-B-M-C-7549",
+      "date": "2027-04-17",
+      "time": "",
+      "home": "PALL. LIGURIA VCB SV CUS GE",
+      "away": "",
+      "venue": "PALAZZETTO TRINCEE, SAVONA",
+      "competition": "bm",
+      "round": "Giornata 22 - Girone C",
+      "restingTeam": "PALL. LIGURIA VCB SV CUS GE"
+    },
+    {
+      "id": "fipav-B-M-G-8349",
+      "date": "2027-04-17",
+      "time": "",
+      "home": "ASD VOLLEY VOLLA SS VESUVIO NA",
+      "away": "",
+      "venue": "TENDOSTRUTTURA VIA CARDUCCI, VOLLA",
+      "competition": "bm",
+      "round": "Giornata 22 - Girone G",
+      "restingTeam": "ASD VOLLEY VOLLA SS VESUVIO NA"
+    },
+    {
       "id": "fipav-B-M-G-8350",
       "date": "2027-04-17",
       "time": "",
@@ -80413,6 +80446,28 @@
       "competition": "bm",
       "round": "Giornata 22 - Girone G",
       "restingTeam": "ELLE GROUP ALTAMURA BA"
+    },
+    {
+      "id": "fipav-B-M-H-8548",
+      "date": "2027-04-17",
+      "time": "",
+      "home": "PAOMAR PAPIRO FIUMEFREDDO CT",
+      "away": "",
+      "venue": "PALESTRA COMUNALE, FIUMEFREDDO DI SICILIA",
+      "competition": "bm",
+      "round": "Giornata 22 - Girone H",
+      "restingTeam": "PAOMAR PAPIRO FIUMEFREDDO CT"
+    },
+    {
+      "id": "fipav-B2-F-I-11749",
+      "date": "2027-04-17",
+      "time": "",
+      "home": "LAVINIA GROUP VOLLEY TRANI",
+      "away": "",
+      "venue": "TENSOSTATICO FERRANTE, TRANI",
+      "competition": "b2f",
+      "round": "Giornata 22 - Girone I",
+      "restingTeam": "LAVINIA GROUP VOLLEY TRANI"
     },
     {
       "id": "fipav-B1-F-A-9148",
@@ -81735,61 +81790,6 @@
       "round": "Giornata 22 - Girone B"
     },
     {
-      "id": "fipav-B-M-B-7349",
-      "date": "2027-04-18",
-      "time": "",
-      "home": "GVC MONZA VOLLEY  MB",
-      "away": "",
-      "venue": "SCUOLA MEDIA LEONARDO DA VINCI, MONZA",
-      "competition": "bm",
-      "round": "Giornata 22 - Girone B",
-      "restingTeam": "GVC MONZA VOLLEY  MB"
-    },
-    {
-      "id": "fipav-B-M-C-7549",
-      "date": "2027-04-18",
-      "time": "",
-      "home": "PALL. LIGURIA VCB SV CUS GE",
-      "away": "",
-      "venue": "PALAZZETTO TRINCEE, SAVONA",
-      "competition": "bm",
-      "round": "Giornata 22 - Girone C",
-      "restingTeam": "PALL. LIGURIA VCB SV CUS GE"
-    },
-    {
-      "id": "fipav-B-M-G-8349",
-      "date": "2027-04-18",
-      "time": "",
-      "home": "ASD VOLLEY VOLLA SS VESUVIO NA",
-      "away": "",
-      "venue": "TENDOSTRUTTURA VIA CARDUCCI, VOLLA",
-      "competition": "bm",
-      "round": "Giornata 22 - Girone G",
-      "restingTeam": "ASD VOLLEY VOLLA SS VESUVIO NA"
-    },
-    {
-      "id": "fipav-B-M-H-8548",
-      "date": "2027-04-18",
-      "time": "",
-      "home": "PAOMAR PAPIRO FIUMEFREDDO CT",
-      "away": "",
-      "venue": "PALESTRA COMUNALE, FIUMEFREDDO DI SICILIA",
-      "competition": "bm",
-      "round": "Giornata 22 - Girone H",
-      "restingTeam": "PAOMAR PAPIRO FIUMEFREDDO CT"
-    },
-    {
-      "id": "fipav-B2-F-I-11749",
-      "date": "2027-04-18",
-      "time": "",
-      "home": "LAVINIA GROUP VOLLEY TRANI",
-      "away": "",
-      "venue": "TENSOSTATICO FERRANTE, TRANI",
-      "competition": "b2f",
-      "round": "Giornata 22 - Girone I",
-      "restingTeam": "LAVINIA GROUP VOLLEY TRANI"
-    },
-    {
       "id": "fipav-B1-F-D-9753",
       "date": "2027-04-18",
       "time": "16:00",
@@ -81948,6 +81948,72 @@
       "venue": "PALA LIVATINO, GELA",
       "competition": "b2f",
       "round": "Giornata 22 - Girone L"
+    },
+    {
+      "id": "fipav-B-M-B-7355",
+      "date": "2027-04-24",
+      "time": "",
+      "home": "DENT. BELLINVIA  AG MILANO MI",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 23 - Girone B",
+      "restingTeam": "DENT. BELLINVIA  AG MILANO MI"
+    },
+    {
+      "id": "fipav-B-M-C-7555",
+      "date": "2027-04-24",
+      "time": "",
+      "home": "ARREDOPARK DUAL VR",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 23 - Girone C",
+      "restingTeam": "ARREDOPARK DUAL VR"
+    },
+    {
+      "id": "fipav-B-M-G-8355",
+      "date": "2027-04-24",
+      "time": "",
+      "home": "TRIVIANUM A.S.D. BA",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 23 - Girone G",
+      "restingTeam": "TRIVIANUM A.S.D. BA"
+    },
+    {
+      "id": "fipav-B-M-G-8361",
+      "date": "2027-04-24",
+      "time": "",
+      "home": "VALDIANO VOLLEY SSDARL SA",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 23 - Girone G",
+      "restingTeam": "VALDIANO VOLLEY SSDARL SA"
+    },
+    {
+      "id": "fipav-B-M-H-8555",
+      "date": "2027-04-24",
+      "time": "",
+      "home": "FARMACIA PARISI S.TERESA ME",
+      "away": "",
+      "venue": "PALESTRA COMUNALE BUCALO, SANTA TERESA DI RIVA",
+      "competition": "bm",
+      "round": "Giornata 23 - Girone H",
+      "restingTeam": "FARMACIA PARISI S.TERESA ME"
+    },
+    {
+      "id": "fipav-B2-F-I-11755",
+      "date": "2027-04-24",
+      "time": "",
+      "home": "ORSACUTI VOLLEY CAPURSO BA",
+      "away": "",
+      "venue": "",
+      "competition": "b2f",
+      "round": "Giornata 23 - Girone I",
+      "restingTeam": "ORSACUTI VOLLEY CAPURSO BA"
     },
     {
       "id": "fipav-B1-F-A-9159",
@@ -83280,72 +83346,6 @@
       "round": "Giornata 23 - Girone G"
     },
     {
-      "id": "fipav-B-M-B-7355",
-      "date": "2027-04-25",
-      "time": "",
-      "home": "DENT. BELLINVIA  AG MILANO MI",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 23 - Girone B",
-      "restingTeam": "DENT. BELLINVIA  AG MILANO MI"
-    },
-    {
-      "id": "fipav-B-M-C-7555",
-      "date": "2027-04-25",
-      "time": "",
-      "home": "ARREDOPARK DUAL VR",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 23 - Girone C",
-      "restingTeam": "ARREDOPARK DUAL VR"
-    },
-    {
-      "id": "fipav-B-M-G-8355",
-      "date": "2027-04-25",
-      "time": "",
-      "home": "TRIVIANUM A.S.D. BA",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 23 - Girone G",
-      "restingTeam": "TRIVIANUM A.S.D. BA"
-    },
-    {
-      "id": "fipav-B-M-G-8361",
-      "date": "2027-04-25",
-      "time": "",
-      "home": "VALDIANO VOLLEY SSDARL SA",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 23 - Girone G",
-      "restingTeam": "VALDIANO VOLLEY SSDARL SA"
-    },
-    {
-      "id": "fipav-B-M-H-8555",
-      "date": "2027-04-25",
-      "time": "",
-      "home": "FARMACIA PARISI S.TERESA ME",
-      "away": "",
-      "venue": "PALESTRA COMUNALE BUCALO, SANTA TERESA DI RIVA",
-      "competition": "bm",
-      "round": "Giornata 23 - Girone H",
-      "restingTeam": "FARMACIA PARISI S.TERESA ME"
-    },
-    {
-      "id": "fipav-B2-F-I-11755",
-      "date": "2027-04-25",
-      "time": "",
-      "home": "ORSACUTI VOLLEY CAPURSO BA",
-      "away": "",
-      "venue": "",
-      "competition": "b2f",
-      "round": "Giornata 23 - Girone I",
-      "restingTeam": "ORSACUTI VOLLEY CAPURSO BA"
-    },
-    {
       "id": "fipav-B1-F-D-9757",
       "date": "2027-04-25",
       "time": "16:00",
@@ -83494,6 +83494,72 @@
       "venue": "PALAZZETTO DELLO SPORT -N. GENTILE-, MONOPOLI",
       "competition": "b2f",
       "round": "Giornata 23 - Girone I"
+    },
+    {
+      "id": "fipav-B-M-B-7365",
+      "date": "2027-05-01",
+      "time": "",
+      "home": "MGR POL.ORATORIO GRASSOBBIO BG",
+      "away": "",
+      "venue": "PALASPORT COMUNALE, GRASSOBBIO",
+      "competition": "bm",
+      "round": "Giornata 24 - Girone B",
+      "restingTeam": "MGR POL.ORATORIO GRASSOBBIO BG"
+    },
+    {
+      "id": "fipav-B-M-C-7565",
+      "date": "2027-05-01",
+      "time": "",
+      "home": "VOLLEY VENETO BARDOLINO VR",
+      "away": "",
+      "venue": "PALAZZETTO DELLO SPORT, BARDOLINO",
+      "competition": "bm",
+      "round": "Giornata 24 - Girone C",
+      "restingTeam": "VOLLEY VENETO BARDOLINO VR"
+    },
+    {
+      "id": "fipav-B-M-G-8362",
+      "date": "2027-05-01",
+      "time": "",
+      "home": "TRIVIANUM A.S.D. BA",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 24 - Girone G",
+      "restingTeam": "TRIVIANUM A.S.D. BA"
+    },
+    {
+      "id": "fipav-B-M-G-8365",
+      "date": "2027-05-01",
+      "time": "",
+      "home": "INDECO MOLFETTA BA",
+      "away": "",
+      "venue": "PALAZZETTO G. POLI, MOLFETTA",
+      "competition": "bm",
+      "round": "Giornata 24 - Girone G",
+      "restingTeam": "INDECO MOLFETTA BA"
+    },
+    {
+      "id": "fipav-B-M-H-8562",
+      "date": "2027-05-01",
+      "time": "",
+      "home": "BUILD UP - VOLO PALERMO PA",
+      "away": "",
+      "venue": "",
+      "competition": "bm",
+      "round": "Giornata 24 - Girone H",
+      "restingTeam": "BUILD UP - VOLO PALERMO PA"
+    },
+    {
+      "id": "fipav-B2-F-I-11765",
+      "date": "2027-05-01",
+      "time": "",
+      "home": "G.F.C. ENERGY SOVERATO CZ",
+      "away": "",
+      "venue": "PALESTRA POLIVALENTE COMUNALE, SOVERATO",
+      "competition": "b2f",
+      "round": "Giornata 24 - Girone I",
+      "restingTeam": "G.F.C. ENERGY SOVERATO CZ"
     },
     {
       "id": "fipav-B1-F-A-9162",
@@ -84804,72 +84870,6 @@
       "venue": "PALESTRA SCOLASTICA PERTINI, DESIO",
       "competition": "b2f",
       "round": "Giornata 24 - Girone B"
-    },
-    {
-      "id": "fipav-B-M-B-7365",
-      "date": "2027-05-02",
-      "time": "",
-      "home": "MGR POL.ORATORIO GRASSOBBIO BG",
-      "away": "",
-      "venue": "PALASPORT COMUNALE, GRASSOBBIO",
-      "competition": "bm",
-      "round": "Giornata 24 - Girone B",
-      "restingTeam": "MGR POL.ORATORIO GRASSOBBIO BG"
-    },
-    {
-      "id": "fipav-B-M-C-7565",
-      "date": "2027-05-02",
-      "time": "",
-      "home": "VOLLEY VENETO BARDOLINO VR",
-      "away": "",
-      "venue": "PALAZZETTO DELLO SPORT, BARDOLINO",
-      "competition": "bm",
-      "round": "Giornata 24 - Girone C",
-      "restingTeam": "VOLLEY VENETO BARDOLINO VR"
-    },
-    {
-      "id": "fipav-B-M-G-8362",
-      "date": "2027-05-02",
-      "time": "",
-      "home": "TRIVIANUM A.S.D. BA",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 24 - Girone G",
-      "restingTeam": "TRIVIANUM A.S.D. BA"
-    },
-    {
-      "id": "fipav-B-M-G-8365",
-      "date": "2027-05-02",
-      "time": "",
-      "home": "INDECO MOLFETTA BA",
-      "away": "",
-      "venue": "PALAZZETTO G. POLI, MOLFETTA",
-      "competition": "bm",
-      "round": "Giornata 24 - Girone G",
-      "restingTeam": "INDECO MOLFETTA BA"
-    },
-    {
-      "id": "fipav-B-M-H-8562",
-      "date": "2027-05-02",
-      "time": "",
-      "home": "BUILD UP - VOLO PALERMO PA",
-      "away": "",
-      "venue": "",
-      "competition": "bm",
-      "round": "Giornata 24 - Girone H",
-      "restingTeam": "BUILD UP - VOLO PALERMO PA"
-    },
-    {
-      "id": "fipav-B2-F-I-11765",
-      "date": "2027-05-02",
-      "time": "",
-      "home": "G.F.C. ENERGY SOVERATO CZ",
-      "away": "",
-      "venue": "PALESTRA POLIVALENTE COMUNALE, SOVERATO",
-      "competition": "b2f",
-      "round": "Giornata 24 - Girone I",
-      "restingTeam": "G.F.C. ENERGY SOVERATO CZ"
     },
     {
       "id": "fipav-B1-F-A-9166",

@@ -140,6 +140,18 @@ async function fetchFipavGroup(series, gender, group) {
   }[`${series}:${gender}`];
   if (!competition) throw new Error(`Categoria FIPAV non supportata: ${series}/${gender}`);
 
+  const firstDateByRound = new Map();
+  for (const match of calendar.matches) {
+    const team1 = match.team1?.name?.trim().toUpperCase();
+    const team2 = match.team2?.name?.trim().toUpperCase();
+    const [day, month, year] = String(match.date ?? '').split('/');
+    if (!team1 || !team2 || team1 === 'RIPOSA' || team2 === 'RIPOSA' || !day || !month || !year) continue;
+    const round = String(match.day ?? 'Calendario');
+    const date = makeDate(Number(year), Number(month), Number(day));
+    const firstDate = firstDateByRound.get(round);
+    if (!firstDate || date < firstDate) firstDateByRound.set(round, date);
+  }
+
   return calendar.matches
     .filter(match => !(
       match.team1?.name?.trim().toUpperCase() === 'RIPOSA' &&
@@ -165,15 +177,17 @@ async function fetchFipavGroup(series, gender, group) {
           away: Number(match.pt_b[index]),
         })).filter(set => Number.isFinite(set.home) && Number.isFinite(set.away))
       : undefined;
+    const sourceDate = makeDate(Number(year), Number(month), Number(day));
+    const round = String(match.day ?? 'Calendario');
     return {
       id: `fipav-${series}-${gender}-${group}-${match.id}`,
-      date: makeDate(Number(year), Number(month), Number(day)),
+      date: restingTeam ? firstDateByRound.get(round) ?? sourceDate : sourceDate,
       time: restingTeam ? '' : String(match.time ?? '').replace('.', ':'),
       home: restingTeam ?? match.team1.name,
       away: restingTeam ? '' : match.team2.name,
       venue: [match.stadium, match['stadium-city']].filter(Boolean).join(', '),
       competition,
-      round: `${match.day ?? 'Calendario'} - Girone ${group}`,
+      round: `${round} - Girone ${group}`,
       ...(restingTeam && { restingTeam }),
       ...(match.played && (homeSets > 0 || awaySets > 0) && {
         result: {
