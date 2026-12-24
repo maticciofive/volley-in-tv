@@ -851,7 +851,7 @@ export default function App() {
       if (selectedDate) return m.date === selectedDate;
       return weekDates.includes(m.date);
     });
-  }, [selectedCompetitions, weekDates, searchTerm, selectedDate]);
+  }, [matches, selectedCompetitions, weekDates, searchTerm, selectedDate]);
 
   const matchesByDate = useMemo(() => {
     const grouped: Record<string, Match[]> = {};
