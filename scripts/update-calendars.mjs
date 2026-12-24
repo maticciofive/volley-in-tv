@@ -22,8 +22,13 @@ function textContent(html) {
 async function fetchText(url) {
   const response = await fetch(url, {
     headers: {
-      accept: 'text/html,application/json',
-      'user-agent': 'VolleyInTV calendar updater (+https://github.com/maticciofive/volley-in-tv)',
+      accept: 'text/html,application/json,*/*',
+      'accept-language': 'it-IT,it;q=0.9',
+      'user-agent':
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ' +
+        '(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+      referer: 'https://www.myvolley.net/',
+      origin: 'https://www.myvolley.net',
     },
     signal: AbortSignal.timeout(30000),
   });

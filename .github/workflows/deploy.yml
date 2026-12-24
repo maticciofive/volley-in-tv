@@ -29,7 +29,10 @@ jobs:
           cache: 'npm'
       - name: Install dependencies
         run: npm install
-      - name: Build and refresh official calendars
+      - name: Refresh calendars (best-effort)
+        run: npm run update:calendars
+        continue-on-error: true
+      - name: Build
         run: npm run build
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
