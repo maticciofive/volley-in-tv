@@ -765,7 +765,9 @@ function DaySection({ date, dayMatches }: { date: string; dayMatches: Match[] })
             <h4 className={`mb-3 text-sm font-bold ${competition.color}`}>
               {competition.shortName}
             </h4>
-            {[...matchesByGroup.entries()].map(([group, groupedMatches]) => (
+            {[...matchesByGroup.entries()]
+              .sort(([groupA], [groupB]) => groupA.localeCompare(groupB, 'it', { numeric: true }))
+              .map(([group, groupedMatches]) => (
               <div key={group} className="mb-4">
                 <div className="mb-2 flex items-center gap-2">
                   <span className={`text-xs font-bold px-2 py-1 rounded-full ${competition.bgColor} ${competition.color} border ${competition.borderColor}`}>
