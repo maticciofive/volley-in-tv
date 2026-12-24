@@ -16,6 +16,11 @@ interface Match {
   round: string;
   tv?: string;
   streaming?: string[];
+  result?: {
+    homeSets: number;
+    awaySets: number;
+    setPoints?: { home: number; away: number }[];
+  };
 }
 
 type CompetitionKey =
@@ -584,7 +589,13 @@ function isCalendarFeed(value: unknown): value is CalendarFeed {
       typeof match.round === 'string' &&
       (match.tv === undefined || typeof match.tv === 'string') &&
       (match.streaming === undefined ||
-        (Array.isArray(match.streaming) && match.streaming.every(channel => typeof channel === 'string')))
+        (Array.isArray(match.streaming) && match.streaming.every(channel => typeof channel === 'string'))) &&
+      (match.result === undefined ||
+        (typeof match.result.homeSets === 'number' &&
+          typeof match.result.awaySets === 'number' &&
+          (match.result.setPoints === undefined ||
+            (Array.isArray(match.result.setPoints) &&
+              match.result.setPoints.every(set => typeof set.home === 'number' && typeof set.away === 'number')))))
     );
 }
 
@@ -615,6 +626,18 @@ function MatchCard({ match }: { match: Match }) {
             <span className="text-gray-400 mx-2">vs</span>
             <span className="font-bold">{match.away}</span>
           </div>
+          {match.result && (
+            <div className="mt-2 flex items-center gap-2 flex-wrap">
+              <span className="inline-flex items-center rounded-lg bg-green-100 border border-green-300 px-2.5 py-1 text-sm font-black text-green-800">
+                {match.result.homeSets} - {match.result.awaySets}
+              </span>
+              {match.result.setPoints && (
+                <span className="text-xs text-gray-600">
+                  Set: {match.result.setPoints.map(set => `${set.home}-${set.away}`).join(', ')}
+                </span>
+              )}
+            </div>
+          )}
           <div className="text-xs text-gray-500 mt-1 flex items-center gap-1 flex-wrap">
             <span>🕐 {match.time}</span>
             <span className="mx-1">•</span>

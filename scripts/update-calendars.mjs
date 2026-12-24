@@ -40,9 +40,10 @@ function makeDate(year, month, day) {
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
-function parseLegaFemminileMatches(html, competition) {
+async function parseLegaFemminileMatches(html, competition) {
   const tables = html.matchAll(/<table\b[^>]*class=["'][^"']*\brisultati\b[^"']*["'][^>]*>([\s\S]*?)<\/table>/gi);
   const matches = [];
+  const today = new Date().toISOString().slice(0, 10);
 
   for (const [, table] of tables) {
     const headings = [...table.matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/gi)]
@@ -55,6 +56,33 @@ function parseLegaFemminileMatches(html, competition) {
     if (!id || !dateMatch || !/^\d{2}:\d{2}$/.test(time ?? '') || teams.length < 2 || !teams[0] || !teams[1]) continue;
 
     const [, day, month, year] = dateMatch;
+    const date = makeDate(Number(year), Number(month), Number(day));
+    let result;
+    const setWins = [...table.matchAll(/<th\b[^>]*class=["'][^"']*\bnum\b[^"']*["'][^>]*>([\s\S]*?)<\/th>/gi)]
+      .map(([, value]) => Number(textContent(value)))
+      .filter(value => Number.isInteger(value));
+    if (setWins.length >= 2) {
+      result = { homeSets: setWins[0], awaySets: setWins[1] };
+    }
+    if (date < today) {
+      const matchCenterLink = table.match(/<a\b[^>]*href=["']([^"']*\/match-center\/[^"']+)["'][^>]*>/i)?.[1];
+      if (matchCenterLink) {
+        try {
+          const matchCenterUrl = new URL(matchCenterLink, 'https://www.legavolleyfemminile.it').toString();
+          const matchCenterHtml = await fetchText(matchCenterUrl);
+          const scoreTable = matchCenterHtml.match(/<table\b[^>]*class=["'][^"']*table-set[^"']*punteggio[^"']*["'][\s\S]*?<\/table>/i)?.[0];
+          const scoreSpans = scoreTable?.match(/<span>(\d+)<\/span><span>(\d+)<\/span>/i);
+          if (scoreSpans) {
+            result = {
+              homeSets: Number(scoreSpans[2]),
+              awaySets: Number(scoreSpans[1]),
+            };
+          }
+        } catch {
+          // Keep the calendar entry when a match-center page is temporarily unavailable.
+        }
+      }
+    }
     const broadcasterImages = [...table.matchAll(/<img\b[^>]*src=["'][^"']*\/img\/tv\/([^/"']+)["'][^>]*>/gi)]
       .map(([, filename]) => filename.replace(/\.png$/i, '').toLowerCase());
     const broadcasters = broadcasterImages.map(name => ({
@@ -73,13 +101,14 @@ function parseLegaFemminileMatches(html, competition) {
 
     matches.push({
       id: `lvf-${competition}-${id}`,
-      date: makeDate(Number(year), Number(month), Number(day)),
+      date,
       time,
       home: teams[0],
       away: teams[1],
       venue: headings[4] ?? '',
       competition,
       round: headings[3] ?? 'Calendario ufficiale',
+      ...(result && { result }),
       ...(broadcasters.length > 0 && {
         tv: broadcasters[0],
         ...(broadcasters.length > 1 && { streaming: broadcasters.slice(1) }),
@@ -116,6 +145,14 @@ async function fetchFipavGroup(series, gender, group) {
     if (!day || !month || !year || !match.team1?.name || !match.team2?.name) {
       throw new Error(`Partita FIPAV incompleta nel calendario: ${url}`);
     }
+    const homeSets = Number(match['team1-setwin'] ?? 0);
+    const awaySets = Number(match['team2-setwin'] ?? 0);
+    const setPoints = Array.isArray(match.pt_a) && Array.isArray(match.pt_b)
+      ? match.pt_a.slice(0, match.pt_b.length).map((home, index) => ({
+          home: Number(home),
+          away: Number(match.pt_b[index]),
+        })).filter(set => Number.isFinite(set.home) && Number.isFinite(set.away))
+      : undefined;
     return {
       id: `fipav-${series}-${gender}-${group}-${match.id}`,
       date: makeDate(Number(year), Number(month), Number(day)),
@@ -125,6 +162,13 @@ async function fetchFipavGroup(series, gender, group) {
       venue: [match.stadium, match['stadium-city']].filter(Boolean).join(', '),
       competition,
       round: `${match.day ?? 'Calendario'} - Girone ${group}`,
+      ...(match.played && (homeSets > 0 || awaySets > 0) && {
+        result: {
+          homeSets,
+          awaySets,
+          ...(setPoints?.length > 0 && { setPoints }),
+        },
+      }),
     };
   });
 }
@@ -155,8 +199,23 @@ async function main() {
     ['1', 'a1f'],
     ['2', 'a2f'],
   ].map(async ([series, competition]) => {
-    const url = `https://www.legavolleyfemminile.it/calendario/?serie=${series}&stagione=${seasonStartYear}`;
-    return parseLegaFemminileMatches(await fetchText(url), competition);
+    const [calendarUrl, resultsUrl] = [
+      `https://www.legavolleyfemminile.it/calendario/?serie=${series}&stagione=${seasonStartYear}`,
+      `https://www.legavolleyfemminile.it/risultati/?serie=${series}&stagione=${seasonStartYear}`,
+    ];
+    const [calendarMatches, resultMatches] = await Promise.all([
+      parseLegaFemminileMatches(await fetchText(calendarUrl), competition),
+      parseLegaFemminileMatches(await fetchText(resultsUrl), competition),
+    ]);
+    const resultsById = new Map(resultMatches.map(match => [match.id, match]));
+    const mergedCalendar = calendarMatches.map(match => resultsById.get(match.id)?.result
+      ? { ...match, result: resultsById.get(match.id).result }
+      : match);
+    const calendarIds = new Set(calendarMatches.map(match => match.id));
+    return [
+      ...mergedCalendar,
+      ...resultMatches.filter(match => !calendarIds.has(match.id)),
+    ];
   }));
 
   const fipavMatches = await fetchFipavCalendars();
