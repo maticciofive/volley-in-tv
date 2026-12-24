@@ -14,6 +14,7 @@ interface Match {
   venue: string;
   competition: CompetitionKey;
   round: string;
+  restingTeam?: string;
   tv?: string;
   streaming?: string[];
   result?: {
@@ -587,6 +588,7 @@ function isCalendarFeed(value: unknown): value is CalendarFeed {
       typeof match.venue === 'string' &&
       competitions.some(competition => competition.key === match.competition) &&
       typeof match.round === 'string' &&
+      (match.restingTeam === undefined || typeof match.restingTeam === 'string') &&
       (match.tv === undefined || typeof match.tv === 'string') &&
       (match.streaming === undefined ||
         (Array.isArray(match.streaming) && match.streaming.every(channel => typeof channel === 'string'))) &&
@@ -603,8 +605,38 @@ function isCalendarFeed(value: unknown): value is CalendarFeed {
 
 function MatchCard({ match }: { match: Match }) {
   const comp = getCompetition(match.competition);
-  const [expanded, setExpanded] = useState(false);
   const isToday = match.date === getTodayString();
+
+  if (match.restingTeam) {
+    return (
+      <div className={`rounded-xl border ${comp.borderColor} ${comp.bgColor} p-4 ${isToday ? 'ring-2 ring-amber-400' : ''}`}>
+        <div className="flex items-center gap-2 mb-2 flex-wrap">
+          <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${comp.bgColor} ${comp.color} border ${comp.borderColor}`}>
+            {comp.shortName}
+          </span>
+          <span className="text-xs text-gray-500">{match.round}</span>
+          {isToday && (
+            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+              OGGI
+            </span>
+          )}
+        </div>
+        <p className="font-semibold text-gray-800 text-sm sm:text-base">
+          ⏸️ {match.restingTeam} <span className="font-normal text-gray-600">riposa</span>
+        </p>
+      </div>
+    );
+  }
+
+  return <MatchDetailsCard match={match} comp={comp} isToday={isToday} />;
+}
+
+function MatchDetailsCard({ match, comp, isToday }: {
+  match: Match;
+  comp: Competition;
+  isToday: boolean;
+}) {
+  const [expanded, setExpanded] = useState(false);
 
   return (
     <div className={`rounded-xl border ${comp.borderColor} ${comp.bgColor} p-4 hover:shadow-md transition-all duration-200 ${isToday ? 'ring-2 ring-amber-400' : ''}`}>
@@ -711,6 +743,8 @@ function DaySection({ date, dayMatches }: { date: string; dayMatches: Match[] })
 
   if (dayMatches.length === 0) return null;
 
+  const matchCount = dayMatches.filter(match => !match.restingTeam).length;
+  const restingCount = dayMatches.length - matchCount;
   const competitionGroups = competitions
     .filter(comp => dayMatches.some(match => match.competition === comp.key))
     .map(comp => ({
@@ -727,7 +761,8 @@ function DaySection({ date, dayMatches }: { date: string; dayMatches: Match[] })
             {dayName}
           </h3>
           <span className={`text-sm font-medium px-3 py-1 rounded-full ${isToday ? 'bg-amber-200 text-amber-800' : 'bg-green-100 text-green-700'}`}>
-            {dayMatches.length} {dayMatches.length === 1 ? 'partita' : 'partite'}
+            {matchCount} {matchCount === 1 ? 'partita' : 'partite'}
+            {restingCount > 0 && ` • ${restingCount} ${restingCount === 1 ? 'riposo' : 'riposi'}`}
           </span>
         </div>
       </div>
@@ -774,7 +809,9 @@ function DaySection({ date, dayMatches }: { date: string; dayMatches: Match[] })
                     {group}
                   </span>
                   <span className="text-xs text-gray-500">
-                    {groupedMatches.length} {groupedMatches.length === 1 ? 'partita' : 'partite'}
+                    {groupedMatches.filter(match => !match.restingTeam).length} partite
+                    {groupedMatches.some(match => match.restingTeam) &&
+                      ` • ${groupedMatches.filter(match => match.restingTeam).length} riposi`}
                   </span>
                 </div>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
@@ -897,8 +934,13 @@ export default function App() {
     setCurrentWeekStart(getCurrentWeekStart());
   };
 
-  const totalMatchesInWeek = filteredMatches.length;
-  const todayMatches = filteredMatches.filter(m => m.date === getTodayString()).length;
+  const totalMatchesInWeek = filteredMatches.filter(match => !match.restingTeam).length;
+  const restingTeamsInWeek = filteredMatches.length - totalMatchesInWeek;
+  const seasonMatchCount = matches.filter(match => !match.restingTeam).length;
+  const seasonRestCount = matches.length - seasonMatchCount;
+  const todayMatches = filteredMatches.filter(
+    match => !match.restingTeam && match.date === getTodayString()
+  ).length;
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -917,7 +959,11 @@ export default function App() {
               <p className="mt-1 text-blue-300 text-xs flex items-center gap-2 justify-center sm:justify-start">
                 <RefreshCw size={12} className={isLoading ? 'animate-spin' : ''} />
                 {lastUpdate ? `Dati aggiornati: ${lastUpdate}` : isLoading ? 'Caricamento calendari...' : 'Dati non disponibili'}
-                <span className="ml-2">• {matches.length} partite in stagione • Oggi: {todayMatches}</span>
+                <span className="ml-2">
+                  • {seasonMatchCount} partite in stagione
+                  {seasonRestCount > 0 && ` • ${seasonRestCount} riposi`}
+                  {' '}• Oggi: {todayMatches}
+                </span>
               </p>
             </div>
             <div className="flex gap-2">
@@ -1000,7 +1046,10 @@ export default function App() {
                   {' - '}
                   {new Date(weekDates[6] + 'T00:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
-                <p className="text-xs text-gray-500">{totalMatchesInWeek} partite</p>
+                <p className="text-xs text-gray-500">
+                  {totalMatchesInWeek} partite
+                  {restingTeamsInWeek > 0 && ` • ${restingTeamsInWeek} riposi`}
+                </p>
               </div>
             </div>
 
@@ -1029,11 +1078,14 @@ export default function App() {
             {weekDates.map(date => {
               const dayMatches = matchesByDate[date] || [];
               const isToday = date === getTodayString();
-              const hasMatches = dayMatches.length > 0;
+              const dayGameCount = dayMatches.filter(match => !match.restingTeam).length;
+              const dayRestCount = dayMatches.length - dayGameCount;
+              const hasSchedule = dayMatches.length > 0;
               return (
                 <button
                   key={date}
                   type="button"
+                  aria-label={`${formatShortDate(date)}: ${dayGameCount} partite, ${dayRestCount} riposi`}
                   onClick={() => {
                     setSelectedDate(date);
                     setCurrentWeekStart(getWeekStartForDate(date));
@@ -1043,16 +1095,16 @@ export default function App() {
                       ? 'bg-blue-700 text-white ring-2 ring-blue-300'
                       : isToday
                         ? 'bg-blue-600 text-white'
-                        : hasMatches
+                        : hasSchedule
                           ? 'bg-gray-100 text-gray-800'
                           : 'bg-gray-50 text-gray-400'
                   }`}
                 >
                   <div className="text-xs font-medium">{formatShortDate(date).split(' ')[0]}</div>
                   <div className="text-lg font-bold">{new Date(date + 'T00:00:00').getDate()}</div>
-                  {hasMatches && (
+                  {hasSchedule && (
                     <div className={`text-xs mt-0.5 ${isToday ? 'text-blue-200' : 'text-gray-500'}`}>
-                      🏐{dayMatches.length}
+                      🏐{dayGameCount}{dayRestCount > 0 && ` ⏸${dayRestCount}`}
                     </div>
                   )}
                 </button>
@@ -1123,7 +1175,7 @@ export default function App() {
             <RefreshCw size={32} className="mx-auto animate-spin text-blue-600" />
             <p className="text-gray-600 mt-3">Caricamento calendari ufficiali...</p>
           </div>
-        ) : totalMatchesInWeek === 0 ? (
+        ) : filteredMatches.length === 0 ? (
           <div className="text-center py-16">
             <div className="text-6xl mb-4">🏐</div>
             <h3 className="text-xl font-bold text-gray-700">Nessuna partita trovata</h3>

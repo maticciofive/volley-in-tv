@@ -140,11 +140,23 @@ async function fetchFipavGroup(series, gender, group) {
   }[`${series}:${gender}`];
   if (!competition) throw new Error(`Categoria FIPAV non supportata: ${series}/${gender}`);
 
-  return calendar.matches.map(match => {
+  return calendar.matches
+    .filter(match => !(
+      match.team1?.name?.trim().toUpperCase() === 'RIPOSA' &&
+      match.team2?.name?.trim().toUpperCase() === 'RIPOSA'
+    ))
+    .map(match => {
     const [day, month, year] = String(match.date ?? '').split('/');
     if (!day || !month || !year || !match.team1?.name || !match.team2?.name) {
       throw new Error(`Partita FIPAV incompleta nel calendario: ${url}`);
     }
+    const team1IsResting = match.team1.name.trim().toUpperCase() === 'RIPOSA';
+    const team2IsResting = match.team2.name.trim().toUpperCase() === 'RIPOSA';
+    const restingTeam = team1IsResting
+      ? match.team2.name
+      : team2IsResting
+        ? match.team1.name
+        : undefined;
     const homeSets = Number(match['team1-setwin'] ?? 0);
     const awaySets = Number(match['team2-setwin'] ?? 0);
     const setPoints = Array.isArray(match.pt_a) && Array.isArray(match.pt_b)
@@ -156,12 +168,13 @@ async function fetchFipavGroup(series, gender, group) {
     return {
       id: `fipav-${series}-${gender}-${group}-${match.id}`,
       date: makeDate(Number(year), Number(month), Number(day)),
-      time: String(match.time ?? '').replace('.', ':'),
-      home: match.team1.name,
-      away: match.team2.name,
+      time: restingTeam ? '' : String(match.time ?? '').replace('.', ':'),
+      home: restingTeam ?? match.team1.name,
+      away: restingTeam ? '' : match.team2.name,
       venue: [match.stadium, match['stadium-city']].filter(Boolean).join(', '),
       competition,
       round: `${match.day ?? 'Calendario'} - Girone ${group}`,
+      ...(restingTeam && { restingTeam }),
       ...(match.played && (homeSets > 0 || awaySets > 0) && {
         result: {
           homeSets,
@@ -170,7 +183,7 @@ async function fetchFipavGroup(series, gender, group) {
         },
       }),
     };
-  });
+    });
 }
 
 async function fetchFipavCalendars() {
