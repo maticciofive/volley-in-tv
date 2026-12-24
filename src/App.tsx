@@ -797,6 +797,7 @@ export default function App() {
     competitions.map(c => c.key)
   );
   const [currentWeekStart, setCurrentWeekStart] = useState(getCurrentWeekStart());
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [showInfo, setShowInfo] = useState(false);
@@ -836,21 +837,21 @@ export default function App() {
   const weekDates = useMemo(() => generateDateRange(currentWeekStart, 7), [currentWeekStart]);
 
   const filteredMatches = useMemo(() => {
+    const normalizedSearch = searchTerm.trim().toLowerCase();
     return matches.filter(m => {
       if (!selectedCompetitions.includes(m.competition)) return false;
-      if (!weekDates.includes(m.date)) return false;
-      if (searchTerm) {
-        const term = searchTerm.toLowerCase();
+      if (normalizedSearch) {
         return (
-          m.home.toLowerCase().includes(term) ||
-          m.away.toLowerCase().includes(term) ||
-          m.venue.toLowerCase().includes(term) ||
-          getCompetition(m.competition).name.toLowerCase().includes(term)
+          m.home.toLowerCase().includes(normalizedSearch) ||
+          m.away.toLowerCase().includes(normalizedSearch) ||
+          m.venue.toLowerCase().includes(normalizedSearch) ||
+          getCompetition(m.competition).name.toLowerCase().includes(normalizedSearch)
         );
       }
-      return true;
+      if (selectedDate) return m.date === selectedDate;
+      return weekDates.includes(m.date);
     });
-  }, [selectedCompetitions, weekDates, searchTerm]);
+  }, [selectedCompetitions, weekDates, searchTerm, selectedDate]);
 
   const matchesByDate = useMemo(() => {
     const grouped: Record<string, Match[]> = {};
@@ -861,6 +862,14 @@ export default function App() {
     return grouped;
   }, [filteredMatches]);
 
+  const displayDates = useMemo(() => {
+    if (searchTerm.trim()) {
+      return Object.keys(matchesByDate).sort();
+    }
+    if (selectedDate) return [selectedDate];
+    return weekDates;
+  }, [searchTerm, matchesByDate, selectedDate, weekDates]);
+
   const toggleCompetition = (key: CompetitionKey) => {
     setSelectedCompetitions(prev =>
       prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]
@@ -868,18 +877,21 @@ export default function App() {
   };
 
   const goToPrevWeek = () => {
+    setSelectedDate(null);
     const d = new Date(currentWeekStart + 'T00:00:00');
     d.setDate(d.getDate() - 7);
     setCurrentWeekStart(formatDateKey(d));
   };
 
   const goToNextWeek = () => {
+    setSelectedDate(null);
     const d = new Date(currentWeekStart + 'T00:00:00');
     d.setDate(d.getDate() + 7);
     setCurrentWeekStart(formatDateKey(d));
   };
 
   const goToToday = () => {
+    setSelectedDate(null);
     setCurrentWeekStart(getCurrentWeekStart());
   };
 
@@ -1000,9 +1012,12 @@ export default function App() {
             <input
               id="calendar-date"
               type="date"
-              value={currentWeekStart}
+            value={selectedDate ?? currentWeekStart}
               onChange={(event) => {
-                if (event.target.value) setCurrentWeekStart(getWeekStartForDate(event.target.value));
+              if (event.target.value) {
+                setSelectedDate(event.target.value);
+                setCurrentWeekStart(getWeekStartForDate(event.target.value));
+              }
               }}
               className="rounded-lg border border-gray-200 px-2 py-1 text-gray-700"
             />
@@ -1014,10 +1029,21 @@ export default function App() {
               const isToday = date === getTodayString();
               const hasMatches = dayMatches.length > 0;
               return (
-                <div
+                <button
                   key={date}
+                  type="button"
+                  onClick={() => {
+                    setSelectedDate(date);
+                    setCurrentWeekStart(getWeekStartForDate(date));
+                  }}
                   className={`flex-shrink-0 text-center px-3 py-2 rounded-xl min-w-[60px] ${
-                    isToday ? 'bg-blue-600 text-white' : hasMatches ? 'bg-gray-100 text-gray-800' : 'bg-gray-50 text-gray-400'
+                    selectedDate === date
+                      ? 'bg-blue-700 text-white ring-2 ring-blue-300'
+                      : isToday
+                        ? 'bg-blue-600 text-white'
+                        : hasMatches
+                          ? 'bg-gray-100 text-gray-800'
+                          : 'bg-gray-50 text-gray-400'
                   }`}
                 >
                   <div className="text-xs font-medium">{formatShortDate(date).split(' ')[0]}</div>
@@ -1027,7 +1053,7 @@ export default function App() {
                       🏐{dayMatches.length}
                     </div>
                   )}
-                </div>
+                </button>
               );
             })}
           </div>
@@ -1102,7 +1128,7 @@ export default function App() {
             <p className="text-gray-500 mt-2">Prova a modificare i filtri o cambiare settimana</p>
           </div>
         ) : (
-          weekDates.map(date => (
+          displayDates.map(date => (
             <DaySection key={date} date={date} dayMatches={matchesByDate[date] || []} />
           ))
         )}
