@@ -184,15 +184,18 @@ async function fetchFipavCalendars() {
 }
 
 async function main() {
-  const legaMatches = await Promise.all([
+  const legaCalendars = [
     ['999', 'superlega'],
     ['1000', 'a2m'],
     ['1001', 'a3m'],
     ['1002', 'a3m'],
-  ].map(async ([championship, competition]) => {
+  ];
+  const legaMatches = [];
+  for (const [index, [championship, competition]] of legaCalendars.entries()) {
+    if (index > 0) await new Promise(resolve => setTimeout(resolve, 1000));
     const url = `https://www.legavolley.it/calendario/?stagione=${seasonStartYear}&campionato=${championship}`;
-    return parseLegaMatches(await fetchText(url), championship, competition);
-  }));
+    legaMatches.push(parseLegaMatches(await fetchText(url), championship, competition));
+  }
 
   const femaleMatches = await Promise.all([
     ['1', 'a1f'],
