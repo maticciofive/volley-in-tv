@@ -711,6 +711,13 @@ function DaySection({ date, dayMatches }: { date: string; dayMatches: Match[] })
 
   if (dayMatches.length === 0) return null;
 
+  const competitionGroups = competitions
+    .filter(comp => dayMatches.some(match => match.competition === comp.key))
+    .map(comp => ({
+      competition: comp,
+      matches: dayMatches.filter(match => match.competition === comp.key),
+    }));
+
   return (
     <div className="mb-8">
       <div className={`sticky top-16 z-30 py-3 px-4 rounded-xl mb-4 ${isToday ? 'bg-gradient-to-r from-amber-100 to-orange-100 border-2 border-amber-300' : 'bg-white border border-gray-200 shadow-sm'}`}>
@@ -725,13 +732,61 @@ function DaySection({ date, dayMatches }: { date: string; dayMatches: Match[] })
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        {dayMatches
-          .sort((a, b) => a.time.localeCompare(b.time))
-          .map(match => (
-            <MatchCard key={match.id} match={match} />
-          ))}
-      </div>
+      {competitionGroups.map(({ competition, matches }) => {
+        if (competition.groups.length === 1) {
+          return (
+            <div key={competition.key} className="mb-5">
+              <h4 className={`mb-3 text-sm font-bold ${competition.color}`}>
+                {competition.shortName}
+              </h4>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                {[...matches]
+                  .sort((a, b) => a.time.localeCompare(b.time))
+                  .map(match => (
+                    <MatchCard key={match.id} match={match} />
+                  ))}
+              </div>
+            </div>
+          );
+        }
+
+        const matchesByGroup = new Map<string, Match[]>();
+        matches.forEach(match => {
+          const label = match.round.match(/Girone\s+([A-Za-z]+)/i)?.[0];
+          const group = label
+            ? label.replace(/\s+/g, ' ').replace(/^Girone\s/i, 'Girone ')
+            : 'Girone non indicato';
+          if (!matchesByGroup.has(group)) matchesByGroup.set(group, []);
+          matchesByGroup.get(group)?.push(match);
+        });
+
+        return (
+          <div key={competition.key} className="mb-6">
+            <h4 className={`mb-3 text-sm font-bold ${competition.color}`}>
+              {competition.shortName}
+            </h4>
+            {[...matchesByGroup.entries()].map(([group, groupedMatches]) => (
+              <div key={group} className="mb-4">
+                <div className="mb-2 flex items-center gap-2">
+                  <span className={`text-xs font-bold px-2 py-1 rounded-full ${competition.bgColor} ${competition.color} border ${competition.borderColor}`}>
+                    {group}
+                  </span>
+                  <span className="text-xs text-gray-500">
+                    {groupedMatches.length} {groupedMatches.length === 1 ? 'partita' : 'partite'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                  {[...groupedMatches]
+                    .sort((a, b) => a.time.localeCompare(b.time))
+                    .map(match => (
+                      <MatchCard key={match.id} match={match} />
+                    ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        );
+      })}
     </div>
   );
 }
