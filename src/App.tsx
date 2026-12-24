@@ -61,7 +61,7 @@ const competitions: Competition[] = [
     color: 'text-blue-700', bgColor: 'bg-blue-50', borderColor: 'border-blue-200',
     tvInfo: 'Rai Sport, Rai 2, Sky Sport Arena',
     streamingInfo: 'VBTV (tutte le partite)',
-    federvolleyUrl: 'https://www.legavolley.it/calendario/?idCampionato=999',
+    federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/A1/M/U',
     groups: ['Girone Unico'], hasSpikeCam: false, hasYoutube: false,
   },
   {
@@ -83,7 +83,7 @@ const competitions: Competition[] = [
     color: 'text-indigo-700', bgColor: 'bg-indigo-50', borderColor: 'border-indigo-200',
     tvInfo: 'DAZN (in chiaro)',
     streamingInfo: 'DAZN (tutte le partite in chiaro)',
-    federvolleyUrl: 'https://www.legavolley.it/calendario/?idCampionato=1000',
+    federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/A2/M/U',
     groups: ['Girone Unico'], hasSpikeCam: false, hasYoutube: false,
   },
   {
@@ -105,7 +105,7 @@ const competitions: Competition[] = [
     color: 'text-violet-700', bgColor: 'bg-violet-50', borderColor: 'border-violet-200',
     tvInfo: 'YouTube: LegaVolley',
     streamingInfo: 'YouTube canale ufficiale LegaVolley (gratuito)',
-    federvolleyUrl: 'https://www.legavolley.it/calendario/?idCampionato=1001',
+    federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/A3/M/A',
     groups: ['Girone Bianco', 'Girone Blu'], hasSpikeCam: false, hasYoutube: true,
   },
   {
