@@ -135,11 +135,12 @@ async function fetchFipavCalendars() {
     ...['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'L'].map(group => ['B2', 'F', group]),
   ];
   const results = [];
-  for (let index = 0; index < groups.length; index += 8) {
-    const batch = groups.slice(index, index + 8);
+  for (let index = 0; index < groups.length; index += 2) {
+    const batch = groups.slice(index, index + 2);
     results.push(...await Promise.all(batch.map(([series, gender, group]) =>
       fetchFipavGroup(series, gender, group)
     )));
+    if (index + 2 < groups.length) await new Promise(resolve => setTimeout(resolve, 300));
   }
   return results.flat();
 }
