@@ -5,10 +5,13 @@
   "type": "module",
   "homepage": "https://maticciofive.github.io/volley-in-tv",
   "scripts": {
+    "predev": "npm run update:calendars",
     "dev": "vite",
+    "prebuild": "npm run update:calendars",
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "update:calendars": "node scripts/update-calendars.mjs",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist"
   },

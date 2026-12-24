@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import {
   Tv, Calendar, ExternalLink, Monitor, Info, Filter, Camera, Youtube,
   ChevronDown, ChevronUp, Search, ChevronLeft, ChevronRight, RefreshCw
@@ -44,6 +44,11 @@ interface Competition {
   groups: string[];
   hasSpikeCam: boolean;
   hasYoutube: boolean;
+}
+
+interface CalendarFeed {
+  generatedAt: string;
+  matches: Match[];
 }
 
 // ==================== COMPETITIONS ====================
@@ -101,7 +106,7 @@ const competitions: Competition[] = [
     tvInfo: 'YouTube: LegaVolley',
     streamingInfo: 'YouTube canale ufficiale LegaVolley (gratuito)',
     federvolleyUrl: 'https://www.legavolley.it/calendario/?idCampionato=1001',
-    groups: ['Girone Bianco', 'Girone Rosso', 'Girone Blu'], hasSpikeCam: false, hasYoutube: true,
+    groups: ['Girone Bianco', 'Girone Blu'], hasSpikeCam: false, hasYoutube: true,
   },
   {
     key: 'a3f',
@@ -112,7 +117,7 @@ const competitions: Competition[] = [
     tvInfo: 'Canali YouTube società',
     streamingInfo: 'Canali YouTube delle società (verificare su Federvolley)',
     federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/A3/F',
-    groups: ['Girone Bianco', 'Girone Rosso', 'Girone Blu'], hasSpikeCam: false, hasYoutube: true,
+    groups: ['Girone A', 'Girone B'], hasSpikeCam: false, hasYoutube: true,
   },
   {
     key: 'bm',
@@ -152,70 +157,6 @@ const competitions: Competition[] = [
   },
 ];
 
-// ==================== MATCHES - DATE CORRETTE ====================
-const matches: Match[] = [
-  // ===== SUPERLEGA - G.12 (26-27 dicembre 2026) =====
-  // Sabato 26 dicembre - 5 gare
-  { id: 'sl-72', date: '2026-12-26', time: '17:00', home: 'Tinet Prata di Pordenone', away: 'Pallavolo Padova', venue: 'Palazzetto Crisafulli, Pordenone', competition: 'superlega', round: 'G.12', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-71', date: '2026-12-26', time: '18:00', home: 'Acqua Sant\'Anna Cuneo', away: 'Valsa Group Modena', venue: 'Palazzetto dello Sport, Cuneo', competition: 'superlega', round: 'G.12', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-70', date: '2026-12-26', time: '18:00', home: 'Cisterna Volley', away: 'Sir Susa Scrai Perugia', venue: 'Palasport, Cisterna di Latina', competition: 'superlega', round: 'G.12', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-68', date: '2026-12-26', time: '18:30', home: 'Cucine Lube Civitanova', away: 'Rana Verona', venue: 'Eurosuole Forum, Civitanova Marche', competition: 'superlega', round: 'G.12', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-67', date: '2026-12-26', time: '19:00', home: 'Gas Sales Bluenergy Piacenza', away: 'Itas Trentino', venue: 'PalaBanca, Piacenza', competition: 'superlega', round: 'G.12', tv: 'VBTV', streaming: ['VBTV'] },
-  // Domenica 27 dicembre - 1 posticipo
-  { id: 'sl-69', date: '2026-12-27', time: '18:00', home: 'Allianz Milano', away: 'Vero Volley Monza', venue: 'Allianz Cloud, Milano', competition: 'superlega', round: 'G.12', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
-
-  // ===== A1 FEMMINILE - G.16 (26 dicembre 2026) =====
-  // Sabato 26 dicembre - 7 gare
-  { id: 'a1f-3110', date: '2026-12-26', time: '16:00', home: 'CBF Balducci HR Macerata', away: 'Omag Consolini Volley 1907', venue: 'Palasport Fontescodella, Macerata', competition: 'a1f', round: 'G.16', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3112', date: '2026-12-26', time: '17:00', home: 'Prosecco Doc A.Carraro Imoco', away: 'CDA Volley Talmassons', venue: 'PalaVerde, Villorba', competition: 'a1f', round: 'G.16', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3107', date: '2026-12-26', time: '18:00', home: 'Igor Gorgonzola Novara', away: 'Numia Vero Volley Milano', venue: 'Unipol Forum, Assago', competition: 'a1f', round: 'G.16', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
-  { id: 'a1f-3109', date: '2026-12-26', time: '20:00', home: 'Choruslife Volley Bergamo', away: 'Laica Uyba Busto Arsizio', venue: 'Choruslife Arena, Bergamo', competition: 'a1f', round: 'G.16', tv: 'DAZN', streaming: ['VBTV', 'DAZN'] },
-  { id: 'a1f-3111', date: '2026-12-26', time: '15:30', home: 'Il Bisonte Firenze', away: 'Savino Del Bene Scandicci', venue: 'Pala Big Mat, Firenze', competition: 'a1f', round: 'G.16', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3108', date: '2026-12-26', time: '17:00', home: 'Megabox Ond.Savio Vallefoglia', away: 'Banca Valsabbina Millennium', venue: 'PalaMegabox, Pesaro', competition: 'a1f', round: 'G.16', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3106', date: '2026-12-26', time: '18:00', home: 'Reale Mutua Fenera Chieri', away: 'Granda Volley', venue: 'PalaFenera, Chieri', competition: 'a1f', round: 'G.16', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
-
-  // ===== A2 MASCHILE - G.11 (27 dicembre 2026) =====
-  { id: 'a2m-g11-1', date: '2026-12-27', time: '18:00', home: 'Yuasa Battery Grottazzolina', away: 'Associati Fisiomed Macerata', venue: 'Palasport, Grottazzolina', competition: 'a2m', round: 'G.11', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g11-2', date: '2026-12-27', time: '18:00', home: 'Abba Pineto', away: 'Union Napoli', venue: 'Palasport, Pineto', competition: 'a2m', round: 'G.11', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g11-3', date: '2026-12-27', time: '18:00', home: 'Consoli Sferc Brescia', away: 'Conad Reggio Emilia', venue: 'Palasport, Brescia', competition: 'a2m', round: 'G.11', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g11-4', date: '2026-12-27', time: '18:00', home: 'Essence Hotels Fano', away: 'Consar Ravenna', venue: 'Palasport, Fano', competition: 'a2m', round: 'G.11', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g11-5', date: '2026-12-27', time: '18:00', home: 'Domotek Reggio Calabria', away: 'Sviluppo Sud Palmi', venue: 'Palasport, Reggio Calabria', competition: 'a2m', round: 'G.11', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g11-6', date: '2026-12-27', time: '18:00', home: 'Belluno Volley', away: 'Alva Inox Porto Viro', venue: 'Palasport, Belluno', competition: 'a2m', round: 'G.11', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g11-7', date: '2026-12-27', time: '18:00', home: 'JV Gioia del Colle', away: 'Rinascita Lagonegro', venue: 'Palasport, Gioia del Colle', competition: 'a2m', round: 'G.11', tv: 'DAZN', streaming: ['DAZN'] },
-
-  // ===== A3 MASCHILE - G.11 (27 dicembre 2026) =====
-  // Girone Bianco
-  { id: 'a3m-b-g11-1', date: '2026-12-27', time: '18:00', home: 'Campi Reali Cantù', away: 'Allianz Brugherio', venue: 'Palasport, Cantù', competition: 'a3m', round: 'G.11 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g11-2', date: '2026-12-27', time: '18:00', home: 'ErmGroup Altotevere', away: 'Kerakoll Sassuolo', venue: 'Palasport, Altotevere', competition: 'a3m', round: 'G.11 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g11-3', date: '2026-12-27', time: '18:00', home: 'Sarlux Sarroch', away: 'CUS Cagliari', venue: 'Palasport, Sarroch', competition: 'a3m', round: 'G.11 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g11-4', date: '2026-12-27', time: '18:00', home: 'Negrini CTE Acqui Terme', away: 'Gabbiano Farmamed Mantova', venue: 'Palasport, Acqui Terme', competition: 'a3m', round: 'G.11 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g11-5', date: '2026-12-27', time: '18:00', home: 'Monge Gerbaudo Savigliano', away: 'BP Termosanitari Ciriè', venue: 'Palasport, Savigliano', competition: 'a3m', round: 'G.11 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g11-6', date: '2026-12-27', time: '18:00', home: 'Sav Trebaseleghe', away: 'Personal Time San Donà', venue: 'Palasport, Trebaseleghe', competition: 'a3m', round: 'G.11 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  // Girone Blu
-  { id: 'a3m-bl-g11-1', date: '2026-12-27', time: '18:00', home: 'BCC Tecbus Castellana Grotte', away: 'Green Volley Galatone', venue: 'Palasport, Castellana Grotte', competition: 'a3m', round: 'G.11 - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g11-2', date: '2026-12-27', time: '18:00', home: 'Aurispa DFV Capo di Leuca', away: 'PAG Taviano', venue: 'Palasport, Capo di Leuca', competition: 'a3m', round: 'G.11 - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g11-3', date: '2026-12-27', time: '18:00', home: 'Plus Volleyball Sabaudia', away: 'Terni Volley Academy', venue: 'Palasport, Sabaudia', competition: 'a3m', round: 'G.11 - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g11-4', date: '2026-12-27', time: '18:00', home: 'Tonno Callipo Vibo Valentia', away: 'Corigliano Volley', venue: 'Palasport, Vibo Valentia', competition: 'a3m', round: 'G.11 - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g11-5', date: '2026-12-27', time: '18:00', home: 'Romeo Sorrento', away: 'EnergyTime Campobasso', venue: 'Palasport, Sorrento', competition: 'a3m', round: 'G.11 - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-
-  // ===== SUPERLEGA - G.13 (3 gennaio 2027) =====
-  { id: 'sl-73', date: '2027-01-03', time: '18:00', home: 'Sir Susa Scrai Perugia', away: 'Allianz Milano', venue: 'Pala Barton, Perugia', competition: 'superlega', round: 'G.13', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
-  { id: 'sl-74', date: '2027-01-03', time: '18:00', home: 'Itas Trentino', away: 'Rana Verona', venue: 'BLM Group Arena, Trento', competition: 'superlega', round: 'G.13', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-75', date: '2027-01-03', time: '18:00', home: 'Valsa Group Modena', away: 'Gas Sales Bluenergy Piacenza', venue: 'Pala G. Panini, Modena', competition: 'superlega', round: 'G.13', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-76', date: '2027-01-03', time: '18:00', home: 'Cucine Lube Civitanova', away: 'Cuneo Volley', venue: 'Eurosuole Forum, Civitanova Marche', competition: 'superlega', round: 'G.13', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-77', date: '2027-01-03', time: '18:00', home: 'Vero Volley Monza', away: 'Tinet Prata di Pordenone', venue: 'Arena di Monza', competition: 'superlega', round: 'G.13', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-78', date: '2027-01-03', time: '18:00', home: 'Pallavolo Padova', away: 'Cisterna Volley', venue: 'Kioene Arena, Padova', competition: 'superlega', round: 'G.13', tv: 'VBTV', streaming: ['VBTV'] },
-
-  // ===== A1 FEMMINILE - G.17 (4-6 gennaio 2027) =====
-  { id: 'a1f-3118', date: '2027-01-04', time: '19:00', home: 'Savino Del Bene Scandicci', away: 'CBF Balducci HR Macerata', venue: 'Pala Big Mat, Firenze', competition: 'a1f', round: 'G.17', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3113', date: '2027-01-05', time: '19:00', home: 'Prosecco Doc A.Carraro Imoco', away: 'Reale Mutua Fenera Chieri', venue: 'PalaVerde, Villorba', competition: 'a1f', round: 'G.17', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
-  { id: 'a1f-3114', date: '2027-01-05', time: '18:00', home: 'Numia Vero Volley Milano', away: 'Choruslife Volley Bergamo', venue: 'Allianz Cloud, Milano', competition: 'a1f', round: 'G.17', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3115', date: '2027-01-05', time: '17:00', home: 'Granda Volley', away: 'Megabox Ond.Savio Vallefoglia', venue: 'Palazzetto dello Sport, Cuneo', competition: 'a1f', round: 'G.17', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3116', date: '2027-01-05', time: '17:00', home: 'CDA Volley Talmassons', away: 'Laica Uyba Busto Arsizio', venue: 'Palasport Comunale, Latisana', competition: 'a1f', round: 'G.17', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3119', date: '2027-01-05', time: '16:00', home: 'Banca Valsabbina Millennium', away: 'Il Bisonte Firenze', venue: 'Pala George, Montichiari', competition: 'a1f', round: 'G.17', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3117', date: '2027-01-06', time: '20:00', home: 'Omag Consolini Volley 1907', away: 'Igor Gorgonzola Novara', venue: 'Palazzetto dello Sport, Cervia', competition: 'a1f', round: 'G.17', tv: 'VBTV', streaming: ['VBTV'] },
-];
-
 // ==================== HELPERS ====================
 function formatDate(dateStr: string): string {
   const date = new Date(dateStr + 'T00:00:00');
@@ -240,13 +181,20 @@ function generateDateRange(startDate: string, days: number): string[] {
   for (let i = 0; i < days; i++) {
     const d = new Date(start);
     d.setDate(d.getDate() + i);
-    dates.push(d.toISOString().split('T')[0]);
+    dates.push(formatDateKey(d));
   }
   return dates;
 }
 
+function formatDateKey(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 function getTodayString(): string {
-  return new Date().toISOString().split('T')[0];
+  return formatDateKey(new Date());
 }
 
 function getCurrentWeekStart(): string {
@@ -254,18 +202,41 @@ function getCurrentWeekStart(): string {
   const dayOfWeek = today.getDay();
   const diff = today.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
   const monday = new Date(today.setDate(diff));
-  return monday.toISOString().split('T')[0];
+  return formatDateKey(monday);
 }
 
-function getLastUpdate(): string {
+function getWeekStartForDate(dateString: string): string {
+  const date = new Date(dateString + 'T00:00:00');
+  const daysSinceMonday = (date.getDay() + 6) % 7;
+  date.setDate(date.getDate() - daysSinceMonday);
+  return formatDateKey(date);
+}
+
+function getCurrentSeasonLabel(): string {
   const now = new Date();
-  return now.toLocaleString('it-IT', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
+  const startYear = now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1;
+  return `${startYear}/${String(startYear + 1).slice(-2)}`;
+}
+
+function isCalendarFeed(value: unknown): value is CalendarFeed {
+  if (!value || typeof value !== 'object') return false;
+  const feed = value as Partial<CalendarFeed>;
+  return typeof feed.generatedAt === 'string' &&
+    Number.isFinite(Date.parse(feed.generatedAt)) &&
+    Array.isArray(feed.matches) &&
+    feed.matches.every(match =>
+      typeof match.id === 'string' &&
+      typeof match.date === 'string' &&
+      typeof match.time === 'string' &&
+      typeof match.home === 'string' &&
+      typeof match.away === 'string' &&
+      typeof match.venue === 'string' &&
+      competitions.some(competition => competition.key === match.competition) &&
+      typeof match.round === 'string' &&
+      (match.tv === undefined || typeof match.tv === 'string') &&
+      (match.streaming === undefined ||
+        (Array.isArray(match.streaming) && match.streaming.every(channel => typeof channel === 'string')))
+    );
 }
 
 // ==================== COMPONENTS ====================
@@ -314,6 +285,9 @@ function MatchCard({ match }: { match: Match }) {
             <Monitor size={11} /> {s}
           </span>
         ))}
+        {!match.tv && !match.streaming?.length && (
+          <span className="text-xs text-gray-500">Emittente non ancora indicata</span>
+        )}
       </div>
 
       <button
@@ -391,22 +365,46 @@ function DaySection({ date, dayMatches }: { date: string; dayMatches: Match[] })
 }
 
 export default function App() {
+  const [matches, setMatches] = useState<Match[]>([]);
   const [selectedCompetitions, setSelectedCompetitions] = useState<CompetitionKey[]>(
     competitions.map(c => c.key)
   );
   const [currentWeekStart, setCurrentWeekStart] = useState(getCurrentWeekStart());
-  const [showFilters, setShowFilters] = useState(false);
+  const [showFilters, setShowFilters] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [showInfo, setShowInfo] = useState(false);
-  const [lastUpdate, setLastUpdate] = useState(getLastUpdate());
+  const [lastUpdate, setLastUpdate] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  // Auto-refresh ogni minuto
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setLastUpdate(getLastUpdate());
-    }, 60000);
-    return () => clearInterval(interval);
+  const refreshData = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError(null);
+    try {
+      const response = await fetch(`${import.meta.env.BASE_URL}matches.json`, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`Risposta HTTP ${response.status}`);
+      const data: unknown = await response.json();
+      if (!isCalendarFeed(data)) throw new Error('Il feed dei calendari non è valido');
+      setMatches(data.matches);
+      setLastUpdate(new Date(data.generatedAt).toLocaleString('it-IT', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      }));
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : 'Errore sconosciuto');
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void refreshData();
+    const interval = window.setInterval(() => void refreshData(), 24 * 60 * 60 * 1000);
+    return () => window.clearInterval(interval);
+  }, [refreshData]);
 
   const weekDates = useMemo(() => generateDateRange(currentWeekStart, 7), [currentWeekStart]);
 
@@ -445,21 +443,16 @@ export default function App() {
   const goToPrevWeek = () => {
     const d = new Date(currentWeekStart + 'T00:00:00');
     d.setDate(d.getDate() - 7);
-    setCurrentWeekStart(d.toISOString().split('T')[0]);
+    setCurrentWeekStart(formatDateKey(d));
   };
 
   const goToNextWeek = () => {
     const d = new Date(currentWeekStart + 'T00:00:00');
     d.setDate(d.getDate() + 7);
-    setCurrentWeekStart(d.toISOString().split('T')[0]);
+    setCurrentWeekStart(formatDateKey(d));
   };
 
   const goToToday = () => {
-    setCurrentWeekStart(getCurrentWeekStart());
-  };
-
-  const refreshData = () => {
-    setLastUpdate(getLastUpdate());
     setCurrentWeekStart(getCurrentWeekStart());
   };
 
@@ -478,21 +471,22 @@ export default function App() {
                 Programmazione Pallavolo
               </h1>
               <p className="mt-1 text-blue-200 text-sm sm:text-base">
-                Calendario giorno per giorno • Aggiornamento automatico
+                Calendari ufficiali, tutte le date • Aggiornamento giornaliero
               </p>
               <p className="mt-1 text-blue-300 text-xs flex items-center gap-2 justify-center sm:justify-start">
-                <RefreshCw size={12} className="animate-spin" />
-                Ultimo aggiornamento: {lastUpdate}
-                <span className="ml-2">• Oggi: {todayMatches} partite</span>
+                <RefreshCw size={12} className={isLoading ? 'animate-spin' : ''} />
+                {lastUpdate ? `Dati aggiornati: ${lastUpdate}` : isLoading ? 'Caricamento calendari...' : 'Dati non disponibili'}
+                <span className="ml-2">• {matches.length} partite in stagione • Oggi: {todayMatches}</span>
               </p>
             </div>
             <div className="flex gap-2">
               <button
                 onClick={refreshData}
-                className="p-2.5 bg-white/10 rounded-xl hover:bg-white/20 transition-colors"
+                disabled={isLoading}
+                className="p-2.5 bg-white/10 rounded-xl hover:bg-white/20 transition-colors disabled:opacity-50"
                 title="Aggiorna"
               >
-                <RefreshCw size={20} />
+                <RefreshCw size={20} className={isLoading ? 'animate-spin' : ''} />
               </button>
               <button
                 onClick={() => setShowInfo(!showInfo)}
@@ -506,6 +500,12 @@ export default function App() {
         </div>
       </header>
 
+      {loadError && (
+        <div role="alert" className="bg-red-50 border-b border-red-200 text-red-800 text-sm px-4 py-3 text-center">
+          Aggiornamento calendari non riuscito: {loadError}. Riprova con il pulsante Aggiorna.
+        </div>
+      )}
+
       {/* Info Panel */}
       {showInfo && (
         <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-blue-200">
@@ -514,27 +514,27 @@ export default function App() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
               <div className="bg-white rounded-xl p-4 border border-blue-100">
                 <h4 className="font-bold text-blue-800 flex items-center gap-2"><Tv size={16} /> TV in chiaro</h4>
-                <p className="text-gray-600 mt-1"><strong>Rai Sport / Rai 2</strong> - Partite di SuperLega e A1 Femminile</p>
+                <p className="text-gray-600 mt-1">Le dirette Rai sono indicate nelle singole partite quando pubblicate dai calendari ufficiali.</p>
               </div>
               <div className="bg-white rounded-xl p-4 border border-purple-100">
                 <h4 className="font-bold text-purple-800 flex items-center gap-2"><Monitor size={16} /> VBTV</h4>
-                <p className="text-gray-600 mt-1"><strong>Volleyball World TV</strong> - SuperLega, A1F, A2F (abbonamento)</p>
+                <p className="text-gray-600 mt-1">VBTV compare nella scheda della partita quando previsto dalla Lega.</p>
               </div>
               <div className="bg-white rounded-xl p-4 border border-green-100">
                 <h4 className="font-bold text-green-800 flex items-center gap-2"><Camera size={16} /> SpikeCam</h4>
-                <p className="text-gray-600 mt-1"><strong>Solo Serie B, B1, B2</strong> - App gratuita</p>
+                <p className="text-gray-600 mt-1">Le fonti FIPAV non indicano sempre una diretta: controlla il calendario federale.</p>
               </div>
               <div className="bg-white rounded-xl p-4 border border-red-100">
                 <h4 className="font-bold text-red-800 flex items-center gap-2"><Youtube size={16} /> YouTube LegaVolley</h4>
-                <p className="text-gray-600 mt-1"><strong>Serie A3 Maschile</strong> - Canale ufficiale @LegaVolley</p>
+                <p className="text-gray-600 mt-1">La diretta YouTube viene mostrata solo se presente nel calendario ufficiale.</p>
               </div>
               <div className="bg-white rounded-xl p-4 border border-orange-100">
                 <h4 className="font-bold text-orange-800 flex items-center gap-2"><Monitor size={16} /> DAZN</h4>
-                <p className="text-gray-600 mt-1"><strong>A2 Maschile</strong> - In chiaro. A1F: partite selezionate</p>
+                <p className="text-gray-600 mt-1">Le emittenti sono mostrate partita per partita in base agli aggiornamenti della Lega.</p>
               </div>
               <div className="bg-white rounded-xl p-4 border border-gray-100">
                 <h4 className="font-bold text-gray-800 flex items-center gap-2"><Tv size={16} /> Sky Sport Arena</h4>
-                <p className="text-gray-600 mt-1"><strong>Big match SuperLega</strong> (abbonamento)</p>
+                <p className="text-gray-600 mt-1">Vengono mostrati solo i canali dichiarati dal calendario ufficiale.</p>
               </div>
             </div>
           </div>
@@ -566,6 +566,19 @@ export default function App() {
             <button onClick={goToNextWeek} className="p-2 rounded-lg hover:bg-gray-100 transition-colors">
               <ChevronRight size={20} />
             </button>
+          </div>
+
+          <div className="flex items-center justify-center gap-2 pb-2 text-xs text-gray-600">
+            <label htmlFor="calendar-date">Vai a una data:</label>
+            <input
+              id="calendar-date"
+              type="date"
+              value={currentWeekStart}
+              onChange={(event) => {
+                if (event.target.value) setCurrentWeekStart(getWeekStartForDate(event.target.value));
+              }}
+              className="rounded-lg border border-gray-200 px-2 py-1 text-gray-700"
+            />
           </div>
 
           <div className="flex overflow-x-auto gap-1 pb-3 scrollbar-hide">
@@ -650,7 +663,12 @@ export default function App() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-6">
-        {totalMatchesInWeek === 0 ? (
+        {isLoading && matches.length === 0 ? (
+          <div className="text-center py-16">
+            <RefreshCw size={32} className="mx-auto animate-spin text-blue-600" />
+            <p className="text-gray-600 mt-3">Caricamento calendari ufficiali...</p>
+          </div>
+        ) : totalMatchesInWeek === 0 ? (
           <div className="text-center py-16">
             <div className="text-6xl mb-4">🏐</div>
             <h3 className="text-xl font-bold text-gray-700">Nessuna partita trovata</h3>
@@ -661,36 +679,6 @@ export default function App() {
             <DaySection key={date} date={date} dayMatches={matchesByDate[date] || []} />
           ))
         )}
-
-        {/* Date chiave */}
-        <div className="mt-6 bg-green-50 rounded-2xl p-6 border border-green-200">
-          <h3 className="font-bold text-green-900 text-lg mb-3">📅 Date chiave periodo natalizio</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
-            <div className="p-3 rounded-xl bg-white border border-green-200">
-              <p className="font-bold text-green-800">26 Dicembre (Sab)</p>
-              <p className="text-gray-600 mt-1">SuperLega (G.12: 5 gare) • A1F (G.16: 7 gare)</p>
-            </div>
-            <div className="p-3 rounded-xl bg-white border border-green-200">
-              <p className="font-bold text-green-800">27 Dicembre (Dom)</p>
-              <p className="text-gray-600 mt-1">SuperLega (posticipo G.12) • A2M (G.11) • A3M (G.11)</p>
-            </div>
-            <div className="p-3 rounded-xl bg-white border border-green-200">
-              <p className="font-bold text-green-800">3 Gennaio (Dom)</p>
-              <p className="text-gray-600 mt-1">SuperLega (G.13) • A2M (G.12) • A3M (G.1 ritorno)</p>
-            </div>
-            <div className="p-3 rounded-xl bg-white border border-green-200">
-              <p className="font-bold text-green-800">4-6 Gennaio</p>
-              <p className="text-gray-600 mt-1">A1 Femminile (G.17) • A2M (G.13 il 6)</p>
-            </div>
-            <div className="p-3 rounded-xl bg-white border border-green-200">
-              <p className="font-bold text-green-800">8-10 Gennaio</p>
-              <p className="text-gray-600 mt-1">A1F (G.18) • SuperLega (G.14) • A2/A3 ritorno</p>
-            </div>
-          </div>
-          <p className="mt-3 text-xs text-green-700">
-            <strong>Nota:</strong> 25 Dicembre (Natale): nessuna gara. Serie B, B1, B2 in pausa dal 20 dicembre al 9 gennaio 2027.
-          </p>
-        </div>
 
         {/* Link calendari */}
         <div className="mt-6 bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
@@ -721,14 +709,14 @@ export default function App() {
       {/* Footer */}
       <footer className="bg-gray-900 text-gray-400 py-8 mt-12">
         <div className="max-w-7xl mx-auto px-4 text-center">
-          <p className="text-sm">🏐 Programmazione Pallavolo Italia 2026/27</p>
+          <p className="text-sm">🏐 Programmazione Pallavolo Italia {getCurrentSeasonLabel()}</p>
           <p className="text-xs mt-2 text-gray-500">
             Dati da <a href="https://www.legavolley.it" target="_blank" rel="noopener noreferrer" className="underline">Lega Pallavolo Serie A</a> • 
             <a href="https://www.legavolleyfemminile.it" target="_blank" rel="noopener noreferrer" className="underline ml-1">Lega Volley Femminile</a> • 
             <a href="https://www.federvolley.it" target="_blank" rel="noopener noreferrer" className="underline ml-1">Federvolley</a>
           </p>
           <p className="text-xs mt-1 text-gray-500">
-            Aggiornamento automatico ogni minuto • Ultimo update: {lastUpdate}
+            Aggiornamento giornaliero dai calendari ufficiali • Ultimo aggiornamento: {lastUpdate ?? 'non disponibile'}
           </p>
         </div>
       </footer>
