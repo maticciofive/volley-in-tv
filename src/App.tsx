@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import {
   Tv, Calendar, ExternalLink, Monitor, Filter,
   ChevronDown, ChevronUp, Search, ChevronLeft, ChevronRight, RefreshCw, X
@@ -1050,13 +1050,20 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
   );
 }
 
-function DaySection({ date, dayMatches, standings, firstLegs, recentResultsByTeam }: {
+function DaySection({
+  date,
+  dayMatches,
+  standings,
+  firstLegs,
+  recentResultsByTeam,
+}: {
   date: string;
   dayMatches: Match[];
   standings: StandingsTable[];
   firstLegs: Map<string, Match>;
   recentResultsByTeam: Map<string, RecentResult[]>;
 }) {
+  const headerRef = useRef<HTMLDivElement>(null);
   const isToday = date === getTodayString();
   const dayName = formatDate(date);
 
@@ -1070,10 +1077,50 @@ function DaySection({ date, dayMatches, standings, firstLegs, recentResultsByTea
       competition: comp,
       matches: dayMatches.filter(match => match.competition === comp.key),
     }));
+  const categoryTags = new Map<string, {
+    competition: Competition;
+    group?: string;
+    tournament?: string;
+    descriptor?: string;
+    target: Match;
+  }>();
+  for (const match of dayMatches) {
+    if (match.restingTeam) continue;
+    const competition = getCompetition(match.competition);
+    const group = match.group ?? match.round.match(/Girone\s+([A-Za-z]+)/i)?.[1];
+    const table = findStandingsTable(standings, competition.key, group);
+    const tournament = match.tournament;
+    const tagGroup = !tournament ? group : undefined;
+    const descriptor = tournament
+      ? tournament
+      : tagGroup
+        ? getGroupLabel(table, tagGroup)
+        : undefined;
+    const key = tournament
+      ? `cup:${competition.key}:${tournament}`
+      : tagGroup
+        ? `${competition.key}:${tagGroup}`
+        : competition.key;
+    const currentTag = categoryTags.get(key);
+    if (!currentTag || match.time < currentTag.target.time) {
+      categoryTags.set(key, {
+        competition,
+        group: tagGroup,
+        tournament,
+        descriptor,
+        target: match,
+      });
+    }
+  }
+  const sortedCategoryTags = [...categoryTags.values()].sort((a, b) =>
+    competitions.findIndex(competition => competition.key === a.competition.key) -
+    competitions.findIndex(competition => competition.key === b.competition.key) ||
+    (a.descriptor ?? '').localeCompare(b.descriptor ?? '', 'it', { numeric: true })
+  );
 
   return (
     <div className="mb-8">
-      <div className={`sticky top-16 z-30 py-3 px-4 rounded-xl mb-4 ${isToday ? 'bg-gradient-to-r from-amber-100 to-orange-100 border-2 border-amber-300' : 'bg-white border border-gray-200 shadow-sm'}`}>
+      <div ref={headerRef} className={`sticky top-16 z-30 py-3 px-4 rounded-xl mb-4 ${isToday ? 'bg-gradient-to-r from-amber-100 to-orange-100 border-2 border-amber-300' : 'bg-white border border-gray-200 shadow-sm'}`}>
         <div className="flex items-center justify-between">
           <h3 className={`font-bold text-lg ${isToday ? 'text-amber-800' : 'text-gray-900'}`}>
             {isToday && <span className="mr-2">📍</span>}
@@ -1084,6 +1131,41 @@ function DaySection({ date, dayMatches, standings, firstLegs, recentResultsByTea
             {restingCount > 0 && ` • ${restingCount} ${restingCount === 1 ? 'riposo' : 'riposi'}`}
           </span>
         </div>
+        {sortedCategoryTags.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {sortedCategoryTags.map(({ competition, group, tournament, descriptor, target }) => (
+              <button
+                key={tournament
+                  ? `cup:${competition.key}:${tournament}`
+                  : group
+                    ? `${competition.key}:${group}`
+                    : competition.key}
+                type="button"
+                onClick={() => {
+                  const element = document.getElementById(`day-match-${date}-${target.id}`);
+                  if (!element) {
+                    console.error(`Partita non trovata: ${target.id} (${date})`);
+                    return;
+                  }
+                  const navigationHeight = document.querySelector('nav')?.getBoundingClientRect().height ?? 0;
+                  const headerHeight = headerRef.current?.getBoundingClientRect().height ?? 0;
+                  const offset = Math.max(navigationHeight, 64 + headerHeight) + 12;
+                  window.scrollTo({
+                    top: window.scrollY + element.getBoundingClientRect().top - offset,
+                    behavior: 'smooth',
+                  });
+                }}
+                aria-label={`Vai a ${competition.shortName}${descriptor ? `, ${descriptor}` : ''}`}
+                title={`Vai a ${competition.shortName}${descriptor ? ` · ${descriptor}` : ''}`}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${competition.bgColor} ${competition.color} ${competition.borderColor}`}
+              >
+                <span>{competition.gender === 'M' ? '♂' : '♀'}</span>
+                {competition.shortName}
+                {descriptor && <span className="font-normal">· {descriptor}</span>}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {competitionGroups.map(({ competition, matches }) => {
@@ -1103,13 +1185,17 @@ function DaySection({ date, dayMatches, standings, firstLegs, recentResultsByTea
                 {[...matches]
                   .sort((a, b) => a.time.localeCompare(b.time))
                   .map(match => (
-                    <MatchCard
+                    <div
                       key={match.id}
-                      match={match}
-                      standings={standings}
-                      firstLeg={firstLegs.get(match.id)}
-                      recentResultsByTeam={recentResultsByTeam}
-                    />
+                      id={`day-match-${date}-${match.id}`}
+                    >
+                      <MatchCard
+                        match={match}
+                        standings={standings}
+                        firstLeg={firstLegs.get(match.id)}
+                        recentResultsByTeam={recentResultsByTeam}
+                      />
+                    </div>
                   ))}
               </div>
             </div>
@@ -1153,13 +1239,17 @@ function DaySection({ date, dayMatches, standings, firstLegs, recentResultsByTea
                       {[...groupedMatches]
                         .sort((a, b) => a.time.localeCompare(b.time))
                         .map(match => (
-                          <MatchCard
+                          <div
                             key={match.id}
-                            match={match}
-                            standings={standings}
-                            firstLeg={firstLegs.get(match.id)}
-                            recentResultsByTeam={recentResultsByTeam}
-                          />
+                            id={`day-match-${date}-${match.id}`}
+                          >
+                            <MatchCard
+                              match={match}
+                              standings={standings}
+                              firstLeg={firstLegs.get(match.id)}
+                              recentResultsByTeam={recentResultsByTeam}
+                            />
+                          </div>
                         ))}
                     </div>
                   </div>
