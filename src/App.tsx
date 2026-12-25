@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import {
-  Tv, Calendar, ExternalLink, Monitor, Info, Filter, Camera, Youtube,
+  Tv, Calendar, ExternalLink, Monitor, Filter,
   ChevronDown, ChevronUp, Search, ChevronLeft, ChevronRight, RefreshCw
 } from 'lucide-react';
 
@@ -77,12 +77,10 @@ interface Competition {
   color: string;
   bgColor: string;
   borderColor: string;
-  tvInfo: string;
-  streamingInfo: string;
+  broadcastSummary: string;
+  broadcastLinks: { label: string; url: string }[];
   federvolleyUrl: string;
   groups: string[];
-  hasSpikeCam: boolean;
-  hasYoutube: boolean;
 }
 
 interface CalendarFeed {
@@ -99,10 +97,14 @@ const competitions: Competition[] = [
     shortName: 'SuperLega',
     gender: 'M', level: 'A1',
     color: 'text-blue-700', bgColor: 'bg-blue-50', borderColor: 'border-blue-200',
-    tvInfo: 'Rai Sport, Rai 2, Sky Sport Arena',
-    streamingInfo: 'VBTV (tutte le partite)',
+    broadcastSummary: 'VBTV per tutte le partite; alcune gare anche su DAZN (in abbonamento) e Rai Sport.',
+    broadcastLinks: [
+      { label: 'VBTV', url: 'https://tv.volleyballworld.com/' },
+      { label: 'DAZN', url: 'https://www.dazn.com/it-IT' },
+      { label: 'RaiPlay', url: 'https://www.raiplay.it/dirette/raisport' },
+    ],
     federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/A1/M/U',
-    groups: ['Girone Unico'], hasSpikeCam: false, hasYoutube: false,
+    groups: ['Girone Unico'],
   },
   {
     key: 'a1f',
@@ -110,10 +112,14 @@ const competitions: Competition[] = [
     shortName: 'A1 Femm.',
     gender: 'F', level: 'A1',
     color: 'text-pink-700', bgColor: 'bg-pink-50', borderColor: 'border-pink-200',
-    tvInfo: 'Rai Sport, Rai 2',
-    streamingInfo: 'VBTV, DAZN (partite selezionate)',
+    broadcastSummary: 'DAZN per tutte le partite; alcune gare anche su Rai Sport e YouTube LVF.',
+    broadcastLinks: [
+      { label: 'DAZN', url: 'https://www.dazn.com/it-IT' },
+      { label: 'YouTube LVF', url: 'https://www.youtube.com/@legavolleyfemminile/streams' },
+      { label: 'RaiPlay', url: 'https://www.raiplay.it/dirette/raisport' },
+    ],
     federvolleyUrl: 'https://www.legavolleyfemminile.it/calendario',
-    groups: ['Girone Unico'], hasSpikeCam: false, hasYoutube: false,
+    groups: ['Girone Unico'],
   },
   {
     key: 'a2m',
@@ -121,10 +127,12 @@ const competitions: Competition[] = [
     shortName: 'A2 Masch.',
     gender: 'M', level: 'A2',
     color: 'text-indigo-700', bgColor: 'bg-indigo-50', borderColor: 'border-indigo-200',
-    tvInfo: 'DAZN (in chiaro)',
-    streamingInfo: 'DAZN (tutte le partite in chiaro)',
+    broadcastSummary: 'Tutte le partite su DAZN in chiaro.',
+    broadcastLinks: [
+      { label: 'DAZN', url: 'https://www.dazn.com/it-IT' },
+    ],
     federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/A2/M/U',
-    groups: ['Girone Unico'], hasSpikeCam: false, hasYoutube: false,
+    groups: ['Girone Unico'],
   },
   {
     key: 'a2f',
@@ -132,10 +140,13 @@ const competitions: Competition[] = [
     shortName: 'A2 Femm.',
     gender: 'F', level: 'A2',
     color: 'text-rose-700', bgColor: 'bg-rose-50', borderColor: 'border-rose-200',
-    tvInfo: 'VBTV',
-    streamingInfo: 'VBTV (tutte le partite)',
+    broadcastSummary: 'Tutte le partite su DAZN in chiaro; alcune anche sul canale YouTube LVF.',
+    broadcastLinks: [
+      { label: 'DAZN', url: 'https://www.dazn.com/it-IT' },
+      { label: 'YouTube LVF', url: 'https://www.youtube.com/@legavolleyfemminile/streams' },
+    ],
     federvolleyUrl: 'https://www.legavolleyfemminile.it/calendario',
-    groups: ['Girone Unico'], hasSpikeCam: false, hasYoutube: false,
+    groups: ['Girone Unico'],
   },
   {
     key: 'a3m',
@@ -143,10 +154,12 @@ const competitions: Competition[] = [
     shortName: 'A3 Masch.',
     gender: 'M', level: 'A3',
     color: 'text-violet-700', bgColor: 'bg-violet-50', borderColor: 'border-violet-200',
-    tvInfo: 'YouTube: LegaVolley',
-    streamingInfo: 'YouTube canale ufficiale LegaVolley (gratuito)',
+    broadcastSummary: 'Dirette sul canale YouTube ufficiale Lega Pallavolo Serie A.',
+    broadcastLinks: [
+      { label: 'YouTube LegaVolley', url: 'https://www.youtube.com/@LegaVolley' },
+    ],
     federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/A3/M/A',
-    groups: ['Girone A', 'Girone B'], hasSpikeCam: false, hasYoutube: true,
+    groups: ['Girone A', 'Girone B'],
   },
   {
     key: 'a3f',
@@ -154,10 +167,14 @@ const competitions: Competition[] = [
     shortName: 'A3 Femm.',
     gender: 'F', level: 'A3',
     color: 'text-fuchsia-700', bgColor: 'bg-fuchsia-50', borderColor: 'border-fuchsia-200',
-    tvInfo: 'Canali YouTube società',
-    streamingInfo: 'Canali YouTube delle società (verificare su Federvolley)',
+    broadcastSummary: 'Per la stagione 2026/27, tutte le 112 gare sono trasmesse su A3Live e sul canale YouTube FIPAV.',
+    broadcastLinks: [
+      { label: 'A3Live', url: 'https://a3live.federvolley.it/' },
+      { label: 'YouTube FIPAV', url: 'https://www.youtube.com/playlist?list=PLOYpNYgTaUGI' },
+      { label: 'Annuncio FIPAV', url: 'https://www.federvolley.it/al-il-campionato-di-serie-a3-femminile-live-tutte-le-gare' },
+    ],
     federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/A3/F',
-    groups: ['Girone A', 'Girone B'], hasSpikeCam: false, hasYoutube: true,
+    groups: ['Girone A', 'Girone B'],
   },
   {
     key: 'bm',
@@ -165,11 +182,12 @@ const competitions: Competition[] = [
     shortName: 'B Masch.',
     gender: 'M', level: 'B',
     color: 'text-emerald-700', bgColor: 'bg-emerald-50', borderColor: 'border-emerald-200',
-    tvInfo: 'SpikeCam / Canali YouTube società',
-    streamingInfo: 'SpikeCam (app gratuita) + YouTube società',
+    broadcastSummary: 'La diretta dipende dalla squadra: canale YouTube del club oppure Spike Volley, quando disponibile.',
+    broadcastLinks: [
+      { label: 'Spike Volley', url: 'https://www.spikevolley.it/' },
+    ],
     federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/B/M',
     groups: Array.from({ length: 8 }, (_, i) => `Girone ${String.fromCharCode(65 + i)}`),
-    hasSpikeCam: true, hasYoutube: true,
   },
   {
     key: 'b1f',
@@ -177,11 +195,12 @@ const competitions: Competition[] = [
     shortName: 'B1 Femm.',
     gender: 'F', level: 'B1',
     color: 'text-teal-700', bgColor: 'bg-teal-50', borderColor: 'border-teal-200',
-    tvInfo: 'SpikeCam / Canali YouTube società',
-    streamingInfo: 'SpikeCam (app gratuita) + YouTube società',
+    broadcastSummary: 'La diretta dipende dalla squadra: canale YouTube del club oppure Spike Volley, quando disponibile.',
+    broadcastLinks: [
+      { label: 'Spike Volley', url: 'https://www.spikevolley.it/' },
+    ],
     federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/B1/F',
     groups: Array.from({ length: 4 }, (_, i) => `Girone ${String.fromCharCode(65 + i)}`),
-    hasSpikeCam: true, hasYoutube: true,
   },
   {
     key: 'b2f',
@@ -189,11 +208,12 @@ const competitions: Competition[] = [
     shortName: 'B2 Femm.',
     gender: 'F', level: 'B2',
     color: 'text-cyan-700', bgColor: 'bg-cyan-50', borderColor: 'border-cyan-200',
-    tvInfo: 'SpikeCam / Canali YouTube società',
-    streamingInfo: 'SpikeCam (app gratuita) + YouTube società',
+    broadcastSummary: 'La diretta dipende dalla squadra: canale YouTube del club oppure Spike Volley, quando disponibile.',
+    broadcastLinks: [
+      { label: 'Spike Volley', url: 'https://www.spikevolley.it/' },
+    ],
     federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/B2/F',
     groups: [...Array.from({ length: 9 }, (_, i) => `Girone ${String.fromCharCode(65 + i)}`), 'Girone L'],
-    hasSpikeCam: true, hasYoutube: true,
   },
 ];
 
@@ -700,48 +720,66 @@ function isCalendarFeed(value: unknown): value is CalendarFeed {
 
 // ==================== COMPONENTS ====================
 
-function TeamSummary({ standings, teamId, competition, group, align = 'left' }: {
+function TeamSummary({ standings, teamId, competition, group, menuId, align = 'left' }: {
   standings: StandingsTable[];
   teamId?: string;
   competition: CompetitionKey;
   group?: string;
+  menuId: string;
   align?: 'left' | 'right';
 }) {
+  const [showRecent, setShowRecent] = useState(false);
   const table = findStandingsTable(standings, competition, group);
   const team = table?.teams.find(entry => entry.id === teamId);
   if (!team) return null;
+  const recentResultsId = `recent-${menuId}`;
 
   return (
     <div className={`mt-1 text-[10px] leading-tight text-gray-600 ${align === 'right' ? 'text-right' : ''}`}>
       <div className="font-semibold text-gray-700">#{team.position} in classifica</div>
       {team.recent.length > 0 && (
-        <div className="mt-1 space-y-0.5">
-          {team.recent.map((result, index) => {
-            const isWin = result.teamSets > result.opponentSets;
-            const dotColor = isWin
-              ? result.opponentSets <= 1 ? 'bg-green-600' : 'bg-green-300'
-              : result.teamSets === 2 ? 'bg-orange-400' : 'bg-red-600';
-            const resultLabel = `${result.teamSets}-${result.opponentSets}`;
-            const fullResultLabel = `${formatShortDate(result.date)} vs ${result.opponent} ${resultLabel}`;
-            return (
-              <div
-                key={`${result.date}-${result.opponent}-${index}`}
-                aria-label={fullResultLabel}
-                title={fullResultLabel}
-                className="flex items-center gap-1.5"
-              >
-                <span
-                  aria-label={isWin ? 'Vittoria' : 'Sconfitta'}
-                  title={isWin ? 'Vittoria' : 'Sconfitta'}
-                  className={`inline-block h-2 w-2 flex-shrink-0 rounded-full ${dotColor}`}
-                />
-                <span className="truncate">
-                  {formatShortDate(result.date)} vs {shortenTeamName(result.opponent)} {resultLabel}
-                </span>
-              </div>
-            );
-          })}
-        </div>
+        <>
+          <button
+            type="button"
+            onClick={() => setShowRecent(!showRecent)}
+            aria-expanded={showRecent}
+            aria-controls={recentResultsId}
+            aria-label={`Ultimi 5 risultati di ${team.name}`}
+            className={`mt-1 inline-flex items-center gap-1 font-medium text-blue-700 hover:text-blue-900 ${align === 'right' ? 'ml-auto' : ''}`}
+          >
+            {showRecent ? <ChevronUp size={10} /> : <ChevronDown size={10} />}
+            Ultimi 5 risultati
+          </button>
+          {showRecent && (
+            <div id={recentResultsId} className="mt-1 space-y-0.5">
+              {team.recent.map((result, index) => {
+                const isWin = result.teamSets > result.opponentSets;
+                const dotColor = isWin
+                  ? result.opponentSets <= 1 ? 'bg-green-600' : 'bg-green-300'
+                  : result.teamSets === 2 ? 'bg-orange-400' : 'bg-red-600';
+                const resultLabel = `${result.teamSets}-${result.opponentSets}`;
+                const fullResultLabel = `${formatShortDate(result.date)} vs ${result.opponent} ${resultLabel}`;
+                return (
+                  <div
+                    key={`${result.date}-${result.opponent}-${index}`}
+                    aria-label={fullResultLabel}
+                    title={fullResultLabel}
+                    className={`flex items-center gap-1.5 ${align === 'right' ? 'justify-end' : ''}`}
+                  >
+                    <span
+                      aria-label={isWin ? 'Vittoria' : 'Sconfitta'}
+                      title={isWin ? 'Vittoria' : 'Sconfitta'}
+                      className={`inline-block h-2 w-2 flex-shrink-0 rounded-full ${dotColor}`}
+                    />
+                    <span className="truncate">
+                      {formatShortDate(result.date)} vs {shortenTeamName(result.opponent)} {resultLabel}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </>
       )}
     </div>
   );
@@ -781,7 +819,9 @@ function MatchDetailsCard({ match, comp, isToday, standings }: {
   isToday: boolean;
   standings: StandingsTable[];
 }) {
-  const [expanded, setExpanded] = useState(false);
+  const [showCoverage, setShowCoverage] = useState(false);
+  const hasSpecificBroadcast = Boolean(match.tv || match.streaming?.length);
+  const coveragePanelId = `coverage-${match.id}`;
 
   return (
     <div className={`rounded-xl border ${comp.borderColor} ${comp.bgColor} p-4 hover:shadow-md transition-all duration-200 ${isToday ? 'ring-2 ring-amber-400' : ''}`}>
@@ -801,12 +841,12 @@ function MatchDetailsCard({ match, comp, isToday, standings }: {
           <div className="grid grid-cols-[1fr_auto_1fr] gap-2 font-semibold text-gray-900 text-sm sm:text-base">
             <div className="min-w-0">
               <div className="font-bold">{match.home}</div>
-              <TeamSummary standings={standings} teamId={match.homeTeamId} competition={match.competition} group={match.group} />
+              <TeamSummary standings={standings} teamId={match.homeTeamId} competition={match.competition} group={match.group} menuId={`${match.id}-home`} />
             </div>
             <span className="self-start text-gray-400">vs</span>
             <div className="min-w-0 text-right">
               <div className="font-bold">{match.away}</div>
-              <TeamSummary standings={standings} teamId={match.awayTeamId} competition={match.competition} group={match.group} align="right" />
+              <TeamSummary standings={standings} teamId={match.awayTeamId} competition={match.competition} group={match.group} menuId={`${match.id}-away`} align="right" />
             </div>
           </div>
           {match.result && (
@@ -840,46 +880,42 @@ function MatchDetailsCard({ match, comp, isToday, standings }: {
             <Monitor size={11} /> {s}
           </span>
         ))}
-        {!match.tv && !match.streaming?.length && (
-          <span className="text-xs text-gray-500">Emittente non ancora indicata</span>
-        )}
       </div>
-
       <button
-        onClick={() => setExpanded(!expanded)}
-        className="mt-2 text-xs text-gray-500 hover:text-gray-700 flex items-center gap-1"
+        type="button"
+        onClick={() => setShowCoverage(!showCoverage)}
+        aria-expanded={showCoverage}
+        aria-controls={coveragePanelId}
+        className="mt-2 text-xs text-gray-600 hover:text-gray-900 flex items-center gap-1"
       >
-        {expanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
-        {expanded ? 'Meno dettagli' : 'Info diretta'}
+        {showCoverage ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+        Copertura del campionato
       </button>
 
-      {expanded && (
-        <div className="mt-2 p-3 bg-white/70 rounded-lg text-xs text-gray-600 space-y-1">
-          <p><strong>📡 Come seguire:</strong></p>
-          {match.streaming?.includes('VBTV') && (
-            <p>• <strong>VBTV</strong> (Volleyball World TV) - Diretta streaming, abbonamento richiesto</p>
-          )}
-          {match.streaming?.includes('DAZN') && (
-            <p>• <strong>DAZN</strong> - Diretta in chiaro, accesso gratuito su DAZN</p>
-          )}
-          {match.streaming?.includes('YouTube LegaVolley') && (
-            <p>• <strong>YouTube LegaVolley</strong> - Diretta gratuita sul canale ufficiale @LegaVolley</p>
-          )}
-          {match.streaming?.includes('RaiPlay') && (
-            <p>• <strong>RaiPlay</strong> - Streaming gratuito (solo per partite Rai)</p>
-          )}
-          {match.tv && match.tv.includes('Rai') && (
-            <p>• <strong>{match.tv}</strong> - Canale in chiaro</p>
-          )}
-          {comp.hasSpikeCam && (
-            <p>• <strong>SpikeCam</strong> - Verificare sul calendario Federvolley se la società trasmette</p>
-          )}
-          {comp.hasYoutube && (
-            <p>• <strong>Canale YouTube società</strong> - Verificare nel calendario Federvolley la colonna "Canale"</p>
-          )}
-          <p className="mt-2">
+      {showCoverage && (
+        <div id={coveragePanelId} className="mt-2 p-3 bg-white/70 rounded-lg text-xs text-gray-600 space-y-1">
+          <p>
+            <strong>Programmazione della singola gara:</strong>{' '}
+            {hasSpecificBroadcast
+              ? 'i badge mostrati sopra riportano le emittenti presenti nei dati.'
+              : 'non è specificata nei dati; verifica gli aggiornamenti della competizione.'}
+          </p>
+          <p>
+            <strong>Copertura generale:</strong> {comp.broadcastSummary}
+            <span className="block text-gray-500">
+              Questa informazione non conferma il palinsesto del singolo incontro.
+            </span>
+          </p>
+          <div className="flex flex-wrap gap-x-3 gap-y-1 py-1">
+            {comp.broadcastLinks.map(link => (
+              <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline inline-flex items-center gap-1">
+                {link.label} <ExternalLink size={10} />
+              </a>
+            ))}
+          </div>
+          <p>
             <a href={comp.federvolleyUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline inline-flex items-center gap-1">
-              Calendario completo <ExternalLink size={10} />
+              Calendario e classifica ufficiali <ExternalLink size={10} />
             </a>
           </p>
         </div>
@@ -1163,10 +1199,13 @@ export default function App() {
               </button>
               <button
                 onClick={() => setShowInfo(!showInfo)}
-                className="p-2.5 bg-white/10 rounded-xl hover:bg-white/20 transition-colors"
-                title="Informazioni"
+                aria-expanded={showInfo}
+                aria-controls="broadcast-info-panel"
+                className="flex items-center gap-2 px-3 py-2.5 bg-white/10 rounded-xl hover:bg-white/20 transition-colors"
+                title="Dove seguire i campionati"
               >
-                <Info size={20} />
+                <span className="text-sm font-medium">Dove seguire i campionati</span>
+                {showInfo ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
               </button>
             </div>
           </div>
@@ -1181,34 +1220,29 @@ export default function App() {
 
       {/* Info Panel */}
       {showInfo && (
-        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-blue-200">
+        <div id="broadcast-info-panel" className="bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-blue-200">
           <div className="max-w-7xl mx-auto px-4 py-6">
-            <h3 className="font-bold text-lg text-blue-900 mb-3">📡 Dove vedere le partite</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
-              <div className="bg-white rounded-xl p-4 border border-blue-100">
-                <h4 className="font-bold text-blue-800 flex items-center gap-2"><Tv size={16} /> TV in chiaro</h4>
-                <p className="text-gray-600 mt-1">Le dirette Rai sono indicate nelle singole partite quando pubblicate dai calendari ufficiali.</p>
-              </div>
-              <div className="bg-white rounded-xl p-4 border border-purple-100">
-                <h4 className="font-bold text-purple-800 flex items-center gap-2"><Monitor size={16} /> VBTV</h4>
-                <p className="text-gray-600 mt-1">VBTV compare nella scheda della partita quando previsto dalla Lega.</p>
-              </div>
-              <div className="bg-white rounded-xl p-4 border border-green-100">
-                <h4 className="font-bold text-green-800 flex items-center gap-2"><Camera size={16} /> SpikeCam</h4>
-                <p className="text-gray-600 mt-1">Le fonti FIPAV non indicano sempre una diretta: controlla il calendario federale.</p>
-              </div>
-              <div className="bg-white rounded-xl p-4 border border-red-100">
-                <h4 className="font-bold text-red-800 flex items-center gap-2"><Youtube size={16} /> YouTube LegaVolley</h4>
-                <p className="text-gray-600 mt-1">La diretta YouTube viene mostrata solo se presente nel calendario ufficiale.</p>
-              </div>
-              <div className="bg-white rounded-xl p-4 border border-orange-100">
-                <h4 className="font-bold text-orange-800 flex items-center gap-2"><Monitor size={16} /> DAZN</h4>
-                <p className="text-gray-600 mt-1">Le emittenti sono mostrate partita per partita in base agli aggiornamenti della Lega.</p>
-              </div>
-              <div className="bg-white rounded-xl p-4 border border-gray-100">
-                <h4 className="font-bold text-gray-800 flex items-center gap-2"><Tv size={16} /> Sky Sport Arena</h4>
-                <p className="text-gray-600 mt-1">Vengono mostrati solo i canali dichiarati dal calendario ufficiale.</p>
-              </div>
+            <h3 className="font-bold text-lg text-blue-900 mb-2">Dove seguire i campionati</h3>
+            <p className="text-sm text-gray-600 mb-4">
+              Le informazioni qui sotto descrivono la copertura generale. Per sapere dove vedere una singola partita, controlla le emittenti indicate nella sua scheda.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
+              {competitions.map(comp => (
+                <div key={comp.key} className="bg-white rounded-xl p-4 border border-blue-100">
+                  <h4 className={`font-bold flex items-center gap-2 ${comp.color}`}>
+                    {comp.key === 'superlega' || comp.key === 'a1f' ? <Tv size={16} /> : <Monitor size={16} />}
+                    {comp.name}
+                  </h4>
+                  <p className="text-gray-600 mt-1">{comp.broadcastSummary}</p>
+                  <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2">
+                    {comp.broadcastLinks.map(link => (
+                      <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline inline-flex items-center gap-1">
+                        {link.label} <ExternalLink size={10} />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>

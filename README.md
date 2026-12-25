@@ -28,6 +28,7 @@ Tra campionati e calendari diversi, trovare la prossima partita può sembrare un
 - **Filtra con precisione:** scegli i campionati oppure un girone; per ogni squadra trovi posizione, ultime cinque gare e il link alla classifica FIPAV.
 - **Controlla i risultati:** per le partite giocate mostra il punteggio quando è presente nei dati.
 - **Non perdere il conto:** gli avvisi di riposo sono distinti dalle partite.
+- **Scegli dove seguirle:** consulta la copertura TV e streaming dei campionati e apri i canali disponibili.
 
 ## Campionati coperti
 
@@ -47,7 +48,7 @@ I calendari delle competizioni maschili e quelli di Serie A3, B1 e B2 femminili 
 
 GitHub Actions tenta di aggiornare i dati ogni giorno alle **04:15 UTC** e permette anche un avvio manuale. Dopo aver verificato tutte le categorie, salva il feed aggiornato nel repository prima di pubblicare il sito. Se una fonte non risponde o il calendario è incompleto, la workflow fallisce e non pubblica un aggiornamento basato sul feed precedente: l’errore resta visibile in Actions.
 
-Per le emittenti vale una regola semplice: se la fonte non comunica dove seguire una partita, il calendario non inventa un canale. Il progetto è indipendente e non è un sito ufficiale né è affiliato a FIPAV o alle Leghe.
+Per le emittenti vale una regola semplice: le schede distinguono la copertura generale del campionato dai canali assegnati alla singola gara. I badge sulla partita compaiono solo quando la programmazione specifica è presente nei dati; il riepilogo generale non è una conferma per quel singolo incontro. Per esempio, nella stagione 2026/27 la FIPAV ha annunciato tutte le 112 gare di A3 femminile su A3Live e YouTube FIPAV. Il progetto è indipendente e non è un sito ufficiale né è affiliato a FIPAV o alle Leghe.
 
 ## Come funziona
 
