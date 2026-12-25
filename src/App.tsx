@@ -1063,6 +1063,7 @@ function DaySection({
   firstLegs: Map<string, Match>;
   recentResultsByTeam: Map<string, RecentResult[]>;
 }) {
+  const sectionRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const isToday = date === getTodayString();
   const dayName = formatDate(date);
@@ -1083,6 +1084,7 @@ function DaySection({
     tournament?: string;
     descriptor?: string;
     target: Match;
+    pendingCount: number;
   }>();
   for (const match of dayMatches) {
     if (match.restingTeam) continue;
@@ -1101,14 +1103,17 @@ function DaySection({
       : tagGroup
         ? `${competition.key}:${tagGroup}`
         : competition.key;
-    const currentTag = categoryTags.get(key);
-    if (!currentTag || match.time < currentTag.target.time) {
+    const tag = categoryTags.get(key);
+    if (tag) {
+      if (!match.result) tag.pendingCount += 1;
+    } else {
       categoryTags.set(key, {
         competition,
         group: tagGroup,
         tournament,
         descriptor,
         target: match,
+        pendingCount: match.result ? 0 : 1,
       });
     }
   }
@@ -1117,9 +1122,23 @@ function DaySection({
     competitions.findIndex(competition => competition.key === b.competition.key) ||
     (a.descriptor ?? '').localeCompare(b.descriptor ?? '', 'it', { numeric: true })
   );
+  const scrollToElement = (element: HTMLElement, includeDayHeader: boolean) => {
+    const navigationHeight = document.querySelector('nav')?.getBoundingClientRect().height ?? 0;
+    const headerHeight = headerRef.current?.getBoundingClientRect().height ?? 0;
+    const offset = includeDayHeader ? Math.max(navigationHeight, 64 + headerHeight) : navigationHeight;
+    window.scrollTo({
+      top: window.scrollY + element.getBoundingClientRect().top - offset - 12,
+      behavior: 'smooth',
+    });
+  };
+  const returnToDayIndex = () => {
+    if (!sectionRef.current) return;
+    scrollToElement(sectionRef.current, false);
+    headerRef.current?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
+  };
 
   return (
-    <div className="mb-8">
+    <div ref={sectionRef} className="mb-8">
       <div ref={headerRef} className={`sticky top-16 z-30 py-3 px-4 rounded-xl mb-4 ${isToday ? 'bg-gradient-to-r from-amber-100 to-orange-100 border-2 border-amber-300' : 'bg-white border border-gray-200 shadow-sm'}`}>
         <div className="flex items-center justify-between">
           <h3 className={`font-bold text-lg ${isToday ? 'text-amber-800' : 'text-gray-900'}`}>
@@ -1133,7 +1152,7 @@ function DaySection({
         </div>
         {sortedCategoryTags.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-2">
-            {sortedCategoryTags.map(({ competition, group, tournament, descriptor, target }) => (
+            {sortedCategoryTags.map(({ competition, group, tournament, descriptor, target, pendingCount }) => (
               <button
                 key={tournament
                   ? `cup:${competition.key}:${tournament}`
@@ -1142,26 +1161,25 @@ function DaySection({
                     : competition.key}
                 type="button"
                 onClick={() => {
-                  const element = document.getElementById(`day-match-${date}-${target.id}`);
+                  const targetGroup = target.group ?? target.round.match(/Girone\s+([A-Za-z]+)/i)?.[1] ?? '';
+                  const targetId = competition.groups.length === 1
+                    ? `day-category-${date}-${competition.key}`
+                    : `day-group-${date}-${competition.key}-${encodeURIComponent(targetGroup)}`;
+                  const element = document.getElementById(targetId);
                   if (!element) {
-                    console.error(`Partita non trovata: ${target.id} (${date})`);
+                    console.error(`Sezione non trovata: ${targetId}`);
                     return;
                   }
-                  const navigationHeight = document.querySelector('nav')?.getBoundingClientRect().height ?? 0;
-                  const headerHeight = headerRef.current?.getBoundingClientRect().height ?? 0;
-                  const offset = Math.max(navigationHeight, 64 + headerHeight) + 12;
-                  window.scrollTo({
-                    top: window.scrollY + element.getBoundingClientRect().top - offset,
-                    behavior: 'smooth',
-                  });
+                  scrollToElement(element, true);
                 }}
-                aria-label={`Vai a ${competition.shortName}${descriptor ? `, ${descriptor}` : ''}`}
+                aria-label={`Vai a ${competition.shortName}${descriptor ? `, ${descriptor}` : ''}, ${pendingCount} ${pendingCount === 1 ? 'gara' : 'gare'} senza risultato`}
                 title={`Vai a ${competition.shortName}${descriptor ? ` · ${descriptor}` : ''}`}
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${competition.bgColor} ${competition.color} ${competition.borderColor}`}
               >
                 <span>{competition.gender === 'M' ? '♂' : '♀'}</span>
                 {competition.shortName}
                 {descriptor && <span className="font-normal">· {descriptor}</span>}
+                <span>({pendingCount})</span>
               </button>
             ))}
           </div>
@@ -1172,30 +1190,29 @@ function DaySection({
         if (competition.groups.length === 1) {
           const table = findStandingsTable(standings, competition.key, matches[0]?.group);
           return (
-            <div key={competition.key} className="mb-5">
-              <div className="mb-3 flex items-center gap-2">
+            <div key={competition.key} id={`day-category-${date}-${competition.key}`} className="mb-5">
+              <div className="mb-3 flex flex-wrap items-center gap-2">
                 <h4 className={`text-sm font-bold ${competition.color}`}>{competition.shortName}</h4>
                 {table && (
                   <a href={table.url} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-600 hover:underline inline-flex items-center gap-1">
                     Classifica {getGroupLabel(table, table.group)} <ExternalLink size={10} />
                   </a>
                 )}
+                <button type="button" onClick={returnToDayIndex} className="text-xs text-blue-600 hover:underline" aria-label={`Torna all'indice di ${dayName}`}>
+                  ↑ Indice del giorno
+                </button>
               </div>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                 {[...matches]
                   .sort((a, b) => a.time.localeCompare(b.time))
                   .map(match => (
-                    <div
+                    <MatchCard
                       key={match.id}
-                      id={`day-match-${date}-${match.id}`}
-                    >
-                      <MatchCard
-                        match={match}
-                        standings={standings}
-                        firstLeg={firstLegs.get(match.id)}
-                        recentResultsByTeam={recentResultsByTeam}
-                      />
-                    </div>
+                      match={match}
+                      standings={standings}
+                      firstLeg={firstLegs.get(match.id)}
+                      recentResultsByTeam={recentResultsByTeam}
+                    />
                   ))}
               </div>
             </div>
@@ -1219,8 +1236,8 @@ function DaySection({
               .map(([group, groupedMatches]) => {
                 const table = findStandingsTable(standings, competition.key, group);
                 return (
-                  <div key={group} className="mb-4">
-                    <div className="mb-2 flex items-center gap-2">
+                  <div key={group} id={`day-group-${date}-${competition.key}-${encodeURIComponent(group)}`} className="mb-4">
+                    <div className="mb-2 flex flex-wrap items-center gap-2">
                       <span className={`text-xs font-bold px-2 py-1 rounded-full ${competition.bgColor} ${competition.color} border ${competition.borderColor}`}>
                         {getGroupLabel(table, group)}
                       </span>
@@ -1234,22 +1251,21 @@ function DaySection({
                           Classifica <ExternalLink size={10} />
                         </a>
                       )}
+                      <button type="button" onClick={returnToDayIndex} className="text-xs text-blue-600 hover:underline" aria-label={`Torna all'indice di ${dayName}`}>
+                        ↑ Indice del giorno
+                      </button>
                     </div>
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                       {[...groupedMatches]
                         .sort((a, b) => a.time.localeCompare(b.time))
                         .map(match => (
-                          <div
+                          <MatchCard
                             key={match.id}
-                            id={`day-match-${date}-${match.id}`}
-                          >
-                            <MatchCard
-                              match={match}
-                              standings={standings}
-                              firstLeg={firstLegs.get(match.id)}
-                              recentResultsByTeam={recentResultsByTeam}
-                            />
-                          </div>
+                            match={match}
+                            standings={standings}
+                            firstLeg={firstLegs.get(match.id)}
+                            recentResultsByTeam={recentResultsByTeam}
+                          />
                         ))}
                     </div>
                   </div>
