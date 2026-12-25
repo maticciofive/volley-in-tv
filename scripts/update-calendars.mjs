@@ -112,7 +112,11 @@ function findStandingsTeam(name, teams) {
   return best.team;
 }
 
-async function parseLegaFemminileMatches(html, competition) {
+async function parseLegaFemminileMatches(html, competition, {
+  tournament,
+  group = 'U',
+  allowEmpty = false,
+} = {}) {
   const tables = html.matchAll(/<table\b[^>]*class=["'][^"']*\brisultati\b[^"']*["'][^>]*>([\s\S]*?)<\/table>/gi);
   const matches = [];
   const today = new Date().toISOString().slice(0, 10);
@@ -179,8 +183,9 @@ async function parseLegaFemminileMatches(html, competition) {
       away: teams[1],
       venue: headings[4] ?? '',
       competition,
-      group: 'U',
+      group,
       round: headings[3] ?? 'Calendario ufficiale',
+      ...(tournament && { tournament }),
       ...(result && { result }),
       ...(broadcasters.length > 0 && {
         tv: broadcasters[0],
@@ -188,7 +193,7 @@ async function parseLegaFemminileMatches(html, competition) {
       }),
     });
   }
-  if (matches.length === 0) {
+  if (matches.length === 0 && !allowEmpty) {
     throw new Error(`Nessuna partita leggibile nel calendario Lega Volley Femminile ${competition}`);
   }
   return matches;
@@ -407,6 +412,430 @@ function attachLeagueTeamIds(matches, standings) {
   });
 }
 
+function parseLegaVolleyDateTime(value) {
+  const normalized = textContent(value).toLowerCase();
+  const dateMatch = normalized.match(/(?:lun|mar|mer|gio|ven|sab|dom)\.?\s*(\d{1,2})\s+([a-zà]+)/i);
+  const time = normalized.match(/\bore\s*(\d{1,2}:\d{2})\b/i)?.[1] ?? '';
+  if (!dateMatch) throw new Error(`Data non leggibile nel calendario Lega Volley: ${value}`);
+
+  const months = {
+    gen: 1, feb: 2, mar: 3, apr: 4, mag: 5, giu: 6,
+    lug: 7, ago: 8, set: 9, ott: 10, nov: 11, dic: 12,
+  };
+  const day = Number(dateMatch[1]);
+  const month = months[dateMatch[2].slice(0, 3)];
+  if (!month || day < 1 || day > 31) {
+    throw new Error(`Data non valida nel calendario Lega Volley: ${value}`);
+  }
+  const year = month >= 8 ? seasonStartYear : seasonStartYear + 1;
+  return {
+    date: makeDate(year, month, day),
+    time,
+  };
+}
+
+function getLegaVolleyRound(html) {
+  const roundButtons = [...html.matchAll(
+    /<button\b([^>]*\bdata-round="[^"]+"[^>]*)>([\s\S]*?)<\/button>/gi
+  )];
+  const selectedRound = roundButtons.find(([, attributes]) => /\bactive\b/i.test(attributes)) ??
+    roundButtons[0];
+  return textContent((selectedRound?.[2] ?? '').split(/<small\b/i)[0]) || 'Coppa Italia';
+}
+
+function parseLegaVolleyCupMatches(html, cup) {
+  const round = getLegaVolleyRound(html);
+  const cards = [...html.matchAll(
+    /<article\b(?=[^>]*\bmatch-card\b)[^>]*>[\s\S]*?<\/article>/gi
+  )].map(([card]) => card);
+
+  return cards.map(card => {
+    const id = card.match(/\bdata-match-id=["']([^"']+)["']/i)?.[1];
+    const teamRows = [...card.matchAll(/<div\b[^>]*class=["'][^"']*\bmatch-team\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/gi)]
+      .map(([, row]) => row);
+    const teams = teamRows.map(row =>
+      textContent(row.match(/<a\b[^>]*>([\s\S]*?)<\/a>/i)?.[1] ?? '')
+    );
+    const schedule = card.match(/<div\b[^>]*class=["'][^"']*\bmatch-foot\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/i)?.[1];
+    const { date, time } = parseLegaVolleyDateTime(schedule ?? '');
+    const setCounts = teamRows.map(row =>
+      Number(row.match(/<strong\b[^>]*>(\d+)<\/strong>/i)?.[1] ?? 0)
+    );
+    const venue = textContent(card.match(/<i\b[^>]*>\s*IMPIANTO:\s*([\s\S]*?)<\/i>/i)?.[1] ?? '');
+    const broadcasterMarkup = card.match(
+      /<span\b[^>]*class=["'][^"']*\bmatch-broadcasters\b[^"']*["'][^>]*>([\s\S]*?)<\/span>/i
+    )?.[1] ?? '';
+    const broadcasters = [...broadcasterMarkup.matchAll(/<a\b[^>]*title=["']([^"']+)["']/gi)]
+      .map(([, name]) => textContent(name))
+      .filter((name, index, list) => name && list.indexOf(name) === index);
+
+    if (!id || teams.length !== 2 || !teams[0] || !teams[1]) {
+      throw new Error(`Partita incompleta nel calendario Lega Volley ${cup.name}`);
+    }
+
+    return {
+      id: `legavolley-cup-${cup.id}-${id}`,
+      date,
+      time,
+      home: teams[0],
+      away: teams[1],
+      venue,
+      competition: cup.competition,
+      group: 'Coppa Italia',
+      round,
+      tournament: cup.name,
+      ...(setCounts.length === 2 && setCounts[0] + setCounts[1] >= 3 && {
+        result: { homeSets: setCounts[0], awaySets: setCounts[1] },
+      }),
+      ...(broadcasters.length > 0 && {
+        tv: broadcasters[0],
+        ...(broadcasters.length > 1 && { streaming: broadcasters.slice(1) }),
+      }),
+    };
+  });
+}
+
+async function fetchLegaVolleyCupMatches() {
+  const cups = [
+    { id: '1015', competition: 'superlega', name: 'Coppa Italia SuperLega' },
+    { id: '1017', competition: 'a2m', name: 'Coppa Italia Serie A2' },
+    { id: '1016', competition: 'a3m', name: 'Coppa Italia Serie A3' },
+  ];
+
+  const matches = [];
+  for (const cup of cups) {
+    const initialUrl = `https://www.legavolley.it/calendario/?stagione=${seasonStartYear}&campionato=${cup.id}`;
+    const initialHtml = await fetchText(initialUrl);
+    const roundUrls = [...initialHtml.matchAll(
+      /<button\b([^>]*\bdata-round="[^"]+"[^>]*)>/gi
+    )]
+      .map(([, attributes]) => attributes.match(/\bdata-lvsa-url=["']([^"']+)["']/i)?.[1])
+      .filter(Boolean)
+      .map(url => new URL(decodeHtml(url), initialUrl).toString());
+    const urls = [...new Set([initialUrl, ...roundUrls])];
+    const pages = await Promise.all(urls.map(fetchText));
+    const cupMatches = pages.flatMap(page => parseLegaVolleyCupMatches(page, cup));
+    const uniqueMatches = [...new Map(cupMatches.map(match => [match.id, match])).values()];
+
+    if (uniqueMatches.length === 0 && !/nessuna gara disponibile/i.test(initialHtml)) {
+      throw new Error(`Calendario ufficiale della ${cup.name} non leggibile`);
+    }
+    matches.push(...uniqueMatches);
+  }
+  return matches;
+}
+
+async function fetchLegaFemminileCupMatches(standings) {
+  const cups = [
+    {
+      series: '1',
+      competition: 'a1f',
+      name: 'Coppa Italia Serie A1',
+      eventUrl: 'https://www.legavolleyfemminile.it/eventi-coppa-italia-a1/',
+    },
+    {
+      series: '2',
+      competition: 'a2f',
+      name: 'Coppa Italia Serie A2',
+      eventUrl: 'https://www.legavolleyfemminile.it/eventi-coppa-italia-serie-a2/',
+    },
+  ];
+
+  const matches = [];
+  for (const cup of cups) {
+    const seasonUrl = `https://www.legavolleyfemminile.it/calendario/?serie=${cup.series}&stagione=${seasonStartYear}`;
+    const seasonHtml = await fetchText(seasonUrl);
+    const cupLink = [...seasonHtml.matchAll(
+      /<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi
+    )]
+      .find(([, href, label]) =>
+        href.includes('/calendario/') && /coppa\s+italia/i.test(textContent(label))
+      )?.[1];
+
+    if (!cupLink) {
+      const eventHtml = await fetchText(cup.eventUrl);
+      const eventMatches = await parseLegaFemminileMatches(eventHtml, cup.competition, {
+        tournament: cup.name,
+        group: 'Coppa Italia',
+        allowEmpty: true,
+      });
+      matches.push(...attachLeagueTeamIds(eventMatches, standings));
+      continue;
+    }
+
+    const calendarUrl = new URL(decodeHtml(cupLink), seasonUrl);
+    calendarUrl.searchParams.set('stagione', String(seasonStartYear));
+    calendarUrl.searchParams.set('giornata', 'tutte');
+    const resultsUrl = new URL(calendarUrl);
+    resultsUrl.pathname = '/risultati/';
+
+    const [calendarMatches, resultMatches] = await Promise.all([
+      parseLegaFemminileMatches(await fetchText(calendarUrl), cup.competition, {
+        tournament: cup.name,
+        group: 'Coppa Italia',
+        allowEmpty: true,
+      }),
+      parseLegaFemminileMatches(await fetchText(resultsUrl), cup.competition, {
+        tournament: cup.name,
+        group: 'Coppa Italia',
+        allowEmpty: true,
+      }),
+    ]);
+    const resultsById = new Map(resultMatches.map(match => [match.id, match]));
+    const mergedCalendar = calendarMatches.map(match => resultsById.get(match.id)?.result
+      ? { ...match, result: resultsById.get(match.id).result }
+      : match);
+    const calendarIds = new Set(calendarMatches.map(match => match.id));
+    matches.push(...attachLeagueTeamIds([
+      ...mergedCalendar,
+      ...resultMatches.filter(match => !calendarIds.has(match.id)),
+    ], standings));
+  }
+  return matches;
+}
+
+function findStandingsEntry(name, standings, competition) {
+  const eligibleTables = standings.filter(table => table.competition === competition);
+  const aliases = new Map([
+    ['lube j p myne civitanova', 'CUCINE LUBE CIVITAN.MC'],
+  ]);
+  const team = findStandingsTeam(
+    aliases.get(normalizeTeamName(name)) ?? name,
+    eligibleTables.flatMap(table => table.teams)
+  );
+  if (!team) return undefined;
+  const table = eligibleTables.find(entry => entry.teams.some(candidate => candidate.id === team.id));
+  return table ? { table, team } : undefined;
+}
+
+function attachDomesticCupTeamIds(matches, standings) {
+  return matches.map(match => {
+    const home = findStandingsEntry(match.home, standings, match.competition);
+    const away = findStandingsEntry(match.away, standings, match.competition);
+    if (!home || !away) {
+      throw new Error(
+        `Squadra Lega Volley non associata alla classifica FIPAV: ${match.home} - ${match.away}`
+      );
+    }
+    return {
+      ...match,
+      homeTeamId: home.team.id,
+      awayTeamId: away.team.id,
+    };
+  });
+}
+
+function parseCevSetPoints(value) {
+  return [...String(value ?? '').matchAll(/(\d+)-(\d+)/g)]
+    .map(([, home, away]) => ({ home: Number(home), away: Number(away) }));
+}
+
+function getRomeDateTime(value) {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) {
+    throw new Error(`Data CEV non valida: ${value}`);
+  }
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Rome',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(date);
+  const part = key => parts.find(entry => entry.type === key)?.value;
+  return {
+    date: `${part('year')}-${part('month')}-${part('day')}`,
+    time: `${part('hour')}:${part('minute')}`,
+  };
+}
+
+function createCevMatch(match, {
+  source,
+  competitionName,
+  gender,
+  standings,
+  dateTimeIsUtc = false,
+}) {
+  const home = match.HomeTeam?.Name?.trim();
+  const away = match.AwayTeam?.Name?.trim();
+  const homeIsItalian = match.HomeTeam?.NationId === 'ITA';
+  const awayIsItalian = match.AwayTeam?.NationId === 'ITA';
+  if (!home || !away || (!homeIsItalian && !awayIsItalian)) {
+    throw new Error(`Partita CEV non valida o senza squadra italiana: ${match.MatchId}`);
+  }
+
+  const preferredCompetition = gender === 'M' ? 'superlega' : 'a1f';
+  const homeEntry = homeIsItalian
+    ? findStandingsEntry(home, standings, preferredCompetition)
+    : undefined;
+  const awayEntry = awayIsItalian
+    ? findStandingsEntry(away, standings, preferredCompetition)
+    : undefined;
+  const competition = homeEntry?.table.competition ?? awayEntry?.table.competition ?? preferredCompetition;
+  const dateAndTime = dateTimeIsUtc
+    ? getRomeDateTime(match.MatchStartDateTimeUTC)
+    : {
+        date: String(match.MatchDateTime ?? '').slice(0, 10),
+        time: String(match.MatchDateTime ?? '').slice(11, 16),
+      };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateAndTime.date) || !/^\d{2}:\d{2}$/.test(dateAndTime.time)) {
+    throw new Error(`Data o orario CEV non validi per la partita ${match.MatchId}`);
+  }
+
+  const homeSets = Number(match.HomeTeam.Score);
+  const awaySets = Number(match.AwayTeam.Score);
+  const result = homeSets + awaySets >= 3
+    ? {
+        homeSets,
+        awaySets,
+        ...(parseCevSetPoints(match.SetsFormatted).length > 0 && {
+          setPoints: parseCevSetPoints(match.SetsFormatted),
+        }),
+      }
+    : undefined;
+  const round = [
+    match.MatchName ?? match.MatchNumber,
+    match.PhaseName,
+    match.GroupPool ?? match.PoolName,
+  ].filter(Boolean).join(' · ');
+  const id = `cev-${source}-${match.MatchId}`;
+  const venue = match.StadiumInformation ?? match.Stadium ?? match.Location ?? '';
+
+  if (homeIsItalian && !homeEntry) {
+    console.warn(`Squadra CEV non associata alla classifica ${competition}: ${home}`);
+  }
+  if (awayIsItalian && !awayEntry) {
+    console.warn(`Squadra CEV non associata alla classifica ${competition}: ${away}`);
+  }
+
+  return {
+    id,
+    date: dateAndTime.date,
+    time: dateAndTime.time,
+    home,
+    away,
+    homeTeamId: homeEntry?.team.id ?? `cev-team-${normalizeTeamName(home)}`,
+    awayTeamId: awayEntry?.team.id ?? `cev-team-${normalizeTeamName(away)}`,
+    venue,
+    competition,
+    group: 'Coppe Europee',
+    round: round || competitionName,
+    tournament: match.Competition ?? competitionName,
+    ...(result && { result }),
+  };
+}
+
+async function fetchCevMatchDetail(url) {
+  const html = await fetchText(url);
+  const endpoint = html.match(/data-score-endpoint=["']([^"']+)["']/i)?.[1];
+  if (!endpoint) throw new Error(`Endpoint risultati CEV non trovato: ${url}`);
+  const payload = JSON.parse(await fetchText(new URL(decodeHtml(endpoint), url).toString()));
+  if (!payload.MatchId || !payload.HomeTeam?.Name || !payload.AwayTeam?.Name) {
+    throw new Error(`Dettaglio partita CEV incompleto: ${url}`);
+  }
+  return payload;
+}
+
+async function mapInBatches(items, batchSize, callback) {
+  const results = [];
+  for (let index = 0; index < items.length; index += batchSize) {
+    results.push(...await Promise.all(items.slice(index, index + batchSize).map(callback)));
+  }
+  return results;
+}
+
+async function fetchCevChampionsLeagueMatches(standings) {
+  const competitions = [
+    { gender: 'M', page: 'men', key: 'champions-league-men', name: `CEV Champions League ${seasonStartYear + 1} | Men` },
+    { gender: 'F', page: 'women', key: 'champions-league-women', name: `CEV Champions League ${seasonStartYear + 1} | Women` },
+  ];
+  const matches = [];
+
+  for (const competition of competitions) {
+    const html = await fetchText(`https://championsleague.cev.eu/en/${competition.page}`);
+    const endpoints = [...new Set([...html.matchAll(/data-score-endpoint=["']([^"']+)["']/gi)]
+      .map(([, endpoint]) => new URL(decodeHtml(endpoint), 'https://championsleague.cev.eu').toString()))];
+    if (endpoints.length === 0) {
+      throw new Error(`Calendario CEV Champions League ${competition.gender} senza endpoint risultati`);
+    }
+
+    const resultLists = await Promise.all(endpoints.map(async endpoint => {
+      const payload = JSON.parse(await fetchText(endpoint));
+      if (!Array.isArray(payload.Pools)) {
+        throw new Error(`Risultati CEV Champions League ${competition.gender} non validi`);
+      }
+      return payload.Pools.flatMap(pool =>
+        (pool.Results ?? []).map(match => ({ ...match, PoolName: pool.Name }))
+      );
+    }));
+    const uniqueMatches = new Map(resultLists.flat().map(match => [match.MatchId, match]));
+    for (const match of uniqueMatches.values()) {
+      if (match.HomeTeam?.NationId !== 'ITA' && match.AwayTeam?.NationId !== 'ITA') continue;
+      matches.push(createCevMatch(match, {
+        source: competition.key,
+        competitionName: competition.name,
+        gender: competition.gender,
+        standings,
+      }));
+    }
+  }
+  return matches;
+}
+
+async function fetchCevClubCupMatches(standings) {
+  const season = seasonStartYear + 1;
+  const cups = [
+    { slug: 'cev-volleyball-cup', name: `CEV Volleyball Cup ${season}` },
+    { slug: 'cev-volleyball-challenge-cup', name: `CEV Challenge Cup ${season}` },
+  ];
+  const matchRecords = [];
+
+  for (const cup of cups) {
+    for (const gender of ['M', 'F']) {
+      const genderSlug = gender === 'M' ? 'men' : 'women';
+      const source = `${cup.slug}-${genderSlug}`;
+      const competitionName = `${cup.name} | ${genderSlug === 'men' ? 'Men' : 'Women'}`;
+      const listingUrl = `https://cev.eu/match-centres/${season}-european-cups/${cup.slug}-${season}-${genderSlug}/`;
+      const listingHtml = await fetchText(listingUrl);
+      const competition = gender === 'M' ? 'superlega' : 'a1f';
+      const prefix = `https://cev.eu/match-centres/${season}-european-cups/${cup.slug}-${season}-${genderSlug}/`;
+      const matchLinks = [...new Map([...listingHtml.matchAll(
+        /<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi
+      )]
+        .map(([, href, content]) => {
+          const titleMarkup = content.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i)?.[1] ?? content;
+          return {
+            url: new URL(decodeHtml(href), listingUrl).toString(),
+            title: textContent(titleMarkup),
+          };
+        })
+        .filter(link => link.url.startsWith(prefix) && link.url !== listingUrl)
+        .map(link => [link.url, link])).values()];
+      const candidateLinks = matchLinks.filter(link => {
+        const teams = link.title
+          .replace(/^[A-Z]{2,4}\s+\d+,?\s*/i, '')
+          .split(/\s+v\s+/i);
+        return teams.length === 2 &&
+          teams.some(team => findStandingsEntry(team, standings, competition));
+      });
+      const details = await mapInBatches(candidateLinks, 4, link => fetchCevMatchDetail(link.url));
+      for (const match of details) {
+        if (match.HomeTeam?.NationId !== 'ITA' && match.AwayTeam?.NationId !== 'ITA') continue;
+        matchRecords.push(createCevMatch(match, {
+          source,
+          competitionName,
+          gender,
+          standings,
+          dateTimeIsUtc: true,
+        }));
+      }
+    }
+  }
+  return [...new Map(matchRecords.map(match => [match.id, match])).values()];
+}
+
 async function main() {
   const femaleMatches = await Promise.all([
     ['1', 'a1f'],
@@ -438,7 +867,20 @@ async function main() {
   const historyMatches = [...fipavMatches, ...femaleFipavHistory];
   const standings = await fetchStandings(historyMatches);
   const legaMatches = attachLeagueTeamIds(femaleMatches.flat(), standings);
-  const matches = [...legaMatches, ...fipavMatches]
+  const [
+    maleCupMatches,
+    femaleCupMatches,
+    championsLeagueMatches,
+    europeanClubCupMatches,
+  ] = await Promise.all([
+    fetchLegaVolleyCupMatches(),
+    fetchLegaFemminileCupMatches(standings),
+    fetchCevChampionsLeagueMatches(standings),
+    fetchCevClubCupMatches(standings),
+  ]);
+  const domesticCupMatches = attachDomesticCupTeamIds(maleCupMatches, standings);
+  const matches = [...legaMatches, ...fipavMatches, ...domesticCupMatches, ...femaleCupMatches,
+    ...championsLeagueMatches, ...europeanClubCupMatches]
     .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
   if (matches.length === 0) throw new Error('Nessuna partita trovata nei calendari ufficiali');
   const missingCompetitions = ['superlega', 'a1f', 'a2m', 'a2f', 'a3m', 'a3f', 'bm', 'b1f', 'b2f']
@@ -454,7 +896,7 @@ async function main() {
     `${JSON.stringify({ generatedAt: new Date().toISOString(), season: seasonStartYear, matches, standings }, null, 2)}\n`,
   );
   console.log(
-    `Calendari aggiornati: ${matches.length} partite da 9 categorie e ${standings.length} classifiche ufficiali.`,
+    `Calendari aggiornati: ${matches.length} partite da 9 categorie e ${standings.length} classifiche ufficiali, incluse le coppe pubblicate.`,
   );
 }
 

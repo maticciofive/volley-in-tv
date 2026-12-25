@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T10:03:02.763Z",
+  "generatedAt": "2026-12-25T20:54:02.960Z",
   "season": 2026,
   "matches": [
     {
@@ -24978,6 +24978,38 @@
       }
     },
     {
+      "id": "cev-cev-volleyball-cup-men-87537",
+      "date": "2026-11-11",
+      "time": "20:00",
+      "home": "OK Napredak ODŽAK",
+      "away": "MODENA Volley",
+      "homeTeamId": "cev-team-ok napredak odzak",
+      "awayTeamId": "7506",
+      "venue": "SSC Pere Zecevica ODZAC",
+      "competition": "superlega",
+      "group": "Coppe Europee",
+      "round": "CCM 01 · 32nd Finals",
+      "tournament": "CEV Volleyball Cup 2027 | Men",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 17,
+            "away": 25
+          },
+          {
+            "home": 12,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-B-M-B-7233",
       "date": "2026-11-14",
       "time": "",
@@ -31056,6 +31088,38 @@
           {
             "home": 30,
             "away": 28
+          }
+        ]
+      }
+    },
+    {
+      "id": "cev-cev-volleyball-cup-men-87540",
+      "date": "2026-11-17",
+      "time": "20:30",
+      "home": "MODENA Volley",
+      "away": "OK Napredak ODŽAK",
+      "homeTeamId": "7506",
+      "awayTeamId": "cev-team-ok napredak odzak",
+      "venue": "Palapanini MODENA",
+      "competition": "superlega",
+      "group": "Coppe Europee",
+      "round": "CCM 02 · 32nd Finals",
+      "tournament": "CEV Volleyball Cup 2027 | Men",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 15
+          },
+          {
+            "home": 25,
+            "away": 15
+          },
+          {
+            "home": 25,
+            "away": 23
           }
         ]
       }
@@ -37366,6 +37430,106 @@
       }
     },
     {
+      "id": "cev-cev-volleyball-challenge-cup-women-88218",
+      "date": "2026-11-25",
+      "time": "18:00",
+      "home": "AEK ATHENS",
+      "away": "Megabox group VALLEFOGLIA",
+      "homeTeamId": "cev-team-aek athens",
+      "awayTeamId": "9005",
+      "venue": "Olympic Village Sports Hall ATHENS",
+      "competition": "a1f",
+      "group": "Coppe Europee",
+      "round": "CHCW 77 · 16th Finals",
+      "tournament": "CEV Volleyball Challenge Cup 2027 | Women",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 16,
+            "away": 25
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 21,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "cev-champions-league-women-87417",
+      "date": "2026-11-25",
+      "time": "18:30",
+      "home": "Savino Del Bene SCANDICCI",
+      "away": "Turan TOVUZ",
+      "homeTeamId": "7706",
+      "awayTeamId": "cev-team-turan tovuz",
+      "venue": "Palazzo Wanny FIRENZE",
+      "competition": "a1f",
+      "group": "Coppe Europee",
+      "round": "CLVW 49 · 4th Round · Pool D",
+      "tournament": "CEV Champions League 2027 | Women",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 25,
+            "away": 10
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 16
+          }
+        ]
+      }
+    },
+    {
+      "id": "cev-champions-league-women-87394",
+      "date": "2026-11-25",
+      "time": "20:00",
+      "home": "Numia Vero Volley MILANO",
+      "away": "LEVALLOIS PARIS Saint Cloud",
+      "homeTeamId": "8026",
+      "awayTeamId": "cev-team-levallois paris saint cloud",
+      "venue": "Opiquad Arena MONZA",
+      "competition": "a1f",
+      "group": "Coppe Europee",
+      "round": "CLVW 38 · 4th Round · Pool C",
+      "tournament": "CEV Champions League 2027 | Women",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 25,
+            "away": 11
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-A2-M-U-547",
       "date": "2026-11-25",
       "time": "20:30",
@@ -37423,6 +37587,46 @@
           {
             "home": 25,
             "away": 21
+          }
+        ]
+      }
+    },
+    {
+      "id": "cev-champions-league-women-87381",
+      "date": "2026-11-26",
+      "time": "20:30",
+      "home": "A. Carraro Prosecco DOC CONEGLIANO",
+      "away": "Igor Gorgonzola NOVARA",
+      "homeTeamId": "7300",
+      "awayTeamId": "7447",
+      "venue": "Palaverde VILLORBA - TREVISO",
+      "competition": "a1f",
+      "group": "Coppe Europee",
+      "round": "CLVW 25 · 4th Round · Pool B",
+      "tournament": "CEV Champions League 2027 | Women",
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 13,
+            "away": 15
           }
         ]
       }
@@ -43587,6 +43791,70 @@
       }
     },
     {
+      "id": "cev-champions-league-women-87396",
+      "date": "2026-12-01",
+      "time": "18:30",
+      "home": "Vasas Óbuda BUDAPEST",
+      "away": "Numia Vero Volley MILANO",
+      "homeTeamId": "cev-team-vasas obuda budapest",
+      "awayTeamId": "8026",
+      "venue": "ÉRD Aréna BUDAPEST",
+      "competition": "a1f",
+      "group": "Coppe Europee",
+      "round": "CLVW 40 · 4th Round · Pool C",
+      "tournament": "CEV Champions League 2027 | Women",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 16,
+            "away": 25
+          },
+          {
+            "home": 17,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "cev-champions-league-women-87383",
+      "date": "2026-12-02",
+      "time": "19:00",
+      "home": "DRESDNER SC",
+      "away": "A. Carraro Prosecco DOC CONEGLIANO",
+      "homeTeamId": "cev-team-dresdner sc",
+      "awayTeamId": "7300",
+      "venue": "Cyberport Arena DRESDEN",
+      "competition": "a1f",
+      "group": "Coppe Europee",
+      "round": "CLVW 27 · 4th Round · Pool B",
+      "tournament": "CEV Champions League 2027 | Women",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 13,
+            "away": 25
+          },
+          {
+            "home": 20,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-A1-M-U-43",
       "date": "2026-12-02",
       "time": "20:00",
@@ -43696,6 +43964,42 @@
       }
     },
     {
+      "id": "cev-cev-volleyball-challenge-cup-women-88234",
+      "date": "2026-12-02",
+      "time": "20:00",
+      "home": "Megabox group VALLEFOGLIA",
+      "away": "AEK ATHENS",
+      "homeTeamId": "9005",
+      "awayTeamId": "cev-team-aek athens",
+      "venue": "PalaMegabox PESARO",
+      "competition": "a1f",
+      "group": "Coppe Europee",
+      "round": "CHCW 78 · 16th Finals",
+      "tournament": "CEV Volleyball Challenge Cup 2027 | Women",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 23
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-A1-M-U-44",
       "date": "2026-12-02",
       "time": "20:30",
@@ -43752,6 +44056,78 @@
           },
           {
             "home": 19,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "cev-champions-league-women-87384",
+      "date": "2026-12-02",
+      "time": "20:30",
+      "home": "Igor Gorgonzola NOVARA",
+      "away": "KS Developres RZESZÓW",
+      "homeTeamId": "7447",
+      "awayTeamId": "cev-team-ks developres rzeszow",
+      "venue": "Pala Igor Gorgonzola NOVARA",
+      "competition": "a1f",
+      "group": "Coppe Europee",
+      "round": "CLVW 28 · 4th Round · Pool B",
+      "tournament": "CEV Champions League 2027 | Women",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 14
+          },
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 16
+          },
+          {
+            "home": 17,
+            "away": 25
+          },
+          {
+            "home": 15,
+            "away": 13
+          }
+        ]
+      }
+    },
+    {
+      "id": "cev-champions-league-women-87419",
+      "date": "2026-12-03",
+      "time": "19:00",
+      "home": "Tent OBRENOVAC",
+      "away": "Savino Del Bene SCANDICCI",
+      "homeTeamId": "cev-team-tent obrenovac",
+      "awayTeamId": "7706",
+      "venue": "Sportsko Kulturni Centar - SKC OBRENOVAC",
+      "competition": "a1f",
+      "group": "Coppe Europee",
+      "round": "CLVW 51 · 4th Round · Pool D",
+      "tournament": "CEV Champions League 2027 | Women",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 17,
+            "away": 25
+          },
+          {
+            "home": 15,
             "away": 25
           }
         ]
@@ -50023,6 +50399,182 @@
       }
     },
     {
+      "id": "cev-champions-league-men-87459",
+      "date": "2026-12-08",
+      "time": "20:30",
+      "home": "Lube J.P. Mynè CIVITANOVA",
+      "away": "TRENTINO Itas",
+      "homeTeamId": "3711",
+      "awayTeamId": "1669",
+      "venue": "Eurosuole Forum CIVITANOVA MARCHE",
+      "competition": "superlega",
+      "group": "Coppe Europee",
+      "round": "CLVM 57 · 4th Round · Pool D",
+      "tournament": "CEV Champions League 2027 | Men",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 15,
+            "away": 13
+          }
+        ]
+      }
+    },
+    {
+      "id": "cev-cev-volleyball-cup-men-87554",
+      "date": "2026-12-09",
+      "time": "19:00",
+      "home": "UGD Stip STIP",
+      "away": "Gas Sales Bluenergy PIACENZA",
+      "homeTeamId": "cev-team-ugd stip stip",
+      "awayTeamId": "8616",
+      "venue": "SRC Dzekson SHTIP",
+      "competition": "superlega",
+      "group": "Coppe Europee",
+      "round": "CCM 29 · 16th Finals",
+      "tournament": "CEV Volleyball Cup 2027 | Men",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 20,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "cev-cev-volleyball-cup-men-87558",
+      "date": "2026-12-09",
+      "time": "20:00",
+      "home": "MODENA Volley",
+      "away": "Halkbank ANKARA",
+      "homeTeamId": "7506",
+      "awayTeamId": "cev-team-halkbank ankara",
+      "venue": "Palapanini MODENA",
+      "competition": "superlega",
+      "group": "Coppe Europee",
+      "round": "CCM 37 · 16th Finals",
+      "tournament": "CEV Volleyball Cup 2027 | Men",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 25,
+            "away": 27
+          },
+          {
+            "home": 17,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "cev-champions-league-men-87399",
+      "date": "2026-12-09",
+      "time": "20:30",
+      "home": "Sir Sicoma Monini PERUGIA",
+      "away": "Dinamo BUCURESTI",
+      "homeTeamId": "7290",
+      "awayTeamId": "cev-team-dinamo bucuresti",
+      "venue": "Pala Barton PERUGIA",
+      "competition": "superlega",
+      "group": "Coppe Europee",
+      "round": "CLVM 33 · 4th Round · Pool B",
+      "tournament": "CEV Champions League 2027 | Men",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 14
+          },
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 25,
+            "away": 23
+          }
+        ]
+      }
+    },
+    {
+      "id": "cev-champions-league-men-87479",
+      "date": "2026-12-09",
+      "time": "20:30",
+      "home": "Rana VERONA",
+      "away": "TOURS VB",
+      "homeTeamId": "9159",
+      "awayTeamId": "cev-team-tours vb",
+      "venue": "Pala MAGIS VERONA",
+      "competition": "superlega",
+      "group": "Coppe Europee",
+      "round": "CLVM 70 · 4th Round · Pool E",
+      "tournament": "CEV Champions League 2027 | Men",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 27,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-B-M-B-7258",
       "date": "2026-12-12",
       "time": "",
@@ -56257,6 +56809,206 @@
           {
             "home": 16,
             "away": 14
+          }
+        ]
+      }
+    },
+    {
+      "id": "cev-champions-league-women-87385",
+      "date": "2026-12-16",
+      "time": "18:00",
+      "home": "KS Developres RZESZÓW",
+      "away": "A. Carraro Prosecco DOC CONEGLIANO",
+      "homeTeamId": "cev-team-ks developres rzeszow",
+      "awayTeamId": "7300",
+      "venue": "RCWS Podpromie RZESZÓW",
+      "competition": "a1f",
+      "group": "Coppe Europee",
+      "round": "CLVW 29 · 4th Round · Pool B",
+      "tournament": "CEV Champions League 2027 | Women",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 16,
+            "away": 25
+          },
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 16,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "cev-cev-volleyball-cup-women-87653",
+      "date": "2026-12-16",
+      "time": "20:00",
+      "home": "RC CANNES",
+      "away": "Reale Mutua Fenera CHIERI'76",
+      "homeTeamId": "cev-team-rc cannes",
+      "awayTeamId": "8442",
+      "venue": "Palais des Victoires CANNES",
+      "competition": "a1f",
+      "group": "Coppe Europee",
+      "round": "CCW 47 · 8th Finals",
+      "tournament": "CEV Volleyball Cup 2027 | Women",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 21,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "cev-champions-league-women-87386",
+      "date": "2026-12-16",
+      "time": "20:30",
+      "home": "Igor Gorgonzola NOVARA",
+      "away": "DRESDNER SC",
+      "homeTeamId": "7447",
+      "awayTeamId": "cev-team-dresdner sc",
+      "venue": "Pala Igor Gorgonzola NOVARA",
+      "competition": "a1f",
+      "group": "Coppe Europee",
+      "round": "CLVW 30 · 4th Round · Pool B",
+      "tournament": "CEV Champions League 2027 | Women",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 25,
+            "away": 17
+          }
+        ]
+      }
+    },
+    {
+      "id": "cev-champions-league-women-87421",
+      "date": "2026-12-17",
+      "time": "20:00",
+      "home": "Eczacibasi Peron ISTANBUL",
+      "away": "Savino Del Bene SCANDICCI",
+      "homeTeamId": "cev-team-eczacibasi peron istanbul",
+      "awayTeamId": "7706",
+      "venue": "Eczacibasi Spor Salonu ISTANBUL",
+      "competition": "a1f",
+      "group": "Coppe Europee",
+      "round": "CLVW 53 · 4th Round · Pool D",
+      "tournament": "CEV Champions League 2027 | Women",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 25,
+            "away": 22
+          }
+        ]
+      }
+    },
+    {
+      "id": "cev-cev-volleyball-challenge-cup-women-88242",
+      "date": "2026-12-17",
+      "time": "20:00",
+      "home": "SLIEDRECHT Sport",
+      "away": "Megabox group VALLEFOGLIA",
+      "homeTeamId": "cev-team-sliedrecht sport",
+      "awayTeamId": "9005",
+      "venue": "Sporthal De Basis SLIEDRECHT",
+      "competition": "a1f",
+      "group": "Coppe Europee",
+      "round": "CHCW 93 · 8th Finals",
+      "tournament": "CEV Volleyball Challenge Cup 2027 | Women",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 11,
+            "away": 25
+          },
+          {
+            "home": 24,
+            "away": 26
+          }
+        ]
+      }
+    },
+    {
+      "id": "cev-champions-league-women-87397",
+      "date": "2026-12-17",
+      "time": "20:30",
+      "home": "Numia Vero Volley MILANO",
+      "away": "Fenerbahçe Medicana ISTANBUL",
+      "homeTeamId": "8026",
+      "awayTeamId": "cev-team-fenerbahce medicana istanbul",
+      "venue": "Allianz Cloud MILANO",
+      "competition": "a1f",
+      "group": "Coppe Europee",
+      "round": "CLVW 41 · 4th Round · Pool C",
+      "tournament": "CEV Champions League 2027 | Women",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 25,
+            "away": 22
           }
         ]
       }
@@ -62738,6 +63490,104 @@
       }
     },
     {
+      "id": "lvf-a1f-5023",
+      "date": "2026-12-23",
+      "time": "20:00",
+      "home": "Numia Vero Volley Milano",
+      "away": "ChorusLife Volley Bergamo",
+      "venue": "",
+      "competition": "a1f",
+      "group": "Coppa Italia",
+      "round": "Allianz Cloud - Milano",
+      "tournament": "Coppa Italia Serie A1",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0
+      },
+      "tv": "DAZN",
+      "streaming": [
+        "YouTube",
+        "Volleyball World TV",
+        "Sportcast"
+      ],
+      "homeTeamId": "8026",
+      "awayTeamId": "9160"
+    },
+    {
+      "id": "lvf-a1f-5024",
+      "date": "2026-12-23",
+      "time": "20:00",
+      "home": "Reale Mutua Fenera Chieri",
+      "away": "Igor Gorgonzola Novara",
+      "venue": "",
+      "competition": "a1f",
+      "group": "Coppa Italia",
+      "round": "Palafenera - Chieri",
+      "tournament": "Coppa Italia Serie A1",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3
+      },
+      "tv": "DAZN",
+      "streaming": [
+        "YouTube",
+        "Volleyball World TV",
+        "Sportcast",
+        "tiktok-lvf"
+      ],
+      "homeTeamId": "8442",
+      "awayTeamId": "7447"
+    },
+    {
+      "id": "lvf-a1f-5021",
+      "date": "2026-12-23",
+      "time": "20:30",
+      "home": "Prosecco Doc A.Carraro Imoco Conegliano",
+      "away": "Omag Consolini Volley 1907",
+      "venue": "",
+      "competition": "a1f",
+      "group": "Coppa Italia",
+      "round": "Palaverde - Villorba",
+      "tournament": "Coppa Italia Serie A1",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0
+      },
+      "tv": "DAZN",
+      "streaming": [
+        "YouTube",
+        "Volleyball World TV",
+        "Sportcast",
+        "Douyin"
+      ],
+      "homeTeamId": "7300",
+      "awayTeamId": "10863"
+    },
+    {
+      "id": "lvf-a1f-5022",
+      "date": "2026-12-23",
+      "time": "20:30",
+      "home": "Megabox Ond. Savio Vallefoglia",
+      "away": "Savino Del Bene Scandicci",
+      "venue": "",
+      "competition": "a1f",
+      "group": "Coppa Italia",
+      "round": "Pala Megabox - Pesaro",
+      "tournament": "Coppa Italia Serie A1",
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3
+      },
+      "tv": "DAZN",
+      "streaming": [
+        "YouTube",
+        "Volleyball World TV",
+        "Sportcast"
+      ],
+      "homeTeamId": "9005",
+      "awayTeamId": "7706"
+    },
+    {
       "id": "lvf-a1f-3110",
       "date": "2026-12-26",
       "time": "16:00",
@@ -63315,6 +64165,72 @@
       "round": "Giornata 11 - Girone B"
     },
     {
+      "id": "legavolley-cup-1015-41285",
+      "date": "2026-12-29",
+      "time": "20:45",
+      "home": "Gas Sales Bluenergy Piacenza",
+      "away": "Valsa Group Modena",
+      "venue": "PALABANCASPORT PIACENZA (PC)",
+      "competition": "superlega",
+      "group": "Coppa Italia",
+      "round": "1ª GIORNATA QUARTI",
+      "tournament": "Coppa Italia SuperLega",
+      "tv": "VBTV",
+      "streaming": [
+        "Rai Sport"
+      ],
+      "homeTeamId": "8616",
+      "awayTeamId": "7506"
+    },
+    {
+      "id": "legavolley-cup-1015-41284",
+      "date": "2026-12-30",
+      "time": "20:00",
+      "home": "Sir Susa Scai Perugia",
+      "away": "Vero Volley Monza",
+      "venue": "PALA BARTON ENERGY PERUGIA (PG)",
+      "competition": "superlega",
+      "group": "Coppa Italia",
+      "round": "1ª GIORNATA QUARTI",
+      "tournament": "Coppa Italia SuperLega",
+      "tv": "VBTV",
+      "homeTeamId": "7290",
+      "awayTeamId": "7647"
+    },
+    {
+      "id": "legavolley-cup-1015-41286",
+      "date": "2026-12-30",
+      "time": "20:30",
+      "home": "Cucine Lube Civitanova",
+      "away": "Cisterna Volley",
+      "venue": "EUROSUOLE FORUM CIVITANOVA MARCHE (MC)",
+      "competition": "superlega",
+      "group": "Coppa Italia",
+      "round": "1ª GIORNATA QUARTI",
+      "tournament": "Coppa Italia SuperLega",
+      "tv": "VBTV",
+      "homeTeamId": "3711",
+      "awayTeamId": "10433"
+    },
+    {
+      "id": "legavolley-cup-1015-41287",
+      "date": "2026-12-30",
+      "time": "20:30",
+      "home": "Itas Trentino",
+      "away": "Rana Verona",
+      "venue": "BTS ARENA TRENTO (TN)",
+      "competition": "superlega",
+      "group": "Coppa Italia",
+      "round": "1ª GIORNATA QUARTI",
+      "tournament": "Coppa Italia SuperLega",
+      "tv": "VBTV",
+      "streaming": [
+        "Rai Sport"
+      ],
+      "homeTeamId": "1669",
+      "awayTeamId": "9159"
+    },
+    {
       "id": "fipav-A2-M-U-584",
       "date": "2027-01-02",
       "time": "18:00",
@@ -63659,6 +64575,34 @@
       "awayTeamId": "10865"
     },
     {
+      "id": "cev-champions-league-men-87403",
+      "date": "2027-01-05",
+      "time": "21:00",
+      "home": "MONTPELLIER HSC VB",
+      "away": "Sir Sicoma Monini PERUGIA",
+      "homeTeamId": "cev-team-montpellier hsc vb",
+      "awayTeamId": "7290",
+      "venue": "Palais des Sports Jacques Chaban Delmas CASTELNAU LE LEZ",
+      "competition": "superlega",
+      "group": "Coppe Europee",
+      "round": "CLVM 35 · 4th Round · Pool B",
+      "tournament": "CEV Champions League 2027 | Men"
+    },
+    {
+      "id": "cev-cev-volleyball-cup-men-87574",
+      "date": "2027-01-06",
+      "time": "15:00",
+      "home": "Halkbank ANKARA",
+      "away": "MODENA Volley",
+      "homeTeamId": "cev-team-halkbank ankara",
+      "awayTeamId": "7506",
+      "venue": "TVF Ziraat Bankkart Volleyball Hall ANKARA / A",
+      "competition": "superlega",
+      "group": "Coppe Europee",
+      "round": "CCM 38 · 16th Finals",
+      "tournament": "CEV Volleyball Cup 2027 | Men"
+    },
+    {
       "id": "lvf-a1f-3119",
       "date": "2027-01-06",
       "time": "16:00",
@@ -63921,6 +64865,20 @@
       "round": "Giornata 13 - Girone U"
     },
     {
+      "id": "cev-cev-volleyball-cup-men-87570",
+      "date": "2027-01-06",
+      "time": "18:00",
+      "home": "Gas Sales Bluenergy PIACENZA",
+      "away": "UGD Stip STIP",
+      "homeTeamId": "8616",
+      "awayTeamId": "cev-team-ugd stip stip",
+      "venue": "PalabancaSport PIACENZA",
+      "competition": "superlega",
+      "group": "Coppe Europee",
+      "round": "CCM 30 · 16th Finals",
+      "tournament": "CEV Volleyball Cup 2027 | Men"
+    },
+    {
       "id": "lvf-a1f-3113",
       "date": "2027-01-06",
       "time": "19:00",
@@ -63940,6 +64898,34 @@
       ],
       "homeTeamId": "7300",
       "awayTeamId": "8442"
+    },
+    {
+      "id": "cev-champions-league-men-87482",
+      "date": "2027-01-06",
+      "time": "19:00",
+      "home": "Mladost ZAGREB",
+      "away": "Rana VERONA",
+      "homeTeamId": "cev-team-mladost zagreb",
+      "awayTeamId": "9159",
+      "venue": "Dom Odbojke Bojan Stranic ZAGREB",
+      "competition": "superlega",
+      "group": "Coppe Europee",
+      "round": "CLVM 72 · 4th Round · Pool E",
+      "tournament": "CEV Champions League 2027 | Men"
+    },
+    {
+      "id": "cev-champions-league-men-87461",
+      "date": "2027-01-06",
+      "time": "20:30",
+      "home": "Greenyard MAASEIK",
+      "away": "Lube J.P. Mynè CIVITANOVA",
+      "homeTeamId": "cev-team-greenyard maaseik",
+      "awayTeamId": "3711",
+      "venue": "Steengoed Arena MAASEIK",
+      "competition": "superlega",
+      "group": "Coppe Europee",
+      "round": "CLVM 59 · 4th Round · Pool D",
+      "tournament": "CEV Champions League 2027 | Men"
     },
     {
       "id": "lvf-a1f-3117",
@@ -63976,6 +64962,20 @@
       ],
       "homeTeamId": "10673",
       "awayTeamId": "10762"
+    },
+    {
+      "id": "cev-champions-league-men-87462",
+      "date": "2027-01-07",
+      "time": "20:30",
+      "home": "TRENTINO Itas",
+      "away": "PGE Projekt WARSZAWA",
+      "homeTeamId": "1669",
+      "awayTeamId": "cev-team-pge projekt warszawa",
+      "venue": "BTS Arena TRENTO",
+      "competition": "superlega",
+      "group": "Coppe Europee",
+      "round": "CLVM 60 · 4th Round · Pool D",
+      "tournament": "CEV Champions League 2027 | Men"
     },
     {
       "id": "fipav-B-M-B-7274",
@@ -66662,6 +67662,76 @@
       "round": "Giornata 14 - Girone U"
     },
     {
+      "id": "cev-champions-league-women-87402",
+      "date": "2027-01-12",
+      "time": "20:30",
+      "home": "Numia Vero Volley MILANO",
+      "away": "Vasas Óbuda BUDAPEST",
+      "homeTeamId": "8026",
+      "awayTeamId": "cev-team-vasas obuda budapest",
+      "venue": "Opiquad Arena MONZA",
+      "competition": "a1f",
+      "group": "Coppe Europee",
+      "round": "CLVW 44 · 4th Round · Pool C",
+      "tournament": "CEV Champions League 2027 | Women"
+    },
+    {
+      "id": "cev-champions-league-women-87423",
+      "date": "2027-01-13",
+      "time": "18:30",
+      "home": "Savino Del Bene SCANDICCI",
+      "away": "Tent OBRENOVAC",
+      "homeTeamId": "7706",
+      "awayTeamId": "cev-team-tent obrenovac",
+      "venue": "Palazzo Wanny FIRENZE",
+      "competition": "a1f",
+      "group": "Coppe Europee",
+      "round": "CLVW 55 · 4th Round · Pool D",
+      "tournament": "CEV Champions League 2027 | Women"
+    },
+    {
+      "id": "cev-champions-league-women-87388",
+      "date": "2027-01-13",
+      "time": "20:00",
+      "home": "KS Developres RZESZÓW",
+      "away": "Igor Gorgonzola NOVARA",
+      "homeTeamId": "cev-team-ks developres rzeszow",
+      "awayTeamId": "7447",
+      "venue": "RCWS Podpromie RZESZÓW",
+      "competition": "a1f",
+      "group": "Coppe Europee",
+      "round": "CLVW 32 · 4th Round · Pool B",
+      "tournament": "CEV Champions League 2027 | Women"
+    },
+    {
+      "id": "cev-cev-volleyball-cup-women-87661",
+      "date": "2027-01-13",
+      "time": "20:00",
+      "home": "Reale Mutua Fenera CHIERI'76",
+      "away": "RC CANNES",
+      "homeTeamId": "8442",
+      "awayTeamId": "cev-team-rc cannes",
+      "venue": "Palazzetto dello Sport Gianni Asti TORINO",
+      "competition": "a1f",
+      "group": "Coppe Europee",
+      "round": "CCW 48 · 8th Finals",
+      "tournament": "CEV Volleyball Cup 2027 | Women"
+    },
+    {
+      "id": "cev-cev-volleyball-challenge-cup-women-88250",
+      "date": "2027-01-13",
+      "time": "20:00",
+      "home": "Megabox group VALLEFOGLIA",
+      "away": "SLIEDRECHT Sport",
+      "homeTeamId": "9005",
+      "awayTeamId": "cev-team-sliedrecht sport",
+      "venue": "Palacampanara PESARO",
+      "competition": "a1f",
+      "group": "Coppe Europee",
+      "round": "CHCW 94 · 8th Finals",
+      "tournament": "CEV Volleyball Challenge Cup 2027 | Women"
+    },
+    {
       "id": "fipav-A1-M-U-85",
       "date": "2027-01-13",
       "time": "20:30",
@@ -66738,6 +67808,20 @@
       "competition": "superlega",
       "group": "U",
       "round": "Giornata 15 - Girone U"
+    },
+    {
+      "id": "cev-champions-league-women-87387",
+      "date": "2027-01-14",
+      "time": "20:30",
+      "home": "A. Carraro Prosecco DOC CONEGLIANO",
+      "away": "DRESDNER SC",
+      "homeTeamId": "7300",
+      "awayTeamId": "cev-team-dresdner sc",
+      "venue": "Palaverde VILLORBA - TREVISO",
+      "competition": "a1f",
+      "group": "Coppe Europee",
+      "round": "CLVW 31 · 4th Round · Pool B",
+      "tournament": "CEV Champions League 2027 | Women"
     },
     {
       "id": "fipav-B-M-B-7278",
@@ -69411,6 +70495,34 @@
       "awayTeamId": "7300"
     },
     {
+      "id": "cev-champions-league-men-87407",
+      "date": "2027-01-20",
+      "time": "19:00",
+      "home": "Ziraat Bankkart ANKARA",
+      "away": "Sir Sicoma Monini PERUGIA",
+      "homeTeamId": "cev-team-ziraat bankkart ankara",
+      "awayTeamId": "7290",
+      "venue": "TVF Ziraat Bankkart Volleyball Hall ANKARA / A",
+      "competition": "superlega",
+      "group": "Coppe Europee",
+      "round": "CLVM 37 · 4th Round · Pool B",
+      "tournament": "CEV Champions League 2027 | Men"
+    },
+    {
+      "id": "cev-champions-league-men-87483",
+      "date": "2027-01-20",
+      "time": "19:00",
+      "home": "Rana VERONA",
+      "away": "Bogdanka LUK LUBLIN",
+      "homeTeamId": "9159",
+      "awayTeamId": "cev-team-bogdanka luk lublin",
+      "venue": "Pala MAGIS VERONA",
+      "competition": "superlega",
+      "group": "Coppe Europee",
+      "round": "CLVM 73 · 4th Round · Pool E",
+      "tournament": "CEV Champions League 2027 | Men"
+    },
+    {
       "id": "fipav-A3-M-B-1282",
       "date": "2027-01-20",
       "time": "19:30",
@@ -69524,6 +70636,34 @@
       ],
       "homeTeamId": "10762",
       "awayTeamId": "10566"
+    },
+    {
+      "id": "cev-champions-league-men-87463",
+      "date": "2027-01-20",
+      "time": "20:30",
+      "home": "PGE Projekt WARSZAWA",
+      "away": "Lube J.P. Mynè CIVITANOVA",
+      "homeTeamId": "cev-team-pge projekt warszawa",
+      "awayTeamId": "3711",
+      "venue": "Torwar Hall COS WARSZAWA",
+      "competition": "superlega",
+      "group": "Coppe Europee",
+      "round": "CLVM 61 · 4th Round · Pool D",
+      "tournament": "CEV Champions League 2027 | Men"
+    },
+    {
+      "id": "cev-champions-league-men-87464",
+      "date": "2027-01-20",
+      "time": "20:30",
+      "home": "TRENTINO Itas",
+      "away": "Greenyard MAASEIK",
+      "homeTeamId": "1669",
+      "awayTeamId": "cev-team-greenyard maaseik",
+      "venue": "BTS Arena TRENTO",
+      "competition": "superlega",
+      "group": "Coppe Europee",
+      "round": "CLVM 62 · 4th Round · Pool D",
+      "tournament": "CEV Champions League 2027 | Men"
     },
     {
       "id": "fipav-A3-M-A-1084",
@@ -72239,6 +73379,104 @@
       "round": "Giornata 16 - Girone U"
     },
     {
+      "id": "cev-champions-league-women-87406",
+      "date": "2027-01-26",
+      "time": "20:00",
+      "home": "LEVALLOIS PARIS Saint Cloud",
+      "away": "Numia Vero Volley MILANO",
+      "homeTeamId": "cev-team-levallois paris saint cloud",
+      "awayTeamId": "8026",
+      "venue": "Stade Pierre de Coubertin PARIS",
+      "competition": "a1f",
+      "group": "Coppe Europee",
+      "round": "CLVW 46 · 4th Round · Pool C",
+      "tournament": "CEV Champions League 2027 | Women"
+    },
+    {
+      "id": "cev-champions-league-men-87466",
+      "date": "2027-01-26",
+      "time": "20:30",
+      "home": "Lube J.P. Mynè CIVITANOVA",
+      "away": "Greenyard MAASEIK",
+      "homeTeamId": "3711",
+      "awayTeamId": "cev-team-greenyard maaseik",
+      "venue": "Eurosuole Forum CIVITANOVA MARCHE",
+      "competition": "superlega",
+      "group": "Coppe Europee",
+      "round": "CLVM 63 · 4th Round · Pool D",
+      "tournament": "CEV Champions League 2027 | Men"
+    },
+    {
+      "id": "cev-champions-league-women-87425",
+      "date": "2027-01-27",
+      "time": "19:00",
+      "home": "Turan TOVUZ",
+      "away": "Savino Del Bene SCANDICCI",
+      "homeTeamId": "cev-team-turan tovuz",
+      "awayTeamId": "7706",
+      "venue": "TOVUZ Olympic Hall",
+      "competition": "a1f",
+      "group": "Coppe Europee",
+      "round": "CLVW 57 · 4th Round · Pool D",
+      "tournament": "CEV Champions League 2027 | Women"
+    },
+    {
+      "id": "cev-champions-league-men-87411",
+      "date": "2027-01-27",
+      "time": "20:30",
+      "home": "Sir Sicoma Monini PERUGIA",
+      "away": "MONTPELLIER HSC VB",
+      "homeTeamId": "7290",
+      "awayTeamId": "cev-team-montpellier hsc vb",
+      "venue": "Pala Barton PERUGIA",
+      "competition": "superlega",
+      "group": "Coppe Europee",
+      "round": "CLVM 39 · 4th Round · Pool B",
+      "tournament": "CEV Champions League 2027 | Men"
+    },
+    {
+      "id": "cev-champions-league-men-87486",
+      "date": "2027-01-27",
+      "time": "20:30",
+      "home": "Rana VERONA",
+      "away": "Mladost ZAGREB",
+      "homeTeamId": "9159",
+      "awayTeamId": "cev-team-mladost zagreb",
+      "venue": "Pala MAGIS VERONA",
+      "competition": "superlega",
+      "group": "Coppe Europee",
+      "round": "CLVM 76 · 4th Round · Pool E",
+      "tournament": "CEV Champions League 2027 | Men"
+    },
+    {
+      "id": "cev-champions-league-women-87389",
+      "date": "2027-01-27",
+      "time": "20:30",
+      "home": "Igor Gorgonzola NOVARA",
+      "away": "A. Carraro Prosecco DOC CONEGLIANO",
+      "homeTeamId": "7447",
+      "awayTeamId": "7300",
+      "venue": "Pala Igor Gorgonzola NOVARA",
+      "competition": "a1f",
+      "group": "Coppe Europee",
+      "round": "CLVW 33 · 4th Round · Pool B",
+      "tournament": "CEV Champions League 2027 | Women"
+    },
+    {
+      "id": "cev-champions-league-men-87468",
+      "date": "2027-01-28",
+      "time": "20:30",
+      "home": "PGE Projekt WARSZAWA",
+      "away": "TRENTINO Itas",
+      "homeTeamId": "cev-team-pge projekt warszawa",
+      "awayTeamId": "1669",
+      "venue": "Torwar Hall COS WARSZAWA",
+      "competition": "superlega",
+      "group": "Coppe Europee",
+      "round": "CLVM 64 · 4th Round · Pool D",
+      "tournament": "CEV Champions League 2027 | Men"
+    },
+    {
       "id": "lvf-a2f-3392",
       "date": "2027-01-30",
       "time": "15:00",
@@ -72932,6 +74170,48 @@
       "awayTeamId": "11464"
     },
     {
+      "id": "cev-champions-league-women-87427",
+      "date": "2027-02-03",
+      "time": "18:30",
+      "home": "Savino Del Bene SCANDICCI",
+      "away": "Eczacibasi Peron ISTANBUL",
+      "homeTeamId": "7706",
+      "awayTeamId": "cev-team-eczacibasi peron istanbul",
+      "venue": "Palazzo Wanny FIRENZE",
+      "competition": "a1f",
+      "group": "Coppe Europee",
+      "round": "CLVW 59 · 4th Round · Pool D",
+      "tournament": "CEV Champions League 2027 | Women"
+    },
+    {
+      "id": "cev-champions-league-women-87392",
+      "date": "2027-02-03",
+      "time": "19:00",
+      "home": "DRESDNER SC",
+      "away": "Igor Gorgonzola NOVARA",
+      "homeTeamId": "cev-team-dresdner sc",
+      "awayTeamId": "7447",
+      "venue": "Cyberport Arena DRESDEN",
+      "competition": "a1f",
+      "group": "Coppe Europee",
+      "round": "CLVW 36 · 4th Round · Pool B",
+      "tournament": "CEV Champions League 2027 | Women"
+    },
+    {
+      "id": "cev-champions-league-women-87409",
+      "date": "2027-02-03",
+      "time": "19:00",
+      "home": "Fenerbahçe Medicana ISTANBUL",
+      "away": "Numia Vero Volley MILANO",
+      "homeTeamId": "cev-team-fenerbahce medicana istanbul",
+      "awayTeamId": "8026",
+      "venue": "Burhan Felek Voleybol Salonu ISTANBUL",
+      "competition": "a1f",
+      "group": "Coppe Europee",
+      "round": "CLVW 47 · 4th Round · Pool C",
+      "tournament": "CEV Champions League 2027 | Women"
+    },
+    {
       "id": "lvf-a2f-3400",
       "date": "2027-02-03",
       "time": "20:30",
@@ -73049,6 +74329,20 @@
       ],
       "homeTeamId": "10566",
       "awayTeamId": "10721"
+    },
+    {
+      "id": "cev-champions-league-women-87391",
+      "date": "2027-02-03",
+      "time": "20:30",
+      "home": "A. Carraro Prosecco DOC CONEGLIANO",
+      "away": "KS Developres RZESZÓW",
+      "homeTeamId": "7300",
+      "awayTeamId": "cev-team-ks developres rzeszow",
+      "venue": "Palaverde VILLORBA - TREVISO",
+      "competition": "a1f",
+      "group": "Coppe Europee",
+      "round": "CLVW 35 · 4th Round · Pool B",
+      "tournament": "CEV Champions League 2027 | Women"
     },
     {
       "id": "fipav-A3-M-A-1098",
@@ -73541,6 +74835,48 @@
       ],
       "homeTeamId": "10673",
       "awayTeamId": "10665"
+    },
+    {
+      "id": "cev-champions-league-men-87488",
+      "date": "2027-02-09",
+      "time": "20:00",
+      "home": "TOURS VB",
+      "away": "Rana VERONA",
+      "homeTeamId": "cev-team-tours vb",
+      "awayTeamId": "9159",
+      "venue": "Salle Robert Grenon TOURS",
+      "competition": "superlega",
+      "group": "Coppe Europee",
+      "round": "CLVM 78 · 4th Round · Pool E",
+      "tournament": "CEV Champions League 2027 | Men"
+    },
+    {
+      "id": "cev-champions-league-men-87413",
+      "date": "2027-02-10",
+      "time": "19:00",
+      "home": "Dinamo BUCURESTI",
+      "away": "Sir Sicoma Monini PERUGIA",
+      "homeTeamId": "cev-team-dinamo bucuresti",
+      "awayTeamId": "7290",
+      "venue": "Dinamo BUCURESTI",
+      "competition": "superlega",
+      "group": "Coppe Europee",
+      "round": "CLVM 41 · 4th Round · Pool B",
+      "tournament": "CEV Champions League 2027 | Men"
+    },
+    {
+      "id": "cev-champions-league-men-87471",
+      "date": "2027-02-11",
+      "time": "20:30",
+      "home": "TRENTINO Itas",
+      "away": "Lube J.P. Mynè CIVITANOVA",
+      "homeTeamId": "1669",
+      "awayTeamId": "3711",
+      "venue": "BTS Arena TRENTO",
+      "competition": "superlega",
+      "group": "Coppe Europee",
+      "round": "CLVM 65 · 4th Round · Pool D",
+      "tournament": "CEV Champions League 2027 | Men"
     },
     {
       "id": "fipav-B-M-B-7294",
@@ -75959,6 +77295,62 @@
       "competition": "a3m",
       "group": "A",
       "round": "Giornata 18 - Girone A"
+    },
+    {
+      "id": "cev-champions-league-men-87489",
+      "date": "2027-02-17",
+      "time": "18:00",
+      "home": "Bogdanka LUK LUBLIN",
+      "away": "Rana VERONA",
+      "homeTeamId": "cev-team-bogdanka luk lublin",
+      "awayTeamId": "9159",
+      "venue": "Hala Globus Tomasz Wójtowicz LUBLIN",
+      "competition": "superlega",
+      "group": "Coppe Europee",
+      "round": "CLVM 79 · 4th Round · Pool E",
+      "tournament": "CEV Champions League 2027 | Men"
+    },
+    {
+      "id": "cev-champions-league-men-87415",
+      "date": "2027-02-17",
+      "time": "20:30",
+      "home": "Sir Sicoma Monini PERUGIA",
+      "away": "Ziraat Bankkart ANKARA",
+      "homeTeamId": "7290",
+      "awayTeamId": "cev-team-ziraat bankkart ankara",
+      "venue": "Pala Barton PERUGIA",
+      "competition": "superlega",
+      "group": "Coppe Europee",
+      "round": "CLVM 43 · 4th Round · Pool B",
+      "tournament": "CEV Champions League 2027 | Men"
+    },
+    {
+      "id": "cev-champions-league-men-87474",
+      "date": "2027-02-17",
+      "time": "20:30",
+      "home": "Lube J.P. Mynè CIVITANOVA",
+      "away": "PGE Projekt WARSZAWA",
+      "homeTeamId": "3711",
+      "awayTeamId": "cev-team-pge projekt warszawa",
+      "venue": "Eurosuole Forum CIVITANOVA MARCHE",
+      "competition": "superlega",
+      "group": "Coppe Europee",
+      "round": "CLVM 67 · 4th Round · Pool D",
+      "tournament": "CEV Champions League 2027 | Men"
+    },
+    {
+      "id": "cev-champions-league-men-87475",
+      "date": "2027-02-17",
+      "time": "20:30",
+      "home": "Greenyard MAASEIK",
+      "away": "TRENTINO Itas",
+      "homeTeamId": "cev-team-greenyard maaseik",
+      "awayTeamId": "1669",
+      "venue": "Steengoed Arena MAASEIK",
+      "competition": "superlega",
+      "group": "Coppe Europee",
+      "round": "CLVM 68 · 4th Round · Pool D",
+      "tournament": "CEV Champions League 2027 | Men"
     },
     {
       "id": "fipav-B-M-B-7305",

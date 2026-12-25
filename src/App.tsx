@@ -17,6 +17,7 @@ interface Match {
   competition: CompetitionKey;
   group?: string;
   round: string;
+  tournament?: string;
   restingTeam?: string;
   tv?: string;
   streaming?: string[];
@@ -589,6 +590,16 @@ function shortenTeamName(name: string, maxLength = 20): string {
   return `${lastSpace >= maxLength * 0.6 ? prefix.slice(0, lastSpace) : prefix}…`;
 }
 
+function normalizeTeamName(name: string): string {
+  return name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .replace(/\s+/g, ' ');
+}
+
 function getCompetition(key: CompetitionKey): Competition {
   return competitions.find(c => c.key === key)!;
 }
@@ -705,6 +716,7 @@ function isCalendarFeed(value: unknown): value is CalendarFeed {
       competitions.some(competition => competition.key === match.competition) &&
       typeof match.group === 'string' &&
       typeof match.round === 'string' &&
+      (match.tournament === undefined || typeof match.tournament === 'string') &&
       (match.restingTeam === undefined || typeof match.restingTeam === 'string') &&
       (match.tv === undefined || typeof match.tv === 'string') &&
       (match.streaming === undefined ||
@@ -729,7 +741,10 @@ function TeamSummary({ standings, teamId, competition, group, menuId, align = 'l
   align?: 'left' | 'right';
 }) {
   const [showRecent, setShowRecent] = useState(false);
-  const table = findStandingsTable(standings, competition, group);
+  const table = findStandingsTable(standings, competition, group) ??
+    standings.find(entry =>
+      entry.competition === competition && entry.teams.some(team => team.id === teamId)
+    );
   const team = table?.teams.find(entry => entry.id === teamId);
   if (!team) return null;
   const recentResultsId = `recent-${menuId}`;
@@ -786,7 +801,11 @@ function TeamSummary({ standings, teamId, competition, group, menuId, align = 'l
   );
 }
 
-function MatchCard({ match, standings }: { match: Match; standings: StandingsTable[] }) {
+function MatchCard({ match, standings, firstLeg }: {
+  match: Match;
+  standings: StandingsTable[];
+  firstLeg?: Match;
+}) {
   const comp = getCompetition(match.competition);
   const isToday = match.date === getTodayString();
 
@@ -797,6 +816,9 @@ function MatchCard({ match, standings }: { match: Match; standings: StandingsTab
           <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${comp.bgColor} ${comp.color} border ${comp.borderColor}`}>
             {comp.shortName}
           </span>
+          {match.tournament && (
+            <span className="text-xs text-gray-600">{match.tournament}</span>
+          )}
           <span className="text-xs text-gray-500">{match.round}</span>
           {isToday && (
             <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
@@ -811,14 +833,15 @@ function MatchCard({ match, standings }: { match: Match; standings: StandingsTab
     );
   }
 
-  return <MatchDetailsCard match={match} comp={comp} isToday={isToday} standings={standings} />;
+  return <MatchDetailsCard match={match} comp={comp} isToday={isToday} standings={standings} firstLeg={firstLeg} />;
 }
 
-function MatchDetailsCard({ match, comp, isToday, standings }: {
+function MatchDetailsCard({ match, comp, isToday, standings, firstLeg }: {
   match: Match;
   comp: Competition;
   isToday: boolean;
   standings: StandingsTable[];
+  firstLeg?: Match;
 }) {
   const [showCoverage, setShowCoverage] = useState(false);
   const hasSpecificBroadcast = Boolean(match.tv || match.streaming?.length);
@@ -861,6 +884,12 @@ function MatchDetailsCard({ match, comp, isToday, standings }: {
                 </span>
               )}
             </div>
+          )}
+          {firstLeg?.result && (
+            <p className="mt-2 break-words text-xs text-gray-600">
+              <strong>Andata ({formatShortDate(firstLeg.date)}):</strong>{' '}
+              {firstLeg.home} {firstLeg.result.homeSets}-{firstLeg.result.awaySets} {firstLeg.away}
+            </p>
           )}
           <div className="text-xs text-gray-500 mt-1 flex items-center gap-1 flex-wrap">
             <span>🕐 {match.time}</span>
@@ -925,10 +954,11 @@ function MatchDetailsCard({ match, comp, isToday, standings }: {
   );
 }
 
-function DaySection({ date, dayMatches, standings }: {
+function DaySection({ date, dayMatches, standings, firstLegs }: {
   date: string;
   dayMatches: Match[];
   standings: StandingsTable[];
+  firstLegs: Map<string, Match>;
 }) {
   const isToday = date === getTodayString();
   const dayName = formatDate(date);
@@ -976,7 +1006,12 @@ function DaySection({ date, dayMatches, standings }: {
                 {[...matches]
                   .sort((a, b) => a.time.localeCompare(b.time))
                   .map(match => (
-                    <MatchCard key={match.id} match={match} standings={standings} />
+                    <MatchCard
+                      key={match.id}
+                      match={match}
+                      standings={standings}
+                      firstLeg={firstLegs.get(match.id)}
+                    />
                   ))}
               </div>
             </div>
@@ -1020,7 +1055,12 @@ function DaySection({ date, dayMatches, standings }: {
                       {[...groupedMatches]
                         .sort((a, b) => a.time.localeCompare(b.time))
                         .map(match => (
-                          <MatchCard key={match.id} match={match} standings={standings} />
+                          <MatchCard
+                            key={match.id}
+                            match={match}
+                            standings={standings}
+                            firstLeg={firstLegs.get(match.id)}
+                          />
                         ))}
                     </div>
                   </div>
@@ -1030,6 +1070,48 @@ function DaySection({ date, dayMatches, standings }: {
         );
       })}
     </div>
+  );
+}
+
+function PlayedMatchesAccordion({ matches, standings, firstLegs }: {
+  matches: Match[];
+  standings: StandingsTable[];
+  firstLegs: Map<string, Match>;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const contentId = 'played-matches-list';
+
+  return (
+    <section className="mb-6 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+      <button
+        type="button"
+        onClick={() => setExpanded(!expanded)}
+        aria-expanded={expanded}
+        aria-controls={contentId}
+        className="flex min-h-12 w-full items-center justify-between gap-3 px-4 py-3 text-left font-semibold text-gray-900 hover:bg-gray-50"
+      >
+        <span>Gare giocate <span className="ml-1 text-sm font-medium text-gray-500">({matches.length})</span></span>
+        {expanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+      </button>
+      {expanded && (
+        <div id={contentId} className="space-y-4 border-t border-gray-100 p-4">
+          {matches.length === 0 ? (
+            <p className="text-sm text-gray-500">Non risultano ancora gare giocate per questa selezione.</p>
+          ) : matches.map(match => (
+            <article key={match.id}>
+              <h3 className="mb-2 text-sm font-semibold text-gray-700">
+                <time dateTime={match.date}>{formatDate(match.date)}</time>
+              </h3>
+              <MatchCard
+                match={match}
+                standings={standings}
+                firstLeg={firstLegs.get(match.id)}
+              />
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -1085,6 +1167,59 @@ export default function App() {
     [standings, selectedGroup]
   );
 
+  const selectedTeam = useMemo(() => {
+    const query = normalizeTeamName(searchTerm);
+    if (query.length < 3) return undefined;
+
+    const candidates = standings.flatMap(table =>
+      table.teams
+        .filter(team => {
+          const name = normalizeTeamName(team.name);
+          return name.includes(query) || query.includes(name);
+        })
+        .map(team => ({ competition: table.competition, group: table.group, team }))
+    );
+    const uniqueCandidates = new Map(
+      candidates.map(candidate => [
+        `${candidate.competition}:${candidate.group}:${candidate.team.id}`,
+        candidate,
+      ])
+    );
+    return uniqueCandidates.size === 1 ? [...uniqueCandidates.values()][0] : undefined;
+  }, [standings, searchTerm]);
+
+  const firstLegsByMatchId = useMemo(() => {
+    const matchesByTeams = new Map<string, Match[]>();
+    const pairKey = (match: Match, homeTeamId: string, awayTeamId: string) =>
+      [
+        match.competition,
+        match.group,
+        match.tournament ?? '',
+        homeTeamId,
+        awayTeamId,
+      ].join(':');
+
+    for (const match of matches) {
+      if (!match.result || !match.homeTeamId || !match.awayTeamId) continue;
+      const key = pairKey(match, match.homeTeamId, match.awayTeamId);
+      const playedMatches = matchesByTeams.get(key) ?? [];
+      playedMatches.push(match);
+      matchesByTeams.set(key, playedMatches);
+    }
+
+    const firstLegs = new Map<string, Match>();
+    for (const match of matches) {
+      if (!match.homeTeamId || !match.awayTeamId) continue;
+      const reverseKey = pairKey(match, match.awayTeamId, match.homeTeamId);
+      const matchDateTime = `${match.date}T${match.time}`;
+      const firstLeg = (matchesByTeams.get(reverseKey) ?? [])
+        .filter(candidate => `${candidate.date}T${candidate.time}` < matchDateTime)
+        .sort((a, b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time))[0];
+      if (firstLeg) firstLegs.set(match.id, firstLeg);
+    }
+    return firstLegs;
+  }, [matches]);
+
   const filteredMatches = useMemo(() => {
     const normalizedSearch = searchTerm.trim().toLowerCase();
     return matches.filter(m => {
@@ -1097,19 +1232,48 @@ export default function App() {
         m.result ||
         m.date < getTodayString()
       )) return false;
+      if (selectedTeam) {
+        const includesTeam = m.homeTeamId === selectedTeam.team.id ||
+          m.awayTeamId === selectedTeam.team.id;
+        return includesTeam && !m.restingTeam && !m.result && m.date >= getTodayString();
+      }
       if (normalizedSearch) {
         return (
           m.home.toLowerCase().includes(normalizedSearch) ||
           m.away.toLowerCase().includes(normalizedSearch) ||
           m.venue.toLowerCase().includes(normalizedSearch) ||
-          getCompetition(m.competition).name.toLowerCase().includes(normalizedSearch)
+          getCompetition(m.competition).name.toLowerCase().includes(normalizedSearch) ||
+          m.tournament?.toLowerCase().includes(normalizedSearch)
         );
       }
       if (selectedGroup) return true;
       if (selectedDate) return m.date === selectedDate;
       return weekDates.includes(m.date);
     });
-  }, [matches, selectedCompetitions, weekDates, searchTerm, selectedDate, selectedGroup, selectedGroupTable]);
+  }, [matches, selectedCompetitions, weekDates, searchTerm, selectedDate, selectedGroup, selectedGroupTable, selectedTeam]);
+
+  const playedMatches = useMemo(() => {
+    if (selectedGroupTable) {
+      return matches
+        .filter(match =>
+          match.competition === selectedGroupTable.competition &&
+          match.group === selectedGroupTable.group &&
+          !match.restingTeam &&
+          Boolean(match.result)
+        )
+        .sort((a, b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time));
+    }
+    if (selectedTeam) {
+      return matches
+        .filter(match =>
+          !match.restingTeam &&
+          Boolean(match.result) &&
+          (match.homeTeamId === selectedTeam.team.id || match.awayTeamId === selectedTeam.team.id)
+        )
+        .sort((a, b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time));
+    }
+    return [];
+  }, [matches, selectedGroupTable, selectedTeam]);
 
   const matchesByDate = useMemo(() => {
     const grouped: Record<string, Match[]> = {};
@@ -1436,20 +1600,37 @@ export default function App() {
             <RefreshCw size={32} className="mx-auto animate-spin text-blue-600" />
             <p className="text-gray-600 mt-3">Caricamento calendari ufficiali...</p>
           </div>
-        ) : filteredMatches.length === 0 ? (
-          <div className="text-center py-16">
-            <div className="text-6xl mb-4">🏐</div>
-            <h3 className="text-xl font-bold text-gray-700">Nessuna partita trovata</h3>
-            <p className="text-gray-500 mt-2">
-              {selectedGroup
-                ? 'Non ci sono altre partite future per questo girone. Prova un altro girone.'
-                : 'Prova a modificare i filtri o cambiare settimana'}
-            </p>
-          </div>
         ) : (
-          displayDates.map(date => (
-            <DaySection key={date} date={date} dayMatches={matchesByDate[date] || []} standings={standings} />
-          ))
+          <>
+            {(selectedGroupTable || selectedTeam) && (
+              <PlayedMatchesAccordion
+                matches={playedMatches}
+                standings={standings}
+                firstLegs={firstLegsByMatchId}
+              />
+            )}
+            {filteredMatches.length === 0 ? (
+              <div className="text-center py-16">
+                <div className="text-6xl mb-4">🏐</div>
+                <h3 className="text-xl font-bold text-gray-700">Nessuna partita trovata</h3>
+                <p className="text-gray-500 mt-2">
+                  {selectedGroup || selectedTeam
+                    ? 'Non ci sono altre partite future per questa selezione. Prova un altro girone o una squadra.'
+                    : 'Prova a modificare i filtri o cambiare settimana'}
+                </p>
+              </div>
+            ) : (
+              displayDates.map(date => (
+                <DaySection
+                  key={date}
+                  date={date}
+                  dayMatches={matchesByDate[date] || []}
+                  standings={standings}
+                  firstLegs={firstLegsByMatchId}
+                />
+              ))
+            )}
+          </>
         )}
 
         {/* Link calendari */}
