@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T00:01:58.677Z",
+  "generatedAt": "2026-12-25T00:05:52.452Z",
   "season": 2026,
   "matches": [
     {
@@ -1660,39 +1660,6 @@
           {
             "home": 17,
             "away": 25
-          }
-        ]
-      }
-    },
-    {
-      "id": "fipav-B-M-G-8207",
-      "date": "2026-10-17",
-      "scheduledDate": "2026-10-18",
-      "time": "18:00",
-      "home": "TRIVIANUM A.S.D. BA",
-      "away": "BCC LEVERANO LE",
-      "venue": "PALAZZETTO DELLO SPORT, TRIGGIANO",
-      "competition": "bm",
-      "round": "Giornata 1 - Girone G",
-      "result": {
-        "homeSets": 3,
-        "awaySets": 1,
-        "setPoints": [
-          {
-            "home": 25,
-            "away": 23
-          },
-          {
-            "home": 17,
-            "away": 25
-          },
-          {
-            "home": 25,
-            "away": 23
-          },
-          {
-            "home": 26,
-            "away": 24
           }
         ]
       }
@@ -5526,6 +5493,38 @@
       }
     },
     {
+      "id": "fipav-B-M-G-8207",
+      "date": "2026-10-18",
+      "time": "18:00",
+      "home": "TRIVIANUM A.S.D. BA",
+      "away": "BCC LEVERANO LE",
+      "venue": "PALAZZETTO DELLO SPORT, TRIGGIANO",
+      "competition": "bm",
+      "round": "Giornata 1 - Girone G",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 17,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 26,
+            "away": 24
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-B-M-H-8402",
       "date": "2026-10-18",
       "time": "18:00",
@@ -7159,138 +7158,6 @@
           {
             "home": 13,
             "away": 15
-          }
-        ]
-      }
-    },
-    {
-      "id": "fipav-B-M-G-8209",
-      "date": "2026-10-24",
-      "scheduledDate": "2026-10-25",
-      "time": "18:00",
-      "home": "VALDIANO VOLLEY SSDARL SA",
-      "away": "INDECO MOLFETTA BA",
-      "venue": "METACENTRO - CENTRO SPORTIVO MERIDIONALE, SAN RUFO",
-      "competition": "bm",
-      "round": "Giornata 2 - Girone G",
-      "result": {
-        "homeSets": 2,
-        "awaySets": 3,
-        "setPoints": [
-          {
-            "home": 25,
-            "away": 21
-          },
-          {
-            "home": 28,
-            "away": 30
-          },
-          {
-            "home": 19,
-            "away": 25
-          },
-          {
-            "home": 25,
-            "away": 19
-          },
-          {
-            "home": 13,
-            "away": 15
-          }
-        ]
-      }
-    },
-    {
-      "id": "fipav-B-M-G-8210",
-      "date": "2026-10-24",
-      "scheduledDate": "2026-10-25",
-      "time": "18:00",
-      "home": "VIBROTEK VOL. TARANTO 2025 TA",
-      "away": "TRIVIANUM A.S.D. BA",
-      "venue": "PALASPORT PALAFIOM, TARANTO",
-      "competition": "bm",
-      "round": "Giornata 2 - Girone G",
-      "result": {
-        "homeSets": 3,
-        "awaySets": 1,
-        "setPoints": [
-          {
-            "home": 25,
-            "away": 23
-          },
-          {
-            "home": 21,
-            "away": 25
-          },
-          {
-            "home": 25,
-            "away": 16
-          },
-          {
-            "home": 25,
-            "away": 21
-          }
-        ]
-      }
-    },
-    {
-      "id": "fipav-B-M-G-8211",
-      "date": "2026-10-24",
-      "scheduledDate": "2026-10-25",
-      "time": "18:00",
-      "home": "F4 ING. SFL PIGNOLA PZ",
-      "away": "UDAS PALL. CERIGNOLA ASD FG",
-      "venue": "PALAZZETTO, PIGNOLA",
-      "competition": "bm",
-      "round": "Giornata 2 - Girone G",
-      "result": {
-        "homeSets": 0,
-        "awaySets": 3,
-        "setPoints": [
-          {
-            "home": 19,
-            "away": 25
-          },
-          {
-            "home": 19,
-            "away": 25
-          },
-          {
-            "home": 21,
-            "away": 25
-          }
-        ]
-      }
-    },
-    {
-      "id": "fipav-B-M-G-8212",
-      "date": "2026-10-24",
-      "scheduledDate": "2026-10-25",
-      "time": "18:00",
-      "home": "BCC LEVERANO LE",
-      "away": "ELLE GROUP ALTAMURA BA",
-      "venue": "PALASPORT, LEVERANO",
-      "competition": "bm",
-      "round": "Giornata 2 - Girone G",
-      "result": {
-        "homeSets": 3,
-        "awaySets": 1,
-        "setPoints": [
-          {
-            "home": 25,
-            "away": 22
-          },
-          {
-            "home": 23,
-            "away": 25
-          },
-          {
-            "home": 25,
-            "away": 21
-          },
-          {
-            "home": 25,
-            "away": 14
           }
         ]
       }
@@ -10892,6 +10759,134 @@
       }
     },
     {
+      "id": "fipav-B-M-G-8209",
+      "date": "2026-10-25",
+      "time": "18:00",
+      "home": "VALDIANO VOLLEY SSDARL SA",
+      "away": "INDECO MOLFETTA BA",
+      "venue": "METACENTRO - CENTRO SPORTIVO MERIDIONALE, SAN RUFO",
+      "competition": "bm",
+      "round": "Giornata 2 - Girone G",
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 28,
+            "away": 30
+          },
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 13,
+            "away": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-B-M-G-8210",
+      "date": "2026-10-25",
+      "time": "18:00",
+      "home": "VIBROTEK VOL. TARANTO 2025 TA",
+      "away": "TRIVIANUM A.S.D. BA",
+      "venue": "PALASPORT PALAFIOM, TARANTO",
+      "competition": "bm",
+      "round": "Giornata 2 - Girone G",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 16
+          },
+          {
+            "home": 25,
+            "away": 21
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-B-M-G-8211",
+      "date": "2026-10-25",
+      "time": "18:00",
+      "home": "F4 ING. SFL PIGNOLA PZ",
+      "away": "UDAS PALL. CERIGNOLA ASD FG",
+      "venue": "PALAZZETTO, PIGNOLA",
+      "competition": "bm",
+      "round": "Giornata 2 - Girone G",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 21,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-B-M-G-8212",
+      "date": "2026-10-25",
+      "time": "18:00",
+      "home": "BCC LEVERANO LE",
+      "away": "ELLE GROUP ALTAMURA BA",
+      "venue": "PALASPORT, LEVERANO",
+      "competition": "bm",
+      "round": "Giornata 2 - Girone G",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 25,
+            "away": 14
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-B1-F-A-9009",
       "date": "2026-10-25",
       "time": "18:00",
@@ -12885,35 +12880,6 @@
           {
             "home": 25,
             "away": 19
-          }
-        ]
-      }
-    },
-    {
-      "id": "fipav-B-M-G-8219",
-      "date": "2026-10-31",
-      "scheduledDate": "2026-11-01",
-      "time": "18:00",
-      "home": "TRIVIANUM A.S.D. BA",
-      "away": "G.S.A.PALLAVOLO ARIANO ASD AV",
-      "venue": "PALAZZETTO DELLO SPORT, TRIGGIANO",
-      "competition": "bm",
-      "round": "Giornata 3 - Girone G",
-      "result": {
-        "homeSets": 3,
-        "awaySets": 0,
-        "setPoints": [
-          {
-            "home": 25,
-            "away": 13
-          },
-          {
-            "home": 25,
-            "away": 16
-          },
-          {
-            "home": 26,
-            "away": 24
           }
         ]
       }
@@ -16723,6 +16689,34 @@
       }
     },
     {
+      "id": "fipav-B-M-G-8219",
+      "date": "2026-11-01",
+      "time": "18:00",
+      "home": "TRIVIANUM A.S.D. BA",
+      "away": "G.S.A.PALLAVOLO ARIANO ASD AV",
+      "venue": "PALAZZETTO DELLO SPORT, TRIGGIANO",
+      "competition": "bm",
+      "round": "Giornata 3 - Girone G",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 13
+          },
+          {
+            "home": 25,
+            "away": 16
+          },
+          {
+            "home": 26,
+            "away": 24
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-B2-F-A-10018",
       "date": "2026-11-01",
       "time": "18:00",
@@ -18640,72 +18634,6 @@
           {
             "home": 24,
             "away": 26
-          }
-        ]
-      }
-    },
-    {
-      "id": "fipav-B-M-G-8224",
-      "date": "2026-11-07",
-      "scheduledDate": "2026-11-08",
-      "time": "18:00",
-      "home": "F4 ING. SFL PIGNOLA PZ",
-      "away": "TRIVIANUM A.S.D. BA",
-      "venue": "PALAZZETTO, PIGNOLA",
-      "competition": "bm",
-      "round": "Giornata 4 - Girone G",
-      "result": {
-        "homeSets": 0,
-        "awaySets": 3,
-        "setPoints": [
-          {
-            "home": 17,
-            "away": 25
-          },
-          {
-            "home": 16,
-            "away": 25
-          },
-          {
-            "home": 22,
-            "away": 25
-          }
-        ]
-      }
-    },
-    {
-      "id": "fipav-B-M-G-8227",
-      "date": "2026-11-07",
-      "scheduledDate": "2026-11-08",
-      "time": "18:00",
-      "home": "BCC LEVERANO LE",
-      "away": "VIBROTEK VOL. TARANTO 2025 TA",
-      "venue": "PALASPORT, LEVERANO",
-      "competition": "bm",
-      "round": "Giornata 4 - Girone G",
-      "result": {
-        "homeSets": 3,
-        "awaySets": 2,
-        "setPoints": [
-          {
-            "home": 25,
-            "away": 23
-          },
-          {
-            "home": 25,
-            "away": 20
-          },
-          {
-            "home": 25,
-            "away": 27
-          },
-          {
-            "home": 22,
-            "away": 25
-          },
-          {
-            "home": 15,
-            "away": 12
           }
         ]
       }
@@ -22387,6 +22315,70 @@
       }
     },
     {
+      "id": "fipav-B-M-G-8224",
+      "date": "2026-11-08",
+      "time": "18:00",
+      "home": "F4 ING. SFL PIGNOLA PZ",
+      "away": "TRIVIANUM A.S.D. BA",
+      "venue": "PALAZZETTO, PIGNOLA",
+      "competition": "bm",
+      "round": "Giornata 4 - Girone G",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 17,
+            "away": 25
+          },
+          {
+            "home": 16,
+            "away": 25
+          },
+          {
+            "home": 22,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-B-M-G-8227",
+      "date": "2026-11-08",
+      "time": "18:00",
+      "home": "BCC LEVERANO LE",
+      "away": "VIBROTEK VOL. TARANTO 2025 TA",
+      "venue": "PALASPORT, LEVERANO",
+      "competition": "bm",
+      "round": "Giornata 4 - Girone G",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 25,
+            "away": 27
+          },
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 15,
+            "away": 12
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-B-M-H-8428",
       "date": "2026-11-08",
       "time": "18:00",
@@ -24468,76 +24460,6 @@
           {
             "home": 18,
             "away": 16
-          }
-        ]
-      }
-    },
-    {
-      "id": "fipav-B-M-G-8231",
-      "date": "2026-11-14",
-      "scheduledDate": "2026-11-15",
-      "time": "18:00",
-      "home": "TRIVIANUM A.S.D. BA",
-      "away": "VALDIANO VOLLEY SSDARL SA",
-      "venue": "PALAZZETTO DELLO SPORT, TRIGGIANO",
-      "competition": "bm",
-      "round": "Giornata 5 - Girone G",
-      "result": {
-        "homeSets": 3,
-        "awaySets": 2,
-        "setPoints": [
-          {
-            "home": 25,
-            "away": 23
-          },
-          {
-            "home": 20,
-            "away": 25
-          },
-          {
-            "home": 25,
-            "away": 18
-          },
-          {
-            "home": 18,
-            "away": 25
-          },
-          {
-            "home": 15,
-            "away": 13
-          }
-        ]
-      }
-    },
-    {
-      "id": "fipav-B-M-G-8235",
-      "date": "2026-11-14",
-      "scheduledDate": "2026-11-15",
-      "time": "18:00",
-      "home": "VIBROTEK VOL. TARANTO 2025 TA",
-      "away": "AFRAGOLA VOLLEY A.S.D. NA",
-      "venue": "PALASPORT PALAFIOM, TARANTO",
-      "competition": "bm",
-      "round": "Giornata 5 - Girone G",
-      "result": {
-        "homeSets": 1,
-        "awaySets": 3,
-        "setPoints": [
-          {
-            "home": 18,
-            "away": 25
-          },
-          {
-            "home": 25,
-            "away": 17
-          },
-          {
-            "home": 23,
-            "away": 25
-          },
-          {
-            "home": 21,
-            "away": 25
           }
         ]
       }
@@ -28215,6 +28137,74 @@
       }
     },
     {
+      "id": "fipav-B-M-G-8231",
+      "date": "2026-11-15",
+      "time": "18:00",
+      "home": "TRIVIANUM A.S.D. BA",
+      "away": "VALDIANO VOLLEY SSDARL SA",
+      "venue": "PALAZZETTO DELLO SPORT, TRIGGIANO",
+      "competition": "bm",
+      "round": "Giornata 5 - Girone G",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 15,
+            "away": 13
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-B-M-G-8235",
+      "date": "2026-11-15",
+      "time": "18:00",
+      "home": "VIBROTEK VOL. TARANTO 2025 TA",
+      "away": "AFRAGOLA VOLLEY A.S.D. NA",
+      "venue": "PALASPORT PALAFIOM, TARANTO",
+      "competition": "bm",
+      "round": "Giornata 5 - Girone G",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 21,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-B2-F-A-10030",
       "date": "2026-11-15",
       "time": "18:00",
@@ -29728,39 +29718,6 @@
           {
             "home": 18,
             "away": 25
-          }
-        ]
-      }
-    },
-    {
-      "id": "fipav-B-M-G-8242",
-      "date": "2026-11-21",
-      "scheduledDate": "2026-11-22",
-      "time": "18:00",
-      "home": "VALDIANO VOLLEY SSDARL SA",
-      "away": "VIBROTEK VOL. TARANTO 2025 TA",
-      "venue": "METACENTRO - CENTRO SPORTIVO MERIDIONALE, SAN RUFO",
-      "competition": "bm",
-      "round": "Giornata 6 - Girone G",
-      "result": {
-        "homeSets": 3,
-        "awaySets": 1,
-        "setPoints": [
-          {
-            "home": 25,
-            "away": 21
-          },
-          {
-            "home": 20,
-            "away": 25
-          },
-          {
-            "home": 27,
-            "away": 25
-          },
-          {
-            "home": 28,
-            "away": 26
           }
         ]
       }
@@ -33778,6 +33735,38 @@
       }
     },
     {
+      "id": "fipav-B-M-G-8242",
+      "date": "2026-11-22",
+      "time": "18:00",
+      "home": "VALDIANO VOLLEY SSDARL SA",
+      "away": "VIBROTEK VOL. TARANTO 2025 TA",
+      "venue": "METACENTRO - CENTRO SPORTIVO MERIDIONALE, SAN RUFO",
+      "competition": "bm",
+      "round": "Giornata 6 - Girone G",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 27,
+            "away": 25
+          },
+          {
+            "home": 28,
+            "away": 26
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-B1-F-A-9042",
       "date": "2026-11-22",
       "time": "18:00",
@@ -35588,39 +35577,6 @@
       }
     },
     {
-      "id": "fipav-B-M-G-8244",
-      "date": "2026-11-28",
-      "scheduledDate": "2026-11-29",
-      "time": "18:00",
-      "home": "TRIVIANUM A.S.D. BA",
-      "away": "ELLE GROUP ALTAMURA BA",
-      "venue": "PALAZZETTO DELLO SPORT, TRIGGIANO",
-      "competition": "bm",
-      "round": "Giornata 7 - Girone G",
-      "result": {
-        "homeSets": 3,
-        "awaySets": 1,
-        "setPoints": [
-          {
-            "home": 25,
-            "away": 27
-          },
-          {
-            "home": 25,
-            "away": 21
-          },
-          {
-            "home": 25,
-            "away": 21
-          },
-          {
-            "home": 25,
-            "away": 17
-          }
-        ]
-      }
-    },
-    {
       "id": "fipav-B-M-G-8247",
       "date": "2026-11-28",
       "time": "18:00",
@@ -35652,35 +35608,6 @@
           {
             "home": 12,
             "away": 15
-          }
-        ]
-      }
-    },
-    {
-      "id": "fipav-B-M-G-8249",
-      "date": "2026-11-28",
-      "scheduledDate": "2026-11-29",
-      "time": "18:00",
-      "home": "VIBROTEK VOL. TARANTO 2025 TA",
-      "away": "G.S.A.PALLAVOLO ARIANO ASD AV",
-      "venue": "PALASPORT PALAFIOM, TARANTO",
-      "competition": "bm",
-      "round": "Giornata 7 - Girone G",
-      "result": {
-        "homeSets": 3,
-        "awaySets": 0,
-        "setPoints": [
-          {
-            "home": 26,
-            "away": 24
-          },
-          {
-            "home": 25,
-            "away": 22
-          },
-          {
-            "home": 25,
-            "away": 22
           }
         ]
       }
@@ -39442,6 +39369,66 @@
       }
     },
     {
+      "id": "fipav-B-M-G-8244",
+      "date": "2026-11-29",
+      "time": "18:00",
+      "home": "TRIVIANUM A.S.D. BA",
+      "away": "ELLE GROUP ALTAMURA BA",
+      "venue": "PALAZZETTO DELLO SPORT, TRIGGIANO",
+      "competition": "bm",
+      "round": "Giornata 7 - Girone G",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 27
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 25,
+            "away": 17
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-B-M-G-8249",
+      "date": "2026-11-29",
+      "time": "18:00",
+      "home": "VIBROTEK VOL. TARANTO 2025 TA",
+      "away": "G.S.A.PALLAVOLO ARIANO ASD AV",
+      "venue": "PALASPORT PALAFIOM, TARANTO",
+      "competition": "bm",
+      "round": "Giornata 7 - Girone G",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 26,
+            "away": 24
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 22
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-B1-F-B-9247",
       "date": "2026-11-29",
       "time": "18:00",
@@ -41623,64 +41610,6 @@
           {
             "home": 25,
             "away": 17
-          }
-        ]
-      }
-    },
-    {
-      "id": "fipav-B-M-G-8254",
-      "date": "2026-12-05",
-      "scheduledDate": "2026-12-06",
-      "time": "18:00",
-      "home": "F4 ING. SFL PIGNOLA PZ",
-      "away": "BCC LEVERANO LE",
-      "venue": "PALAZZETTO, PIGNOLA",
-      "competition": "bm",
-      "round": "Giornata 8 - Girone G",
-      "result": {
-        "homeSets": 0,
-        "awaySets": 3,
-        "setPoints": [
-          {
-            "home": 19,
-            "away": 25
-          },
-          {
-            "home": 14,
-            "away": 25
-          },
-          {
-            "home": 14,
-            "away": 25
-          }
-        ]
-      }
-    },
-    {
-      "id": "fipav-B-M-G-8256",
-      "date": "2026-12-05",
-      "scheduledDate": "2026-12-06",
-      "time": "18:00",
-      "home": "VALDIANO VOLLEY SSDARL SA",
-      "away": "PRIME ENERGY BARI BA",
-      "venue": "METACENTRO - CENTRO SPORTIVO MERIDIONALE, SAN RUFO",
-      "competition": "bm",
-      "round": "Giornata 8 - Girone G",
-      "result": {
-        "homeSets": 0,
-        "awaySets": 3,
-        "setPoints": [
-          {
-            "home": 15,
-            "away": 25
-          },
-          {
-            "home": 19,
-            "away": 25
-          },
-          {
-            "home": 21,
-            "away": 25
           }
         ]
       }
@@ -45286,6 +45215,62 @@
       }
     },
     {
+      "id": "fipav-B-M-G-8254",
+      "date": "2026-12-06",
+      "time": "18:00",
+      "home": "F4 ING. SFL PIGNOLA PZ",
+      "away": "BCC LEVERANO LE",
+      "venue": "PALAZZETTO, PIGNOLA",
+      "competition": "bm",
+      "round": "Giornata 8 - Girone G",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 14,
+            "away": 25
+          },
+          {
+            "home": 14,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-B-M-G-8256",
+      "date": "2026-12-06",
+      "time": "18:00",
+      "home": "VALDIANO VOLLEY SSDARL SA",
+      "away": "PRIME ENERGY BARI BA",
+      "venue": "METACENTRO - CENTRO SPORTIVO MERIDIONALE, SAN RUFO",
+      "competition": "bm",
+      "round": "Giornata 8 - Girone G",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 15,
+            "away": 25
+          },
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 21,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-B1-F-A-9056",
       "date": "2026-12-06",
       "time": "18:00",
@@ -47111,93 +47096,6 @@
           {
             "home": 25,
             "away": 18
-          }
-        ]
-      }
-    },
-    {
-      "id": "fipav-B-M-G-8257",
-      "date": "2026-12-12",
-      "scheduledDate": "2026-12-13",
-      "time": "18:00",
-      "home": "TRIVIANUM A.S.D. BA",
-      "away": "INDECO MOLFETTA BA",
-      "venue": "PALAZZETTO DELLO SPORT, TRIGGIANO",
-      "competition": "bm",
-      "round": "Giornata 9 - Girone G",
-      "result": {
-        "homeSets": 0,
-        "awaySets": 3,
-        "setPoints": [
-          {
-            "home": 18,
-            "away": 25
-          },
-          {
-            "home": 16,
-            "away": 25
-          },
-          {
-            "home": 16,
-            "away": 25
-          }
-        ]
-      }
-    },
-    {
-      "id": "fipav-B-M-G-8261",
-      "date": "2026-12-12",
-      "scheduledDate": "2026-12-13",
-      "time": "18:00",
-      "home": "BCC LEVERANO LE",
-      "away": "G.S.A.PALLAVOLO ARIANO ASD AV",
-      "venue": "PALASPORT, LEVERANO",
-      "competition": "bm",
-      "round": "Giornata 9 - Girone G",
-      "result": {
-        "homeSets": 3,
-        "awaySets": 0,
-        "setPoints": [
-          {
-            "home": 25,
-            "away": 19
-          },
-          {
-            "home": 25,
-            "away": 17
-          },
-          {
-            "home": 29,
-            "away": 27
-          }
-        ]
-      }
-    },
-    {
-      "id": "fipav-B-M-G-8262",
-      "date": "2026-12-12",
-      "scheduledDate": "2026-12-13",
-      "time": "18:00",
-      "home": "VIBROTEK VOL. TARANTO 2025 TA",
-      "away": "F4 ING. SFL PIGNOLA PZ",
-      "venue": "PALAZZETTO DELLO SPORT ALFARANO-MANDRILLO, PULSANO",
-      "competition": "bm",
-      "round": "Giornata 9 - Girone G",
-      "result": {
-        "homeSets": 3,
-        "awaySets": 0,
-        "setPoints": [
-          {
-            "home": 25,
-            "away": 16
-          },
-          {
-            "home": 25,
-            "away": 17
-          },
-          {
-            "home": 25,
-            "away": 14
           }
         ]
       }
@@ -51027,6 +50925,90 @@
       }
     },
     {
+      "id": "fipav-B-M-G-8257",
+      "date": "2026-12-13",
+      "time": "18:00",
+      "home": "TRIVIANUM A.S.D. BA",
+      "away": "INDECO MOLFETTA BA",
+      "venue": "PALAZZETTO DELLO SPORT, TRIGGIANO",
+      "competition": "bm",
+      "round": "Giornata 9 - Girone G",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 16,
+            "away": 25
+          },
+          {
+            "home": 16,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-B-M-G-8261",
+      "date": "2026-12-13",
+      "time": "18:00",
+      "home": "BCC LEVERANO LE",
+      "away": "G.S.A.PALLAVOLO ARIANO ASD AV",
+      "venue": "PALASPORT, LEVERANO",
+      "competition": "bm",
+      "round": "Giornata 9 - Girone G",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 29,
+            "away": 27
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-B-M-G-8262",
+      "date": "2026-12-13",
+      "time": "18:00",
+      "home": "VIBROTEK VOL. TARANTO 2025 TA",
+      "away": "F4 ING. SFL PIGNOLA PZ",
+      "venue": "PALAZZETTO DELLO SPORT ALFARANO-MANDRILLO, PULSANO",
+      "competition": "bm",
+      "round": "Giornata 9 - Girone G",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 16
+          },
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 25,
+            "away": 14
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-B-M-H-8463",
       "date": "2026-12-13",
       "time": "18:00",
@@ -52944,35 +52926,6 @@
           {
             "home": 15,
             "away": 13
-          }
-        ]
-      }
-    },
-    {
-      "id": "fipav-B-M-G-8268",
-      "date": "2026-12-19",
-      "scheduledDate": "2026-12-20",
-      "time": "18:00",
-      "home": "F4 ING. SFL PIGNOLA PZ",
-      "away": "G.S.A.PALLAVOLO ARIANO ASD AV",
-      "venue": "PALAZZETTO, PIGNOLA",
-      "competition": "bm",
-      "round": "Giornata 10 - Girone G",
-      "result": {
-        "homeSets": 0,
-        "awaySets": 3,
-        "setPoints": [
-          {
-            "home": 20,
-            "away": 25
-          },
-          {
-            "home": 23,
-            "away": 25
-          },
-          {
-            "home": 17,
-            "away": 25
           }
         ]
       }
@@ -56920,6 +56873,34 @@
       }
     },
     {
+      "id": "fipav-B-M-G-8268",
+      "date": "2026-12-20",
+      "time": "18:00",
+      "home": "F4 ING. SFL PIGNOLA PZ",
+      "away": "G.S.A.PALLAVOLO ARIANO ASD AV",
+      "venue": "PALAZZETTO, PIGNOLA",
+      "competition": "bm",
+      "round": "Giornata 10 - Girone G",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 17,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-B1-F-C-9468",
       "date": "2026-12-20",
       "time": "18:00",
@@ -58740,28 +58721,6 @@
       "round": "Giornata 11 - Girone E"
     },
     {
-      "id": "fipav-B-M-G-8272",
-      "date": "2027-01-09",
-      "scheduledDate": "2027-01-10",
-      "time": "18:00",
-      "home": "VIBROTEK VOL. TARANTO 2025 TA",
-      "away": "ASD VOLLEY VOLLA SS VESUVIO NA",
-      "venue": "PALASPORT PALAFIOM, TARANTO",
-      "competition": "bm",
-      "round": "Giornata 11 - Girone G"
-    },
-    {
-      "id": "fipav-B-M-G-8276",
-      "date": "2027-01-09",
-      "scheduledDate": "2027-01-10",
-      "time": "18:00",
-      "home": "BCC LEVERANO LE",
-      "away": "UDAS PALL. CERIGNOLA ASD FG",
-      "venue": "PALASPORT, LEVERANO",
-      "competition": "bm",
-      "round": "Giornata 11 - Girone G"
-    },
-    {
       "id": "fipav-B-M-G-8277",
       "date": "2027-01-09",
       "time": "18:00",
@@ -60158,6 +60117,26 @@
       "round": "Giornata 11 - Girone C"
     },
     {
+      "id": "fipav-B-M-G-8272",
+      "date": "2027-01-10",
+      "time": "18:00",
+      "home": "VIBROTEK VOL. TARANTO 2025 TA",
+      "away": "ASD VOLLEY VOLLA SS VESUVIO NA",
+      "venue": "PALASPORT PALAFIOM, TARANTO",
+      "competition": "bm",
+      "round": "Giornata 11 - Girone G"
+    },
+    {
+      "id": "fipav-B-M-G-8276",
+      "date": "2027-01-10",
+      "time": "18:00",
+      "home": "BCC LEVERANO LE",
+      "away": "UDAS PALL. CERIGNOLA ASD FG",
+      "venue": "PALASPORT, LEVERANO",
+      "competition": "bm",
+      "round": "Giornata 11 - Girone G"
+    },
+    {
       "id": "fipav-B-M-H-8477",
       "date": "2027-01-10",
       "time": "18:00",
@@ -60912,28 +60891,6 @@
       "venue": "PALASPORT GIANFRANCO BADIALI, FALCONARA MARITTIMA",
       "competition": "bm",
       "round": "Giornata 12 - Girone E"
-    },
-    {
-      "id": "fipav-B-M-G-8282",
-      "date": "2027-01-16",
-      "scheduledDate": "2027-01-17",
-      "time": "18:00",
-      "home": "TRIVIANUM A.S.D. BA",
-      "away": "PRIME ENERGY BARI BA",
-      "venue": "PALAZZETTO DELLO SPORT, TRIGGIANO",
-      "competition": "bm",
-      "round": "Giornata 12 - Girone G"
-    },
-    {
-      "id": "fipav-B-M-G-8283",
-      "date": "2027-01-16",
-      "scheduledDate": "2027-01-17",
-      "time": "18:00",
-      "home": "VALDIANO VOLLEY SSDARL SA",
-      "away": "BCC LEVERANO LE",
-      "venue": "PALAZZETO SPORT SANT'ARSENIO, SANT'ARSENIO",
-      "competition": "bm",
-      "round": "Giornata 12 - Girone G"
     },
     {
       "id": "fipav-B-M-H-8478",
@@ -62291,6 +62248,26 @@
       "round": "Giornata 12 - Girone E"
     },
     {
+      "id": "fipav-B-M-G-8282",
+      "date": "2027-01-17",
+      "time": "18:00",
+      "home": "TRIVIANUM A.S.D. BA",
+      "away": "PRIME ENERGY BARI BA",
+      "venue": "PALAZZETTO DELLO SPORT, TRIGGIANO",
+      "competition": "bm",
+      "round": "Giornata 12 - Girone G"
+    },
+    {
+      "id": "fipav-B-M-G-8283",
+      "date": "2027-01-17",
+      "time": "18:00",
+      "home": "VALDIANO VOLLEY SSDARL SA",
+      "away": "BCC LEVERANO LE",
+      "venue": "PALAZZETO SPORT SANT'ARSENIO, SANT'ARSENIO",
+      "competition": "bm",
+      "round": "Giornata 12 - Girone G"
+    },
+    {
       "id": "fipav-B-M-H-8484",
       "date": "2027-01-17",
       "time": "18:00",
@@ -63085,39 +63062,6 @@
       "venue": "PALAZZETTO CAVA DEI SELCI, MARINO",
       "competition": "bm",
       "round": "Giornata 13 - Girone F"
-    },
-    {
-      "id": "fipav-B-M-G-8286",
-      "date": "2027-01-23",
-      "scheduledDate": "2027-01-24",
-      "time": "18:00",
-      "home": "VIBROTEK VOL. TARANTO 2025 TA",
-      "away": "UDAS PALL. CERIGNOLA ASD FG",
-      "venue": "PALASPORT PALAFIOM, TARANTO",
-      "competition": "bm",
-      "round": "Giornata 13 - Girone G"
-    },
-    {
-      "id": "fipav-B-M-G-8287",
-      "date": "2027-01-23",
-      "scheduledDate": "2027-01-24",
-      "time": "18:00",
-      "home": "F4 ING. SFL PIGNOLA PZ",
-      "away": "VALDIANO VOLLEY SSDARL SA",
-      "venue": "PALAZZETTO, PIGNOLA",
-      "competition": "bm",
-      "round": "Giornata 13 - Girone G"
-    },
-    {
-      "id": "fipav-B-M-G-8289",
-      "date": "2027-01-23",
-      "scheduledDate": "2027-01-24",
-      "time": "18:00",
-      "home": "BCC LEVERANO LE",
-      "away": "INDECO MOLFETTA BA",
-      "venue": "PALASPORT, LEVERANO",
-      "competition": "bm",
-      "round": "Giornata 13 - Girone G"
     },
     {
       "id": "fipav-B-M-G-8291",
@@ -64490,6 +64434,36 @@
       "venue": "PALASPORT, SAN MAURO TORINESE",
       "competition": "bm",
       "round": "Giornata 13 - Girone C"
+    },
+    {
+      "id": "fipav-B-M-G-8286",
+      "date": "2027-01-24",
+      "time": "18:00",
+      "home": "VIBROTEK VOL. TARANTO 2025 TA",
+      "away": "UDAS PALL. CERIGNOLA ASD FG",
+      "venue": "PALASPORT PALAFIOM, TARANTO",
+      "competition": "bm",
+      "round": "Giornata 13 - Girone G"
+    },
+    {
+      "id": "fipav-B-M-G-8287",
+      "date": "2027-01-24",
+      "time": "18:00",
+      "home": "F4 ING. SFL PIGNOLA PZ",
+      "away": "VALDIANO VOLLEY SSDARL SA",
+      "venue": "PALAZZETTO, PIGNOLA",
+      "competition": "bm",
+      "round": "Giornata 13 - Girone G"
+    },
+    {
+      "id": "fipav-B-M-G-8289",
+      "date": "2027-01-24",
+      "time": "18:00",
+      "home": "BCC LEVERANO LE",
+      "away": "INDECO MOLFETTA BA",
+      "venue": "PALASPORT, LEVERANO",
+      "competition": "bm",
+      "round": "Giornata 13 - Girone G"
     },
     {
       "id": "fipav-B1-F-B-9291",
@@ -66098,45 +66072,12 @@
       "round": "Giornata 14 - Girone F"
     },
     {
-      "id": "fipav-B-M-G-8293",
-      "date": "2027-02-13",
-      "scheduledDate": "2027-02-14",
-      "time": "18:00",
-      "home": "VALDIANO VOLLEY SSDARL SA",
-      "away": "UDAS PALL. CERIGNOLA ASD FG",
-      "venue": "PALAZZETO SPORT SANT'ARSENIO, SANT'ARSENIO",
-      "competition": "bm",
-      "round": "Giornata 14 - Girone G"
-    },
-    {
-      "id": "fipav-B-M-G-8295",
-      "date": "2027-02-13",
-      "scheduledDate": "2027-02-14",
-      "time": "18:00",
-      "home": "F4 ING. SFL PIGNOLA PZ",
-      "away": "ELLE GROUP ALTAMURA BA",
-      "venue": "PALAZZETTO, PIGNOLA",
-      "competition": "bm",
-      "round": "Giornata 14 - Girone G"
-    },
-    {
       "id": "fipav-B-M-G-8297",
       "date": "2027-02-13",
       "time": "18:00",
       "home": "AFRAGOLA VOLLEY A.S.D. NA",
       "away": "ASD VOLLEY VOLLA SS VESUVIO NA",
       "venue": "PALESTRA LICEO S.S. FILIPPO BRUNELLESCHI, AFRAGOLA",
-      "competition": "bm",
-      "round": "Giornata 14 - Girone G"
-    },
-    {
-      "id": "fipav-B-M-G-8298",
-      "date": "2027-02-13",
-      "scheduledDate": "2027-02-14",
-      "time": "18:00",
-      "home": "BCC LEVERANO LE",
-      "away": "TRIVIANUM A.S.D. BA",
-      "venue": "PALASPORT, LEVERANO",
       "competition": "bm",
       "round": "Giornata 14 - Girone G"
     },
@@ -67411,6 +67352,36 @@
       "round": "Giornata 14 - Girone E"
     },
     {
+      "id": "fipav-B-M-G-8293",
+      "date": "2027-02-14",
+      "time": "18:00",
+      "home": "VALDIANO VOLLEY SSDARL SA",
+      "away": "UDAS PALL. CERIGNOLA ASD FG",
+      "venue": "PALAZZETO SPORT SANT'ARSENIO, SANT'ARSENIO",
+      "competition": "bm",
+      "round": "Giornata 14 - Girone G"
+    },
+    {
+      "id": "fipav-B-M-G-8295",
+      "date": "2027-02-14",
+      "time": "18:00",
+      "home": "F4 ING. SFL PIGNOLA PZ",
+      "away": "ELLE GROUP ALTAMURA BA",
+      "venue": "PALAZZETTO, PIGNOLA",
+      "competition": "bm",
+      "round": "Giornata 14 - Girone G"
+    },
+    {
+      "id": "fipav-B-M-G-8298",
+      "date": "2027-02-14",
+      "time": "18:00",
+      "home": "BCC LEVERANO LE",
+      "away": "TRIVIANUM A.S.D. BA",
+      "venue": "PALASPORT, LEVERANO",
+      "competition": "bm",
+      "round": "Giornata 14 - Girone G"
+    },
+    {
       "id": "fipav-B1-F-B-9297",
       "date": "2027-02-14",
       "time": "18:00",
@@ -68065,17 +68036,6 @@
       "venue": "PALASPORT GIANFRANCO BADIALI, FALCONARA MARITTIMA",
       "competition": "bm",
       "round": "Giornata 15 - Girone E"
-    },
-    {
-      "id": "fipav-B-M-G-8301",
-      "date": "2027-02-20",
-      "scheduledDate": "2027-02-21",
-      "time": "18:00",
-      "home": "TRIVIANUM A.S.D. BA",
-      "away": "VIBROTEK VOL. TARANTO 2025 TA",
-      "venue": "PALAZZETTO DELLO SPORT, TRIGGIANO",
-      "competition": "bm",
-      "round": "Giornata 15 - Girone G"
     },
     {
       "id": "fipav-B-M-H-8499",
@@ -69368,6 +69328,16 @@
       "round": "Giornata 15 - Girone D"
     },
     {
+      "id": "fipav-B-M-G-8301",
+      "date": "2027-02-21",
+      "time": "18:00",
+      "home": "TRIVIANUM A.S.D. BA",
+      "away": "VIBROTEK VOL. TARANTO 2025 TA",
+      "venue": "PALAZZETTO DELLO SPORT, TRIGGIANO",
+      "competition": "bm",
+      "round": "Giornata 15 - Girone G"
+    },
+    {
       "id": "fipav-B2-F-A-10102",
       "date": "2027-02-21",
       "time": "18:00",
@@ -70052,39 +70022,6 @@
       "venue": "PALAZZETTO CAVA DEI SELCI, MARINO",
       "competition": "bm",
       "round": "Giornata 16 - Girone F"
-    },
-    {
-      "id": "fipav-B-M-G-8307",
-      "date": "2027-02-27",
-      "scheduledDate": "2027-02-28",
-      "time": "18:00",
-      "home": "VIBROTEK VOL. TARANTO 2025 TA",
-      "away": "PRIME ENERGY BARI BA",
-      "venue": "PALASPORT PALAFIOM, TARANTO",
-      "competition": "bm",
-      "round": "Giornata 16 - Girone G"
-    },
-    {
-      "id": "fipav-B-M-G-8308",
-      "date": "2027-02-27",
-      "scheduledDate": "2027-02-28",
-      "time": "18:00",
-      "home": "VALDIANO VOLLEY SSDARL SA",
-      "away": "ELLE GROUP ALTAMURA BA",
-      "venue": "PALAZZETO SPORT SANT'ARSENIO, SANT'ARSENIO",
-      "competition": "bm",
-      "round": "Giornata 16 - Girone G"
-    },
-    {
-      "id": "fipav-B-M-G-8309",
-      "date": "2027-02-27",
-      "scheduledDate": "2027-02-28",
-      "time": "18:00",
-      "home": "F4 ING. SFL PIGNOLA PZ",
-      "away": "ASD VOLLEY VOLLA SS VESUVIO NA",
-      "venue": "PALAZZETTO, PIGNOLA",
-      "competition": "bm",
-      "round": "Giornata 16 - Girone G"
     },
     {
       "id": "fipav-B-M-H-8508",
@@ -71347,6 +71284,36 @@
       "round": "Giornata 16 - Girone E"
     },
     {
+      "id": "fipav-B-M-G-8307",
+      "date": "2027-02-28",
+      "time": "18:00",
+      "home": "VIBROTEK VOL. TARANTO 2025 TA",
+      "away": "PRIME ENERGY BARI BA",
+      "venue": "PALASPORT PALAFIOM, TARANTO",
+      "competition": "bm",
+      "round": "Giornata 16 - Girone G"
+    },
+    {
+      "id": "fipav-B-M-G-8308",
+      "date": "2027-02-28",
+      "time": "18:00",
+      "home": "VALDIANO VOLLEY SSDARL SA",
+      "away": "ELLE GROUP ALTAMURA BA",
+      "venue": "PALAZZETO SPORT SANT'ARSENIO, SANT'ARSENIO",
+      "competition": "bm",
+      "round": "Giornata 16 - Girone G"
+    },
+    {
+      "id": "fipav-B-M-G-8309",
+      "date": "2027-02-28",
+      "time": "18:00",
+      "home": "F4 ING. SFL PIGNOLA PZ",
+      "away": "ASD VOLLEY VOLLA SS VESUVIO NA",
+      "venue": "PALAZZETTO, PIGNOLA",
+      "competition": "bm",
+      "round": "Giornata 16 - Girone G"
+    },
+    {
       "id": "fipav-B-M-H-8506",
       "date": "2027-02-28",
       "time": "18:00",
@@ -72061,28 +72028,6 @@
       "venue": "PLESSO SCOLASTICO LE FONTANELLE, RICCIONE",
       "competition": "bm",
       "round": "Giornata 17 - Girone E"
-    },
-    {
-      "id": "fipav-B-M-G-8315",
-      "date": "2027-03-06",
-      "scheduledDate": "2027-03-07",
-      "time": "18:00",
-      "home": "TRIVIANUM A.S.D. BA",
-      "away": "F4 ING. SFL PIGNOLA PZ",
-      "venue": "PALAZZETTO DELLO SPORT, TRIGGIANO",
-      "competition": "bm",
-      "round": "Giornata 17 - Girone G"
-    },
-    {
-      "id": "fipav-B-M-G-8318",
-      "date": "2027-03-06",
-      "scheduledDate": "2027-03-07",
-      "time": "18:00",
-      "home": "VIBROTEK VOL. TARANTO 2025 TA",
-      "away": "BCC LEVERANO LE",
-      "venue": "PALASPORT PALAFIOM, TARANTO",
-      "competition": "bm",
-      "round": "Giornata 17 - Girone G"
     },
     {
       "id": "fipav-B-M-H-8516",
@@ -73275,6 +73220,26 @@
       "round": "Giornata 17 - Girone D"
     },
     {
+      "id": "fipav-B-M-G-8315",
+      "date": "2027-03-07",
+      "time": "18:00",
+      "home": "TRIVIANUM A.S.D. BA",
+      "away": "F4 ING. SFL PIGNOLA PZ",
+      "venue": "PALAZZETTO DELLO SPORT, TRIGGIANO",
+      "competition": "bm",
+      "round": "Giornata 17 - Girone G"
+    },
+    {
+      "id": "fipav-B-M-G-8318",
+      "date": "2027-03-07",
+      "time": "18:00",
+      "home": "VIBROTEK VOL. TARANTO 2025 TA",
+      "away": "BCC LEVERANO LE",
+      "venue": "PALASPORT PALAFIOM, TARANTO",
+      "competition": "bm",
+      "round": "Giornata 17 - Girone G"
+    },
+    {
       "id": "fipav-B2-F-A-10114",
       "date": "2027-03-07",
       "time": "18:00",
@@ -73819,28 +73784,6 @@
       "venue": "EUROSUOLE FORUM, CIVITANOVA MARCHE",
       "competition": "bm",
       "round": "Giornata 18 - Girone E"
-    },
-    {
-      "id": "fipav-B-M-G-8322",
-      "date": "2027-03-13",
-      "scheduledDate": "2027-03-14",
-      "time": "18:00",
-      "home": "VALDIANO VOLLEY SSDARL SA",
-      "away": "TRIVIANUM A.S.D. BA",
-      "venue": "PALAZZETO SPORT SANT'ARSENIO, SANT'ARSENIO",
-      "competition": "bm",
-      "round": "Giornata 18 - Girone G"
-    },
-    {
-      "id": "fipav-B-M-G-8325",
-      "date": "2027-03-13",
-      "scheduledDate": "2027-03-14",
-      "time": "18:00",
-      "home": "BCC LEVERANO LE",
-      "away": "PRIME ENERGY BARI BA",
-      "venue": "PALASPORT, LEVERANO",
-      "competition": "bm",
-      "round": "Giornata 18 - Girone G"
     },
     {
       "id": "fipav-B-M-G-8326",
@@ -75103,6 +75046,26 @@
       "round": "Giornata 18 - Girone E"
     },
     {
+      "id": "fipav-B-M-G-8322",
+      "date": "2027-03-14",
+      "time": "18:00",
+      "home": "VALDIANO VOLLEY SSDARL SA",
+      "away": "TRIVIANUM A.S.D. BA",
+      "venue": "PALAZZETO SPORT SANT'ARSENIO, SANT'ARSENIO",
+      "competition": "bm",
+      "round": "Giornata 18 - Girone G"
+    },
+    {
+      "id": "fipav-B-M-G-8325",
+      "date": "2027-03-14",
+      "time": "18:00",
+      "home": "BCC LEVERANO LE",
+      "away": "PRIME ENERGY BARI BA",
+      "venue": "PALASPORT, LEVERANO",
+      "competition": "bm",
+      "round": "Giornata 18 - Girone G"
+    },
+    {
       "id": "fipav-B-M-H-8526",
       "date": "2027-03-14",
       "time": "18:00",
@@ -75699,34 +75662,12 @@
       "round": "Giornata 19 - Girone E"
     },
     {
-      "id": "fipav-B-M-G-8328",
-      "date": "2027-03-20",
-      "scheduledDate": "2027-03-21",
-      "time": "18:00",
-      "home": "TRIVIANUM A.S.D. BA",
-      "away": "UDAS PALL. CERIGNOLA ASD FG",
-      "venue": "PALAZZETTO DELLO SPORT, TRIGGIANO",
-      "competition": "bm",
-      "round": "Giornata 19 - Girone G"
-    },
-    {
       "id": "fipav-B-M-G-8331",
       "date": "2027-03-20",
       "time": "18:00",
       "home": "AFRAGOLA VOLLEY A.S.D. NA",
       "away": "INDECO MOLFETTA BA",
       "venue": "PALESTRA LICEO S.S. FILIPPO BRUNELLESCHI, AFRAGOLA",
-      "competition": "bm",
-      "round": "Giornata 19 - Girone G"
-    },
-    {
-      "id": "fipav-B-M-G-8333",
-      "date": "2027-03-20",
-      "scheduledDate": "2027-03-21",
-      "time": "18:00",
-      "home": "VIBROTEK VOL. TARANTO 2025 TA",
-      "away": "VALDIANO VOLLEY SSDARL SA",
-      "venue": "PALASPORT PALAFIOM, TARANTO",
       "competition": "bm",
       "round": "Giornata 19 - Girone G"
     },
@@ -76821,6 +76762,26 @@
       "round": "Giornata 23 - Girone U"
     },
     {
+      "id": "fipav-B-M-G-8328",
+      "date": "2027-03-21",
+      "time": "18:00",
+      "home": "TRIVIANUM A.S.D. BA",
+      "away": "UDAS PALL. CERIGNOLA ASD FG",
+      "venue": "PALAZZETTO DELLO SPORT, TRIGGIANO",
+      "competition": "bm",
+      "round": "Giornata 19 - Girone G"
+    },
+    {
+      "id": "fipav-B-M-G-8333",
+      "date": "2027-03-21",
+      "time": "18:00",
+      "home": "VIBROTEK VOL. TARANTO 2025 TA",
+      "away": "VALDIANO VOLLEY SSDARL SA",
+      "venue": "PALASPORT PALAFIOM, TARANTO",
+      "competition": "bm",
+      "round": "Giornata 19 - Girone G"
+    },
+    {
       "id": "fipav-B-M-H-8531",
       "date": "2027-03-21",
       "time": "18:00",
@@ -77525,39 +77486,6 @@
       "venue": "EUROSUOLE FORUM, CIVITANOVA MARCHE",
       "competition": "bm",
       "round": "Giornata 20 - Girone E"
-    },
-    {
-      "id": "fipav-B-M-G-8334",
-      "date": "2027-04-03",
-      "scheduledDate": "2027-04-04",
-      "time": "18:00",
-      "home": "VALDIANO VOLLEY SSDARL SA",
-      "away": "ASD VOLLEY VOLLA SS VESUVIO NA",
-      "venue": "PALAZZETO SPORT SANT'ARSENIO, SANT'ARSENIO",
-      "competition": "bm",
-      "round": "Giornata 20 - Girone G"
-    },
-    {
-      "id": "fipav-B-M-G-8338",
-      "date": "2027-04-03",
-      "scheduledDate": "2027-04-04",
-      "time": "18:00",
-      "home": "BCC LEVERANO LE",
-      "away": "AFRAGOLA VOLLEY A.S.D. NA",
-      "venue": "PALASPORT, LEVERANO",
-      "competition": "bm",
-      "round": "Giornata 20 - Girone G"
-    },
-    {
-      "id": "fipav-B-M-G-8339",
-      "date": "2027-04-03",
-      "scheduledDate": "2027-04-04",
-      "time": "18:00",
-      "home": "F4 ING. SFL PIGNOLA PZ",
-      "away": "PRIME ENERGY BARI BA",
-      "venue": "PALAZZETTO, PIGNOLA",
-      "competition": "bm",
-      "round": "Giornata 20 - Girone G"
     },
     {
       "id": "fipav-B-M-H-8534",
@@ -78690,6 +78618,36 @@
       "round": "Giornata 20 - Girone E"
     },
     {
+      "id": "fipav-B-M-G-8334",
+      "date": "2027-04-04",
+      "time": "18:00",
+      "home": "VALDIANO VOLLEY SSDARL SA",
+      "away": "ASD VOLLEY VOLLA SS VESUVIO NA",
+      "venue": "PALAZZETO SPORT SANT'ARSENIO, SANT'ARSENIO",
+      "competition": "bm",
+      "round": "Giornata 20 - Girone G"
+    },
+    {
+      "id": "fipav-B-M-G-8338",
+      "date": "2027-04-04",
+      "time": "18:00",
+      "home": "BCC LEVERANO LE",
+      "away": "AFRAGOLA VOLLEY A.S.D. NA",
+      "venue": "PALASPORT, LEVERANO",
+      "competition": "bm",
+      "round": "Giornata 20 - Girone G"
+    },
+    {
+      "id": "fipav-B-M-G-8339",
+      "date": "2027-04-04",
+      "time": "18:00",
+      "home": "F4 ING. SFL PIGNOLA PZ",
+      "away": "PRIME ENERGY BARI BA",
+      "venue": "PALAZZETTO, PIGNOLA",
+      "competition": "bm",
+      "round": "Giornata 20 - Girone G"
+    },
+    {
       "id": "fipav-B-M-H-8536",
       "date": "2027-04-04",
       "time": "18:00",
@@ -79194,39 +79152,6 @@
       "venue": "EUROSUOLE FORUM, CIVITANOVA MARCHE",
       "competition": "bm",
       "round": "Giornata 21 - Girone E"
-    },
-    {
-      "id": "fipav-B-M-G-8341",
-      "date": "2027-04-10",
-      "scheduledDate": "2027-04-11",
-      "time": "18:00",
-      "home": "TRIVIANUM A.S.D. BA",
-      "away": "ASD VOLLEY VOLLA SS VESUVIO NA",
-      "venue": "PALAZZETTO DELLO SPORT, TRIGGIANO",
-      "competition": "bm",
-      "round": "Giornata 21 - Girone G"
-    },
-    {
-      "id": "fipav-B-M-G-8344",
-      "date": "2027-04-10",
-      "scheduledDate": "2027-04-11",
-      "time": "18:00",
-      "home": "VIBROTEK VOL. TARANTO 2025 TA",
-      "away": "INDECO MOLFETTA BA",
-      "venue": "PALASPORT PALAFIOM, TARANTO",
-      "competition": "bm",
-      "round": "Giornata 21 - Girone G"
-    },
-    {
-      "id": "fipav-B-M-G-8345",
-      "date": "2027-04-10",
-      "scheduledDate": "2027-04-11",
-      "time": "18:00",
-      "home": "BCC LEVERANO LE",
-      "away": "F4 ING. SFL PIGNOLA PZ",
-      "venue": "PALASPORT, LEVERANO",
-      "competition": "bm",
-      "round": "Giornata 21 - Girone G"
     },
     {
       "id": "fipav-B-M-G-8346",
@@ -80389,6 +80314,36 @@
       "round": "Giornata 21 - Girone C"
     },
     {
+      "id": "fipav-B-M-G-8341",
+      "date": "2027-04-11",
+      "time": "18:00",
+      "home": "TRIVIANUM A.S.D. BA",
+      "away": "ASD VOLLEY VOLLA SS VESUVIO NA",
+      "venue": "PALAZZETTO DELLO SPORT, TRIGGIANO",
+      "competition": "bm",
+      "round": "Giornata 21 - Girone G"
+    },
+    {
+      "id": "fipav-B-M-G-8344",
+      "date": "2027-04-11",
+      "time": "18:00",
+      "home": "VIBROTEK VOL. TARANTO 2025 TA",
+      "away": "INDECO MOLFETTA BA",
+      "venue": "PALASPORT PALAFIOM, TARANTO",
+      "competition": "bm",
+      "round": "Giornata 21 - Girone G"
+    },
+    {
+      "id": "fipav-B-M-G-8345",
+      "date": "2027-04-11",
+      "time": "18:00",
+      "home": "BCC LEVERANO LE",
+      "away": "F4 ING. SFL PIGNOLA PZ",
+      "venue": "PALASPORT, LEVERANO",
+      "competition": "bm",
+      "round": "Giornata 21 - Girone G"
+    },
+    {
       "id": "fipav-B1-F-B-9346",
       "date": "2027-04-11",
       "time": "18:00",
@@ -80983,28 +80938,6 @@
       "venue": "PALAZZETTO CAVA DEI SELCI, MARINO",
       "competition": "bm",
       "round": "Giornata 22 - Girone F"
-    },
-    {
-      "id": "fipav-B-M-G-8353",
-      "date": "2027-04-17",
-      "scheduledDate": "2027-04-18",
-      "time": "18:00",
-      "home": "F4 ING. SFL PIGNOLA PZ",
-      "away": "VIBROTEK VOL. TARANTO 2025 TA",
-      "venue": "PALAZZETTO, PIGNOLA",
-      "competition": "bm",
-      "round": "Giornata 22 - Girone G"
-    },
-    {
-      "id": "fipav-B-M-G-8354",
-      "date": "2027-04-17",
-      "scheduledDate": "2027-04-18",
-      "time": "18:00",
-      "home": "VALDIANO VOLLEY SSDARL SA",
-      "away": "AFRAGOLA VOLLEY A.S.D. NA",
-      "venue": "PALAZZETO SPORT SANT'ARSENIO, SANT'ARSENIO",
-      "competition": "bm",
-      "round": "Giornata 22 - Girone G"
     },
     {
       "id": "fipav-B-M-H-8552",
@@ -81947,6 +81880,26 @@
       "round": "Giornata 22 - Girone E"
     },
     {
+      "id": "fipav-B-M-G-8353",
+      "date": "2027-04-18",
+      "time": "18:00",
+      "home": "F4 ING. SFL PIGNOLA PZ",
+      "away": "VIBROTEK VOL. TARANTO 2025 TA",
+      "venue": "PALAZZETTO, PIGNOLA",
+      "competition": "bm",
+      "round": "Giornata 22 - Girone G"
+    },
+    {
+      "id": "fipav-B-M-G-8354",
+      "date": "2027-04-18",
+      "time": "18:00",
+      "home": "VALDIANO VOLLEY SSDARL SA",
+      "away": "AFRAGOLA VOLLEY A.S.D. NA",
+      "venue": "PALAZZETO SPORT SANT'ARSENIO, SANT'ARSENIO",
+      "competition": "bm",
+      "round": "Giornata 22 - Girone G"
+    },
+    {
       "id": "fipav-B1-F-A-9154",
       "date": "2027-04-18",
       "time": "18:00",
@@ -82451,17 +82404,6 @@
       "venue": "PALAZZETTO CAVA DEI SELCI, MARINO",
       "competition": "bm",
       "round": "Giornata 23 - Girone F"
-    },
-    {
-      "id": "fipav-B-M-G-8357",
-      "date": "2027-04-24",
-      "scheduledDate": "2027-04-25",
-      "time": "18:00",
-      "home": "VIBROTEK VOL. TARANTO 2025 TA",
-      "away": "ELLE GROUP ALTAMURA BA",
-      "venue": "PALASPORT PALAFIOM, TARANTO",
-      "competition": "bm",
-      "round": "Giornata 23 - Girone G"
     },
     {
       "id": "fipav-B-M-G-8360",
@@ -83474,6 +83416,16 @@
       "round": "Giornata 23 - Girone C"
     },
     {
+      "id": "fipav-B-M-G-8357",
+      "date": "2027-04-25",
+      "time": "18:00",
+      "home": "VIBROTEK VOL. TARANTO 2025 TA",
+      "away": "ELLE GROUP ALTAMURA BA",
+      "venue": "PALASPORT PALAFIOM, TARANTO",
+      "competition": "bm",
+      "round": "Giornata 23 - Girone G"
+    },
+    {
       "id": "fipav-B-M-H-8560",
       "date": "2027-04-25",
       "time": "18:00",
@@ -84038,28 +83990,6 @@
       "venue": "PALASPORT TRICCOLI, JESI",
       "competition": "bm",
       "round": "Giornata 24 - Girone E"
-    },
-    {
-      "id": "fipav-B-M-G-8366",
-      "date": "2027-05-01",
-      "scheduledDate": "2027-05-02",
-      "time": "18:00",
-      "home": "VALDIANO VOLLEY SSDARL SA",
-      "away": "G.S.A.PALLAVOLO ARIANO ASD AV",
-      "venue": "PALAZZETO SPORT SANT'ARSENIO, SANT'ARSENIO",
-      "competition": "bm",
-      "round": "Giornata 24 - Girone G"
-    },
-    {
-      "id": "fipav-B-M-G-8368",
-      "date": "2027-05-01",
-      "scheduledDate": "2027-05-02",
-      "time": "18:00",
-      "home": "F4 ING. SFL PIGNOLA PZ",
-      "away": "AFRAGOLA VOLLEY A.S.D. NA",
-      "venue": "PALAZZETTO, PIGNOLA",
-      "competition": "bm",
-      "round": "Giornata 24 - Girone G"
     },
     {
       "id": "fipav-B-M-H-8566",
@@ -85050,6 +84980,26 @@
       "venue": "PALASPORT CORRADO ROMA, MONTESILVANO",
       "competition": "bm",
       "round": "Giornata 24 - Girone E"
+    },
+    {
+      "id": "fipav-B-M-G-8366",
+      "date": "2027-05-02",
+      "time": "18:00",
+      "home": "VALDIANO VOLLEY SSDARL SA",
+      "away": "G.S.A.PALLAVOLO ARIANO ASD AV",
+      "venue": "PALAZZETO SPORT SANT'ARSENIO, SANT'ARSENIO",
+      "competition": "bm",
+      "round": "Giornata 24 - Girone G"
+    },
+    {
+      "id": "fipav-B-M-G-8368",
+      "date": "2027-05-02",
+      "time": "18:00",
+      "home": "F4 ING. SFL PIGNOLA PZ",
+      "away": "AFRAGOLA VOLLEY A.S.D. NA",
+      "venue": "PALAZZETTO, PIGNOLA",
+      "competition": "bm",
+      "round": "Giornata 24 - Girone G"
     },
     {
       "id": "fipav-B2-F-A-10163",

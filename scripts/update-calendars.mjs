@@ -180,12 +180,9 @@ async function fetchFipavGroup(series, gender, group) {
     const sourceDate = makeDate(Number(year), Number(month), Number(day));
     const round = String(match.day ?? 'Calendario');
     const roundStartDate = firstDateByRound.get(round) ?? sourceDate;
-    const showFullRoundAtStart = series === 'B' && gender === 'M' && group === 'G';
-    const displayDate = restingTeam || showFullRoundAtStart ? roundStartDate : sourceDate;
     return {
       id: `fipav-${series}-${gender}-${group}-${match.id}`,
-      date: displayDate,
-      ...(!restingTeam && displayDate !== sourceDate && { scheduledDate: sourceDate }),
+      date: restingTeam ? roundStartDate : sourceDate,
       time: restingTeam ? '' : String(match.time ?? '').replace('.', ':'),
       home: restingTeam ?? match.team1.name,
       away: restingTeam ? '' : match.team2.name,
