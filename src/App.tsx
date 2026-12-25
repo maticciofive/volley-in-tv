@@ -746,11 +746,22 @@ function isCalendarFeed(value: unknown): value is CalendarFeed {
 
 // ==================== COMPONENTS ====================
 
-function TeamSummary({ standings, teamId, competition, group, menuId, align = 'left' }: {
+function TeamSummary({
+  standings,
+  teamId,
+  competition,
+  group,
+  match,
+  recentResultsByTeam,
+  menuId,
+  align = 'left',
+}: {
   standings: StandingsTable[];
   teamId?: string;
   competition: CompetitionKey;
   group?: string;
+  match: Match;
+  recentResultsByTeam: Map<string, RecentResult[]>;
   menuId: string;
   align?: 'left' | 'right';
 }) {
@@ -763,11 +774,18 @@ function TeamSummary({ standings, teamId, competition, group, menuId, align = 'l
   const team = table?.teams.find(entry => entry.id === teamId);
   if (!team) return null;
   const recentResultsId = `recent-${menuId}`;
+  const matchDateTime = `${match.date}T${match.time}`;
+  const recentResults = teamId
+    ? (recentResultsByTeam.get(teamId) ?? [])
+      .filter(result => `${result.date}T${result.time}` < matchDateTime)
+      .slice(-5)
+      .reverse()
+    : [];
 
   return (
     <div className={`mt-1 min-w-0 text-[11px] leading-snug text-gray-600 sm:text-xs ${align === 'right' ? 'text-right' : ''}`}>
       <div className="font-semibold text-gray-700">#{team.position} in classifica</div>
-      {team.recent.length > 0 && (
+      {recentResults.length > 0 && (
         <>
           <button
             type="button"
@@ -782,7 +800,7 @@ function TeamSummary({ standings, teamId, competition, group, menuId, align = 'l
           </button>
           {showRecent && (
             <div id={recentResultsId} className="mt-1 space-y-0.5">
-              {team.recent.map((result, index) => {
+              {recentResults.map((result, index) => {
                 const isWin = result.teamSets > result.opponentSets;
                 const dotColor = isWin
                   ? result.opponentSets <= 1 ? 'bg-green-600' : 'bg-green-300'
@@ -852,10 +870,11 @@ function MatchContextBadge({ tournament }: { tournament?: string }) {
   );
 }
 
-function MatchCard({ match, standings, firstLeg }: {
+function MatchCard({ match, standings, firstLeg, recentResultsByTeam }: {
   match: Match;
   standings: StandingsTable[];
   firstLeg?: Match;
+  recentResultsByTeam: Map<string, RecentResult[]>;
 }) {
   const comp = getCompetition(match.competition);
   const isToday = match.date === getTodayString();
@@ -882,15 +901,25 @@ function MatchCard({ match, standings, firstLeg }: {
     );
   }
 
-  return <MatchDetailsCard match={match} comp={comp} isToday={isToday} standings={standings} firstLeg={firstLeg} />;
+  return (
+    <MatchDetailsCard
+      match={match}
+      comp={comp}
+      isToday={isToday}
+      standings={standings}
+      firstLeg={firstLeg}
+      recentResultsByTeam={recentResultsByTeam}
+    />
+  );
 }
 
-function MatchDetailsCard({ match, comp, isToday, standings, firstLeg }: {
+function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentResultsByTeam }: {
   match: Match;
   comp: Competition;
   isToday: boolean;
   standings: StandingsTable[];
   firstLeg?: Match;
+  recentResultsByTeam: Map<string, RecentResult[]>;
 }) {
   const [showCoverage, setShowCoverage] = useState(false);
   const hasSpecificBroadcast = Boolean(match.tv || match.streaming?.length);
@@ -915,12 +944,29 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg }: {
           <div className="grid grid-cols-1 gap-2 font-semibold text-gray-900 text-sm sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:text-base">
             <div className="min-w-0">
               <div className="font-bold">{match.home}</div>
-              <TeamSummary standings={standings} teamId={match.homeTeamId} competition={match.competition} group={match.group} menuId={`${match.id}-home`} />
+              <TeamSummary
+                standings={standings}
+                teamId={match.homeTeamId}
+                competition={match.competition}
+                group={match.group}
+                match={match}
+                recentResultsByTeam={recentResultsByTeam}
+                menuId={`${match.id}-home`}
+              />
             </div>
             <span className="justify-self-center text-gray-400 sm:self-start">vs</span>
             <div className="min-w-0 text-right">
               <div className="font-bold">{match.away}</div>
-              <TeamSummary standings={standings} teamId={match.awayTeamId} competition={match.competition} group={match.group} menuId={`${match.id}-away`} align="right" />
+              <TeamSummary
+                standings={standings}
+                teamId={match.awayTeamId}
+                competition={match.competition}
+                group={match.group}
+                match={match}
+                recentResultsByTeam={recentResultsByTeam}
+                menuId={`${match.id}-away`}
+                align="right"
+              />
             </div>
           </div>
           {match.result && (
@@ -1004,11 +1050,12 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg }: {
   );
 }
 
-function DaySection({ date, dayMatches, standings, firstLegs }: {
+function DaySection({ date, dayMatches, standings, firstLegs, recentResultsByTeam }: {
   date: string;
   dayMatches: Match[];
   standings: StandingsTable[];
   firstLegs: Map<string, Match>;
+  recentResultsByTeam: Map<string, RecentResult[]>;
 }) {
   const isToday = date === getTodayString();
   const dayName = formatDate(date);
@@ -1061,6 +1108,7 @@ function DaySection({ date, dayMatches, standings, firstLegs }: {
                       match={match}
                       standings={standings}
                       firstLeg={firstLegs.get(match.id)}
+                      recentResultsByTeam={recentResultsByTeam}
                     />
                   ))}
               </div>
@@ -1110,6 +1158,7 @@ function DaySection({ date, dayMatches, standings, firstLegs }: {
                             match={match}
                             standings={standings}
                             firstLeg={firstLegs.get(match.id)}
+                            recentResultsByTeam={recentResultsByTeam}
                           />
                         ))}
                     </div>
@@ -1123,10 +1172,11 @@ function DaySection({ date, dayMatches, standings, firstLegs }: {
   );
 }
 
-function PlayedMatchesAccordion({ matches, standings, firstLegs }: {
+function PlayedMatchesAccordion({ matches, standings, firstLegs, recentResultsByTeam }: {
   matches: Match[];
   standings: StandingsTable[];
   firstLegs: Map<string, Match>;
+  recentResultsByTeam: Map<string, RecentResult[]>;
 }) {
   const [expanded, setExpanded] = useState(false);
   const contentId = 'played-matches-list';
@@ -1156,6 +1206,7 @@ function PlayedMatchesAccordion({ matches, standings, firstLegs }: {
                 match={match}
                 standings={standings}
                 firstLeg={firstLegs.get(match.id)}
+                recentResultsByTeam={recentResultsByTeam}
               />
             </article>
           ))}
@@ -1277,6 +1328,42 @@ export default function App() {
       ].slice(0, 5);
     });
   }, [selectedTeam]);
+
+  const recentResultsByTeam = useMemo(() => {
+    const resultsByTeam = new Map<string, RecentResult[]>();
+    const addResult = (teamId: string, result: RecentResult) => {
+      const teamResults = resultsByTeam.get(teamId) ?? [];
+      teamResults.push(result);
+      resultsByTeam.set(teamId, teamResults);
+    };
+
+    for (const match of matches) {
+      if (!match.result || match.restingTeam || !match.homeTeamId || !match.awayTeamId) continue;
+      addResult(match.homeTeamId, {
+        date: match.date,
+        time: match.time,
+        opponent: match.away,
+        teamSets: match.result.homeSets,
+        opponentSets: match.result.awaySets,
+        isHome: true,
+      });
+      addResult(match.awayTeamId, {
+        date: match.date,
+        time: match.time,
+        opponent: match.home,
+        teamSets: match.result.awaySets,
+        opponentSets: match.result.homeSets,
+        isHome: false,
+      });
+    }
+
+    for (const teamResults of resultsByTeam.values()) {
+      teamResults.sort((a, b) =>
+        a.date.localeCompare(b.date) || a.time.localeCompare(b.time)
+      );
+    }
+    return resultsByTeam;
+  }, [matches]);
 
   const firstLegsByMatchId = useMemo(() => {
     const matchesByTeams = new Map<string, Match[]>();
@@ -1757,6 +1844,7 @@ export default function App() {
                 matches={playedMatches}
                 standings={standings}
                 firstLegs={firstLegsByMatchId}
+                recentResultsByTeam={recentResultsByTeam}
               />
             )}
             {filteredMatches.length === 0 ? (
@@ -1777,6 +1865,7 @@ export default function App() {
                   dayMatches={matchesByDate[date] || []}
                   standings={standings}
                   firstLegs={firstLegsByMatchId}
+                  recentResultsByTeam={recentResultsByTeam}
                 />
               ))
             )}
