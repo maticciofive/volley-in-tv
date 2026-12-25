@@ -735,7 +735,7 @@ function TeamSummary({ standings, teamId, competition, group, menuId, align = 'l
   const recentResultsId = `recent-${menuId}`;
 
   return (
-    <div className={`mt-1 text-[10px] leading-tight text-gray-600 ${align === 'right' ? 'text-right' : ''}`}>
+    <div className={`mt-1 min-w-0 text-[11px] leading-snug text-gray-600 sm:text-xs ${align === 'right' ? 'text-right' : ''}`}>
       <div className="font-semibold text-gray-700">#{team.position} in classifica</div>
       {team.recent.length > 0 && (
         <>
@@ -745,9 +745,9 @@ function TeamSummary({ standings, teamId, competition, group, menuId, align = 'l
             aria-expanded={showRecent}
             aria-controls={recentResultsId}
             aria-label={`Ultimi 5 risultati di ${team.name}`}
-            className={`mt-1 inline-flex items-center gap-1 font-medium text-blue-700 hover:text-blue-900 ${align === 'right' ? 'ml-auto' : ''}`}
+            className={`mt-1 inline-flex min-h-7 items-center gap-1 px-1 font-medium text-blue-700 hover:text-blue-900 ${align === 'right' ? 'ml-auto' : ''}`}
           >
-            {showRecent ? <ChevronUp size={10} /> : <ChevronDown size={10} />}
+            {showRecent ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
             Ultimi 5 risultati
           </button>
           {showRecent && (
@@ -764,16 +764,17 @@ function TeamSummary({ standings, teamId, competition, group, menuId, align = 'l
                     key={`${result.date}-${result.opponent}-${index}`}
                     aria-label={fullResultLabel}
                     title={fullResultLabel}
-                    className={`flex items-center gap-1.5 ${align === 'right' ? 'justify-end' : ''}`}
+                    className={`flex min-w-0 items-start gap-1.5 ${align === 'right' ? 'justify-end' : ''}`}
                   >
                     <span
                       aria-label={isWin ? 'Vittoria' : 'Sconfitta'}
                       title={isWin ? 'Vittoria' : 'Sconfitta'}
-                      className={`inline-block h-2 w-2 flex-shrink-0 rounded-full ${dotColor}`}
+                      className={`mt-1 inline-block h-2 w-2 flex-shrink-0 rounded-full ${dotColor}`}
                     />
-                    <span className="truncate">
-                      {formatShortDate(result.date)} vs {shortenTeamName(result.opponent)} {resultLabel}
+                    <span className={`min-w-0 flex-1 whitespace-normal break-words ${align === 'right' ? 'text-right' : ''}`}>
+                      {formatShortDate(result.date)} vs {shortenTeamName(result.opponent)}
                     </span>
+                    <span className="flex-shrink-0 font-semibold text-gray-700">{resultLabel}</span>
                   </div>
                 );
               })}
@@ -838,12 +839,12 @@ function MatchDetailsCard({ match, comp, isToday, standings }: {
               </span>
             )}
           </div>
-          <div className="grid grid-cols-[1fr_auto_1fr] gap-2 font-semibold text-gray-900 text-sm sm:text-base">
+          <div className="grid grid-cols-1 gap-2 font-semibold text-gray-900 text-sm sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:text-base">
             <div className="min-w-0">
               <div className="font-bold">{match.home}</div>
               <TeamSummary standings={standings} teamId={match.homeTeamId} competition={match.competition} group={match.group} menuId={`${match.id}-home`} />
             </div>
-            <span className="self-start text-gray-400">vs</span>
+            <span className="justify-self-center text-gray-400 sm:self-start">vs</span>
             <div className="min-w-0 text-right">
               <div className="font-bold">{match.away}</div>
               <TeamSummary standings={standings} teamId={match.awayTeamId} competition={match.competition} group={match.group} menuId={`${match.id}-away`} align="right" />
