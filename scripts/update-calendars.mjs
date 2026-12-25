@@ -364,7 +364,7 @@ async function fetchStandings(historyMatches) {
   const recentByTeam = new Map();
   for (const match of historyMatches) {
     if (!match.result || match.restingTeam || !match.homeTeamId || !match.awayTeamId) continue;
-    const addResult = (teamId, opponent, teamSets, opponentSets) => {
+    const addResult = (teamId, opponent, teamSets, opponentSets, isHome) => {
       const key = `${match.competition}:${match.group}:${teamId}`;
       if (!standingsByTeam.has(key)) return;
       if (!recentByTeam.has(key)) recentByTeam.set(key, []);
@@ -374,10 +374,11 @@ async function fetchStandings(historyMatches) {
         opponent,
         teamSets,
         opponentSets,
+        isHome,
       });
     };
-    addResult(match.homeTeamId, match.away, match.result.homeSets, match.result.awaySets);
-    addResult(match.awayTeamId, match.home, match.result.awaySets, match.result.homeSets);
+    addResult(match.homeTeamId, match.away, match.result.homeSets, match.result.awaySets, true);
+    addResult(match.awayTeamId, match.home, match.result.awaySets, match.result.homeSets, false);
   }
 
   for (const table of tables) {

@@ -34,6 +34,7 @@ interface RecentResult {
   opponent: string;
   teamSets: number;
   opponentSets: number;
+  isHome: boolean;
 }
 
 interface StandingTeam {
@@ -663,7 +664,8 @@ function isRecentResult(value: unknown): value is RecentResult {
     typeof result.time === 'string' &&
     typeof result.opponent === 'string' &&
     typeof result.teamSets === 'number' &&
-    typeof result.opponentSets === 'number';
+    typeof result.opponentSets === 'number' &&
+    typeof result.isHome === 'boolean';
 }
 
 function isStandingTeam(value: unknown): value is StandingTeam {
@@ -741,6 +743,7 @@ function TeamSummary({ standings, teamId, competition, group, menuId, align = 'l
   align?: 'left' | 'right';
 }) {
   const [showRecent, setShowRecent] = useState(false);
+  const [expandedOpponent, setExpandedOpponent] = useState<string | null>(null);
   const table = findStandingsTable(standings, competition, group) ??
     standings.find(entry =>
       entry.competition === competition && entry.teams.some(team => team.id === teamId)
@@ -772,11 +775,15 @@ function TeamSummary({ standings, teamId, competition, group, menuId, align = 'l
                 const dotColor = isWin
                   ? result.opponentSets <= 1 ? 'bg-green-600' : 'bg-green-300'
                   : result.teamSets === 2 ? 'bg-orange-400' : 'bg-red-600';
-                const resultLabel = `${result.teamSets}-${result.opponentSets}`;
-                const fullResultLabel = `${formatShortDate(result.date)} vs ${result.opponent} ${resultLabel}`;
+                const homeSets = result.isHome ? result.teamSets : result.opponentSets;
+                const awaySets = result.isHome ? result.opponentSets : result.teamSets;
+                const resultLabel = `${homeSets}-${awaySets}`;
+                const fullResultLabel = `${formatShortDate(result.date)} ${result.isHome ? 'in casa' : 'in trasferta'} vs ${result.opponent} ${resultLabel}`;
+                const resultKey = `${result.date}-${result.opponent}-${index}`;
+                const isOpponentExpanded = expandedOpponent === resultKey;
                 return (
                   <div
-                    key={`${result.date}-${result.opponent}-${index}`}
+                    key={resultKey}
                     aria-label={fullResultLabel}
                     title={fullResultLabel}
                     className={`flex min-w-0 items-start gap-1.5 ${align === 'right' ? 'justify-end' : ''}`}
@@ -786,8 +793,25 @@ function TeamSummary({ standings, teamId, competition, group, menuId, align = 'l
                       title={isWin ? 'Vittoria' : 'Sconfitta'}
                       className={`mt-1 inline-block h-2 w-2 flex-shrink-0 rounded-full ${dotColor}`}
                     />
+                    <span
+                      aria-label={result.isHome ? 'In casa' : 'In trasferta'}
+                      title={result.isHome ? 'In casa' : 'In trasferta'}
+                      className="w-3 flex-shrink-0 text-center font-semibold text-gray-500"
+                    >
+                      {result.isHome ? 'C' : 'T'}
+                    </span>
                     <span className={`min-w-0 flex-1 whitespace-normal break-words ${align === 'right' ? 'text-right' : ''}`}>
-                      {formatShortDate(result.date)} vs {shortenTeamName(result.opponent)}
+                      {formatShortDate(result.date)} vs{' '}
+                      <button
+                        type="button"
+                        aria-label={`${isOpponentExpanded ? 'Abbrevia' : 'Mostra il nome completo di'} ${result.opponent}`}
+                        aria-expanded={isOpponentExpanded}
+                        title={result.opponent}
+                        onClick={() => setExpandedOpponent(isOpponentExpanded ? null : resultKey)}
+                        className="inline cursor-pointer text-left text-gray-600 hover:underline focus-visible:underline"
+                      >
+                        {isOpponentExpanded ? result.opponent : shortenTeamName(result.opponent, 14)}
+                      </button>
                     </span>
                     <span className="flex-shrink-0 font-semibold text-gray-700">{resultLabel}</span>
                   </div>
