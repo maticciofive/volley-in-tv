@@ -11,8 +11,11 @@ interface Match {
   time: string;
   home: string;
   away: string;
+  homeTeamId?: string;
+  awayTeamId?: string;
   venue: string;
   competition: CompetitionKey;
+  group?: string;
   round: string;
   restingTeam?: string;
   tv?: string;
@@ -22,6 +25,36 @@ interface Match {
     awaySets: number;
     setPoints?: { home: number; away: number }[];
   };
+}
+
+interface RecentResult {
+  date: string;
+  time: string;
+  opponent: string;
+  teamSets: number;
+  opponentSets: number;
+}
+
+interface StandingTeam {
+  id: string;
+  name: string;
+  position: number;
+  points: number;
+  played: number;
+  won: number;
+  lost: number;
+  recent: RecentResult[];
+}
+
+interface StandingsTable {
+  competition: CompetitionKey;
+  series: string;
+  gender: 'M' | 'F';
+  group: string;
+  groupName: string;
+  title: string;
+  url: string;
+  teams: StandingTeam[];
 }
 
 type CompetitionKey =
@@ -55,6 +88,7 @@ interface Competition {
 interface CalendarFeed {
   generatedAt: string;
   matches: Match[];
+  standings: StandingsTable[];
 }
 
 // ==================== COMPETITIONS ====================
@@ -101,7 +135,7 @@ const competitions: Competition[] = [
     tvInfo: 'VBTV',
     streamingInfo: 'VBTV (tutte le partite)',
     federvolleyUrl: 'https://www.legavolleyfemminile.it/calendario',
-    groups: ['Girone Bianco', 'Girone Rosso'], hasSpikeCam: false, hasYoutube: false,
+    groups: ['Girone Unico'], hasSpikeCam: false, hasYoutube: false,
   },
   {
     key: 'a3m',
@@ -112,7 +146,7 @@ const competitions: Competition[] = [
     tvInfo: 'YouTube: LegaVolley',
     streamingInfo: 'YouTube canale ufficiale LegaVolley (gratuito)',
     federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/A3/M/A',
-    groups: ['Girone Bianco', 'Girone Blu'], hasSpikeCam: false, hasYoutube: true,
+    groups: ['Girone A', 'Girone B'], hasSpikeCam: false, hasYoutube: true,
   },
   {
     key: 'a3f',
@@ -146,7 +180,7 @@ const competitions: Competition[] = [
     tvInfo: 'SpikeCam / Canali YouTube società',
     streamingInfo: 'SpikeCam (app gratuita) + YouTube società',
     federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/B1/F',
-    groups: Array.from({ length: 8 }, (_, i) => `Girone ${String.fromCharCode(65 + i)}`),
+    groups: Array.from({ length: 4 }, (_, i) => `Girone ${String.fromCharCode(65 + i)}`),
     hasSpikeCam: true, hasYoutube: true,
   },
   {
@@ -158,7 +192,7 @@ const competitions: Competition[] = [
     tvInfo: 'SpikeCam / Canali YouTube società',
     streamingInfo: 'SpikeCam (app gratuita) + YouTube società',
     federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/B2/F',
-    groups: Array.from({ length: 12 }, (_, i) => `Girone ${String.fromCharCode(65 + i)}`),
+    groups: [...Array.from({ length: 9 }, (_, i) => `Girone ${String.fromCharCode(65 + i)}`), 'Girone L'],
     hasSpikeCam: true, hasYoutube: true,
   },
 ];
@@ -526,8 +560,26 @@ function formatShortDate(dateStr: string): string {
   return `${days[date.getDay()]} ${date.getDate()}`;
 }
 
+function shortenTeamName(name: string, maxLength = 20): string {
+  const normalizedName = name.replace(/\s+/g, ' ').trim();
+  if (normalizedName.length <= maxLength) return normalizedName;
+
+  const prefix = normalizedName.slice(0, maxLength - 1).trimEnd();
+  const lastSpace = prefix.lastIndexOf(' ');
+  return `${lastSpace >= maxLength * 0.6 ? prefix.slice(0, lastSpace) : prefix}…`;
+}
+
 function getCompetition(key: CompetitionKey): Competition {
   return competitions.find(c => c.key === key)!;
+}
+
+function findStandingsTable(standings: StandingsTable[], competition: CompetitionKey, group?: string) {
+  return standings.find(table => table.competition === competition && table.group === group);
+}
+
+function getGroupLabel(table?: StandingsTable, group?: string) {
+  if (table?.groupName === 'Unico' || group === 'U') return 'Girone Unico';
+  return `Girone ${table?.groupName ?? group ?? 'non indicato'}`;
 }
 
 function generateDateRange(startDate: string, days: number): string[] {
@@ -573,20 +625,65 @@ function getCurrentSeasonLabel(): string {
   return `${startYear}/${String(startYear + 1).slice(-2)}`;
 }
 
+function isRecentResult(value: unknown): value is RecentResult {
+  if (!value || typeof value !== 'object') return false;
+  const result = value as Partial<RecentResult>;
+  return typeof result.date === 'string' &&
+    typeof result.time === 'string' &&
+    typeof result.opponent === 'string' &&
+    typeof result.teamSets === 'number' &&
+    typeof result.opponentSets === 'number';
+}
+
+function isStandingTeam(value: unknown): value is StandingTeam {
+  if (!value || typeof value !== 'object') return false;
+  const team = value as Partial<StandingTeam>;
+  return typeof team.id === 'string' &&
+    typeof team.name === 'string' &&
+    typeof team.position === 'number' &&
+    typeof team.points === 'number' &&
+    typeof team.played === 'number' &&
+    typeof team.won === 'number' &&
+    typeof team.lost === 'number' &&
+    Array.isArray(team.recent) &&
+    team.recent.every(isRecentResult);
+}
+
+function isStandingsTable(value: unknown): value is StandingsTable {
+  if (!value || typeof value !== 'object') return false;
+  const table = value as Partial<StandingsTable>;
+  return competitions.some(competition => competition.key === table.competition) &&
+    typeof table.series === 'string' &&
+    (table.gender === 'M' || table.gender === 'F') &&
+    typeof table.group === 'string' &&
+    typeof table.groupName === 'string' &&
+    typeof table.title === 'string' &&
+    typeof table.url === 'string' &&
+    Array.isArray(table.teams) &&
+    table.teams.length > 0 &&
+    table.teams.every(isStandingTeam);
+}
+
 function isCalendarFeed(value: unknown): value is CalendarFeed {
   if (!value || typeof value !== 'object') return false;
   const feed = value as Partial<CalendarFeed>;
   return typeof feed.generatedAt === 'string' &&
     Number.isFinite(Date.parse(feed.generatedAt)) &&
     Array.isArray(feed.matches) &&
+    Array.isArray(feed.standings) &&
+    feed.standings.length > 0 &&
+    feed.standings.every(isStandingsTable) &&
     feed.matches.every(match =>
       typeof match.id === 'string' &&
       typeof match.date === 'string' &&
       typeof match.time === 'string' &&
       typeof match.home === 'string' &&
       typeof match.away === 'string' &&
+      typeof match.homeTeamId === 'string' &&
+      (match.restingTeam !== undefined || typeof match.awayTeamId === 'string') &&
       typeof match.venue === 'string' &&
       competitions.some(competition => competition.key === match.competition) &&
+      typeof match.group === 'string' &&
       typeof match.round === 'string' &&
       (match.restingTeam === undefined || typeof match.restingTeam === 'string') &&
       (match.tv === undefined || typeof match.tv === 'string') &&
@@ -603,7 +700,54 @@ function isCalendarFeed(value: unknown): value is CalendarFeed {
 
 // ==================== COMPONENTS ====================
 
-function MatchCard({ match }: { match: Match }) {
+function TeamSummary({ standings, teamId, competition, group, align = 'left' }: {
+  standings: StandingsTable[];
+  teamId?: string;
+  competition: CompetitionKey;
+  group?: string;
+  align?: 'left' | 'right';
+}) {
+  const table = findStandingsTable(standings, competition, group);
+  const team = table?.teams.find(entry => entry.id === teamId);
+  if (!team) return null;
+
+  return (
+    <div className={`mt-1 text-[10px] leading-tight text-gray-600 ${align === 'right' ? 'text-right' : ''}`}>
+      <div className="font-semibold text-gray-700">#{team.position} in classifica</div>
+      {team.recent.length > 0 && (
+        <div className="mt-1 space-y-0.5">
+          {team.recent.map((result, index) => {
+            const isWin = result.teamSets > result.opponentSets;
+            const dotColor = isWin
+              ? result.opponentSets <= 1 ? 'bg-green-600' : 'bg-green-300'
+              : result.teamSets === 2 ? 'bg-orange-400' : 'bg-red-600';
+            const resultLabel = `${result.teamSets}-${result.opponentSets}`;
+            const fullResultLabel = `${formatShortDate(result.date)} vs ${result.opponent} ${resultLabel}`;
+            return (
+              <div
+                key={`${result.date}-${result.opponent}-${index}`}
+                aria-label={fullResultLabel}
+                title={fullResultLabel}
+                className="flex items-center gap-1.5"
+              >
+                <span
+                  aria-label={isWin ? 'Vittoria' : 'Sconfitta'}
+                  title={isWin ? 'Vittoria' : 'Sconfitta'}
+                  className={`inline-block h-2 w-2 flex-shrink-0 rounded-full ${dotColor}`}
+                />
+                <span className="truncate">
+                  {formatShortDate(result.date)} vs {shortenTeamName(result.opponent)} {resultLabel}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MatchCard({ match, standings }: { match: Match; standings: StandingsTable[] }) {
   const comp = getCompetition(match.competition);
   const isToday = match.date === getTodayString();
 
@@ -628,13 +772,14 @@ function MatchCard({ match }: { match: Match }) {
     );
   }
 
-  return <MatchDetailsCard match={match} comp={comp} isToday={isToday} />;
+  return <MatchDetailsCard match={match} comp={comp} isToday={isToday} standings={standings} />;
 }
 
-function MatchDetailsCard({ match, comp, isToday }: {
+function MatchDetailsCard({ match, comp, isToday, standings }: {
   match: Match;
   comp: Competition;
   isToday: boolean;
+  standings: StandingsTable[];
 }) {
   const [expanded, setExpanded] = useState(false);
 
@@ -653,10 +798,16 @@ function MatchDetailsCard({ match, comp, isToday }: {
               </span>
             )}
           </div>
-          <div className="font-semibold text-gray-900 text-sm sm:text-base">
-            <span className="font-bold">{match.home}</span>
-            <span className="text-gray-400 mx-2">vs</span>
-            <span className="font-bold">{match.away}</span>
+          <div className="grid grid-cols-[1fr_auto_1fr] gap-2 font-semibold text-gray-900 text-sm sm:text-base">
+            <div className="min-w-0">
+              <div className="font-bold">{match.home}</div>
+              <TeamSummary standings={standings} teamId={match.homeTeamId} competition={match.competition} group={match.group} />
+            </div>
+            <span className="self-start text-gray-400">vs</span>
+            <div className="min-w-0 text-right">
+              <div className="font-bold">{match.away}</div>
+              <TeamSummary standings={standings} teamId={match.awayTeamId} competition={match.competition} group={match.group} align="right" />
+            </div>
           </div>
           {match.result && (
             <div className="mt-2 flex items-center gap-2 flex-wrap">
@@ -737,7 +888,11 @@ function MatchDetailsCard({ match, comp, isToday }: {
   );
 }
 
-function DaySection({ date, dayMatches }: { date: string; dayMatches: Match[] }) {
+function DaySection({ date, dayMatches, standings }: {
+  date: string;
+  dayMatches: Match[];
+  standings: StandingsTable[];
+}) {
   const isToday = date === getTodayString();
   const dayName = formatDate(date);
 
@@ -769,16 +924,22 @@ function DaySection({ date, dayMatches }: { date: string; dayMatches: Match[] })
 
       {competitionGroups.map(({ competition, matches }) => {
         if (competition.groups.length === 1) {
+          const table = findStandingsTable(standings, competition.key, matches[0]?.group);
           return (
             <div key={competition.key} className="mb-5">
-              <h4 className={`mb-3 text-sm font-bold ${competition.color}`}>
-                {competition.shortName}
-              </h4>
+              <div className="mb-3 flex items-center gap-2">
+                <h4 className={`text-sm font-bold ${competition.color}`}>{competition.shortName}</h4>
+                {table && (
+                  <a href={table.url} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-600 hover:underline inline-flex items-center gap-1">
+                    Classifica {getGroupLabel(table, table.group)} <ExternalLink size={10} />
+                  </a>
+                )}
+              </div>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                 {[...matches]
                   .sort((a, b) => a.time.localeCompare(b.time))
                   .map(match => (
-                    <MatchCard key={match.id} match={match} />
+                    <MatchCard key={match.id} match={match} standings={standings} />
                   ))}
               </div>
             </div>
@@ -787,10 +948,7 @@ function DaySection({ date, dayMatches }: { date: string; dayMatches: Match[] })
 
         const matchesByGroup = new Map<string, Match[]>();
         matches.forEach(match => {
-          const label = match.round.match(/Girone\s+([A-Za-z]+)/i)?.[0];
-          const group = label
-            ? label.replace(/\s+/g, ' ').replace(/^Girone\s/i, 'Girone ')
-            : 'Girone non indicato';
+          const group = match.group ?? match.round.match(/Girone\s+([A-Za-z]+)/i)?.[1] ?? '';
           if (!matchesByGroup.has(group)) matchesByGroup.set(group, []);
           matchesByGroup.get(group)?.push(match);
         });
@@ -802,27 +960,35 @@ function DaySection({ date, dayMatches }: { date: string; dayMatches: Match[] })
             </h4>
             {[...matchesByGroup.entries()]
               .sort(([groupA], [groupB]) => groupA.localeCompare(groupB, 'it', { numeric: true }))
-              .map(([group, groupedMatches]) => (
-              <div key={group} className="mb-4">
-                <div className="mb-2 flex items-center gap-2">
-                  <span className={`text-xs font-bold px-2 py-1 rounded-full ${competition.bgColor} ${competition.color} border ${competition.borderColor}`}>
-                    {group}
-                  </span>
-                  <span className="text-xs text-gray-500">
-                    {groupedMatches.filter(match => !match.restingTeam).length} partite
-                    {groupedMatches.some(match => match.restingTeam) &&
-                      ` • ${groupedMatches.filter(match => match.restingTeam).length} riposi`}
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                  {[...groupedMatches]
-                    .sort((a, b) => a.time.localeCompare(b.time))
-                    .map(match => (
-                      <MatchCard key={match.id} match={match} />
-                    ))}
-                </div>
-              </div>
-            ))}
+              .map(([group, groupedMatches]) => {
+                const table = findStandingsTable(standings, competition.key, group);
+                return (
+                  <div key={group} className="mb-4">
+                    <div className="mb-2 flex items-center gap-2">
+                      <span className={`text-xs font-bold px-2 py-1 rounded-full ${competition.bgColor} ${competition.color} border ${competition.borderColor}`}>
+                        {getGroupLabel(table, group)}
+                      </span>
+                      <span className="text-xs text-gray-500">
+                        {groupedMatches.filter(match => !match.restingTeam).length} partite
+                        {groupedMatches.some(match => match.restingTeam) &&
+                          ` • ${groupedMatches.filter(match => match.restingTeam).length} riposi`}
+                      </span>
+                      {table && (
+                        <a href={table.url} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-600 hover:underline inline-flex items-center gap-1">
+                          Classifica <ExternalLink size={10} />
+                        </a>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                      {[...groupedMatches]
+                        .sort((a, b) => a.time.localeCompare(b.time))
+                        .map(match => (
+                          <MatchCard key={match.id} match={match} standings={standings} />
+                        ))}
+                    </div>
+                  </div>
+                );
+              })}
           </div>
         );
       })}
@@ -832,11 +998,13 @@ function DaySection({ date, dayMatches }: { date: string; dayMatches: Match[] })
 
 export default function App() {
   const [matches, setMatches] = useState<Match[]>([]);
+  const [standings, setStandings] = useState<StandingsTable[]>([]);
   const [selectedCompetitions, setSelectedCompetitions] = useState<CompetitionKey[]>(
     competitions.map(c => c.key)
   );
   const [currentWeekStart, setCurrentWeekStart] = useState(getCurrentWeekStart());
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [selectedGroup, setSelectedGroup] = useState('');
   const [showFilters, setShowFilters] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [showInfo, setShowInfo] = useState(false);
@@ -853,6 +1021,7 @@ export default function App() {
       const data: unknown = await response.json();
       if (!isCalendarFeed(data)) throw new Error('Il feed dei calendari non è valido');
       setMatches(data.matches);
+      setStandings(data.standings);
       setLastUpdate(new Date(data.generatedAt).toLocaleString('it-IT', {
         day: '2-digit',
         month: '2-digit',
@@ -874,11 +1043,23 @@ export default function App() {
   }, [refreshData]);
 
   const weekDates = useMemo(() => generateDateRange(currentWeekStart, 7), [currentWeekStart]);
+  const selectedGroupTable = useMemo(
+    () => standings.find(table => `${table.competition}:${table.group}` === selectedGroup),
+    [standings, selectedGroup]
+  );
 
   const filteredMatches = useMemo(() => {
     const normalizedSearch = searchTerm.trim().toLowerCase();
     return matches.filter(m => {
       if (!selectedCompetitions.includes(m.competition)) return false;
+      if (selectedGroup && (
+        !selectedGroupTable ||
+        m.competition !== selectedGroupTable.competition ||
+        m.group !== selectedGroupTable.group ||
+        m.restingTeam ||
+        m.result ||
+        m.date < getTodayString()
+      )) return false;
       if (normalizedSearch) {
         return (
           m.home.toLowerCase().includes(normalizedSearch) ||
@@ -887,10 +1068,11 @@ export default function App() {
           getCompetition(m.competition).name.toLowerCase().includes(normalizedSearch)
         );
       }
+      if (selectedGroup) return true;
       if (selectedDate) return m.date === selectedDate;
       return weekDates.includes(m.date);
     });
-  }, [matches, selectedCompetitions, weekDates, searchTerm, selectedDate]);
+  }, [matches, selectedCompetitions, weekDates, searchTerm, selectedDate, selectedGroup, selectedGroupTable]);
 
   const matchesByDate = useMemo(() => {
     const grouped: Record<string, Match[]> = {};
@@ -902,20 +1084,22 @@ export default function App() {
   }, [filteredMatches]);
 
   const displayDates = useMemo(() => {
-    if (searchTerm.trim()) {
+    if (searchTerm.trim() || selectedGroup) {
       return Object.keys(matchesByDate).sort();
     }
     if (selectedDate) return [selectedDate];
     return weekDates;
-  }, [searchTerm, matchesByDate, selectedDate, weekDates]);
+  }, [searchTerm, matchesByDate, selectedDate, weekDates, selectedGroup]);
 
   const toggleCompetition = (key: CompetitionKey) => {
+    setSelectedGroup('');
     setSelectedCompetitions(prev =>
       prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]
     );
   };
 
   const goToPrevWeek = () => {
+    setSelectedGroup('');
     setSelectedDate(null);
     const d = new Date(currentWeekStart + 'T00:00:00');
     d.setDate(d.getDate() - 7);
@@ -923,6 +1107,7 @@ export default function App() {
   };
 
   const goToNextWeek = () => {
+    setSelectedGroup('');
     setSelectedDate(null);
     const d = new Date(currentWeekStart + 'T00:00:00');
     d.setDate(d.getDate() + 7);
@@ -930,6 +1115,7 @@ export default function App() {
   };
 
   const goToToday = () => {
+    setSelectedGroup('');
     setSelectedDate(null);
     setCurrentWeekStart(getCurrentWeekStart());
   };
@@ -1029,7 +1215,7 @@ export default function App() {
       )}
 
       {/* Week Navigation */}
-      <nav className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm">
+      <nav className={`sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm ${selectedGroup ? 'hidden' : ''}`}>
         <div className="max-w-7xl mx-auto px-4">
           <div className="flex items-center justify-between py-3">
             <button onClick={goToPrevWeek} className="p-2 rounded-lg hover:bg-gray-100 transition-colors">
@@ -1063,9 +1249,10 @@ export default function App() {
             <input
               id="calendar-date"
               type="date"
-            value={selectedDate ?? currentWeekStart}
+              value={selectedDate ?? currentWeekStart}
               onChange={(event) => {
               if (event.target.value) {
+                setSelectedGroup('');
                 setSelectedDate(event.target.value);
                 setCurrentWeekStart(getWeekStartForDate(event.target.value));
               }
@@ -1087,6 +1274,7 @@ export default function App() {
                   type="button"
                   aria-label={`${formatShortDate(date)}: ${dayGameCount} partite, ${dayRestCount} riposi`}
                   onClick={() => {
+                    setSelectedGroup('');
                     setSelectedDate(date);
                     setCurrentWeekStart(getWeekStartForDate(date));
                   }}
@@ -1141,11 +1329,49 @@ export default function App() {
 
         {showFilters && (
           <div className="mt-3 p-4 bg-white rounded-2xl border border-gray-200 shadow-sm">
+            <div className="mb-4">
+              <label htmlFor="group-filter" className="block font-semibold text-gray-900 text-sm mb-2">
+                Cerca per girone
+              </label>
+              <select
+                id="group-filter"
+                value={selectedGroup}
+                onChange={(event) => {
+                  const groupKey = event.target.value;
+                  const table = standings.find(entry => `${entry.competition}:${entry.group}` === groupKey);
+                  setSelectedGroup(groupKey);
+                  setSelectedDate(null);
+                  if (table) setSelectedCompetitions([table.competition]);
+                }}
+                className="w-full sm:max-w-md rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="">Tutti i gironi</option>
+                {[...standings]
+                  .sort((a, b) =>
+                    competitions.findIndex(comp => comp.key === a.competition) -
+                    competitions.findIndex(comp => comp.key === b.competition) ||
+                    a.group.localeCompare(b.group, 'it', { numeric: true })
+                  )
+                  .map(table => (
+                    <option key={`${table.competition}:${table.group}`} value={`${table.competition}:${table.group}`}>
+                      {getCompetition(table.competition).shortName} · {getGroupLabel(table, table.group)}
+                    </option>
+                  ))}
+              </select>
+              {selectedGroupTable && (
+                <p className="mt-2 text-xs text-gray-600">
+                  Mostra le prossime gare non disputate del {getCompetition(selectedGroupTable.competition).name}, {getGroupLabel(selectedGroupTable, selectedGroupTable.group)}.{' '}
+                  <a href={selectedGroupTable.url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline inline-flex items-center gap-1">
+                    Apri la classifica ufficiale <ExternalLink size={10} />
+                  </a>
+                </p>
+              )}
+            </div>
             <div className="flex items-center justify-between mb-3">
               <h4 className="font-semibold text-gray-900 text-sm">Seleziona campionati</h4>
               <div className="flex gap-2">
-                <button onClick={() => setSelectedCompetitions(competitions.map(c => c.key))} className="text-xs text-blue-600 hover:underline">Tutti</button>
-                <button onClick={() => setSelectedCompetitions([])} className="text-xs text-gray-500 hover:underline">Nessuno</button>
+                <button onClick={() => { setSelectedGroup(''); setSelectedCompetitions(competitions.map(c => c.key)); }} className="text-xs text-blue-600 hover:underline">Tutti</button>
+                <button onClick={() => { setSelectedGroup(''); setSelectedCompetitions([]); }} className="text-xs text-gray-500 hover:underline">Nessuno</button>
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -1179,11 +1405,15 @@ export default function App() {
           <div className="text-center py-16">
             <div className="text-6xl mb-4">🏐</div>
             <h3 className="text-xl font-bold text-gray-700">Nessuna partita trovata</h3>
-            <p className="text-gray-500 mt-2">Prova a modificare i filtri o cambiare settimana</p>
+            <p className="text-gray-500 mt-2">
+              {selectedGroup
+                ? 'Non ci sono altre partite future per questo girone. Prova un altro girone.'
+                : 'Prova a modificare i filtri o cambiare settimana'}
+            </p>
           </div>
         ) : (
           displayDates.map(date => (
-            <DaySection key={date} date={date} dayMatches={matchesByDate[date] || []} />
+            <DaySection key={date} date={date} dayMatches={matchesByDate[date] || []} standings={standings} />
           ))
         )}
 
