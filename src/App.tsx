@@ -1207,7 +1207,7 @@ export default function App() {
 
   useEffect(() => {
     void refreshData();
-    const interval = window.setInterval(() => void refreshData(), 24 * 60 * 60 * 1000);
+    const interval = window.setInterval(() => void refreshData(), 12 * 60 * 60 * 1000);
     return () => window.clearInterval(interval);
   }, [refreshData]);
 

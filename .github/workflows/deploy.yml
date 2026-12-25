@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, "television-broadcast-of-volleyball-479ff"]
   schedule:
-    - cron: "15 4 * * *"
+    - cron: "15 4,16 * * *"
   workflow_dispatch:
 
 permissions:
