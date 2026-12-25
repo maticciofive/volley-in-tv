@@ -582,6 +582,12 @@ function formatShortDate(dateStr: string): string {
   return `${days[date.getDay()]} ${date.getDate()}`;
 }
 
+function formatShortDateWithMonth(dateStr: string): string {
+  const [, month, day] = dateStr.split('-');
+  const weekday = formatShortDate(dateStr).split(' ')[0];
+  return `${weekday} ${day}/${month}`;
+}
+
 function formatShortDateWithYear(dateStr: string): string {
   const [year, month, day] = dateStr.split('-');
   const weekday = formatShortDate(dateStr).split(' ')[0];
@@ -784,7 +790,8 @@ function TeamSummary({ standings, teamId, competition, group, menuId, align = 'l
                 const homeSets = result.isHome ? result.teamSets : result.opponentSets;
                 const awaySets = result.isHome ? result.opponentSets : result.teamSets;
                 const resultLabel = `${homeSets}-${awaySets}`;
-                const fullResultLabel = `${formatShortDate(result.date)} ${result.isHome ? 'in casa' : 'in trasferta'} vs ${result.opponent} ${resultLabel}`;
+                const recentDate = formatShortDateWithMonth(result.date);
+                const fullResultLabel = `${recentDate} ${result.isHome ? 'in casa' : 'in trasferta'} vs ${result.opponent} ${resultLabel}`;
                 const resultKey = `${result.date}-${result.opponent}-${index}`;
                 const isOpponentExpanded = expandedOpponent === resultKey;
                 return (
@@ -807,7 +814,7 @@ function TeamSummary({ standings, teamId, competition, group, menuId, align = 'l
                       {result.isHome ? 'C' : 'T'}
                     </span>
                     <span className={`min-w-0 flex-1 whitespace-normal break-words ${align === 'right' ? 'text-right' : ''}`}>
-                      {formatShortDate(result.date)} vs{' '}
+                      {recentDate} vs{' '}
                       <button
                         type="button"
                         aria-label={`${isOpponentExpanded ? 'Abbrevia' : 'Mostra il nome completo di'} ${result.opponent}`}
