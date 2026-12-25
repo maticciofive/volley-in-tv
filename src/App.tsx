@@ -584,7 +584,8 @@ function formatShortDate(dateStr: string): string {
 
 function formatShortDateWithYear(dateStr: string): string {
   const [year, month, day] = dateStr.split('-');
-  return `${formatShortDate(dateStr)} · ${day}/${month}/${year.slice(-2)}`;
+  const weekday = formatShortDate(dateStr).split(' ')[0];
+  return `${weekday} · ${day}/${month}/${year.slice(-2)}`;
 }
 
 function shortenTeamName(name: string, maxLength = 20): string {
