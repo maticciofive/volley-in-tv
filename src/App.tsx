@@ -8,6 +8,7 @@ import {
 interface Match {
   id: string;
   date: string;
+  scheduledDate?: string;
   time: string;
   home: string;
   away: string;
@@ -582,6 +583,7 @@ function isCalendarFeed(value: unknown): value is CalendarFeed {
     feed.matches.every(match =>
       typeof match.id === 'string' &&
       typeof match.date === 'string' &&
+      (match.scheduledDate === undefined || typeof match.scheduledDate === 'string') &&
       typeof match.time === 'string' &&
       typeof match.home === 'string' &&
       typeof match.away === 'string' &&
@@ -671,6 +673,10 @@ function MatchDetailsCard({ match, comp, isToday }: {
             </div>
           )}
           <div className="text-xs text-gray-500 mt-1 flex items-center gap-1 flex-wrap">
+            {match.scheduledDate && (
+              <span>📅 {formatDate(match.scheduledDate)}</span>
+            )}
+            {match.scheduledDate && <span className="mx-1">•</span>}
             <span>🕐 {match.time}</span>
             <span className="mx-1">•</span>
             <span>📍 {match.venue}</span>
