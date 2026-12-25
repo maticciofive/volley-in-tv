@@ -1172,11 +1172,20 @@ function DaySection({ date, dayMatches, standings, firstLegs, recentResultsByTea
   );
 }
 
-function PlayedMatchesAccordion({ matches, standings, firstLegs, recentResultsByTeam }: {
+function PlayedMatchesAccordion({
+  matches,
+  standings,
+  firstLegs,
+  recentResultsByTeam,
+  heading = 'Gare giocate',
+  showMatchDates = true,
+}: {
   matches: Match[];
   standings: StandingsTable[];
   firstLegs: Map<string, Match>;
   recentResultsByTeam: Map<string, RecentResult[]>;
+  heading?: string;
+  showMatchDates?: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
   const contentId = 'played-matches-list';
@@ -1190,7 +1199,7 @@ function PlayedMatchesAccordion({ matches, standings, firstLegs, recentResultsBy
         aria-controls={contentId}
         className="flex min-h-12 w-full items-center justify-between gap-3 px-4 py-3 text-left font-semibold text-gray-900 hover:bg-gray-50"
       >
-        <span>Gare giocate <span className="ml-1 text-sm font-medium text-gray-500">({matches.length})</span></span>
+        <span>{heading} <span className="ml-1 text-sm font-medium text-gray-500">({matches.length})</span></span>
         {expanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
       </button>
       {expanded && (
@@ -1199,9 +1208,11 @@ function PlayedMatchesAccordion({ matches, standings, firstLegs, recentResultsBy
             <p className="text-sm text-gray-500">Non risultano ancora gare giocate per questa selezione.</p>
           ) : matches.map(match => (
             <article key={match.id}>
-              <h3 className="mb-2 text-sm font-semibold text-gray-700">
-                <time dateTime={match.date}>{formatDate(match.date)}</time>
-              </h3>
+              {showMatchDates && (
+                <h3 className="mb-2 text-sm font-semibold text-gray-700">
+                  <time dateTime={match.date}>{formatDate(match.date)}</time>
+                </h3>
+              )}
               <MatchCard
                 match={match}
                 standings={standings}
@@ -1408,12 +1419,18 @@ export default function App() {
             m.group === selectedGroupTable.group
           : m.competition === selectedCupFilter?.competition &&
             m.tournament === selectedCupFilter?.tournament;
-        if (!isInSelection || m.restingTeam || m.result || m.date < getTodayString()) return false;
+        if (
+          !isInSelection ||
+          m.restingTeam ||
+          m.date < getTodayString() ||
+          (m.result && m.date !== getTodayString())
+        ) return false;
       }
       if (selectedTeam) {
         const includesTeam = m.homeTeamId === selectedTeam.team.id ||
           m.awayTeamId === selectedTeam.team.id;
-        return includesTeam && !m.restingTeam && !m.result && m.date >= getTodayString();
+        return includesTeam && !m.restingTeam && m.date >= getTodayString() &&
+          (!m.result || m.date === getTodayString());
       }
       if (normalizedSearch) {
         return (
@@ -1437,6 +1454,7 @@ export default function App() {
           match.competition === selectedCupFilter.competition &&
           match.tournament === selectedCupFilter.tournament &&
           !match.restingTeam &&
+          match.date < getTodayString() &&
           Boolean(match.result)
         )
         .sort((a, b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time));
@@ -1447,6 +1465,7 @@ export default function App() {
           match.competition === selectedGroupTable.competition &&
           match.group === selectedGroupTable.group &&
           !match.restingTeam &&
+          match.date < getTodayString() &&
           Boolean(match.result)
         )
         .sort((a, b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time));
@@ -1455,6 +1474,7 @@ export default function App() {
       return matches
         .filter(match =>
           !match.restingTeam &&
+          match.date < getTodayString() &&
           Boolean(match.result) &&
           (match.homeTeamId === selectedTeam.team.id || match.awayTeamId === selectedTeam.team.id)
         )
@@ -1472,13 +1492,46 @@ export default function App() {
     return grouped;
   }, [filteredMatches]);
 
+  const isDailyFocus =
+    !searchTerm.trim() &&
+    !selectedGroup &&
+    !selectedDate &&
+    !selectedTeam &&
+    weekDates.includes(getTodayString());
+  const previousPlayedDay = useMemo(() => {
+    if (!isDailyFocus) return null;
+
+    const today = getTodayString();
+    const eligibleMatches = matches.filter(match =>
+      !match.restingTeam &&
+      selectedCompetitions.includes(match.competition) &&
+      match.date < today
+    );
+    const previousDate = eligibleMatches
+      .map(match => match.date)
+      .sort()
+      .pop();
+    if (!previousDate) return null;
+
+    return {
+      date: previousDate,
+      matches: eligibleMatches
+        .filter(match => match.date === previousDate)
+        .sort((a, b) => a.time.localeCompare(b.time)),
+    };
+  }, [matches, selectedCompetitions, isDailyFocus]);
+
   const displayDates = useMemo(() => {
     if (searchTerm.trim() || selectedGroup) {
       return Object.keys(matchesByDate).sort();
     }
     if (selectedDate) return [selectedDate];
+    if (isDailyFocus) {
+      const today = getTodayString();
+      return [today, ...weekDates.filter(date => date > today)];
+    }
     return weekDates;
-  }, [searchTerm, matchesByDate, selectedDate, weekDates, selectedGroup]);
+  }, [searchTerm, matchesByDate, selectedDate, weekDates, selectedGroup, isDailyFocus]);
 
   const toggleCompetition = (key: CompetitionKey) => {
     setSelectedGroup('');
@@ -1516,6 +1569,8 @@ export default function App() {
   const todayMatches = filteredMatches.filter(
     match => !match.restingTeam && match.date === getTodayString()
   ).length;
+  const hasTodayMatches = (matchesByDate[getTodayString()] ?? [])
+    .some(match => !match.restingTeam);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -1839,15 +1894,18 @@ export default function App() {
           </div>
         ) : (
           <>
-            {(selectedGroupTable || selectedCupFilter || selectedTeam) && (
+            {isDailyFocus && !hasTodayMatches && previousPlayedDay && (
               <PlayedMatchesAccordion
-                matches={playedMatches}
+                key={previousPlayedDay.date}
+                matches={previousPlayedDay.matches}
                 standings={standings}
                 firstLegs={firstLegsByMatchId}
                 recentResultsByTeam={recentResultsByTeam}
+                heading={`Gare disputate il ${formatDate(previousPlayedDay.date)}`}
+                showMatchDates={false}
               />
             )}
-            {filteredMatches.length === 0 ? (
+            {filteredMatches.length === 0 && !(isDailyFocus && previousPlayedDay) ? (
               <div className="text-center py-16">
                 <div className="text-6xl mb-4">🏐</div>
                 <h3 className="text-xl font-bold text-gray-700">Nessuna partita trovata</h3>
@@ -1858,16 +1916,37 @@ export default function App() {
                 </p>
               </div>
             ) : (
-              displayDates.map(date => (
-                <DaySection
-                  key={date}
-                  date={date}
-                  dayMatches={matchesByDate[date] || []}
-                  standings={standings}
-                  firstLegs={firstLegsByMatchId}
-                  recentResultsByTeam={recentResultsByTeam}
-                />
-              ))
+              <>
+                {displayDates.map(date => (
+                  <DaySection
+                    key={date}
+                    date={date}
+                    dayMatches={matchesByDate[date] || []}
+                    standings={standings}
+                    firstLegs={firstLegsByMatchId}
+                    recentResultsByTeam={recentResultsByTeam}
+                  />
+                ))}
+                {isDailyFocus && hasTodayMatches && previousPlayedDay && (
+                  <PlayedMatchesAccordion
+                    key={previousPlayedDay.date}
+                    matches={previousPlayedDay.matches}
+                    standings={standings}
+                    firstLegs={firstLegsByMatchId}
+                    recentResultsByTeam={recentResultsByTeam}
+                    heading={`Gare disputate il ${formatDate(previousPlayedDay.date)}`}
+                    showMatchDates={false}
+                  />
+                )}
+              </>
+            )}
+            {(selectedGroupTable || selectedCupFilter || selectedTeam) && (
+              <PlayedMatchesAccordion
+                matches={playedMatches}
+                standings={standings}
+                firstLegs={firstLegsByMatchId}
+                recentResultsByTeam={recentResultsByTeam}
+              />
             )}
           </>
         )}
