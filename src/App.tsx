@@ -1209,6 +1209,33 @@ export default function App() {
     () => standings.find(table => `${table.competition}:${table.group}` === selectedGroup),
     [standings, selectedGroup]
   );
+  const cupFilters = useMemo(() => {
+    const filters = new Map<string, {
+      value: string;
+      competition: CompetitionKey;
+      tournament: string;
+    }>();
+    for (const match of matches) {
+      if (!match.tournament) continue;
+      const value = `cup:${match.competition}:${match.tournament}`;
+      if (!filters.has(value)) {
+        filters.set(value, {
+          value,
+          competition: match.competition,
+          tournament: match.tournament,
+        });
+      }
+    }
+    return [...filters.values()].sort((a, b) =>
+      competitions.findIndex(competition => competition.key === a.competition) -
+      competitions.findIndex(competition => competition.key === b.competition) ||
+      a.tournament.localeCompare(b.tournament, 'it')
+    );
+  }, [matches]);
+  const selectedCupFilter = useMemo(
+    () => cupFilters.find(cup => cup.value === selectedGroup),
+    [cupFilters, selectedGroup]
+  );
 
   const selectedTeam = useMemo(() => {
     const query = normalizeTeamName(searchTerm);
@@ -1267,14 +1294,15 @@ export default function App() {
     const normalizedSearch = searchTerm.trim().toLowerCase();
     return matches.filter(m => {
       if (!selectedCompetitions.includes(m.competition)) return false;
-      if (selectedGroup && (
-        !selectedGroupTable ||
-        m.competition !== selectedGroupTable.competition ||
-        m.group !== selectedGroupTable.group ||
-        m.restingTeam ||
-        m.result ||
-        m.date < getTodayString()
-      )) return false;
+      if (selectedGroup && !selectedGroupTable && !selectedCupFilter) return false;
+      if (selectedGroupTable || selectedCupFilter) {
+        const isInSelection = selectedGroupTable
+          ? m.competition === selectedGroupTable.competition &&
+            m.group === selectedGroupTable.group
+          : m.competition === selectedCupFilter?.competition &&
+            m.tournament === selectedCupFilter?.tournament;
+        if (!isInSelection || m.restingTeam || m.result || m.date < getTodayString()) return false;
+      }
       if (selectedTeam) {
         const includesTeam = m.homeTeamId === selectedTeam.team.id ||
           m.awayTeamId === selectedTeam.team.id;
@@ -1293,9 +1321,19 @@ export default function App() {
       if (selectedDate) return m.date === selectedDate;
       return weekDates.includes(m.date);
     });
-  }, [matches, selectedCompetitions, weekDates, searchTerm, selectedDate, selectedGroup, selectedGroupTable, selectedTeam]);
+  }, [matches, selectedCompetitions, weekDates, searchTerm, selectedDate, selectedGroup, selectedGroupTable, selectedCupFilter, selectedTeam]);
 
   const playedMatches = useMemo(() => {
+    if (selectedCupFilter) {
+      return matches
+        .filter(match =>
+          match.competition === selectedCupFilter.competition &&
+          match.tournament === selectedCupFilter.tournament &&
+          !match.restingTeam &&
+          Boolean(match.result)
+        )
+        .sort((a, b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time));
+    }
     if (selectedGroupTable) {
       return matches
         .filter(match =>
@@ -1316,7 +1354,7 @@ export default function App() {
         .sort((a, b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time));
     }
     return [];
-  }, [matches, selectedGroupTable, selectedTeam]);
+  }, [matches, selectedGroupTable, selectedCupFilter, selectedTeam]);
 
   const matchesByDate = useMemo(() => {
     const grouped: Record<string, Match[]> = {};
@@ -1572,33 +1610,44 @@ export default function App() {
         {showFilters && (
           <div className="mt-3 p-4 bg-white rounded-2xl border border-gray-200 shadow-sm">
             <div className="mb-4">
-              <label htmlFor="group-filter" className="block font-semibold text-gray-900 text-sm mb-2">
-                Cerca per girone
+              <label htmlFor="group-competition-filter" className="block font-semibold text-gray-900 text-sm mb-2">
+                Cerca per girone e competizione
               </label>
               <select
-                id="group-filter"
+                id="group-competition-filter"
                 value={selectedGroup}
                 onChange={(event) => {
                   const groupKey = event.target.value;
                   const table = standings.find(entry => `${entry.competition}:${entry.group}` === groupKey);
+                  const cup = cupFilters.find(entry => entry.value === groupKey);
                   setSelectedGroup(groupKey);
                   setSelectedDate(null);
                   if (table) setSelectedCompetitions([table.competition]);
+                  else if (cup) setSelectedCompetitions([cup.competition]);
                 }}
                 className="w-full sm:max-w-md rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
-                <option value="">Tutti i gironi</option>
-                {[...standings]
-                  .sort((a, b) =>
-                    competitions.findIndex(comp => comp.key === a.competition) -
-                    competitions.findIndex(comp => comp.key === b.competition) ||
-                    a.group.localeCompare(b.group, 'it', { numeric: true })
-                  )
-                  .map(table => (
-                    <option key={`${table.competition}:${table.group}`} value={`${table.competition}:${table.group}`}>
-                      {getCompetition(table.competition).shortName} · {getGroupLabel(table, table.group)}
+                <option value="">Tutti i gironi e le competizioni</option>
+                <optgroup label="Gironi">
+                  {[...standings]
+                    .sort((a, b) =>
+                      competitions.findIndex(comp => comp.key === a.competition) -
+                      competitions.findIndex(comp => comp.key === b.competition) ||
+                      a.group.localeCompare(b.group, 'it', { numeric: true })
+                    )
+                    .map(table => (
+                      <option key={`${table.competition}:${table.group}`} value={`${table.competition}:${table.group}`}>
+                        {getCompetition(table.competition).shortName} · {getGroupLabel(table, table.group)}
+                      </option>
+                    ))}
+                </optgroup>
+                <optgroup label="Coppe">
+                  {cupFilters.map(cup => (
+                    <option key={cup.value} value={cup.value}>
+                      {getCompetition(cup.competition).shortName} · {cup.tournament}
                     </option>
                   ))}
+                </optgroup>
               </select>
               {selectedGroupTable && (
                 <p className="mt-2 text-xs text-gray-600">
@@ -1606,6 +1655,11 @@ export default function App() {
                   <a href={selectedGroupTable.url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline inline-flex items-center gap-1">
                     Apri la classifica ufficiale <ExternalLink size={10} />
                   </a>
+                </p>
+              )}
+              {selectedCupFilter && (
+                <p className="mt-2 text-xs text-gray-600">
+                  Mostra le prossime gare non disputate di {selectedCupFilter.tournament} per {getCompetition(selectedCupFilter.competition).name}. Le gare giocate sono raccolte nell’elenco qui sotto.
                 </p>
               )}
             </div>
@@ -1645,7 +1699,7 @@ export default function App() {
           </div>
         ) : (
           <>
-            {(selectedGroupTable || selectedTeam) && (
+            {(selectedGroupTable || selectedCupFilter || selectedTeam) && (
               <PlayedMatchesAccordion
                 matches={playedMatches}
                 standings={standings}
