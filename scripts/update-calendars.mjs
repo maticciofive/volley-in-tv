@@ -926,6 +926,38 @@ async function main() {
     );
     return round ? { ...match, round } : match;
   });
+  const femaleFixtureKey = match =>
+    `${match.competition}:${match.date}:${[match.homeTeamId, match.awayTeamId].sort().join(':')}`;
+  const femaleHistoryResults = femaleFipavHistory.filter(match =>
+    !match.restingTeam && match.result && match.homeTeamId && match.awayTeamId
+  );
+  const femaleHistoryByFixture = new Map(
+    femaleHistoryResults.map(match => [femaleFixtureKey(match), match])
+  );
+  const legaMatchesWithHistoryResults = legaMatches.map(match => {
+    const historyMatch = femaleHistoryByFixture.get(femaleFixtureKey(match));
+    if (!historyMatch?.result || match.result) return match;
+
+    const result = historyMatch.homeTeamId === match.homeTeamId
+      ? historyMatch.result
+      : {
+          homeSets: historyMatch.result.awaySets,
+          awaySets: historyMatch.result.homeSets,
+          ...(historyMatch.result.setPoints && {
+            setPoints: historyMatch.result.setPoints.map(({ home, away }) => ({
+              home: away,
+              away: home,
+            })),
+          }),
+        };
+    return { ...match, result };
+  });
+  const existingFemaleFixtures = new Set(
+    legaMatchesWithHistoryResults.map(femaleFixtureKey).filter(Boolean)
+  );
+  const missingFemaleHistoryResults = femaleHistoryResults.filter(
+    match => !existingFemaleFixtures.has(femaleFixtureKey(match))
+  );
   const [
     maleCupMatches,
     femaleCupMatches,
@@ -940,7 +972,8 @@ async function main() {
     fetchFipavCupCalendars(),
   ]);
   const domesticCupMatches = attachDomesticCupTeamIds(maleCupMatches, standings);
-  const matches = [...legaMatches, ...fipavMatches, ...fipavCupMatches, ...domesticCupMatches,
+  const matches = [...legaMatchesWithHistoryResults, ...missingFemaleHistoryResults,
+    ...fipavMatches, ...fipavCupMatches, ...domesticCupMatches,
     ...femaleCupMatches, ...championsLeagueMatches, ...europeanClubCupMatches]
     .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
   if (matches.length === 0) throw new Error('Nessuna partita trovata nei calendari ufficiali');

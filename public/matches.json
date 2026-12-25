@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T22:02:44.416Z",
+  "generatedAt": "2026-12-25T23:23:46.094Z",
   "season": 2026,
   "matches": [
     {
@@ -645,6 +645,1417 @@
           },
           {
             "home": 22,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3205",
+      "date": "2026-10-03",
+      "time": "16:00",
+      "home": "FERRARO SMI ROMA VOLLEY",
+      "away": "AKADEMIA SANT'ANNA MESSINA",
+      "homeTeamId": "11690",
+      "awayTeamId": "10064",
+      "venue": "PALAZZETTO DELLO SPORT, ROMA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 1 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 16
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3202",
+      "date": "2026-10-03",
+      "time": "17:00",
+      "home": "FUTURAGIOVANI BUSTO ARSIZIO VA",
+      "away": "BARTOCCINI +ENERGIA PERUGIA",
+      "homeTeamId": "8632",
+      "awayTeamId": "11465",
+      "venue": "PALA BORSANI, CASTELLANZA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 1 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 27,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 22
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3002",
+      "date": "2026-10-03",
+      "time": "20:30",
+      "home": "NUMIA VERO VOLLEY MILANO  MI",
+      "away": "IL BISONTE FIRENZE",
+      "homeTeamId": "8026",
+      "awayTeamId": "7650",
+      "venue": "ALLIANZ CLOUD, MILANO",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 1 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3001",
+      "date": "2026-10-04",
+      "time": "16:00",
+      "home": "SAVINO DEL BENE SCANDICCI",
+      "away": "REALE MUTUA FENERA CHIERI",
+      "homeTeamId": "7706",
+      "awayTeamId": "8442",
+      "venue": "PALA BIG MAT, FIRENZE",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 1 - Girone U",
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 11,
+            "away": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3203",
+      "date": "2026-10-04",
+      "time": "16:00",
+      "home": "PANBISCO' LEONESSA ALTAMURA",
+      "away": "CALDAIE MELGARI VBC CREMONESE",
+      "homeTeamId": "10932",
+      "awayTeamId": "10721",
+      "venue": "PALAZZETTO DELLO SPORT LUCA BALDASSARRA, ALTAMURA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 1 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 28,
+            "away": 30
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 27,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3003",
+      "date": "2026-10-04",
+      "time": "17:00",
+      "home": "MEGABOX  OND.SAVIO VALLEFOGLIA",
+      "away": "OMAG CONSOLINI VOLLEY 1907  RN",
+      "homeTeamId": "9005",
+      "awayTeamId": "10863",
+      "venue": "PALAMEGABOX, PESARO",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 1 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 25,
+            "away": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3004",
+      "date": "2026-10-04",
+      "time": "17:00",
+      "home": "LAICA UYBA BUSTO ARSIZIO",
+      "away": "IGOR GORGONZOLA NOVARA",
+      "homeTeamId": "10895",
+      "awayTeamId": "7447",
+      "venue": "HYPE FORUM BIELLA, BIELLA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 1 - Girone U",
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 15,
+            "away": 25
+          },
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 12,
+            "away": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3005",
+      "date": "2026-10-04",
+      "time": "17:00",
+      "home": "CHORUSLIFE VOLLEY BERGAMO BG",
+      "away": "CBF BALDUCCI HR MACERATA  MC",
+      "homeTeamId": "9160",
+      "awayTeamId": "10865",
+      "venue": "PALAFACCHETTI, TREVIGLIO",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 1 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 16,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 21
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3006",
+      "date": "2026-10-04",
+      "time": "17:00",
+      "home": "PROSECCO DOC A.CARRARO IMOCO",
+      "away": "GRANDA VOLLEY SSD ARL CN",
+      "homeTeamId": "7300",
+      "awayTeamId": "11655",
+      "venue": "PALAVERDE, VILLORBA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 1 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 13
+          },
+          {
+            "home": 25,
+            "away": 16
+          },
+          {
+            "home": 25,
+            "away": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3201",
+      "date": "2026-10-04",
+      "time": "17:00",
+      "home": "C.B.L. COSTA VOLPINO",
+      "away": "SIGEL SEAP MARSALA VOLLEY",
+      "homeTeamId": "10665",
+      "awayTeamId": "10939",
+      "venue": "PALAZZATTO DELLO SPORT C.B.L., COSTA VOLPINO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 1 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 26,
+            "away": 24
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3204",
+      "date": "2026-10-04",
+      "time": "17:00",
+      "home": "CLAI IMOLA VOLLEY",
+      "away": "CLUB ITALIA MI",
+      "homeTeamId": "10566",
+      "awayTeamId": "10876",
+      "venue": "PALA RUGGI, IMOLA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 1 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 26,
+            "away": 24
+          },
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 22,
+            "away": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3206",
+      "date": "2026-10-04",
+      "time": "17:00",
+      "home": "NUVOLI' ALTAFRATTE PADOVA",
+      "away": "NARCONON VOLLEY  MELENDUGNO LE",
+      "homeTeamId": "10673",
+      "awayTeamId": "10274",
+      "venue": "PALASPORT - POLIFUNZIONALE, TREBASELEGHE",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 1 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 25,
+            "away": 17
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3207",
+      "date": "2026-10-04",
+      "time": "17:00",
+      "home": "TENAGLIA  ALTINO AVASTESE VOL",
+      "away": "WASH4GREEN MONVISO VOLLEY",
+      "homeTeamId": "10929",
+      "awayTeamId": "11464",
+      "venue": "PALAZZETTO DELLO SPORT, VASTO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 1 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 24,
+            "away": 26
+          },
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 18,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3209",
+      "date": "2026-10-04",
+      "time": "17:00",
+      "home": "DRAGONS OFFANENGO CR",
+      "away": "ITAS TRENTINO TN",
+      "homeTeamId": "11656",
+      "awayTeamId": "10537",
+      "venue": "PALACOIM, OFFANENGO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 1 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 16,
+            "away": 25
+          },
+          {
+            "home": 20,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3007",
+      "date": "2026-10-04",
+      "time": "18:00",
+      "home": "BANCA VALSABBINA MILLENIUM BS",
+      "away": "CDA VOLLEY TALMASSONS FVG",
+      "homeTeamId": "11467",
+      "awayTeamId": "11469",
+      "venue": "PALA GEORGE, MONTICHIARI",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 1 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 15,
+            "away": 25
+          },
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 15,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3215",
+      "date": "2026-10-10",
+      "time": "18:00",
+      "home": "CALDAIE MELGARI VBC CREMONESE",
+      "away": "TENAGLIA  ALTINO AVASTESE VOL",
+      "homeTeamId": "10721",
+      "awayTeamId": "10929",
+      "venue": "PALARADI, CREMONA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 2 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 25,
+            "away": 23
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3010",
+      "date": "2026-10-10",
+      "time": "19:30",
+      "home": "MEGABOX  OND.SAVIO VALLEFOGLIA",
+      "away": "SAVINO DEL BENE SCANDICCI",
+      "homeTeamId": "9005",
+      "awayTeamId": "7706",
+      "venue": "VITRIFRIGO ARENA, PESARO",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 2 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 15,
+            "away": 13
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3011",
+      "date": "2026-10-10",
+      "time": "20:30",
+      "home": "PROSECCO DOC A.CARRARO IMOCO",
+      "away": "LAICA UYBA BUSTO ARSIZIO",
+      "homeTeamId": "7300",
+      "awayTeamId": "10895",
+      "venue": "PALAVERDE, VILLORBA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 2 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 9
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 27,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3009",
+      "date": "2026-10-11",
+      "time": "16:00",
+      "home": "CBF BALDUCCI HR MACERATA  MC",
+      "away": "NUMIA VERO VOLLEY MILANO  MI",
+      "homeTeamId": "10865",
+      "awayTeamId": "8026",
+      "venue": "PALASPORT FONTESCODELLA, MACERATA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 2 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 8,
+            "away": 25
+          },
+          {
+            "home": 27,
+            "away": 25
+          },
+          {
+            "home": 11,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3008",
+      "date": "2026-10-11",
+      "time": "17:00",
+      "home": "REALE MUTUA FENERA CHIERI",
+      "away": "BANCA VALSABBINA MILLENIUM BS",
+      "homeTeamId": "8442",
+      "awayTeamId": "11467",
+      "venue": "PALAFENERA, CHIERI",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 2 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 15
+          },
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 25,
+            "away": 23
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3013",
+      "date": "2026-10-11",
+      "time": "17:00",
+      "home": "CDA VOLLEY TALMASSONS FVG",
+      "away": "GRANDA VOLLEY SSD ARL CN",
+      "homeTeamId": "11469",
+      "awayTeamId": "11655",
+      "venue": "PALASPORT COMUNALE, LATISANA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 2 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3014",
+      "date": "2026-10-11",
+      "time": "17:00",
+      "home": "IL BISONTE FIRENZE",
+      "away": "OMAG CONSOLINI VOLLEY 1907  RN",
+      "homeTeamId": "7650",
+      "awayTeamId": "10863",
+      "venue": "PALA BIG MAT, FIRENZE",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 2 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 25,
+            "away": 22
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3210",
+      "date": "2026-10-11",
+      "time": "17:00",
+      "home": "SIGEL SEAP MARSALA VOLLEY",
+      "away": "FUTURAGIOVANI BUSTO ARSIZIO VA",
+      "homeTeamId": "10939",
+      "awayTeamId": "8632",
+      "venue": "PALASPORT SAN CARLO, MARSALA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 2 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 17,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3211",
+      "date": "2026-10-11",
+      "time": "17:00",
+      "home": "FERRARO SMI ROMA VOLLEY",
+      "away": "C.B.L. COSTA VOLPINO",
+      "homeTeamId": "11690",
+      "awayTeamId": "10665",
+      "venue": "PALAZZETTO DELLO SPORT, ROMA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 2 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 23,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3212",
+      "date": "2026-10-11",
+      "time": "17:00",
+      "home": "BARTOCCINI +ENERGIA PERUGIA",
+      "away": "PANBISCO' LEONESSA ALTAMURA",
+      "homeTeamId": "11465",
+      "awayTeamId": "10932",
+      "venue": "PALA BARTON, PERUGIA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 2 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 25,
+            "away": 17
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3213",
+      "date": "2026-10-11",
+      "time": "17:00",
+      "home": "AKADEMIA SANT'ANNA MESSINA",
+      "away": "CLUB ITALIA MI",
+      "homeTeamId": "10064",
+      "awayTeamId": "10876",
+      "venue": "PALARESCIFINA, MESSINA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 2 - Girone U",
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 13,
+            "away": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3214",
+      "date": "2026-10-11",
+      "time": "17:00",
+      "home": "WASH4GREEN MONVISO VOLLEY",
+      "away": "NUVOLI' ALTAFRATTE PADOVA",
+      "homeTeamId": "11464",
+      "awayTeamId": "10673",
+      "venue": "PALAZZETTO DI VILLAFRANCA PIEMONTE, VILLAFRANCA PIEMONTE",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 2 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 24,
+            "away": 26
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 21,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3217",
+      "date": "2026-10-11",
+      "time": "17:00",
+      "home": "OLIO PANTALEO VOLLEY FASANO",
+      "away": "DRAGONS OFFANENGO CR",
+      "homeTeamId": "10762",
+      "awayTeamId": "11656",
+      "venue": "PALASPORT VIGNA MARINA, FASANO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 2 - Girone U",
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 12,
+            "away": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3218",
+      "date": "2026-10-11",
+      "time": "17:00",
+      "home": "ITAS TRENTINO TN",
+      "away": "CLAI IMOLA VOLLEY",
+      "homeTeamId": "10537",
+      "awayTeamId": "10566",
+      "venue": "PALAZZETTO SANBAPOLIS, TRENTO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 2 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 15,
+            "away": 7
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3012",
+      "date": "2026-10-11",
+      "time": "18:00",
+      "home": "IGOR GORGONZOLA NOVARA",
+      "away": "CHORUSLIFE VOLLEY BERGAMO BG",
+      "homeTeamId": "7447",
+      "awayTeamId": "9160",
+      "venue": "PALA IGOR, NOVARA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 2 - Girone U",
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 10,
+            "away": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3027",
+      "date": "2026-10-14",
+      "time": "20:00",
+      "home": "CBF BALDUCCI HR MACERATA  MC",
+      "away": "SAVINO DEL BENE SCANDICCI",
+      "homeTeamId": "10865",
+      "awayTeamId": "7706",
+      "venue": "PALASPORT FONTESCODELLA, MACERATA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 4 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 14,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 24,
+            "away": 26
+          },
+          {
+            "home": 23,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3022",
+      "date": "2026-10-14",
+      "time": "20:30",
+      "home": "REALE MUTUA FENERA CHIERI",
+      "away": "PROSECCO DOC A.CARRARO IMOCO",
+      "homeTeamId": "8442",
+      "awayTeamId": "7300",
+      "venue": "PALA ASTI, TORINO",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 4 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 14,
+            "away": 25
+          },
+          {
+            "home": 22,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3219",
+      "date": "2026-10-14",
+      "time": "20:30",
+      "home": "PANBISCO' LEONESSA ALTAMURA",
+      "away": "SIGEL SEAP MARSALA VOLLEY",
+      "homeTeamId": "10932",
+      "awayTeamId": "10939",
+      "venue": "PALAZZETTO DELLO SPORT LUCA BALDASSARRA, ALTAMURA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 3 - Girone U",
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 11,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 16
+          },
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 9,
+            "away": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3220",
+      "date": "2026-10-14",
+      "time": "20:30",
+      "home": "C.B.L. COSTA VOLPINO",
+      "away": "AKADEMIA SANT'ANNA MESSINA",
+      "homeTeamId": "10665",
+      "awayTeamId": "10064",
+      "venue": "PALAZZATTO DELLO SPORT C.B.L., COSTA VOLPINO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 3 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 12
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 30,
+            "away": 28
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3221",
+      "date": "2026-10-14",
+      "time": "20:30",
+      "home": "FUTURAGIOVANI BUSTO ARSIZIO VA",
+      "away": "FERRARO SMI ROMA VOLLEY",
+      "homeTeamId": "8632",
+      "awayTeamId": "11690",
+      "venue": "PALA BORSANI, CASTELLANZA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 3 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 14
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3222",
+      "date": "2026-10-14",
+      "time": "20:30",
+      "home": "CLUB ITALIA MI",
+      "away": "ITAS TRENTINO TN",
+      "homeTeamId": "10876",
+      "awayTeamId": "10537",
+      "venue": "PALARASCHI, PARMA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 3 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 16,
+            "away": 14
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3224",
+      "date": "2026-10-14",
+      "time": "20:30",
+      "home": "TENAGLIA  ALTINO AVASTESE VOL",
+      "away": "BARTOCCINI +ENERGIA PERUGIA",
+      "homeTeamId": "10929",
+      "awayTeamId": "11465",
+      "venue": "PALAZZETTO DELLO SPORT, VASTO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 3 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 14,
+            "away": 25
+          },
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 20,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3226",
+      "date": "2026-10-14",
+      "time": "20:30",
+      "home": "DRAGONS OFFANENGO CR",
+      "away": "NARCONON VOLLEY  MELENDUGNO LE",
+      "homeTeamId": "11656",
+      "awayTeamId": "10274",
+      "venue": "PALACOIM, OFFANENGO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 3 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 10,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 15,
+            "away": 13
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3227",
+      "date": "2026-10-14",
+      "time": "20:30",
+      "home": "CLAI IMOLA VOLLEY",
+      "away": "OLIO PANTALEO VOLLEY FASANO",
+      "homeTeamId": "10566",
+      "awayTeamId": "10762",
+      "venue": "PALA RUGGI, IMOLA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 3 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 22,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3223",
+      "date": "2026-10-15",
+      "time": "20:30",
+      "home": "NUVOLI' ALTAFRATTE PADOVA",
+      "away": "CALDAIE MELGARI VBC CREMONESE",
+      "homeTeamId": "10673",
+      "awayTeamId": "10721",
+      "venue": "PALASPORT - POLIFUNZIONALE, TREBASELEGHE",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 3 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 14
+          },
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 25,
+            "away": 16
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3017",
+      "date": "2026-10-16",
+      "time": "20:00",
+      "home": "BANCA VALSABBINA MILLENIUM BS",
+      "away": "MEGABOX  OND.SAVIO VALLEFOGLIA",
+      "homeTeamId": "11467",
+      "awayTeamId": "9005",
+      "venue": "PALA GEORGE, MONTICHIARI",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 3 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 17,
             "away": 25
           }
         ]
@@ -4122,6 +5533,68 @@
       }
     },
     {
+      "id": "fipav-A1-F-U-3015",
+      "date": "2026-10-17",
+      "time": "20:30",
+      "home": "GRANDA VOLLEY SSD ARL CN",
+      "away": "REALE MUTUA FENERA CHIERI",
+      "homeTeamId": "11655",
+      "awayTeamId": "8442",
+      "venue": "PALAZZETTO DELLO SPORT, CUNEO",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 3 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 13,
+            "away": 25
+          },
+          {
+            "home": 13,
+            "away": 25
+          },
+          {
+            "home": 21,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3016",
+      "date": "2026-10-17",
+      "time": "20:30",
+      "home": "NUMIA VERO VOLLEY MILANO  MI",
+      "away": "IGOR GORGONZOLA NOVARA",
+      "homeTeamId": "8026",
+      "awayTeamId": "7447",
+      "venue": "ARENA DI MONZA, MONZA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 3 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 25,
+            "away": 15
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-A3-F-A-6003",
       "date": "2026-10-17",
       "time": "20:30",
@@ -5681,6 +7154,45 @@
       }
     },
     {
+      "id": "fipav-A2-F-U-3228",
+      "date": "2026-10-18",
+      "time": "15:00",
+      "home": "TENAGLIA  ALTINO AVASTESE VOL",
+      "away": "SIGEL SEAP MARSALA VOLLEY",
+      "homeTeamId": "10929",
+      "awayTeamId": "10939",
+      "venue": "PALAZZETTO DELLO SPORT, VASTO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 4 - Girone U",
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 13
+          },
+          {
+            "home": 29,
+            "away": 27
+          },
+          {
+            "home": 15,
+            "away": 25
+          },
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 13,
+            "away": 15
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-B2-F-L-11802",
       "date": "2026-10-18",
       "time": "15:00",
@@ -5847,6 +7359,297 @@
           {
             "home": 15,
             "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3019",
+      "date": "2026-10-18",
+      "time": "17:00",
+      "home": "OMAG CONSOLINI VOLLEY 1907  RN",
+      "away": "CBF BALDUCCI HR MACERATA  MC",
+      "homeTeamId": "10863",
+      "awayTeamId": "10865",
+      "venue": "PALAZZETTO DELLO SPORT, CERVIA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 3 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 25,
+            "away": 13
+          },
+          {
+            "home": 25,
+            "away": 14
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3020",
+      "date": "2026-10-18",
+      "time": "17:00",
+      "home": "SAVINO DEL BENE SCANDICCI",
+      "away": "IL BISONTE FIRENZE",
+      "homeTeamId": "7706",
+      "awayTeamId": "7650",
+      "venue": "PALA BIG MAT, FIRENZE",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 3 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 9
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 25,
+            "away": 23
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3229",
+      "date": "2026-10-18",
+      "time": "17:00",
+      "home": "FUTURAGIOVANI BUSTO ARSIZIO VA",
+      "away": "C.B.L. COSTA VOLPINO",
+      "homeTeamId": "8632",
+      "awayTeamId": "10665",
+      "venue": "PALA BORSANI, CASTELLANZA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 4 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 28,
+            "away": 30
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 17,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3230",
+      "date": "2026-10-18",
+      "time": "17:00",
+      "home": "PANBISCO' LEONESSA ALTAMURA",
+      "away": "FERRARO SMI ROMA VOLLEY",
+      "homeTeamId": "10932",
+      "awayTeamId": "11690",
+      "venue": "PALAZZETTO DELLO SPORT LUCA BALDASSARRA, ALTAMURA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 4 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 16,
+            "away": 25
+          },
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 23,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3231",
+      "date": "2026-10-18",
+      "time": "17:00",
+      "home": "OLIO PANTALEO VOLLEY FASANO",
+      "away": "CLUB ITALIA MI",
+      "homeTeamId": "10762",
+      "awayTeamId": "10876",
+      "venue": "PALASPORT VIGNA MARINA, FASANO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 4 - Girone U",
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 17,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 14,
+            "away": 16
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3232",
+      "date": "2026-10-18",
+      "time": "17:00",
+      "home": "BARTOCCINI +ENERGIA PERUGIA",
+      "away": "NUVOLI' ALTAFRATTE PADOVA",
+      "homeTeamId": "11465",
+      "awayTeamId": "10673",
+      "venue": "PALA BARTON, PERUGIA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 4 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 14
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3233",
+      "date": "2026-10-18",
+      "time": "17:00",
+      "home": "ITAS TRENTINO TN",
+      "away": "AKADEMIA SANT'ANNA MESSINA",
+      "homeTeamId": "10537",
+      "awayTeamId": "10064",
+      "venue": "PALAZZETTO SANBAPOLIS, TRENTO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 4 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 23
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3235",
+      "date": "2026-10-18",
+      "time": "17:00",
+      "home": "WASH4GREEN MONVISO VOLLEY",
+      "away": "DRAGONS OFFANENGO CR",
+      "homeTeamId": "11464",
+      "awayTeamId": "11656",
+      "venue": "PALAZZETTO DI VILLAFRANCA PIEMONTE, VILLAFRANCA PIEMONTE",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 4 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 25,
+            "away": 14
+          },
+          {
+            "home": 28,
+            "away": 26
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3236",
+      "date": "2026-10-18",
+      "time": "17:00",
+      "home": "NARCONON VOLLEY  MELENDUGNO LE",
+      "away": "CLAI IMOLA VOLLEY",
+      "homeTeamId": "10274",
+      "awayTeamId": "10566",
+      "venue": "PALAZZETTO  S. GIUSEPPE DA COPERTINO, LECCE",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 4 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 14
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 26,
+            "away": 24
           }
         ]
       }
@@ -6073,6 +7876,37 @@
       }
     },
     {
+      "id": "fipav-A1-F-U-3021",
+      "date": "2026-10-18",
+      "time": "17:30",
+      "home": "CDA VOLLEY TALMASSONS FVG",
+      "away": "PROSECCO DOC A.CARRARO IMOCO",
+      "homeTeamId": "11469",
+      "awayTeamId": "7300",
+      "venue": "PALASPORT PRIMO CARNERA, UDINE",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 3 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 16,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 27
+          },
+          {
+            "home": 19,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-A3-F-A-6001",
       "date": "2026-10-18",
       "time": "17:30",
@@ -6195,6 +8029,37 @@
           },
           {
             "home": 23,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3018",
+      "date": "2026-10-18",
+      "time": "18:00",
+      "home": "LAICA UYBA BUSTO ARSIZIO",
+      "away": "CHORUSLIFE VOLLEY BERGAMO BG",
+      "homeTeamId": "10895",
+      "awayTeamId": "9160",
+      "venue": "HYPE FORUM BIELLA, BIELLA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 3 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 18,
             "away": 25
           }
         ]
@@ -6901,6 +8766,173 @@
       }
     },
     {
+      "id": "fipav-A1-F-U-3025",
+      "date": "2026-10-21",
+      "time": "20:00",
+      "home": "LAICA UYBA BUSTO ARSIZIO",
+      "away": "CDA VOLLEY TALMASSONS FVG",
+      "homeTeamId": "10895",
+      "awayTeamId": "11469",
+      "venue": "HYPE FORUM BIELLA, BIELLA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 4 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 26,
+            "away": 28
+          },
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 25,
+            "away": 18
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3023",
+      "date": "2026-10-21",
+      "time": "20:30",
+      "home": "CHORUSLIFE VOLLEY BERGAMO BG",
+      "away": "NUMIA VERO VOLLEY MILANO  MI",
+      "homeTeamId": "9160",
+      "awayTeamId": "8026",
+      "venue": "CHORUSLIFE ARENA, BERGAMO",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 4 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 14,
+            "away": 25
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 15,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3024",
+      "date": "2026-10-21",
+      "time": "20:30",
+      "home": "MEGABOX  OND.SAVIO VALLEFOGLIA",
+      "away": "GRANDA VOLLEY SSD ARL CN",
+      "homeTeamId": "9005",
+      "awayTeamId": "11655",
+      "venue": "PALAMEGABOX, PESARO",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 4 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 31,
+            "away": 29
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3026",
+      "date": "2026-10-21",
+      "time": "20:30",
+      "home": "IGOR GORGONZOLA NOVARA",
+      "away": "OMAG CONSOLINI VOLLEY 1907  RN",
+      "homeTeamId": "7447",
+      "awayTeamId": "10863",
+      "venue": "PALA IGOR, NOVARA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 4 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 16
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3028",
+      "date": "2026-10-21",
+      "time": "20:30",
+      "home": "IL BISONTE FIRENZE",
+      "away": "BANCA VALSABBINA MILLENIUM BS",
+      "homeTeamId": "7650",
+      "awayTeamId": "11467",
+      "venue": "PALA BIG MAT, FIRENZE",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 4 - Girone U",
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 10,
+            "away": 15
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-B-M-B-7214",
       "date": "2026-10-24",
       "time": "",
@@ -7110,6 +9142,111 @@
           {
             "home": 25,
             "away": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3030",
+      "date": "2026-10-24",
+      "time": "16:00",
+      "home": "NUMIA VERO VOLLEY MILANO  MI",
+      "away": "LAICA UYBA BUSTO ARSIZIO",
+      "homeTeamId": "8026",
+      "awayTeamId": "10895",
+      "venue": "ALLIANZ CLOUD, MILANO",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 5 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3240",
+      "date": "2026-10-24",
+      "time": "16:00",
+      "home": "CLUB ITALIA MI",
+      "away": "NARCONON VOLLEY  MELENDUGNO LE",
+      "homeTeamId": "10876",
+      "awayTeamId": "10274",
+      "venue": "PALARASCHI, PARMA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 5 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 26,
+            "away": 28
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 25,
+            "away": 23
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3244",
+      "date": "2026-10-24",
+      "time": "16:00",
+      "home": "ITAS TRENTINO TN",
+      "away": "OLIO PANTALEO VOLLEY FASANO",
+      "homeTeamId": "10537",
+      "awayTeamId": "10762",
+      "venue": "PALAZZETTO SANBAPOLIS, TRENTO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 5 - Girone U",
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 11,
+            "away": 15
           }
         ]
       }
@@ -7968,6 +10105,41 @@
           {
             "home": 25,
             "away": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3241",
+      "date": "2026-10-24",
+      "time": "18:00",
+      "home": "FERRARO SMI ROMA VOLLEY",
+      "away": "TENAGLIA  ALTINO AVASTESE VOL",
+      "homeTeamId": "11690",
+      "awayTeamId": "10929",
+      "venue": "PALAZZETTO DELLO SPORT, ROMA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 5 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 12
+          },
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 19
           }
         ]
       }
@@ -10708,6 +12880,37 @@
       }
     },
     {
+      "id": "fipav-A1-F-U-3029",
+      "date": "2026-10-24",
+      "time": "20:45",
+      "home": "CDA VOLLEY TALMASSONS FVG",
+      "away": "REALE MUTUA FENERA CHIERI",
+      "homeTeamId": "11469",
+      "awayTeamId": "8442",
+      "venue": "PALASPORT COMUNALE, LATISANA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 5 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 23,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-B-M-B-7213",
       "date": "2026-10-24",
       "time": "20:45",
@@ -11559,6 +13762,111 @@
       }
     },
     {
+      "id": "fipav-A1-F-U-3034",
+      "date": "2026-10-25",
+      "time": "16:00",
+      "home": "BANCA VALSABBINA MILLENIUM BS",
+      "away": "CBF BALDUCCI HR MACERATA  MC",
+      "homeTeamId": "11467",
+      "awayTeamId": "10865",
+      "venue": "PALA GEORGE, MONTICHIARI",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 5 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 16,
+            "away": 25
+          },
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 23,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3237",
+      "date": "2026-10-25",
+      "time": "16:00",
+      "home": "SIGEL SEAP MARSALA VOLLEY",
+      "away": "NUVOLI' ALTAFRATTE PADOVA",
+      "homeTeamId": "10939",
+      "awayTeamId": "10673",
+      "venue": "PALASPORT SAN CARLO, MARSALA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 5 - Girone U",
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 17,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 16
+          },
+          {
+            "home": 7,
+            "away": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3238",
+      "date": "2026-10-25",
+      "time": "16:00",
+      "home": "C.B.L. COSTA VOLPINO",
+      "away": "PANBISCO' LEONESSA ALTAMURA",
+      "homeTeamId": "10665",
+      "awayTeamId": "10932",
+      "venue": "PALAZZATTO DELLO SPORT C.B.L., COSTA VOLPINO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 5 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 16
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 25,
+            "away": 14
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-A2-M-U-512",
       "date": "2026-10-25",
       "time": "16:00",
@@ -11733,6 +14041,119 @@
           {
             "home": 25,
             "away": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3033",
+      "date": "2026-10-25",
+      "time": "17:00",
+      "home": "GRANDA VOLLEY SSD ARL CN",
+      "away": "IL BISONTE FIRENZE",
+      "homeTeamId": "11655",
+      "awayTeamId": "7650",
+      "venue": "PALAZZETTO DELLO SPORT, CUNEO",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 5 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 16,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 21
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3243",
+      "date": "2026-10-25",
+      "time": "17:00",
+      "home": "DRAGONS OFFANENGO CR",
+      "away": "CALDAIE MELGARI VBC CREMONESE",
+      "homeTeamId": "11656",
+      "awayTeamId": "10721",
+      "venue": "PALACOIM, OFFANENGO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 5 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 17,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 17,
+            "away": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3245",
+      "date": "2026-10-25",
+      "time": "17:00",
+      "home": "CLAI IMOLA VOLLEY",
+      "away": "WASH4GREEN MONVISO VOLLEY",
+      "homeTeamId": "10566",
+      "awayTeamId": "11464",
+      "venue": "PALA RUGGI, IMOLA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 5 - Girone U",
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 16,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 9
+          },
+          {
+            "home": 13,
+            "away": 15
           }
         ]
       }
@@ -13012,6 +15433,45 @@
       }
     },
     {
+      "id": "fipav-A1-F-U-3032",
+      "date": "2026-10-27",
+      "time": "20:00",
+      "home": "OMAG CONSOLINI VOLLEY 1907  RN",
+      "away": "CHORUSLIFE VOLLEY BERGAMO BG",
+      "homeTeamId": "10863",
+      "awayTeamId": "9160",
+      "venue": "PALAZZETTO DELLO SPORT, CERVIA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 5 - Girone U",
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 20,
+            "away": 22
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-A2-M-U-516",
       "date": "2026-10-28",
       "time": "19:00",
@@ -13042,6 +15502,111 @@
           {
             "home": 23,
             "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3031",
+      "date": "2026-10-28",
+      "time": "20:00",
+      "home": "PROSECCO DOC A.CARRARO IMOCO",
+      "away": "MEGABOX  OND.SAVIO VALLEFOGLIA",
+      "homeTeamId": "7300",
+      "awayTeamId": "9005",
+      "venue": "PALAVERDE, VILLORBA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 5 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 15
+          },
+          {
+            "home": 25,
+            "away": 16
+          },
+          {
+            "home": 25,
+            "away": 11
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3035",
+      "date": "2026-10-28",
+      "time": "20:30",
+      "home": "SAVINO DEL BENE SCANDICCI",
+      "away": "IGOR GORGONZOLA NOVARA",
+      "homeTeamId": "7706",
+      "awayTeamId": "7447",
+      "venue": "PALA BIG MAT, FIRENZE",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 5 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 16
+          },
+          {
+            "home": 17,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 15,
+            "away": 11
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3239",
+      "date": "2026-10-28",
+      "time": "20:30",
+      "home": "AKADEMIA SANT'ANNA MESSINA",
+      "away": "FUTURAGIOVANI BUSTO ARSIZIO VA",
+      "homeTeamId": "10064",
+      "awayTeamId": "8632",
+      "venue": "PALARESCIFINA, MESSINA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 5 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 24,
+            "away": 26
           }
         ]
       }
@@ -14562,6 +17127,41 @@
           {
             "home": 25,
             "away": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3040",
+      "date": "2026-10-31",
+      "time": "18:00",
+      "home": "CBF BALDUCCI HR MACERATA  MC",
+      "away": "GRANDA VOLLEY SSD ARL CN",
+      "homeTeamId": "10865",
+      "awayTeamId": "11655",
+      "venue": "PALASPORT FONTESCODELLA, MACERATA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 6 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 25,
+            "away": 15
           }
         ]
       }
@@ -16393,6 +18993,37 @@
       }
     },
     {
+      "id": "fipav-A1-F-U-3036",
+      "date": "2026-10-31",
+      "time": "20:30",
+      "home": "REALE MUTUA FENERA CHIERI",
+      "away": "LAICA UYBA BUSTO ARSIZIO",
+      "homeTeamId": "8442",
+      "awayTeamId": "10895",
+      "venue": "PALAFENERA, CHIERI",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 6 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 22
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-A3-F-A-6009",
       "date": "2026-10-31",
       "time": "20:30",
@@ -17873,6 +20504,99 @@
       }
     },
     {
+      "id": "fipav-A1-F-U-3042",
+      "date": "2026-11-01",
+      "time": "16:00",
+      "home": "IL BISONTE FIRENZE",
+      "away": "PROSECCO DOC A.CARRARO IMOCO",
+      "homeTeamId": "7650",
+      "awayTeamId": "7300",
+      "venue": "PALA BIG MAT, FIRENZE",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 6 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 21,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3247",
+      "date": "2026-11-01",
+      "time": "16:00",
+      "home": "TENAGLIA  ALTINO AVASTESE VOL",
+      "away": "C.B.L. COSTA VOLPINO",
+      "homeTeamId": "10929",
+      "awayTeamId": "10665",
+      "venue": "PALAZZETTO DELLO SPORT, VASTO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 6 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 17,
+            "away": 25
+          },
+          {
+            "home": 26,
+            "away": 28
+          },
+          {
+            "home": 14,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3248",
+      "date": "2026-11-01",
+      "time": "16:00",
+      "home": "FUTURAGIOVANI BUSTO ARSIZIO VA",
+      "away": "PANBISCO' LEONESSA ALTAMURA",
+      "homeTeamId": "8632",
+      "awayTeamId": "10932",
+      "venue": "PALA BORSANI, CASTELLANZA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 6 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 25,
+            "away": 15
+          },
+          {
+            "home": 25,
+            "away": 17
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-A2-M-U-520",
       "date": "2026-11-01",
       "time": "16:00",
@@ -18148,6 +20872,274 @@
           {
             "home": 25,
             "away": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3037",
+      "date": "2026-11-01",
+      "time": "17:00",
+      "home": "NUMIA VERO VOLLEY MILANO  MI",
+      "away": "OMAG CONSOLINI VOLLEY 1907  RN",
+      "homeTeamId": "8026",
+      "awayTeamId": "10863",
+      "venue": "ARENA DI MONZA, MONZA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 6 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 16
+          },
+          {
+            "home": 25,
+            "away": 11
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3038",
+      "date": "2026-11-01",
+      "time": "17:00",
+      "home": "MEGABOX  OND.SAVIO VALLEFOGLIA",
+      "away": "CDA VOLLEY TALMASSONS FVG",
+      "homeTeamId": "9005",
+      "awayTeamId": "11469",
+      "venue": "PALAMEGABOX, PESARO",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 6 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 23
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3249",
+      "date": "2026-11-01",
+      "time": "17:00",
+      "home": "WASH4GREEN MONVISO VOLLEY",
+      "away": "CLUB ITALIA MI",
+      "homeTeamId": "11464",
+      "awayTeamId": "10876",
+      "venue": "PALAZZETTO DI VILLAFRANCA PIEMONTE, VILLAFRANCA PIEMONTE",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 6 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 25,
+            "away": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3250",
+      "date": "2026-11-01",
+      "time": "17:00",
+      "home": "NUVOLI' ALTAFRATTE PADOVA",
+      "away": "FERRARO SMI ROMA VOLLEY",
+      "homeTeamId": "10673",
+      "awayTeamId": "11690",
+      "venue": "PALASPORT - POLIFUNZIONALE, TREBASELEGHE",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 6 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 28,
+            "away": 26
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 15,
+            "away": 11
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3251",
+      "date": "2026-11-01",
+      "time": "17:00",
+      "home": "OLIO PANTALEO VOLLEY FASANO",
+      "away": "AKADEMIA SANT'ANNA MESSINA",
+      "homeTeamId": "10762",
+      "awayTeamId": "10064",
+      "venue": "PALASPORT VIGNA MARINA, FASANO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 6 - Girone U",
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 13,
+            "away": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3252",
+      "date": "2026-11-01",
+      "time": "17:00",
+      "home": "DRAGONS OFFANENGO CR",
+      "away": "BARTOCCINI +ENERGIA PERUGIA",
+      "homeTeamId": "11656",
+      "awayTeamId": "11465",
+      "venue": "PALACOIM, OFFANENGO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 6 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 22,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3253",
+      "date": "2026-11-01",
+      "time": "17:00",
+      "home": "NARCONON VOLLEY  MELENDUGNO LE",
+      "away": "ITAS TRENTINO TN",
+      "homeTeamId": "10274",
+      "awayTeamId": "10537",
+      "venue": "PALAZZETTO  S. GIUSEPPE DA COPERTINO, LECCE",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 6 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 24,
+            "away": 26
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 14,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3254",
+      "date": "2026-11-01",
+      "time": "17:00",
+      "home": "CALDAIE MELGARI VBC CREMONESE",
+      "away": "CLAI IMOLA VOLLEY",
+      "homeTeamId": "10721",
+      "awayTeamId": "10566",
+      "venue": "PALARADI, CREMONA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 6 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 12
+          },
+          {
+            "home": 21,
+            "away": 25
           }
         ]
       }
@@ -18470,6 +21462,37 @@
           {
             "home": 27,
             "away": 29
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3039",
+      "date": "2026-11-01",
+      "time": "18:00",
+      "home": "CHORUSLIFE VOLLEY BERGAMO BG",
+      "away": "SAVINO DEL BENE SCANDICCI",
+      "homeTeamId": "9160",
+      "awayTeamId": "7706",
+      "venue": "CHORUSLIFE ARENA, BERGAMO",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 6 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 27,
+            "away": 29
+          },
+          {
+            "home": 19,
+            "away": 25
           }
         ]
       }
@@ -19171,6 +22194,37 @@
       }
     },
     {
+      "id": "fipav-A1-F-U-3041",
+      "date": "2026-11-02",
+      "time": "20:40",
+      "home": "IGOR GORGONZOLA NOVARA",
+      "away": "BANCA VALSABBINA MILLENIUM BS",
+      "homeTeamId": "7447",
+      "awayTeamId": "11467",
+      "venue": "PALA IGOR, NOVARA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 6 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 13
+          },
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 25,
+            "away": 19
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-A2-M-U-517",
       "date": "2026-11-03",
       "time": "19:00",
@@ -19384,6 +22438,37 @@
           {
             "home": 13,
             "away": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3049",
+      "date": "2026-11-06",
+      "time": "20:30",
+      "home": "CDA VOLLEY TALMASSONS FVG",
+      "away": "IL BISONTE FIRENZE",
+      "homeTeamId": "11469",
+      "awayTeamId": "7650",
+      "venue": "PALASPORT COMUNALE, LATISANA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 7 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 26,
+            "away": 24
+          },
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 25,
+            "away": 22
           }
         ]
       }
@@ -19668,6 +22753,72 @@
           {
             "home": 26,
             "away": 24
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3257",
+      "date": "2026-11-07",
+      "time": "16:00",
+      "home": "FUTURAGIOVANI BUSTO ARSIZIO VA",
+      "away": "TENAGLIA  ALTINO AVASTESE VOL",
+      "homeTeamId": "8632",
+      "awayTeamId": "10929",
+      "venue": "PALA BORSANI, CASTELLANZA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 7 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 16
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 17
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3259",
+      "date": "2026-11-07",
+      "time": "16:00",
+      "home": "CLUB ITALIA MI",
+      "away": "CALDAIE MELGARI VBC CREMONESE",
+      "homeTeamId": "10876",
+      "awayTeamId": "10721",
+      "venue": "PALARASCHI, PARMA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 7 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 14,
+            "away": 25
           }
         ]
       }
@@ -20044,6 +23195,41 @@
           },
           {
             "home": 14,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3261",
+      "date": "2026-11-07",
+      "time": "17:00",
+      "home": "ITAS TRENTINO TN",
+      "away": "WASH4GREEN MONVISO VOLLEY",
+      "homeTeamId": "10537",
+      "awayTeamId": "11464",
+      "venue": "PALAZZETTO SANBAPOLIS, TRENTO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 7 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 16,
+            "away": 25
+          },
+          {
+            "home": 17,
             "away": 25
           }
         ]
@@ -22266,6 +25452,45 @@
       }
     },
     {
+      "id": "fipav-A1-F-U-3043",
+      "date": "2026-11-07",
+      "time": "19:30",
+      "home": "REALE MUTUA FENERA CHIERI",
+      "away": "MEGABOX  OND.SAVIO VALLEFOGLIA",
+      "homeTeamId": "8442",
+      "awayTeamId": "9005",
+      "venue": "PALAFENERA, CHIERI",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 7 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 14
+          },
+          {
+            "home": 29,
+            "away": 27
+          },
+          {
+            "home": 17,
+            "away": 25
+          },
+          {
+            "home": 15,
+            "away": 11
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-B-M-C-7423",
       "date": "2026-11-07",
       "time": "19:30",
@@ -22471,6 +25696,37 @@
           {
             "home": 16,
             "away": 18
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3044",
+      "date": "2026-11-07",
+      "time": "20:30",
+      "home": "SAVINO DEL BENE SCANDICCI",
+      "away": "NUMIA VERO VOLLEY MILANO  MI",
+      "homeTeamId": "7706",
+      "awayTeamId": "8026",
+      "venue": "PALA BIG MAT, FIRENZE",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 7 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 17,
+            "away": 25
           }
         ]
       }
@@ -24150,6 +27406,72 @@
       }
     },
     {
+      "id": "fipav-A1-F-U-3048",
+      "date": "2026-11-08",
+      "time": "16:00",
+      "home": "PROSECCO DOC A.CARRARO IMOCO",
+      "away": "CBF BALDUCCI HR MACERATA  MC",
+      "homeTeamId": "7300",
+      "awayTeamId": "10865",
+      "venue": "PALAVERDE, VILLORBA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 7 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 21
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3255",
+      "date": "2026-11-08",
+      "time": "16:00",
+      "home": "SIGEL SEAP MARSALA VOLLEY",
+      "away": "DRAGONS OFFANENGO CR",
+      "homeTeamId": "10939",
+      "awayTeamId": "11656",
+      "venue": "PALASPORT SAN CARLO, MARSALA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 7 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 26,
+            "away": 24
+          },
+          {
+            "home": 25,
+            "away": 21
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-A1-M-U-27",
       "date": "2026-11-08",
       "time": "16:00",
@@ -24211,6 +27533,216 @@
           {
             "home": 15,
             "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3045",
+      "date": "2026-11-08",
+      "time": "17:00",
+      "home": "OMAG CONSOLINI VOLLEY 1907  RN",
+      "away": "LAICA UYBA BUSTO ARSIZIO",
+      "homeTeamId": "10863",
+      "awayTeamId": "10895",
+      "venue": "PALAZZETTO DELLO SPORT, CERVIA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 7 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 19,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3047",
+      "date": "2026-11-08",
+      "time": "17:00",
+      "home": "GRANDA VOLLEY SSD ARL CN",
+      "away": "IGOR GORGONZOLA NOVARA",
+      "homeTeamId": "11655",
+      "awayTeamId": "7447",
+      "venue": "PALAZZETTO DELLO SPORT, CUNEO",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 7 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 22,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3256",
+      "date": "2026-11-08",
+      "time": "17:00",
+      "home": "C.B.L. COSTA VOLPINO",
+      "away": "NUVOLI' ALTAFRATTE PADOVA",
+      "homeTeamId": "10665",
+      "awayTeamId": "10673",
+      "venue": "PALAZZATTO DELLO SPORT C.B.L., COSTA VOLPINO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 7 - Girone U",
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 10,
+            "away": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3258",
+      "date": "2026-11-08",
+      "time": "17:00",
+      "home": "PANBISCO' LEONESSA ALTAMURA",
+      "away": "AKADEMIA SANT'ANNA MESSINA",
+      "homeTeamId": "10932",
+      "awayTeamId": "10064",
+      "venue": "PALAZZETTO DELLO SPORT LUCA BALDASSARRA, ALTAMURA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 7 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 19
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3262",
+      "date": "2026-11-08",
+      "time": "17:00",
+      "home": "CLAI IMOLA VOLLEY",
+      "away": "BARTOCCINI +ENERGIA PERUGIA",
+      "homeTeamId": "10566",
+      "awayTeamId": "11465",
+      "venue": "PALA RUGGI, IMOLA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 7 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 24,
+            "away": 26
+          },
+          {
+            "home": 19,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3263",
+      "date": "2026-11-08",
+      "time": "17:00",
+      "home": "OLIO PANTALEO VOLLEY FASANO",
+      "away": "NARCONON VOLLEY  MELENDUGNO LE",
+      "homeTeamId": "10762",
+      "awayTeamId": "10274",
+      "venue": "PALASPORT VIGNA MARINA, FASANO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 7 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 25,
+            "away": 27
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 25,
+            "away": 20
           }
         ]
       }
@@ -24557,6 +28089,45 @@
           {
             "home": 14,
             "away": 16
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3046",
+      "date": "2026-11-08",
+      "time": "18:00",
+      "home": "BANCA VALSABBINA MILLENIUM BS",
+      "away": "CHORUSLIFE VOLLEY BERGAMO BG",
+      "homeTeamId": "11467",
+      "awayTeamId": "9160",
+      "venue": "PALA GEORGE, MONTICHIARI",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 7 - Girone U",
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 17,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 8,
+            "away": 15
           }
         ]
       }
@@ -25626,6 +29197,41 @@
       }
     },
     {
+      "id": "fipav-A1-F-U-3055",
+      "date": "2026-11-11",
+      "time": "20:00",
+      "home": "CBF BALDUCCI HR MACERATA  MC",
+      "away": "CDA VOLLEY TALMASSONS FVG",
+      "homeTeamId": "10865",
+      "awayTeamId": "11469",
+      "venue": "PALASPORT FONTESCODELLA, MACERATA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 8 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 16,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 12
+          },
+          {
+            "home": 22,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
       "id": "cev-cev-volleyball-cup-men-87537",
       "date": "2026-11-11",
       "time": "20:00",
@@ -25652,6 +29258,255 @@
           },
           {
             "home": 12,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3050",
+      "date": "2026-11-11",
+      "time": "20:30",
+      "home": "IL BISONTE FIRENZE",
+      "away": "REALE MUTUA FENERA CHIERI",
+      "homeTeamId": "7650",
+      "awayTeamId": "8442",
+      "venue": "PALA BIG MAT, FIRENZE",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 8 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 17,
+            "away": 25
+          },
+          {
+            "home": 24,
+            "away": 26
+          },
+          {
+            "home": 22,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3051",
+      "date": "2026-11-11",
+      "time": "20:30",
+      "home": "NUMIA VERO VOLLEY MILANO  MI",
+      "away": "BANCA VALSABBINA MILLENIUM BS",
+      "homeTeamId": "8026",
+      "awayTeamId": "11467",
+      "venue": "ALLIANZ CLOUD, MILANO",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 8 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 27,
+            "away": 25
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 25,
+            "away": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3052",
+      "date": "2026-11-11",
+      "time": "20:30",
+      "home": "LAICA UYBA BUSTO ARSIZIO",
+      "away": "MEGABOX  OND.SAVIO VALLEFOGLIA",
+      "homeTeamId": "10895",
+      "awayTeamId": "9005",
+      "venue": "HYPE FORUM BIELLA, BIELLA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 8 - Girone U",
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 24,
+            "away": 26
+          },
+          {
+            "home": 10,
+            "away": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3054",
+      "date": "2026-11-11",
+      "time": "20:30",
+      "home": "OMAG CONSOLINI VOLLEY 1907  RN",
+      "away": "SAVINO DEL BENE SCANDICCI",
+      "homeTeamId": "10863",
+      "awayTeamId": "7706",
+      "venue": "PALAZZETTO DELLO SPORT, CERVIA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 8 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 13,
+            "away": 25
+          },
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 30,
+            "away": 28
+          },
+          {
+            "home": 15,
+            "away": 13
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3056",
+      "date": "2026-11-11",
+      "time": "20:30",
+      "home": "IGOR GORGONZOLA NOVARA",
+      "away": "PROSECCO DOC A.CARRARO IMOCO",
+      "homeTeamId": "7447",
+      "awayTeamId": "7300",
+      "venue": "PALA IGOR, NOVARA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 8 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 21,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3053",
+      "date": "2026-11-12",
+      "time": "20:50",
+      "home": "CHORUSLIFE VOLLEY BERGAMO BG",
+      "away": "GRANDA VOLLEY SSD ARL CN",
+      "homeTeamId": "9160",
+      "awayTeamId": "11655",
+      "venue": "PALAFACCHETTI, TREVIGLIO",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 8 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 15,
+            "away": 6
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3271",
+      "date": "2026-11-13",
+      "time": "20:30",
+      "home": "CALDAIE MELGARI VBC CREMONESE",
+      "away": "ITAS TRENTINO TN",
+      "homeTeamId": "10721",
+      "awayTeamId": "10537",
+      "venue": "PALARADI, CREMONA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 8 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 19,
             "away": 25
           }
         ]
@@ -26295,6 +30150,37 @@
           {
             "home": 24,
             "away": 26
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3267",
+      "date": "2026-11-14",
+      "time": "17:00",
+      "home": "TENAGLIA  ALTINO AVASTESE VOL",
+      "away": "PANBISCO' LEONESSA ALTAMURA",
+      "homeTeamId": "10929",
+      "awayTeamId": "10932",
+      "venue": "PALAZZETTO DELLO SPORT, VASTO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 8 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 27,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 20
           }
         ]
       }
@@ -27192,6 +31078,45 @@
           {
             "home": 25,
             "away": 17
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3269",
+      "date": "2026-11-14",
+      "time": "18:00",
+      "home": "DRAGONS OFFANENGO CR",
+      "away": "FERRARO SMI ROMA VOLLEY",
+      "homeTeamId": "11656",
+      "awayTeamId": "11690",
+      "venue": "PALACOIM, OFFANENGO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 8 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 16,
+            "away": 25
+          },
+          {
+            "home": 15,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 16
+          },
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 16,
+            "away": 14
           }
         ]
       }
@@ -29828,6 +33753,41 @@
       }
     },
     {
+      "id": "fipav-A1-F-U-3059",
+      "date": "2026-11-14",
+      "time": "21:00",
+      "home": "MEGABOX  OND.SAVIO VALLEFOGLIA",
+      "away": "IL BISONTE FIRENZE",
+      "homeTeamId": "9005",
+      "awayTeamId": "7650",
+      "venue": "PALAMEGABOX, PESARO",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 9 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 21
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-B-M-B-7230",
       "date": "2026-11-14",
       "time": "21:00",
@@ -30621,6 +34581,76 @@
       }
     },
     {
+      "id": "fipav-A1-F-U-3063",
+      "date": "2026-11-15",
+      "time": "16:00",
+      "home": "CDA VOLLEY TALMASSONS FVG",
+      "away": "IGOR GORGONZOLA NOVARA",
+      "homeTeamId": "11469",
+      "awayTeamId": "7447",
+      "venue": "PALASPORT COMUNALE, LATISANA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 9 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 13,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3264",
+      "date": "2026-11-15",
+      "time": "16:00",
+      "home": "SIGEL SEAP MARSALA VOLLEY",
+      "away": "CLAI IMOLA VOLLEY",
+      "homeTeamId": "10939",
+      "awayTeamId": "10566",
+      "venue": "PALASPORT SAN CARLO, MARSALA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 8 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 27,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 25,
+            "away": 10
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-A2-M-U-529",
       "date": "2026-11-15",
       "time": "16:00",
@@ -30901,6 +34931,247 @@
       }
     },
     {
+      "id": "fipav-A1-F-U-3057",
+      "date": "2026-11-15",
+      "time": "17:00",
+      "home": "REALE MUTUA FENERA CHIERI",
+      "away": "CBF BALDUCCI HR MACERATA  MC",
+      "homeTeamId": "8442",
+      "awayTeamId": "10865",
+      "venue": "PALAFENERA, CHIERI",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 9 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 25,
+            "away": 13
+          },
+          {
+            "home": 25,
+            "away": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3060",
+      "date": "2026-11-15",
+      "time": "17:00",
+      "home": "SAVINO DEL BENE SCANDICCI",
+      "away": "LAICA UYBA BUSTO ARSIZIO",
+      "homeTeamId": "7706",
+      "awayTeamId": "10895",
+      "venue": "PALA BIG MAT, FIRENZE",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 9 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 25,
+            "away": 13
+          },
+          {
+            "home": 25,
+            "away": 16
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3062",
+      "date": "2026-11-15",
+      "time": "17:00",
+      "home": "BANCA VALSABBINA MILLENIUM BS",
+      "away": "OMAG CONSOLINI VOLLEY 1907  RN",
+      "homeTeamId": "11467",
+      "awayTeamId": "10863",
+      "venue": "PALA GEORGE, MONTICHIARI",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 9 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 28,
+            "away": 30
+          },
+          {
+            "home": 17,
+            "away": 25
+          },
+          {
+            "home": 24,
+            "away": 26
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3266",
+      "date": "2026-11-15",
+      "time": "17:00",
+      "home": "NUVOLI' ALTAFRATTE PADOVA",
+      "away": "FUTURAGIOVANI BUSTO ARSIZIO VA",
+      "homeTeamId": "10673",
+      "awayTeamId": "8632",
+      "venue": "PALASPORT - POLIFUNZIONALE, TREBASELEGHE",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 8 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 24,
+            "away": 26
+          },
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 15,
+            "away": 13
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3268",
+      "date": "2026-11-15",
+      "time": "17:00",
+      "home": "BARTOCCINI +ENERGIA PERUGIA",
+      "away": "CLUB ITALIA MI",
+      "homeTeamId": "11465",
+      "awayTeamId": "10876",
+      "venue": "PALA BARTON, PERUGIA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 8 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 25,
+            "away": 21
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3270",
+      "date": "2026-11-15",
+      "time": "17:00",
+      "home": "AKADEMIA SANT'ANNA MESSINA",
+      "away": "NARCONON VOLLEY  MELENDUGNO LE",
+      "homeTeamId": "10064",
+      "awayTeamId": "10274",
+      "venue": "PALARESCIFINA, MESSINA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 8 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 15
+          },
+          {
+            "home": 15,
+            "away": 9
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3272",
+      "date": "2026-11-15",
+      "time": "17:00",
+      "home": "WASH4GREEN MONVISO VOLLEY",
+      "away": "OLIO PANTALEO VOLLEY FASANO",
+      "homeTeamId": "11464",
+      "awayTeamId": "10762",
+      "venue": "PALAZZETTO DI VILLAFRANCA PIEMONTE, VILLAFRANCA PIEMONTE",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 8 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 12
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 25,
+            "away": 16
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-A3-M-A-1025",
       "date": "2026-11-15",
       "time": "17:00",
@@ -31137,6 +35408,37 @@
           {
             "home": 25,
             "away": 11
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3058",
+      "date": "2026-11-15",
+      "time": "18:00",
+      "home": "GRANDA VOLLEY SSD ARL CN",
+      "away": "NUMIA VERO VOLLEY MILANO  MI",
+      "homeTeamId": "11655",
+      "awayTeamId": "8026",
+      "venue": "PALAZZETTO DELLO SPORT, CUNEO",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 9 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 13,
+            "away": 25
+          },
+          {
+            "home": 17,
+            "away": 25
+          },
+          {
+            "home": 13,
+            "away": 25
           }
         ]
       }
@@ -31710,6 +36012,41 @@
       }
     },
     {
+      "id": "fipav-A1-F-U-3061",
+      "date": "2026-11-15",
+      "time": "20:00",
+      "home": "CHORUSLIFE VOLLEY BERGAMO BG",
+      "away": "PROSECCO DOC A.CARRARO IMOCO",
+      "homeTeamId": "9160",
+      "awayTeamId": "7300",
+      "venue": "CHORUSLIFE ARENA, BERGAMO",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 9 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 13,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 19,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-A1-M-U-23",
       "date": "2026-11-16",
       "time": "20:30",
@@ -31768,6 +36105,290 @@
           {
             "home": 25,
             "away": 23
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3273",
+      "date": "2026-11-18",
+      "time": "16:00",
+      "home": "CLUB ITALIA MI",
+      "away": "SIGEL SEAP MARSALA VOLLEY",
+      "homeTeamId": "10876",
+      "awayTeamId": "10939",
+      "venue": "PALARASCHI, PARMA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 9 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 17,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 15,
+            "away": 12
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3277",
+      "date": "2026-11-18",
+      "time": "19:30",
+      "home": "FERRARO SMI ROMA VOLLEY",
+      "away": "CLAI IMOLA VOLLEY",
+      "homeTeamId": "11690",
+      "awayTeamId": "10566",
+      "venue": "PALAZZETTO DELLO SPORT, ROMA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 9 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 25,
+            "away": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3274",
+      "date": "2026-11-18",
+      "time": "20:30",
+      "home": "C.B.L. COSTA VOLPINO",
+      "away": "DRAGONS OFFANENGO CR",
+      "homeTeamId": "10665",
+      "awayTeamId": "11656",
+      "venue": "PALAZZATTO DELLO SPORT C.B.L., COSTA VOLPINO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 9 - Girone U",
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 28,
+            "away": 30
+          },
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 25,
+            "away": 16
+          },
+          {
+            "home": 25,
+            "away": 27
+          },
+          {
+            "home": 26,
+            "away": 28
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3276",
+      "date": "2026-11-18",
+      "time": "20:30",
+      "home": "PANBISCO' LEONESSA ALTAMURA",
+      "away": "NUVOLI' ALTAFRATTE PADOVA",
+      "homeTeamId": "10932",
+      "awayTeamId": "10673",
+      "venue": "PALAZZETTO DELLO SPORT LUCA BALDASSARRA, ALTAMURA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 9 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 25,
+            "away": 27
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 25,
+            "away": 18
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3278",
+      "date": "2026-11-18",
+      "time": "20:30",
+      "home": "AKADEMIA SANT'ANNA MESSINA",
+      "away": "TENAGLIA  ALTINO AVASTESE VOL",
+      "homeTeamId": "10064",
+      "awayTeamId": "10929",
+      "venue": "PALARESCIFINA, MESSINA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 9 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 26,
+            "away": 24
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 25,
+            "away": 18
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3279",
+      "date": "2026-11-18",
+      "time": "20:30",
+      "home": "ITAS TRENTINO TN",
+      "away": "BARTOCCINI +ENERGIA PERUGIA",
+      "homeTeamId": "10537",
+      "awayTeamId": "11465",
+      "venue": "PALAZZETTO SANBAPOLIS, TRENTO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 9 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 17,
+            "away": 25
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 15,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3280",
+      "date": "2026-11-18",
+      "time": "20:30",
+      "home": "NARCONON VOLLEY  MELENDUGNO LE",
+      "away": "WASH4GREEN MONVISO VOLLEY",
+      "homeTeamId": "10274",
+      "awayTeamId": "11464",
+      "venue": "PALAZZETTO  S. GIUSEPPE DA COPERTINO, LECCE",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 9 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 15,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3281",
+      "date": "2026-11-18",
+      "time": "20:30",
+      "home": "OLIO PANTALEO VOLLEY FASANO",
+      "away": "CALDAIE MELGARI VBC CREMONESE",
+      "homeTeamId": "10762",
+      "awayTeamId": "10721",
+      "venue": "PALASPORT VIGNA MARINA, FASANO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 9 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 17,
+            "away": 25
+          },
+          {
+            "home": 28,
+            "away": 26
+          },
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 15,
+            "away": 9
           }
         ]
       }
@@ -35030,6 +39651,37 @@
       }
     },
     {
+      "id": "fipav-A1-F-U-3064",
+      "date": "2026-11-21",
+      "time": "20:30",
+      "home": "IGOR GORGONZOLA NOVARA",
+      "away": "REALE MUTUA FENERA CHIERI",
+      "homeTeamId": "7447",
+      "awayTeamId": "8442",
+      "venue": "PALA IGOR, NOVARA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 10 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 15,
+            "away": 25
+          },
+          {
+            "home": 24,
+            "away": 26
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-A3-M-A-1032",
       "date": "2026-11-21",
       "time": "20:30",
@@ -36729,6 +41381,138 @@
       }
     },
     {
+      "id": "fipav-A2-F-U-3282",
+      "date": "2026-11-22",
+      "time": "15:00",
+      "home": "SIGEL SEAP MARSALA VOLLEY",
+      "away": "ITAS TRENTINO TN",
+      "homeTeamId": "10939",
+      "awayTeamId": "10537",
+      "venue": "PALASPORT SAN CARLO, MARSALA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 10 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 25,
+            "away": 23
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3288",
+      "date": "2026-11-22",
+      "time": "15:00",
+      "home": "WASH4GREEN MONVISO VOLLEY",
+      "away": "AKADEMIA SANT'ANNA MESSINA",
+      "homeTeamId": "11464",
+      "awayTeamId": "10064",
+      "venue": "PALAZZETTO DI VILLAFRANCA PIEMONTE, VILLAFRANCA PIEMONTE",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 10 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 21
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3069",
+      "date": "2026-11-22",
+      "time": "16:00",
+      "home": "OMAG CONSOLINI VOLLEY 1907  RN",
+      "away": "GRANDA VOLLEY SSD ARL CN",
+      "homeTeamId": "10863",
+      "awayTeamId": "11655",
+      "venue": "PALAZZETTO DELLO SPORT, CERVIA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 10 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 28,
+            "away": 26
+          },
+          {
+            "home": 25,
+            "away": 27
+          },
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 25,
+            "away": 16
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3286",
+      "date": "2026-11-22",
+      "time": "16:00",
+      "home": "FERRARO SMI ROMA VOLLEY",
+      "away": "CLUB ITALIA MI",
+      "homeTeamId": "11690",
+      "awayTeamId": "10876",
+      "venue": "PALAZZETTO DELLO SPORT, ROMA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 10 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 25,
+            "away": 14
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-A3-M-B-1231",
       "date": "2026-11-22",
       "time": "16:00",
@@ -36803,6 +41587,37 @@
       }
     },
     {
+      "id": "fipav-A2-F-U-3290",
+      "date": "2026-11-22",
+      "time": "16:30",
+      "home": "NARCONON VOLLEY  MELENDUGNO LE",
+      "away": "CALDAIE MELGARI VBC CREMONESE",
+      "homeTeamId": "10274",
+      "awayTeamId": "10721",
+      "venue": "PALAZZETTO  S. GIUSEPPE DA COPERTINO, LECCE",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 10 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 25,
+            "away": 16
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-B1-F-D-9637",
       "date": "2026-11-22",
       "time": "16:30",
@@ -36833,6 +41648,247 @@
           {
             "home": 18,
             "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3066",
+      "date": "2026-11-22",
+      "time": "17:00",
+      "home": "CBF BALDUCCI HR MACERATA  MC",
+      "away": "MEGABOX  OND.SAVIO VALLEFOGLIA",
+      "homeTeamId": "10865",
+      "awayTeamId": "9005",
+      "venue": "PALASPORT FONTESCODELLA, MACERATA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 10 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 20,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3067",
+      "date": "2026-11-22",
+      "time": "17:00",
+      "home": "LAICA UYBA BUSTO ARSIZIO",
+      "away": "IL BISONTE FIRENZE",
+      "homeTeamId": "10895",
+      "awayTeamId": "7650",
+      "venue": "HYPE FORUM BIELLA, BIELLA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 10 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 23,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3068",
+      "date": "2026-11-22",
+      "time": "17:00",
+      "home": "CHORUSLIFE VOLLEY BERGAMO BG",
+      "away": "CDA VOLLEY TALMASSONS FVG",
+      "homeTeamId": "9160",
+      "awayTeamId": "11469",
+      "venue": "PALAFACCHETTI, TREVIGLIO",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 10 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 25,
+            "away": 22
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3070",
+      "date": "2026-11-22",
+      "time": "17:00",
+      "home": "SAVINO DEL BENE SCANDICCI",
+      "away": "BANCA VALSABBINA MILLENIUM BS",
+      "homeTeamId": "7706",
+      "awayTeamId": "11467",
+      "venue": "PALA BIG MAT, FIRENZE",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 10 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 25,
+            "away": 19
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3283",
+      "date": "2026-11-22",
+      "time": "17:00",
+      "home": "CLAI IMOLA VOLLEY",
+      "away": "C.B.L. COSTA VOLPINO",
+      "homeTeamId": "10566",
+      "awayTeamId": "10665",
+      "venue": "PALA RUGGI, IMOLA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 10 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 13
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 23
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3284",
+      "date": "2026-11-22",
+      "time": "17:00",
+      "home": "DRAGONS OFFANENGO CR",
+      "away": "FUTURAGIOVANI BUSTO ARSIZIO VA",
+      "homeTeamId": "11656",
+      "awayTeamId": "8632",
+      "venue": "PALACOIM, OFFANENGO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 10 - Girone U",
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 26,
+            "away": 24
+          },
+          {
+            "home": 32,
+            "away": 30
+          },
+          {
+            "home": 16,
+            "away": 25
+          },
+          {
+            "home": 29,
+            "away": 31
+          },
+          {
+            "home": 10,
+            "away": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3289",
+      "date": "2026-11-22",
+      "time": "17:00",
+      "home": "BARTOCCINI +ENERGIA PERUGIA",
+      "away": "OLIO PANTALEO VOLLEY FASANO",
+      "homeTeamId": "11465",
+      "awayTeamId": "10762",
+      "venue": "PALA BARTON, PERUGIA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 10 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 14,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 16
           }
         ]
       }
@@ -37327,6 +42383,41 @@
           {
             "home": 14,
             "away": 16
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3065",
+      "date": "2026-11-22",
+      "time": "18:00",
+      "home": "NUMIA VERO VOLLEY MILANO  MI",
+      "away": "PROSECCO DOC A.CARRARO IMOCO",
+      "homeTeamId": "8026",
+      "awayTeamId": "7300",
+      "venue": "UNIPOL forum, ASSAGO",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 10 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 14
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 26,
+            "away": 28
           }
         ]
       }
@@ -38078,6 +43169,37 @@
       }
     },
     {
+      "id": "fipav-A2-F-U-3287",
+      "date": "2026-11-24",
+      "time": "20:00",
+      "home": "NUVOLI' ALTAFRATTE PADOVA",
+      "away": "TENAGLIA  ALTINO AVASTESE VOL",
+      "homeTeamId": "10673",
+      "awayTeamId": "10929",
+      "venue": "PALASPORT - POLIFUNZIONALE, TREBASELEGHE",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 10 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 16
+          }
+        ]
+      }
+    },
+    {
       "id": "cev-cev-volleyball-challenge-cup-women-88218",
       "date": "2026-11-25",
       "time": "18:00",
@@ -38454,6 +43576,41 @@
           {
             "home": 5,
             "away": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3292",
+      "date": "2026-11-28",
+      "time": "16:00",
+      "home": "CLUB ITALIA MI",
+      "away": "C.B.L. COSTA VOLPINO",
+      "homeTeamId": "10876",
+      "awayTeamId": "10665",
+      "venue": "PALARASCHI, PARMA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 11 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 11
+          },
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 23,
+            "away": 25
           }
         ]
       }
@@ -41443,6 +46600,37 @@
       }
     },
     {
+      "id": "fipav-A1-F-U-3072",
+      "date": "2026-11-28",
+      "time": "20:00",
+      "home": "CDA VOLLEY TALMASSONS FVG",
+      "away": "NUMIA VERO VOLLEY MILANO  MI",
+      "homeTeamId": "11469",
+      "awayTeamId": "8026",
+      "venue": "PALASPORT PRIMO CARNERA, UDINE",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 11 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 14,
+            "away": 25
+          },
+          {
+            "home": 17,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-B-M-B-7244",
       "date": "2026-11-28",
       "time": "20:00",
@@ -41535,6 +46723,41 @@
           {
             "home": 25,
             "away": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3299",
+      "date": "2026-11-28",
+      "time": "20:30",
+      "home": "BARTOCCINI +ENERGIA PERUGIA",
+      "away": "NARCONON VOLLEY  MELENDUGNO LE",
+      "homeTeamId": "11465",
+      "awayTeamId": "10274",
+      "venue": "PALA BARTON, PERUGIA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 11 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 10
+          },
+          {
+            "home": 13,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 11
+          },
+          {
+            "home": 25,
+            "away": 20
           }
         ]
       }
@@ -42293,6 +47516,37 @@
           {
             "home": 6,
             "away": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3075",
+      "date": "2026-11-28",
+      "time": "21:00",
+      "home": "GRANDA VOLLEY SSD ARL CN",
+      "away": "SAVINO DEL BENE SCANDICCI",
+      "homeTeamId": "11655",
+      "awayTeamId": "7706",
+      "venue": "PALAZZETTO DELLO SPORT, CUNEO",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 11 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 23,
+            "away": 25
           }
         ]
       }
@@ -43323,6 +48577,325 @@
       }
     },
     {
+      "id": "fipav-A1-F-U-3073",
+      "date": "2026-11-29",
+      "time": "17:00",
+      "home": "IGOR GORGONZOLA NOVARA",
+      "away": "MEGABOX  OND.SAVIO VALLEFOGLIA",
+      "homeTeamId": "7447",
+      "awayTeamId": "9005",
+      "venue": "PALA IGOR, NOVARA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 11 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 25,
+            "away": 15
+          },
+          {
+            "home": 25,
+            "away": 17
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3074",
+      "date": "2026-11-29",
+      "time": "17:00",
+      "home": "BANCA VALSABBINA MILLENIUM BS",
+      "away": "LAICA UYBA BUSTO ARSIZIO",
+      "homeTeamId": "11467",
+      "awayTeamId": "10895",
+      "venue": "PALA GEORGE, MONTICHIARI",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 11 - Girone U",
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 26,
+            "away": 24
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 15,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 13,
+            "away": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3076",
+      "date": "2026-11-29",
+      "time": "17:00",
+      "home": "PROSECCO DOC A.CARRARO IMOCO",
+      "away": "OMAG CONSOLINI VOLLEY 1907  RN",
+      "homeTeamId": "7300",
+      "awayTeamId": "10863",
+      "venue": "PALAVERDE, VILLORBA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 11 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 17
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3077",
+      "date": "2026-11-29",
+      "time": "17:00",
+      "home": "IL BISONTE FIRENZE",
+      "away": "CBF BALDUCCI HR MACERATA  MC",
+      "homeTeamId": "7650",
+      "awayTeamId": "10865",
+      "venue": "PALA BIG MAT, FIRENZE",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 11 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 14
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 15,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 23
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3291",
+      "date": "2026-11-29",
+      "time": "17:00",
+      "home": "SIGEL SEAP MARSALA VOLLEY",
+      "away": "OLIO PANTALEO VOLLEY FASANO",
+      "homeTeamId": "10939",
+      "awayTeamId": "10762",
+      "venue": "PALASPORT SAN CARLO, MARSALA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 11 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 17,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 15,
+            "away": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3294",
+      "date": "2026-11-29",
+      "time": "17:00",
+      "home": "PANBISCO' LEONESSA ALTAMURA",
+      "away": "DRAGONS OFFANENGO CR",
+      "homeTeamId": "10932",
+      "awayTeamId": "11656",
+      "venue": "PALAZZETTO DELLO SPORT LUCA BALDASSARRA, ALTAMURA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 11 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 30,
+            "away": 28
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3295",
+      "date": "2026-11-29",
+      "time": "17:00",
+      "home": "ITAS TRENTINO TN",
+      "away": "FERRARO SMI ROMA VOLLEY",
+      "homeTeamId": "10537",
+      "awayTeamId": "11690",
+      "venue": "PALAZZETTO SANBAPOLIS, TRENTO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 11 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 16
+          },
+          {
+            "home": 15,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 17,
+            "away": 25
+          },
+          {
+            "home": 15,
+            "away": 7
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3296",
+      "date": "2026-11-29",
+      "time": "17:00",
+      "home": "NUVOLI' ALTAFRATTE PADOVA",
+      "away": "AKADEMIA SANT'ANNA MESSINA",
+      "homeTeamId": "10673",
+      "awayTeamId": "10064",
+      "venue": "PALASPORT - POLIFUNZIONALE, TREBASELEGHE",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 11 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 24,
+            "away": 26
+          },
+          {
+            "home": 25,
+            "away": 17
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3298",
+      "date": "2026-11-29",
+      "time": "17:00",
+      "home": "CALDAIE MELGARI VBC CREMONESE",
+      "away": "WASH4GREEN MONVISO VOLLEY",
+      "homeTeamId": "10721",
+      "awayTeamId": "11464",
+      "venue": "PALARASCHI, PARMA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 11 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 27
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 26,
+            "away": 24
+          },
+          {
+            "home": 18,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-A1-M-U-39",
       "date": "2026-11-29",
       "time": "17:00",
@@ -43703,6 +49276,41 @@
           {
             "home": 25,
             "away": 21
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3071",
+      "date": "2026-11-29",
+      "time": "18:00",
+      "home": "REALE MUTUA FENERA CHIERI",
+      "away": "CHORUSLIFE VOLLEY BERGAMO BG",
+      "homeTeamId": "8442",
+      "awayTeamId": "9160",
+      "venue": "PALAFENERA, CHIERI",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 11 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 22,
+            "away": 25
           }
         ]
       }
@@ -44439,6 +50047,37 @@
       }
     },
     {
+      "id": "fipav-A2-F-U-3293",
+      "date": "2026-11-30",
+      "time": "20:30",
+      "home": "FUTURAGIOVANI BUSTO ARSIZIO VA",
+      "away": "CLAI IMOLA VOLLEY",
+      "homeTeamId": "8632",
+      "awayTeamId": "10566",
+      "venue": "PALA BORSANI, CASTELLANZA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 11 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 16
+          },
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 27,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
       "id": "cev-champions-league-women-87396",
       "date": "2026-12-01",
       "time": "18:30",
@@ -44813,6 +50452,37 @@
       }
     },
     {
+      "id": "fipav-A1-F-U-3081",
+      "date": "2026-12-04",
+      "time": "20:50",
+      "home": "GRANDA VOLLEY SSD ARL CN",
+      "away": "BANCA VALSABBINA MILLENIUM BS",
+      "homeTeamId": "11655",
+      "awayTeamId": "11467",
+      "venue": "PALAZZETTO DELLO SPORT, CUNEO",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 12 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 25,
+            "away": 11
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-B-M-B-7251",
       "date": "2026-12-05",
       "time": "",
@@ -45026,6 +50696,45 @@
           {
             "home": 19,
             "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3302",
+      "date": "2026-12-05",
+      "time": "16:00",
+      "home": "FUTURAGIOVANI BUSTO ARSIZIO VA",
+      "away": "CLUB ITALIA MI",
+      "homeTeamId": "8632",
+      "awayTeamId": "10876",
+      "venue": "PALA BORSANI, CASTELLANZA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 12 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 14
+          },
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 15,
+            "away": 13
           }
         ]
       }
@@ -45542,6 +51251,37 @@
           },
           {
             "home": 22,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3083",
+      "date": "2026-12-05",
+      "time": "17:00",
+      "home": "IL BISONTE FIRENZE",
+      "away": "IGOR GORGONZOLA NOVARA",
+      "homeTeamId": "7650",
+      "awayTeamId": "7447",
+      "venue": "PALA BIG MAT, FIRENZE",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 12 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 17,
+            "away": 25
+          },
+          {
+            "home": 19,
             "away": 25
           }
         ]
@@ -49054,6 +54794,45 @@
       }
     },
     {
+      "id": "fipav-A1-F-U-3082",
+      "date": "2026-12-05",
+      "time": "21:00",
+      "home": "OMAG CONSOLINI VOLLEY 1907  RN",
+      "away": "CDA VOLLEY TALMASSONS FVG",
+      "homeTeamId": "10863",
+      "awayTeamId": "11469",
+      "venue": "PALAZZETTO DELLO SPORT, CERVIA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 12 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 15,
+            "away": 13
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-B-M-B-7250",
       "date": "2026-12-05",
       "time": "21:00",
@@ -49676,6 +55455,37 @@
       }
     },
     {
+      "id": "fipav-A2-F-U-3306",
+      "date": "2026-12-06",
+      "time": "15:00",
+      "home": "AKADEMIA SANT'ANNA MESSINA",
+      "away": "CALDAIE MELGARI VBC CREMONESE",
+      "homeTeamId": "10064",
+      "awayTeamId": "10721",
+      "venue": "PALARESCIFINA, MESSINA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 12 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 11
+          },
+          {
+            "home": 25,
+            "away": 15
+          },
+          {
+            "home": 25,
+            "away": 17
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-A1-M-U-50",
       "date": "2026-12-06",
       "time": "15:00",
@@ -49732,6 +55542,37 @@
           },
           {
             "home": 22,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3084",
+      "date": "2026-12-06",
+      "time": "16:00",
+      "home": "SAVINO DEL BENE SCANDICCI",
+      "away": "PROSECCO DOC A.CARRARO IMOCO",
+      "homeTeamId": "7706",
+      "awayTeamId": "7300",
+      "venue": "PALA BIG MAT, FIRENZE",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 12 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 19,
             "away": 25
           }
         ]
@@ -49842,6 +55683,278 @@
           {
             "home": 19,
             "away": 21
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3079",
+      "date": "2026-12-06",
+      "time": "17:00",
+      "home": "MEGABOX  OND.SAVIO VALLEFOGLIA",
+      "away": "CHORUSLIFE VOLLEY BERGAMO BG",
+      "homeTeamId": "9005",
+      "awayTeamId": "9160",
+      "venue": "PALAMEGABOX, PESARO",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 12 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 27,
+            "away": 29
+          },
+          {
+            "home": 25,
+            "away": 15
+          },
+          {
+            "home": 26,
+            "away": 24
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3080",
+      "date": "2026-12-06",
+      "time": "17:00",
+      "home": "LAICA UYBA BUSTO ARSIZIO",
+      "away": "CBF BALDUCCI HR MACERATA  MC",
+      "homeTeamId": "10895",
+      "awayTeamId": "10865",
+      "venue": "HYPE FORUM BIELLA, BIELLA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 12 - Girone U",
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 31,
+            "away": 29
+          },
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 10,
+            "away": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3300",
+      "date": "2026-12-06",
+      "time": "17:00",
+      "home": "NARCONON VOLLEY  MELENDUGNO LE",
+      "away": "SIGEL SEAP MARSALA VOLLEY",
+      "homeTeamId": "10274",
+      "awayTeamId": "10939",
+      "venue": "PALAZZETTO  S. GIUSEPPE DA COPERTINO, LECCE",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 12 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 14,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3301",
+      "date": "2026-12-06",
+      "time": "17:00",
+      "home": "C.B.L. COSTA VOLPINO",
+      "away": "ITAS TRENTINO TN",
+      "homeTeamId": "10665",
+      "awayTeamId": "10537",
+      "venue": "PALAZZATTO DELLO SPORT C.B.L., COSTA VOLPINO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 12 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 25,
+            "away": 27
+          },
+          {
+            "home": 23,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3303",
+      "date": "2026-12-06",
+      "time": "17:00",
+      "home": "CLAI IMOLA VOLLEY",
+      "away": "PANBISCO' LEONESSA ALTAMURA",
+      "homeTeamId": "10566",
+      "awayTeamId": "10932",
+      "venue": "PALA RUGGI, IMOLA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 12 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 25,
+            "away": 18
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3304",
+      "date": "2026-12-06",
+      "time": "17:00",
+      "home": "OLIO PANTALEO VOLLEY FASANO",
+      "away": "FERRARO SMI ROMA VOLLEY",
+      "homeTeamId": "10762",
+      "awayTeamId": "11690",
+      "venue": "PALASPORT VIGNA MARINA, FASANO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 12 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 27
+          },
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 22,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3307",
+      "date": "2026-12-06",
+      "time": "17:00",
+      "home": "TENAGLIA  ALTINO AVASTESE VOL",
+      "away": "DRAGONS OFFANENGO CR",
+      "homeTeamId": "10929",
+      "awayTeamId": "11656",
+      "venue": "PALAZZETTO DELLO SPORT, VASTO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 12 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 17,
+            "away": 25
+          },
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 19,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3308",
+      "date": "2026-12-06",
+      "time": "17:00",
+      "home": "WASH4GREEN MONVISO VOLLEY",
+      "away": "BARTOCCINI +ENERGIA PERUGIA",
+      "homeTeamId": "11464",
+      "awayTeamId": "11465",
+      "venue": "PALAZZETTO DI VILLAFRANCA PIEMONTE, VILLAFRANCA PIEMONTE",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 12 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 22
           }
         ]
       }
@@ -50168,6 +56281,37 @@
           {
             "home": 25,
             "away": 18
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3078",
+      "date": "2026-12-06",
+      "time": "18:00",
+      "home": "NUMIA VERO VOLLEY MILANO  MI",
+      "away": "REALE MUTUA FENERA CHIERI",
+      "homeTeamId": "8026",
+      "awayTeamId": "8442",
+      "venue": "ALLIANZ CLOUD, MILANO",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 12 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 25,
+            "away": 20
           }
         ]
       }
@@ -51119,6 +57263,68 @@
       }
     },
     {
+      "id": "fipav-A1-F-U-3091",
+      "date": "2026-12-09",
+      "time": "19:30",
+      "home": "SAVINO DEL BENE SCANDICCI",
+      "away": "CDA VOLLEY TALMASSONS FVG",
+      "homeTeamId": "7706",
+      "awayTeamId": "11469",
+      "venue": "PALA BIG MAT, FIRENZE",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 13 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 13
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 26,
+            "away": 24
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3090",
+      "date": "2026-12-09",
+      "time": "20:00",
+      "home": "BANCA VALSABBINA MILLENIUM BS",
+      "away": "PROSECCO DOC A.CARRARO IMOCO",
+      "homeTeamId": "11467",
+      "awayTeamId": "7300",
+      "venue": "PALA GEORGE, MONTICHIARI",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 13 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 18,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
       "id": "cev-cev-volleyball-cup-men-87558",
       "date": "2026-12-09",
       "time": "20:00",
@@ -51150,6 +57356,177 @@
           {
             "home": 17,
             "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3085",
+      "date": "2026-12-09",
+      "time": "20:30",
+      "home": "REALE MUTUA FENERA CHIERI",
+      "away": "OMAG CONSOLINI VOLLEY 1907  RN",
+      "homeTeamId": "8442",
+      "awayTeamId": "10863",
+      "venue": "PALAFENERA, CHIERI",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 13 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 27,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 13
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3086",
+      "date": "2026-12-09",
+      "time": "20:30",
+      "home": "MEGABOX  OND.SAVIO VALLEFOGLIA",
+      "away": "NUMIA VERO VOLLEY MILANO  MI",
+      "homeTeamId": "9005",
+      "awayTeamId": "8026",
+      "venue": "PALAMEGABOX, PESARO",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 13 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 17,
+            "away": 25
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 23,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3087",
+      "date": "2026-12-09",
+      "time": "20:30",
+      "home": "LAICA UYBA BUSTO ARSIZIO",
+      "away": "GRANDA VOLLEY SSD ARL CN",
+      "homeTeamId": "10895",
+      "awayTeamId": "11655",
+      "venue": "HYPE FORUM BIELLA, BIELLA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 13 - Girone U",
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 27,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 27
+          },
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 13,
+            "away": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3088",
+      "date": "2026-12-09",
+      "time": "20:30",
+      "home": "CHORUSLIFE VOLLEY BERGAMO BG",
+      "away": "IL BISONTE FIRENZE",
+      "homeTeamId": "9160",
+      "awayTeamId": "7650",
+      "venue": "PALAFACCHETTI, TREVIGLIO",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 13 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 25,
+            "away": 27
+          },
+          {
+            "home": 25,
+            "away": 14
+          },
+          {
+            "home": 25,
+            "away": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3089",
+      "date": "2026-12-09",
+      "time": "20:30",
+      "home": "CBF BALDUCCI HR MACERATA  MC",
+      "away": "IGOR GORGONZOLA NOVARA",
+      "homeTeamId": "10865",
+      "awayTeamId": "7447",
+      "venue": "PALASPORT FONTESCODELLA, MACERATA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 13 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 24,
+            "away": 26
+          },
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 26,
+            "away": 28
           }
         ]
       }
@@ -51467,6 +57844,68 @@
           {
             "home": 25,
             "away": 14
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3310",
+      "date": "2026-12-12",
+      "time": "16:00",
+      "home": "C.B.L. COSTA VOLPINO",
+      "away": "OLIO PANTALEO VOLLEY FASANO",
+      "homeTeamId": "10665",
+      "awayTeamId": "10762",
+      "venue": "PALAZZATTO DELLO SPORT C.B.L., COSTA VOLPINO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 13 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 27
+          },
+          {
+            "home": 17,
+            "away": 25
+          },
+          {
+            "home": 23,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3312",
+      "date": "2026-12-12",
+      "time": "16:00",
+      "home": "CLUB ITALIA MI",
+      "away": "PANBISCO' LEONESSA ALTAMURA",
+      "homeTeamId": "10876",
+      "awayTeamId": "10932",
+      "venue": "PALARASCHI, PARMA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 13 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 25,
+            "away": 19
           }
         ]
       }
@@ -51812,6 +58251,41 @@
           },
           {
             "home": 22,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3311",
+      "date": "2026-12-12",
+      "time": "17:00",
+      "home": "ITAS TRENTINO TN",
+      "away": "FUTURAGIOVANI BUSTO ARSIZIO VA",
+      "homeTeamId": "10537",
+      "awayTeamId": "8632",
+      "venue": "PALAZZETTO SANBAPOLIS, TRENTO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 13 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 25,
+            "away": 27
+          },
+          {
+            "home": 16,
+            "away": 25
+          },
+          {
+            "home": 17,
             "away": 25
           }
         ]
@@ -54254,6 +60728,45 @@
       }
     },
     {
+      "id": "fipav-A2-F-U-3317",
+      "date": "2026-12-12",
+      "time": "20:30",
+      "home": "CALDAIE MELGARI VBC CREMONESE",
+      "away": "BARTOCCINI +ENERGIA PERUGIA",
+      "homeTeamId": "10721",
+      "awayTeamId": "11465",
+      "venue": "PALARADI, CREMONA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 13 - Girone U",
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 16,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 28,
+            "away": 26
+          },
+          {
+            "home": 14,
+            "away": 16
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-A3-M-A-1051",
       "date": "2026-12-12",
       "time": "20:30",
@@ -55074,6 +61587,45 @@
           {
             "home": 25,
             "away": 18
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3092",
+      "date": "2026-12-12",
+      "time": "20:45",
+      "home": "REALE MUTUA FENERA CHIERI",
+      "away": "SAVINO DEL BENE SCANDICCI",
+      "homeTeamId": "8442",
+      "awayTeamId": "7706",
+      "venue": "PALAFENERA, CHIERI",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 14 - Girone U",
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 29,
+            "away": 27
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 14,
+            "away": 16
           }
         ]
       }
@@ -55957,6 +62509,72 @@
       }
     },
     {
+      "id": "fipav-A1-F-U-3096",
+      "date": "2026-12-13",
+      "time": "16:00",
+      "home": "CBF BALDUCCI HR MACERATA  MC",
+      "away": "CHORUSLIFE VOLLEY BERGAMO BG",
+      "homeTeamId": "10865",
+      "awayTeamId": "9160",
+      "venue": "PALASPORT FONTESCODELLA, MACERATA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 14 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 18,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3309",
+      "date": "2026-12-13",
+      "time": "16:00",
+      "home": "SIGEL SEAP MARSALA VOLLEY",
+      "away": "WASH4GREEN MONVISO VOLLEY",
+      "homeTeamId": "10939",
+      "awayTeamId": "11464",
+      "venue": "PALASPORT SAN CARLO, MARSALA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 13 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 14,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
       "id": "fipav-A1-M-U-56",
       "date": "2026-12-13",
       "time": "16:00",
@@ -56166,6 +62784,169 @@
           {
             "home": 13,
             "away": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3093",
+      "date": "2026-12-13",
+      "time": "17:00",
+      "home": "IL BISONTE FIRENZE",
+      "away": "NUMIA VERO VOLLEY MILANO  MI",
+      "homeTeamId": "7650",
+      "awayTeamId": "8026",
+      "venue": "PALA BIG MAT, FIRENZE",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 14 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 21,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3095",
+      "date": "2026-12-13",
+      "time": "17:00",
+      "home": "IGOR GORGONZOLA NOVARA",
+      "away": "LAICA UYBA BUSTO ARSIZIO",
+      "homeTeamId": "7447",
+      "awayTeamId": "10895",
+      "venue": "PALA IGOR, NOVARA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 14 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 21
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3098",
+      "date": "2026-12-13",
+      "time": "17:00",
+      "home": "CDA VOLLEY TALMASSONS FVG",
+      "away": "BANCA VALSABBINA MILLENIUM BS",
+      "homeTeamId": "11469",
+      "awayTeamId": "11467",
+      "venue": "PALASPORT COMUNALE, LATISANA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 14 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 18,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3314",
+      "date": "2026-12-13",
+      "time": "17:00",
+      "home": "DRAGONS OFFANENGO CR",
+      "away": "NUVOLI' ALTAFRATTE PADOVA",
+      "homeTeamId": "11656",
+      "awayTeamId": "10673",
+      "venue": "PALACOIM, OFFANENGO",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 13 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 25,
+            "away": 14
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3316",
+      "date": "2026-12-13",
+      "time": "17:00",
+      "home": "CLAI IMOLA VOLLEY",
+      "away": "TENAGLIA  ALTINO AVASTESE VOL",
+      "homeTeamId": "10566",
+      "awayTeamId": "10929",
+      "venue": "PALA RUGGI, IMOLA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 13 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 25,
+            "away": 22
           }
         ]
       }
@@ -56730,6 +63511,80 @@
           {
             "home": 13,
             "away": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A1-F-U-3094",
+      "date": "2026-12-13",
+      "time": "18:00",
+      "home": "OMAG CONSOLINI VOLLEY 1907  RN",
+      "away": "MEGABOX  OND.SAVIO VALLEFOGLIA",
+      "homeTeamId": "10863",
+      "awayTeamId": "9005",
+      "venue": "PALAZZETTO DELLO SPORT, CERVIA",
+      "competition": "a1f",
+      "group": "U",
+      "round": "Giornata 14 - Girone U",
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 14
+          },
+          {
+            "home": 15,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 10,
+            "away": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3313",
+      "date": "2026-12-13",
+      "time": "18:00",
+      "home": "FERRARO SMI ROMA VOLLEY",
+      "away": "NARCONON VOLLEY  MELENDUGNO LE",
+      "homeTeamId": "11690",
+      "awayTeamId": "10274",
+      "venue": "PALAZZETTO DELLO SPORT, ROMA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 13 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 26,
+            "away": 24
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 24,
+            "away": 26
           }
         ]
       }
@@ -57462,6 +64317,37 @@
       }
     },
     {
+      "id": "fipav-A2-F-U-3322",
+      "date": "2026-12-16",
+      "time": "18:00",
+      "home": "CLUB ITALIA MI",
+      "away": "TENAGLIA  ALTINO AVASTESE VOL",
+      "homeTeamId": "10876",
+      "awayTeamId": "10929",
+      "venue": "PALARASCHI, PARMA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 14 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 25,
+            "away": 21
+          }
+        ]
+      }
+    },
+    {
       "id": "cev-champions-league-women-87385",
       "date": "2026-12-16",
       "time": "18:00",
@@ -57525,6 +64411,177 @@
           {
             "home": 21,
             "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3319",
+      "date": "2026-12-16",
+      "time": "20:30",
+      "home": "NARCONON VOLLEY  MELENDUGNO LE",
+      "away": "C.B.L. COSTA VOLPINO",
+      "homeTeamId": "10274",
+      "awayTeamId": "10665",
+      "venue": "PALAZZETTO  S. GIUSEPPE DA COPERTINO, LECCE",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 14 - Girone U",
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 15,
+            "away": 25
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 19,
+            "away": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3320",
+      "date": "2026-12-16",
+      "time": "20:30",
+      "home": "FUTURAGIOVANI BUSTO ARSIZIO VA",
+      "away": "OLIO PANTALEO VOLLEY FASANO",
+      "homeTeamId": "8632",
+      "awayTeamId": "10762",
+      "venue": "PALA BORSANI, CASTELLANZA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 14 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 29,
+            "away": 27
+          },
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 25,
+            "away": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3321",
+      "date": "2026-12-16",
+      "time": "20:30",
+      "home": "PANBISCO' LEONESSA ALTAMURA",
+      "away": "ITAS TRENTINO TN",
+      "homeTeamId": "10932",
+      "awayTeamId": "10537",
+      "venue": "PALAZZETTO DELLO SPORT LUCA BALDASSARRA, ALTAMURA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 14 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 14,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 25,
+            "away": 16
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3323",
+      "date": "2026-12-16",
+      "time": "20:30",
+      "home": "WASH4GREEN MONVISO VOLLEY",
+      "away": "FERRARO SMI ROMA VOLLEY",
+      "homeTeamId": "11464",
+      "awayTeamId": "11690",
+      "venue": "PALAZZETTO DI VILLAFRANCA PIEMONTE, VILLAFRANCA PIEMONTE",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 14 - Girone U",
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 15
+          },
+          {
+            "home": 15,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 12,
+            "away": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3325",
+      "date": "2026-12-16",
+      "time": "20:30",
+      "home": "BARTOCCINI +ENERGIA PERUGIA",
+      "away": "AKADEMIA SANT'ANNA MESSINA",
+      "homeTeamId": "11465",
+      "awayTeamId": "10064",
+      "venue": "PALA BARTON, PERUGIA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 14 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 25,
+            "away": 15
           }
         ]
       }
@@ -57625,6 +64682,80 @@
           {
             "home": 24,
             "away": 26
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3318",
+      "date": "2026-12-17",
+      "time": "20:30",
+      "home": "CALDAIE MELGARI VBC CREMONESE",
+      "away": "SIGEL SEAP MARSALA VOLLEY",
+      "homeTeamId": "10721",
+      "awayTeamId": "10939",
+      "venue": "PALARADI, CREMONA",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 14 - Girone U",
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 26,
+            "away": 24
+          },
+          {
+            "home": 15,
+            "away": 13
+          }
+        ]
+      }
+    },
+    {
+      "id": "fipav-A2-F-U-3324",
+      "date": "2026-12-17",
+      "time": "20:30",
+      "home": "NUVOLI' ALTAFRATTE PADOVA",
+      "away": "CLAI IMOLA VOLLEY",
+      "homeTeamId": "10673",
+      "awayTeamId": "10566",
+      "venue": "PALASPORT - POLIFUNZIONALE, TREBASELEGHE",
+      "competition": "a2f",
+      "group": "U",
+      "round": "Giornata 14 - Girone U",
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 28,
+            "away": 30
+          },
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 18,
+            "away": 25
           }
         ]
       }
