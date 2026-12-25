@@ -378,6 +378,11 @@ async function fetchStandings(historyMatches) {
           };
         });
       if (teams.length === 0) throw new Error(`Classifica FIPAV senza squadre: ${url}`);
+      const standingsUrl = series === 'A1' && gender === 'F'
+        ? `https://www.legavolleyfemminile.it/classifica/?campionato=710339&stagione=${seasonStartYear}`
+        : series === 'A2' && gender === 'F'
+          ? `https://www.legavolleyfemminile.it/classifica/?campionato=710340&stagione=${seasonStartYear}`
+          : `https://www.federvolley.it/campionati/serie-a-b#classifica/${seasonStartYear}/${series}/${gender}/${group}`;
       return {
         competition: getCompetitionKey(series, gender),
         series,
@@ -385,7 +390,7 @@ async function fetchStandings(historyMatches) {
         group,
         groupName: group === 'U' ? 'Unico' : group,
         title: payload.data.title ?? 'Classifica generale',
-        url: `https://www.federvolley.it/campionati/serie-a-b#classifica/${seasonStartYear}/${series}/${gender}/${group}`,
+        url: standingsUrl,
         teams,
       };
     }));
