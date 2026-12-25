@@ -1,16 +1,80 @@
-# La programmazione televisiva della Pallavolo
-La Pallavolo in TV
+<p align="center">
+  <strong>🏐 La Pallavolo in TV</strong>
+  <br>
+  <em>Il volley italiano, settimana dopo settimana.</em>
+  <br><br>
+  <a href="https://github.com/maticciofive/volley-in-tv/actions/workflows/deploy.yml"><img alt="Deploy" src="https://github.com/maticciofive/volley-in-tv/actions/workflows/deploy.yml/badge.svg"></a>
+  <img alt="React 18" src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white">
+  <img alt="TypeScript 5" src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white">
+  <img alt="Vite 6" src="https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white">
+  <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white">
+  <br><br>
+  <a href="https://maticciofive.github.io/volley-in-tv/"><strong>👉 Guarda il calendario</strong></a>
+</p>
 
-I calendari vengono scaricati dalle fonti ufficiali e aggiornati ogni giorno alle
-04:15 UTC tramite GitHub Actions. `npm run dev` e `npm run build` aggiornano il
-feed prima dell'avvio o della compilazione; per aggiornarlo manualmente eseguire
-`npm run update:calendars`.
+## La tua squadra gioca: a che ora e dove la vedi?
 
-I calendari maschili A1, A2 e A3 e le categorie FIPAV dalla Serie A3 femminile
-alla Serie B provengono dai feed MyVolley collegati alla FIPAV. A1 e A2 femminili
-provengono invece dal calendario ufficiale della Lega Volley Femminile.
+Tra campionati e calendari diversi, trovare la prossima partita può sembrare un tie-break. **La Pallavolo in TV** raccoglie in un’unica pagina le gare della stagione, con date, orari e impianti quando disponibili. Le emittenti compaiono solo quando sono indicate dalla fonte.
 
-Le emittenti sono mostrate quando compaiono nel calendario ufficiale; se la
-fonte non comunica una diretta, la partita viene indicata senza assegnare un
-canale non verificato. Il feed include tutte le date disponibili della stagione,
-anche quelle già disputate.
+## Uno sguardo al calendario
+
+<!-- TODO screenshot: catturare la pagina del calendario con navigazione settimanale, scelta della data, ricerca, filtri dei campionati e alcune partite visibili; salvare l'immagine come docs/screenshot.png. -->
+
+## Cosa puoi fare
+
+- **Pianifica la settimana:** scorri le giornate e individua subito partite e riposi.
+- **Vai dritto alla gara:** seleziona una data per vedere gli incontri in programma quel giorno.
+- **Segui la tua squadra:** cerca per nome della squadra o dell’impianto; i risultati sono raggruppati per data.
+- **Scegli cosa guardare:** attiva o disattiva i filtri dei nove campionati.
+- **Controlla i risultati:** per le partite giocate mostra il punteggio quando è presente nei dati.
+- **Non perdere il conto:** gli avvisi di riposo sono distinti dalle partite.
+
+## Campionati coperti
+
+| Maschile | Femminile |
+| --- | --- |
+| SuperLega | Serie A1 |
+| Serie A2 | Serie A2 |
+| Serie A3 | Serie A3 |
+| Serie B | Serie B1 |
+| — | Serie B2 |
+
+Nel feed incluso nel repository ci sono **4.763 partite di stagione**, riposi esclusi, su 4.915 voci complessive. Il conteggio può cambiare con gli aggiornamenti dei calendari.
+
+## Da dove arrivano i dati
+
+I calendari delle competizioni maschili e quelli di Serie A3, B1 e B2 femminili arrivano dai feed MyVolley collegati alla FIPAV. Per Serie A1 e A2 femminili, il progetto legge i calendari e i risultati pubblicati dalla Lega Volley Femminile.
+
+GitHub Actions tenta di aggiornare i dati ogni giorno alle **04:15 UTC**. L’aggiornamento automatico è best-effort: se il recupero dei calendari non riesce, la build può proseguire usando il feed già presente nel repository.
+
+Per le emittenti vale una regola semplice: se la fonte non comunica dove seguire una partita, il calendario non inventa un canale. Il progetto è indipendente e non è un sito ufficiale né è affiliato a FIPAV o alle Leghe.
+
+## Come funziona
+
+```mermaid
+flowchart LR
+    A[Feed MyVolley e Lega Volley Femminile] --> B["scripts/update-calendars.mjs"]
+    B --> C[ public/matches.json ]
+    C --> D[Build Vite]
+    D --> E[GitHub Pages]
+```
+
+## Avvio in locale
+
+```bash
+git clone https://github.com/maticciofive/volley-in-tv.git
+cd volley-in-tv
+npm install
+npm run update:calendars
+npm run dev
+```
+
+Apri l’indirizzo mostrato da Vite, di solito `http://localhost:3000/volley-in-tv/`.
+
+`npm run dev` e `npm run build` **non aggiornano da soli** `public/matches.json`. Per scaricare i calendari prima di avviare o compilare l’app, esegui `npm run update:calendars`; poi usa `npm run dev` per lo sviluppo oppure `npm run build` per creare la versione di produzione in `dist/`.
+
+## Contribuire
+
+Hai trovato una data sbagliata, una partita mancante o hai un’idea per migliorare il calendario? [Apri una issue](https://github.com/maticciofive/volley-in-tv/issues): ogni segnalazione aiuta a tenere il tabellone in ordine.
+
+Se il progetto ti è utile, lascia una ⭐ al [repository su GitHub](https://github.com/maticciofive/volley-in-tv). Buona stagione e buon volley!
