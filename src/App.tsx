@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import {
   Tv, Calendar, ExternalLink, Monitor, Filter,
-  ChevronDown, ChevronUp, Search, ChevronLeft, ChevronRight, RefreshCw
+  ChevronDown, ChevronUp, Search, ChevronLeft, ChevronRight, RefreshCw, X
 } from 'lucide-react';
 
 // ==================== TYPES ====================
@@ -1176,6 +1176,7 @@ export default function App() {
   const [selectedGroup, setSelectedGroup] = useState('');
   const [showFilters, setShowFilters] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [recentTeamSearches, setRecentTeamSearches] = useState<string[]>([]);
   const [showInfo, setShowInfo] = useState(false);
   const [lastUpdate, setLastUpdate] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -1264,6 +1265,18 @@ export default function App() {
     );
     return uniqueCandidates.size === 1 ? [...uniqueCandidates.values()][0] : undefined;
   }, [standings, searchTerm]);
+
+  useEffect(() => {
+    if (!selectedTeam) return;
+    const teamName = selectedTeam.team.name;
+    setRecentTeamSearches(previous => {
+      if (previous[0] === teamName) return previous;
+      return [
+        teamName,
+        ...previous.filter(name => normalizeTeamName(name) !== normalizeTeamName(teamName)),
+      ].slice(0, 5);
+    });
+  }, [selectedTeam]);
 
   const firstLegsByMatchId = useMemo(() => {
     const matchesByTeams = new Map<string, Match[]>();
@@ -1429,7 +1442,7 @@ export default function App() {
                 Programmazione Pallavolo
               </h1>
               <p className="mt-1 text-blue-200 text-sm sm:text-base">
-                Calendari ufficiali, tutte le date • Aggiornamento giornaliero
+                Calendari ufficiali, tutte le date • Aggiornamento ogni 12 ore
               </p>
               <p className="mt-1 text-blue-300 text-xs flex items-center gap-2 justify-center sm:justify-start">
                 <RefreshCw size={12} className={isLoading ? 'animate-spin' : ''} />
@@ -1612,6 +1625,39 @@ export default function App() {
             <Filter size={16} />
             Filtri ({selectedCompetitions.length}/{competitions.length})
           </button>
+
+          {recentTeamSearches.length > 0 && (
+            <div role="group" aria-label="Ultime 5 squadre cercate" className="flex min-w-0 flex-wrap items-center gap-1.5 sm:flex-1">
+              <span className="text-xs font-medium text-gray-500">Ultime 5:</span>
+              {recentTeamSearches.map(teamName => (
+                <span
+                  key={teamName}
+                  className="inline-flex max-w-full items-center overflow-hidden rounded-full border border-gray-200 bg-white"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setSearchTerm(teamName)}
+                    aria-label={`Cerca di nuovo ${teamName}`}
+                    title={`Cerca di nuovo ${teamName}`}
+                    className="max-w-[170px] truncate px-2 py-1 text-xs text-gray-700 hover:bg-gray-50"
+                  >
+                    {teamName}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRecentTeamSearches(previous =>
+                      previous.filter(name => name !== teamName)
+                    )}
+                    aria-label={`Rimuovi ${teamName} dalle ultime ricerche`}
+                    title={`Rimuovi ${teamName}`}
+                    className="flex h-7 w-7 flex-shrink-0 items-center justify-center border-l border-gray-200 text-gray-500 hover:bg-gray-100 hover:text-gray-800"
+                  >
+                    <X size={12} />
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
         </div>
 
         {showFilters && (
