@@ -17,8 +17,42 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  refresh-calendars:
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Refresh calendars
+        run: node scripts/update-calendars.mjs
+      - name: Save refreshed calendars
+        run: |
+          if git diff --quiet -- public/matches.json; then
+            echo "Calendar data is unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/matches.json
+          git commit -m "Update official volleyball calendars"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+  build:
+    needs: refresh-calendars
+    if: ${{ always() && (needs.refresh-calendars.result == 'success' || needs.refresh-calendars.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,9 +63,6 @@ jobs:
           cache: 'npm'
       - name: Install dependencies
         run: npm install
-      - name: Refresh calendars (best-effort)
-        run: npm run update:calendars
-        continue-on-error: true
       - name: Build
         run: npm run build
       - name: Upload artifact

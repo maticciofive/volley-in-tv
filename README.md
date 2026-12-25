@@ -45,7 +45,7 @@ Nel feed incluso nel repository ci sono **4.763 partite di stagione**, riposi es
 
 I calendari delle competizioni maschili e quelli di Serie A3, B1 e B2 femminili arrivano dai feed MyVolley collegati alla FIPAV. Per Serie A1 e A2 femminili, il progetto legge i calendari e i risultati pubblicati dalla Lega Volley Femminile.
 
-GitHub Actions tenta di aggiornare i dati ogni giorno alle **04:15 UTC**. L’aggiornamento automatico è best-effort: se il recupero dei calendari non riesce, la build può proseguire usando il feed già presente nel repository.
+GitHub Actions tenta di aggiornare i dati ogni giorno alle **04:15 UTC** e permette anche un avvio manuale. Dopo aver verificato tutte le categorie, salva il feed aggiornato nel repository prima di pubblicare il sito. Se una fonte non risponde o il calendario è incompleto, la workflow fallisce e non pubblica un aggiornamento basato sul feed precedente: l’errore resta visibile in Actions.
 
 Per le emittenti vale una regola semplice: se la fonte non comunica dove seguire una partita, il calendario non inventa un canale. Il progetto è indipendente e non è un sito ufficiale né è affiliato a FIPAV o alle Leghe.
 
