@@ -181,10 +181,10 @@ async function parseLegaFemminileMatches(html, competition, {
       time,
       home: teams[0],
       away: teams[1],
-      venue: headings[4] ?? '',
+      venue: headings[3] ?? '',
       competition,
       group,
-      round: headings[3] ?? 'Calendario ufficiale',
+      round: tournament ? 'Coppa Italia' : 'Giornata non disponibile',
       ...(tournament && { tournament }),
       ...(result && { result }),
       ...(broadcasters.length > 0 && {
@@ -867,7 +867,21 @@ async function main() {
   ]);
   const historyMatches = [...fipavMatches, ...femaleFipavHistory];
   const standings = await fetchStandings(historyMatches);
-  const legaMatches = attachLeagueTeamIds(femaleMatches.flat(), standings);
+  const femaleRoundsByMatch = new Map(
+    femaleFipavHistory
+      .filter(match => !match.restingTeam && match.homeTeamId && match.awayTeamId)
+      .map(match => [
+        `${match.competition}:${match.homeTeamId}:${match.awayTeamId}`,
+        match.round,
+      ])
+  );
+  const legaMatches = attachLeagueTeamIds(femaleMatches.flat(), standings).map(match => {
+    if (match.tournament) return match;
+    const round = femaleRoundsByMatch.get(
+      `${match.competition}:${match.homeTeamId}:${match.awayTeamId}`
+    );
+    return round ? { ...match, round } : match;
+  });
   const [
     maleCupMatches,
     femaleCupMatches,

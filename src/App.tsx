@@ -582,6 +582,11 @@ function formatShortDate(dateStr: string): string {
   return `${days[date.getDay()]} ${date.getDate()}`;
 }
 
+function formatShortDateWithYear(dateStr: string): string {
+  const [year, month, day] = dateStr.split('-');
+  return `${formatShortDate(dateStr)} · ${day}/${month}/${year.slice(-2)}`;
+}
+
 function shortenTeamName(name: string, maxLength = 20): string {
   const normalizedName = name.replace(/\s+/g, ' ').trim();
   if (normalizedName.length <= maxLength) return normalizedName;
@@ -825,6 +830,20 @@ function TeamSummary({ standings, teamId, competition, group, menuId, align = 'l
   );
 }
 
+function MatchContextBadge({ tournament }: { tournament?: string }) {
+  const isCup = Boolean(tournament);
+  return (
+    <span
+      title={isCup ? `Coppa: ${tournament}` : 'Campionato'}
+      className={isCup
+        ? 'rounded-full border border-violet-200 bg-violet-50 px-2 py-0.5 text-xs font-semibold text-violet-800'
+        : 'rounded-full border border-gray-200 bg-gray-50 px-2 py-0.5 text-xs font-semibold text-gray-700'}
+    >
+      {tournament ?? 'Campionato'}
+    </span>
+  );
+}
+
 function MatchCard({ match, standings, firstLeg }: {
   match: Match;
   standings: StandingsTable[];
@@ -840,9 +859,7 @@ function MatchCard({ match, standings, firstLeg }: {
           <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${comp.bgColor} ${comp.color} border ${comp.borderColor}`}>
             {comp.shortName}
           </span>
-          {match.tournament && (
-            <span className="text-xs text-gray-600">{match.tournament}</span>
-          )}
+          <MatchContextBadge tournament={match.tournament} />
           <span className="text-xs text-gray-500">{match.round}</span>
           {isToday && (
             <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
@@ -879,6 +896,7 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg }: {
             <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${comp.bgColor} ${comp.color} border ${comp.borderColor}`}>
               {comp.shortName}
             </span>
+            <MatchContextBadge tournament={match.tournament} />
             <span className="text-xs text-gray-500">{match.round}</span>
             {isToday && (
               <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
@@ -911,7 +929,7 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg }: {
           )}
           {firstLeg?.result && (
             <p className="mt-2 break-words text-xs text-gray-600">
-              <strong>Andata ({formatShortDate(firstLeg.date)}):</strong>{' '}
+              <strong>Andata ({formatShortDateWithYear(firstLeg.date)} · {firstLeg.round}):</strong>{' '}
               {firstLeg.home} {firstLeg.result.homeSets}-{firstLeg.result.awaySets} {firstLeg.away}
             </p>
           )}
