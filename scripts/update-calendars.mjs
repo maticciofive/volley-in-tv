@@ -32,7 +32,11 @@ async function fetchText(url) {
     },
     signal: AbortSignal.timeout(30000),
   });
-  if (!response.ok) throw new Error(`${response.status} ${response.statusText}: ${url}`);
+  if (!response.ok) {
+    const error = new Error(`${response.status} ${response.statusText}: ${url}`);
+    error.status = response.status;
+    throw error;
+  }
   return response.text();
 }
 
@@ -50,6 +54,12 @@ const fipavCalendarGroups = [
   ...['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'L'].map(group => ['B2', 'F', group]),
 ];
 
+const fipavCupGroups = [
+  { series: 'CIB', gender: 'M', group: '1', tournament: 'Coppa Italia B Maschile' },
+  { series: 'CIB1', gender: 'F', group: '1', tournament: 'Coppa Italia B1 Femminile' },
+  { series: 'CIB2', gender: 'F', group: '1', tournament: 'Coppa Italia B2 Femminile' },
+];
+
 const standingsGroups = [
   ...fipavCalendarGroups,
   ['A1', 'F', 'U'],
@@ -65,8 +75,11 @@ function getCompetitionKey(series, gender) {
     'A3:M': 'a3m',
     'A3:F': 'a3f',
     'B:M': 'bm',
+    'CIB:M': 'bm',
     'B1:F': 'b1f',
+    'CIB1:F': 'b1f',
     'B2:F': 'b2f',
+    'CIB2:F': 'b2f',
   }[`${series}:${gender}`];
   if (!competition) throw new Error(`Categoria FIPAV non supportata: ${series}/${gender}`);
   return competition;
@@ -199,8 +212,11 @@ async function parseLegaFemminileMatches(html, competition, {
   return matches;
 }
 
-async function fetchFipavGroup(series, gender, group) {
-  const url = `https://media.myvolley.net/public/json/${seasonStartYear}/${series}/${gender}/${group}/calendario.json`;
+async function fetchFipavGroup(series, gender, group, {
+  seasonYear = seasonStartYear,
+  tournament,
+} = {}) {
+  const url = `https://media.myvolley.net/public/json/${seasonYear}/${series}/${gender}/${group}/calendario.json`;
   const body = await fetchText(url);
   const payload = JSON.parse(body);
   const calendar = payload?.data;
@@ -263,8 +279,9 @@ async function fetchFipavGroup(series, gender, group) {
       }),
       venue: [match.stadium, match['stadium-city']].filter(Boolean).join(', '),
       competition,
-      group,
+      group: tournament ? 'Coppa Italia' : group,
       round: `${round} - Girone ${group}`,
+      ...(tournament && { tournament }),
       ...(restingTeam && { restingTeam }),
       ...(match.played && (homeSets > 0 || awaySets > 0) && {
         result: {
@@ -275,6 +292,28 @@ async function fetchFipavGroup(series, gender, group) {
       }),
     };
     });
+}
+
+async function fetchFipavCupCalendar({ series, gender, group, tournament }) {
+  try {
+    return await fetchFipavGroup(series, gender, group, { tournament });
+  } catch (error) {
+    if (!(error instanceof Error) || error.status !== 404) throw error;
+
+    const previousSeasonYear = seasonStartYear - 1;
+    console.warn(
+      `Calendario ${tournament} ${seasonStartYear} non pubblicato; ` +
+      `uso l'ultimo feed ufficiale disponibile (${previousSeasonYear}).`
+    );
+    return fetchFipavGroup(series, gender, group, {
+      seasonYear: previousSeasonYear,
+      tournament,
+    });
+  }
+}
+
+async function fetchFipavCupCalendars() {
+  return (await Promise.all(fipavCupGroups.map(fetchFipavCupCalendar))).flat();
 }
 
 async function fetchFipavCalendars(groups) {
@@ -887,15 +926,17 @@ async function main() {
     femaleCupMatches,
     championsLeagueMatches,
     europeanClubCupMatches,
+    fipavCupMatches,
   ] = await Promise.all([
     fetchLegaVolleyCupMatches(),
     fetchLegaFemminileCupMatches(standings),
     fetchCevChampionsLeagueMatches(standings),
     fetchCevClubCupMatches(standings),
+    fetchFipavCupCalendars(),
   ]);
   const domesticCupMatches = attachDomesticCupTeamIds(maleCupMatches, standings);
-  const matches = [...legaMatches, ...fipavMatches, ...domesticCupMatches, ...femaleCupMatches,
-    ...championsLeagueMatches, ...europeanClubCupMatches]
+  const matches = [...legaMatches, ...fipavMatches, ...fipavCupMatches, ...domesticCupMatches,
+    ...femaleCupMatches, ...championsLeagueMatches, ...europeanClubCupMatches]
     .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
   if (matches.length === 0) throw new Error('Nessuna partita trovata nei calendari ufficiali');
   const missingCompetitions = ['superlega', 'a1f', 'a2m', 'a2f', 'a3m', 'a3f', 'bm', 'b1f', 'b2f']
