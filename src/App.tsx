@@ -1709,7 +1709,7 @@ export default function App() {
                 Programmazione Pallavolo
               </h1>
               <p className="mt-1 text-blue-200 text-sm sm:text-base">
-                Calendari e risultati • Tentativi di aggiornamento alle 09:00 e alle 21:00
+                Calendari e risultati • <span className="text-xs">Aggiornamenti alle 9:00 e alle 21:00</span>
               </p>
               <p className="mt-1 text-blue-300 text-xs flex items-center gap-2 justify-center sm:justify-start">
                 <RefreshCw size={12} className={isLoading ? 'animate-spin' : ''} />
