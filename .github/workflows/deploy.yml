@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, "television-broadcast-of-volleyball-479ff"]
   schedule:
-    - cron: "0 5,17 * * *"
+    - cron: "0 9,21 * * *"
       timezone: "Europe/Rome"
   workflow_dispatch:
 

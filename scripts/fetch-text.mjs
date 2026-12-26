@@ -24,6 +24,7 @@ export async function fetchText(url) {
       (details.length ? ` (${details.join(', ')})` : '')
     );
     error.status = response.status;
+    error.challenge = response.headers.get('cf-mitigated') === 'challenge';
     throw error;
   }
   return response.text();

@@ -90,6 +90,7 @@ interface CalendarFeed {
   generatedAt: string;
   matches: Match[];
   standings: StandingsTable[];
+  sourceStatus?: Record<string, { label: string; updatedAt: string; stale: boolean }>;
 }
 
 // ==================== COMPETITIONS ====================
@@ -715,6 +716,13 @@ function isCalendarFeed(value: unknown): value is CalendarFeed {
   const feed = value as Partial<CalendarFeed>;
   return typeof feed.generatedAt === 'string' &&
     Number.isFinite(Date.parse(feed.generatedAt)) &&
+    (feed.sourceStatus === undefined ||
+      (typeof feed.sourceStatus === 'object' && feed.sourceStatus !== null &&
+        Object.values(feed.sourceStatus).every(source =>
+          source !== null && typeof source === 'object' &&
+          typeof source.label === 'string' &&
+          typeof source.updatedAt === 'string' && Number.isFinite(Date.parse(source.updatedAt)) &&
+          typeof source.stale === 'boolean'))) &&
     Array.isArray(feed.matches) &&
     Array.isArray(feed.standings) &&
     feed.standings.length > 0 &&
@@ -1368,6 +1376,7 @@ export default function App() {
   const [recentTeamSearches, setRecentTeamSearches] = useState<string[]>([]);
   const [showInfo, setShowInfo] = useState(false);
   const [lastUpdate, setLastUpdate] = useState<string | null>(null);
+  const [sourceStatus, setSourceStatus] = useState<NonNullable<CalendarFeed['sourceStatus']>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -1381,7 +1390,9 @@ export default function App() {
       if (!isCalendarFeed(data)) throw new Error('Il feed dei calendari non è valido');
       setMatches(data.matches);
       setStandings(data.standings);
+      setSourceStatus(data.sourceStatus ?? {});
       setLastUpdate(new Date(data.generatedAt).toLocaleString('it-IT', {
+        timeZone: 'Europe/Rome',
         day: '2-digit',
         month: '2-digit',
         year: 'numeric',
@@ -1711,11 +1722,11 @@ export default function App() {
                 Programmazione Pallavolo
               </h1>
               <p className="mt-1 text-blue-200 text-sm sm:text-base">
-                Calendari ufficiali, tutte le date • Aggiornamento ogni 12 ore
+                Calendari e risultati • Tentativi di aggiornamento alle 09:00 e alle 21:00
               </p>
               <p className="mt-1 text-blue-300 text-xs flex items-center gap-2 justify-center sm:justify-start">
                 <RefreshCw size={12} className={isLoading ? 'animate-spin' : ''} />
-                {lastUpdate ? `Dati aggiornati: ${lastUpdate}` : isLoading ? 'Caricamento calendari...' : 'Dati non disponibili'}
+                {lastUpdate ? `Ultima verifica del feed: ${lastUpdate}` : isLoading ? 'Caricamento calendari...' : 'Dati non disponibili'}
                 <span className="ml-2">
                   • {seasonMatchCount} partite in stagione
                   {seasonRestCount > 0 && ` • ${seasonRestCount} riposi`}
@@ -1729,9 +1740,19 @@ export default function App() {
                 disabled={isLoading}
                 className="p-2.5 bg-white/10 rounded-xl hover:bg-white/20 transition-colors disabled:opacity-50"
                 title="Aggiorna"
+                aria-label="Ricarica i dati pubblicati"
               >
                 <RefreshCw size={20} className={isLoading ? 'animate-spin' : ''} />
               </button>
+              <a
+                href="https://github.com/maticciofive/volley-in-tv/actions/workflows/deploy.yml"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1 px-3 py-2.5 bg-white/10 rounded-xl hover:bg-white/20 transition-colors text-sm"
+                title="Avvia un aggiornamento su GitHub (accesso richiesto)"
+              >
+                Aggiorna su GitHub <ExternalLink size={14} />
+              </a>
               <button
                 onClick={() => setShowInfo(!showInfo)}
                 aria-expanded={showInfo}
@@ -1746,6 +1767,24 @@ export default function App() {
           </div>
         </div>
       </header>
+
+      {Object.values(sourceStatus).length > 0 && (
+        <details className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-amber-900 text-xs">
+          <summary className="cursor-pointer font-semibold">
+            {Object.values(sourceStatus).some(source => source.stale)
+              ? 'Alcune fonti non sono aggiornate: consulta data e ora'
+              : 'Fonti e data dell’ultimo controllo'}
+          </summary>
+          <ul className="max-w-7xl mx-auto mt-2 space-y-1">
+            {Object.entries(sourceStatus).map(([key, source]) => (
+              <li key={key}>{source.label}: {source.stale ? 'dati conservati dal' : 'aggiornamento o verifica del'} {new Date(source.updatedAt).toLocaleString('it-IT', {
+                timeZone: 'Europe/Rome', day: '2-digit', month: '2-digit', year: 'numeric',
+                hour: '2-digit', minute: '2-digit',
+              })}</li>
+            ))}
+          </ul>
+        </details>
+      )}
 
       {loadError && (
         <div role="alert" className="bg-red-50 border-b border-red-200 text-red-800 text-sm px-4 py-3 text-center">
@@ -2114,7 +2153,7 @@ export default function App() {
             <a href="https://www.federvolley.it" target="_blank" rel="noopener noreferrer" className="underline ml-1">Federvolley</a>
           </p>
           <p className="text-xs mt-1 text-gray-500">
-            Aggiornamento giornaliero dai calendari ufficiali • Ultimo aggiornamento: {lastUpdate ?? 'non disponibile'}
+            Ultima verifica del feed: {lastUpdate ?? 'non disponibile'}
           </p>
         </div>
       </footer>

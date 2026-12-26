@@ -1,6 +1,8 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { fetchText } from './fetch-text.mjs';
+import { createSourceTracker } from './source-status.mjs';
+import { parsePallavoloCalendar, parsePallavoloStandings } from './pallavolo-source.mjs';
 
 const seasonStartYear = new Date().getUTCMonth() >= 7
   ? new Date().getUTCFullYear()
@@ -276,7 +278,7 @@ async function fetchFipavGroup(series, gender, group, {
 
 async function fetchFipavCupCalendar({ series, gender, group, tournament }) {
   try {
-    return await fetchFipavGroup(series, gender, group, { tournament });
+    return { matches: await fetchFipavGroup(series, gender, group, { tournament }), previousSeason: false };
   } catch (error) {
     if (!(error instanceof Error) || error.status !== 404) throw error;
 
@@ -285,52 +287,58 @@ async function fetchFipavCupCalendar({ series, gender, group, tournament }) {
       `Calendario ${tournament} ${seasonStartYear} non pubblicato; ` +
       `uso l'ultimo feed ufficiale disponibile (${previousSeasonYear}).`
     );
-    return fetchFipavGroup(series, gender, group, {
-      seasonYear: previousSeasonYear,
-      tournament,
-    });
+    return {
+      matches: await fetchFipavGroup(series, gender, group, {
+        seasonYear: previousSeasonYear,
+        tournament,
+      }),
+      previousSeason: true,
+    };
   }
 }
 
 async function fetchFipavCupCalendars() {
-  return (await Promise.all(fipavCupGroups.map(fetchFipavCupCalendar))).flat();
+  const cups = await Promise.all(fipavCupGroups.map(fetchFipavCupCalendar));
+  return { matches: cups.flatMap(cup => cup.matches), previousSeason: cups.some(cup => cup.previousSeason) };
 }
 
-async function fetchFipavCalendars(groups) {
+async function fetchFipavCalendars(groups, tracker, previous, guardedFetch) {
   const results = [];
   for (let index = 0; index < groups.length; index += 2) {
     const batch = groups.slice(index, index + 2);
-    results.push(...await Promise.all(batch.map(([series, gender, group]) =>
-      fetchFipavGroup(series, gender, group)
-    )));
+    results.push(...await Promise.all(batch.map(([series, gender, group]) => {
+      const competition = getCompetitionKey(series, gender);
+      const fallback = previous?.matches.filter(match =>
+        match.competition === competition && match.group === group && !match.tournament
+      );
+      return tracker.load(
+        `calendar:${series}:${gender}:${group}`,
+        `Calendario FIPAV ${series} ${gender}, girone ${group}`,
+        async () => {
+          const matches = await guardedFetch(() => fetchFipavGroup(series, gender, group));
+          if (['B', 'B1', 'B2'].includes(series)) {
+            const rounds = new Set(matches.map(match => Number(match.round.match(/Giornata (\d+)/)?.[1])).filter(Number.isFinite));
+            if (rounds.size < 26) throw new Error(`Calendario ${series}/${gender}/${group} incompleto: ${rounds.size} giornate`);
+          }
+          return matches;
+        },
+        fallback?.length ? fallback : undefined,
+      );
+    })));
     if (index + 2 < groups.length) await new Promise(resolve => setTimeout(resolve, 300));
   }
 
-  const flatResults = results.flat();
-  for (const [series, gender, group] of groups) {
-    if (series !== 'B' && series !== 'B1' && series !== 'B2') continue;
-    const groupMatches = flatResults.filter(match =>
-      match.id?.startsWith(`fipav-${series}-${gender}-${group}-`)
-    );
-    const roundNumbers = new Set(
-      groupMatches
-        .map(match => Number(match.round.match(/Giornata (\d+)/)?.[1]))
-        .filter(Number.isFinite)
-    );
-    if (roundNumbers.size < 26) {
-      throw new Error(
-        `Calendario ${series}/${gender} girone ${group} incompleto: trovate ${roundNumbers.size} giornate su 26`
-      );
-    }
-  }
   return results.flat();
 }
 
-async function fetchStandings(historyMatches) {
+async function fetchStandings(tracker, previous, guardedFetch) {
   const tables = [];
   for (let index = 0; index < standingsGroups.length; index += 2) {
     const batch = standingsGroups.slice(index, index + 2);
-    const fetchedTables = await Promise.all(batch.map(async ([series, gender, group]) => {
+    const fetchedTables = await Promise.all(batch.map(async ([series, gender, group]) => tracker.load(
+      `standings:${series}:${gender}:${group}`,
+      `Classifica FIPAV ${series} ${gender}, girone ${group}`,
+      async () => guardedFetch(async () => {
       const url = `https://media.myvolley.net/public/json/${seasonStartYear}/${series}/${gender}/${group}/classifica.json`;
       const payload = JSON.parse(await fetchText(url));
       const sourceTeams = payload?.data?.teams;
@@ -373,11 +381,17 @@ async function fetchStandings(historyMatches) {
         url: standingsUrl,
         teams,
       };
-    }));
+      }),
+      previous?.standings.find(table => table.series === series && table.gender === gender && table.group === group),
+    )));
     tables.push(...fetchedTables);
     if (index + 2 < standingsGroups.length) await new Promise(resolve => setTimeout(resolve, 300));
   }
 
+  return tables;
+}
+
+function updateRecentResults(tables, historyMatches) {
   const standingsByTeam = new Map();
   for (const table of tables) {
     for (const team of table.teams) {
@@ -413,7 +427,6 @@ async function fetchStandings(historyMatches) {
         .slice(0, 5);
     }
   }
-  return tables;
 }
 
 function attachLeagueTeamIds(matches, standings) {
@@ -422,6 +435,9 @@ function attachLeagueTeamIds(matches, standings) {
       entry.competition === match.competition && entry.group === 'U'
     );
     if (!table) throw new Error(`Classifica ufficiale non trovata per ${match.competition}`);
+    if (match.homeTeamId && match.awayTeamId &&
+        table.teams.some(team => team.id === match.homeTeamId) &&
+        table.teams.some(team => team.id === match.awayTeamId)) return match;
     const home = findStandingsTeam(match.home, table.teams);
     const away = findStandingsTeam(match.away, table.teams);
     if (!home || !away) {
@@ -548,6 +564,72 @@ async function fetchLegaVolleyCupMatches() {
     matches.push(...uniqueMatches);
   }
   return matches;
+}
+
+async function fetchLegaVolleyRegularMatches(series, group, standings, previousMatches) {
+  const leagueId = series === 'A1' ? '999' : series === 'A2' ? '1000' : group === 'A' ? '1001' : '1002';
+  const competition = getCompetitionKey(series, 'M');
+  const url = `https://www.legavolley.it/calendario/?stagione=${seasonStartYear}&campionato=${leagueId}`;
+  const initialHtml = await fetchText(url);
+  const roundUrls = [...initialHtml.matchAll(/<button\b([^>]*\bdata-round="[^"]+"[^>]*)>/gi)]
+    .map(([, attributes]) => attributes.match(/\bdata-lvsa-url=["']([^"']+)["']/i)?.[1])
+    .filter(Boolean)
+    .map(roundUrl => new URL(decodeHtml(roundUrl), url).toString());
+  if (roundUrls.length === 0) throw new Error(`Giornate Lega Volley non disponibili: ${url}`);
+  const pages = await mapInBatches([...new Set(roundUrls)], 2, fetchText);
+  const leagueMatches = [...new Map(pages.flatMap(page =>
+    parseLegaVolleyCupMatches(page, { id: leagueId, competition, name: 'Campionato' })
+  ).map(match => [match.id, match])).values()];
+  const table = standings.find(entry => entry.competition === competition && entry.group === group);
+  if (!table) throw new Error(`Classifica non disponibile per ${series}/M/${group}`);
+  const regularMatches = previousMatches.filter(match => !match.restingTeam);
+  const roundCount = Math.max(...regularMatches.map(match => Number(match.round.match(/Giornata (\d+)/)?.[1] ?? 0)));
+  if (!roundCount || roundCount % 2 !== 0) throw new Error(`Giornate FIPAV non verificabili per ${series}/M/${group}`);
+  const used = new Set();
+  const findTeam = name => {
+    const matched = findStandingsTeam(name, table.teams);
+    if (matched) return matched;
+    const tokens = getMeaningfulTeamTokens(name);
+    const candidates = table.teams.filter(team =>
+      [...getMeaningfulTeamTokens(team.name)].some(token => token.length >= 5 && tokens.has(token))
+    );
+    return candidates.length === 1 ? candidates[0] : undefined;
+  };
+  const matches = leagueMatches.map(match => {
+    const home = findTeam(match.home);
+    const away = findTeam(match.away);
+    const candidates = regularMatches.filter(old =>
+      old.homeTeamId === home?.id && old.awayTeamId === away?.id
+    );
+    if (!home || !away || candidates.length !== 1 || used.has(candidates[0].id)) {
+      throw new Error(`Partita Lega non associabile con certezza: ${match.home} - ${match.away}`);
+    }
+    const old = candidates[0];
+    const round = match.round.match(/^(\d+)\D+giornata\s+(andata|ritorno)/i);
+    const roundNumber = round && Number(round[1]) + (round[2].toLowerCase() === 'ritorno' ? roundCount / 2 : 0);
+    if (!roundNumber || roundNumber !== Number(old.round.match(/Giornata (\d+)/)?.[1])) {
+      throw new Error(`Giornata Lega non associabile con certezza: ${match.home} - ${match.away}`);
+    }
+    if (old.result && !match.result) throw new Error(`Risultato Lega assente: ${match.home} - ${match.away}`);
+    used.add(old.id);
+    const { tournament, ...regularMatch } = match;
+    return {
+      ...regularMatch,
+      id: old.id,
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      group,
+      round: old.round,
+      ...(match.result && old.result?.setPoints &&
+        match.result.homeSets === old.result.homeSets && match.result.awaySets === old.result.awaySets && {
+          result: { ...match.result, setPoints: old.result.setPoints },
+        }),
+    };
+  });
+  if (matches.length !== regularMatches.length) {
+    throw new Error(`Calendario Lega ${series}/M/${group} incompleto: ${matches.length}/${regularMatches.length}`);
+  }
+  return [...matches, ...previousMatches.filter(match => match.restingTeam)];
 }
 
 async function fetchLegaFemminileCupMatches(standings) {
@@ -862,10 +944,39 @@ async function fetchCevClubCupMatches(standings) {
 }
 
 async function main() {
+  const outputDirectory = fileURLToPath(new URL('../public/', import.meta.url));
+  let previous;
+  try {
+    previous = JSON.parse(await readFile(`${outputDirectory}matches.json`, 'utf8'));
+    if (!Array.isArray(previous.matches) || !Array.isArray(previous.standings)) {
+      throw new Error('Il feed precedente non è valido');
+    }
+    if (previous.season !== seasonStartYear) {
+      console.warn('Il feed precedente appartiene a un’altra stagione e non sarà usato come riserva.');
+      previous = undefined;
+    }
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    console.warn('Nessun feed precedente disponibile per gli aggiornamenti parziali.');
+  }
+  const tracker = createSourceTracker(previous);
+  let fipavChallenge;
+  const guardedFetch = async callback => {
+    if (fipavChallenge) throw fipavChallenge;
+    try {
+      return await callback();
+    } catch (error) {
+      if (error.challenge) fipavChallenge = error;
+      throw error;
+    }
+  };
   const femaleMatches = await Promise.all([
     ['1', 'a1f'],
     ['2', 'a2f'],
-  ].map(async ([series, competition]) => {
+  ].map(async ([series, competition]) => tracker.load(
+    `league:${competition}`,
+    `Lega Volley Femminile ${competition.toUpperCase()}`,
+    async () => {
     const [calendarUrl, resultsUrl] = [
       `https://www.legavolleyfemminile.it/calendario/?serie=${series}&stagione=${seasonStartYear}`,
       `https://www.legavolleyfemminile.it/risultati/?serie=${series}&stagione=${seasonStartYear}`,
@@ -883,14 +994,75 @@ async function main() {
       ...mergedCalendar,
       ...resultMatches.filter(match => !calendarIds.has(match.id)),
     ];
-  }));
+    },
+    previous?.matches.filter(match => match.competition === competition && !match.tournament),
+  )));
 
-  const [fipavMatches, femaleFipavHistory] = await Promise.all([
-    fetchFipavCalendars(fipavCalendarGroups),
-    fetchFipavCalendars([['A1', 'F', 'U'], ['A2', 'F', 'U']]),
+  let [fipavMatches, femaleFipavHistory] = await Promise.all([
+    fetchFipavCalendars(fipavCalendarGroups, tracker, previous, guardedFetch),
+    fetchFipavCalendars([['A1', 'F', 'U'], ['A2', 'F', 'U']], tracker, previous, guardedFetch),
   ]);
-  const historyMatches = [...fipavMatches, ...femaleFipavHistory];
-  const standings = await fetchStandings(historyMatches);
+  const standings = await fetchStandings(tracker, previous, guardedFetch);
+  let pallavoloRateLimit;
+  const fetchPallavolo = async url => {
+    if (pallavoloRateLimit) throw pallavoloRateLimit;
+    try {
+      return await fetchText(url);
+    } catch (error) {
+      if (error.status === 429) pallavoloRateLimit = error;
+      throw error;
+    }
+  };
+  for (const [series, gender, group] of fipavCalendarGroups) {
+    if (!['B', 'B1', 'B2'].includes(series)) continue;
+    const competition = getCompetitionKey(series, gender);
+    const url = `https://www.pallavolo.it/calendari-serie-b/?pcn_competition=${series}&pcn_gender=${gender}&pcn_group=${group}`;
+    if (tracker.statuses[`calendar:${series}:${gender}:${group}`]?.stale) {
+      const oldMatches = fipavMatches.filter(match => match.competition === competition && match.group === group);
+      const matches = await tracker.load(
+        `pallavolo-calendar:${series}:${gender}:${group}`,
+        `Pallavolo.it calendario ${series} ${gender}, girone ${group}`,
+        async () => parsePallavoloCalendar(await fetchPallavolo(`${url}&pcn_view=calendar`), oldMatches, seasonStartYear, normalizeTeamName, textContent),
+        oldMatches,
+      );
+      fipavMatches = [
+        ...fipavMatches.filter(match => match.competition !== competition || match.group !== group),
+        ...matches,
+      ];
+    }
+    if (tracker.statuses[`standings:${series}:${gender}:${group}`]?.stale) {
+      const index = standings.findIndex(table => table.competition === competition && table.group === group);
+      const oldTable = standings[index];
+      const result = await tracker.load(
+        `pallavolo-standings:${series}:${gender}:${group}`,
+        `Pallavolo.it classifica ${series} ${gender}, girone ${group}`,
+        async () => parsePallavoloStandings(await fetchPallavolo(`${url}&pcn_view=standings`), oldTable, seasonStartYear, normalizeTeamName, textContent),
+        { table: oldTable },
+      );
+      standings[index] = result.table;
+      if (result.updatedAt) {
+        const status = tracker.statuses[`pallavolo-standings:${series}:${gender}:${group}`];
+        status.updatedAt = result.updatedAt;
+        if (Date.now() - Date.parse(result.updatedAt) > 24 * 60 * 60 * 1000) status.stale = true;
+      }
+    }
+  }
+  for (const [series, gender, group] of fipavCalendarGroups) {
+    if (gender !== 'M' || !['A1', 'A2', 'A3'].includes(series) ||
+        !tracker.statuses[`calendar:${series}:${gender}:${group}`]?.stale) continue;
+    const competition = getCompetitionKey(series, gender);
+    const oldMatches = fipavMatches.filter(match => match.competition === competition && match.group === group);
+    const matches = await tracker.load(
+      `league:${series}:${gender}:${group}`,
+      `Lega Volley ${series} ${gender}, girone ${group}`,
+      () => fetchLegaVolleyRegularMatches(series, group, standings, oldMatches),
+      oldMatches,
+    );
+    fipavMatches = [
+      ...fipavMatches.filter(match => match.competition !== competition || match.group !== group),
+      ...matches,
+    ];
+  }
   const femaleRoundsByMatch = new Map(
     femaleFipavHistory
       .filter(match => !match.restingTeam && match.homeTeamId && match.awayTeamId)
@@ -916,7 +1088,9 @@ async function main() {
   );
   const legaMatchesWithHistoryResults = legaMatches.map(match => {
     const historyMatch = femaleHistoryByFixture.get(femaleFixtureKey(match));
-    if (!historyMatch?.result || match.result) return match;
+    const series = match.competition === 'a1f' ? 'A1' : 'A2';
+    const historyIsStale = tracker.statuses[`calendar:${series}:F:U`]?.stale;
+    if (!historyMatch?.result || (historyIsStale && match.result)) return match;
 
     const result = historyMatch.homeTeamId === match.homeTeamId
       ? historyMatch.result
@@ -938,22 +1112,39 @@ async function main() {
   const missingFemaleHistoryResults = femaleHistoryResults.filter(
     match => !existingFemaleFixtures.has(femaleFixtureKey(match))
   );
+  updateRecentResults(standings, [...fipavMatches, ...legaMatchesWithHistoryResults, ...missingFemaleHistoryResults]);
+  const previousCupMatches = predicate => previous?.matches.filter(match => match.tournament && predicate(match));
   const [
     maleCupMatches,
     femaleCupMatches,
     championsLeagueMatches,
     europeanClubCupMatches,
-    fipavCupMatches,
+    fipavCups,
   ] = await Promise.all([
-    fetchLegaVolleyCupMatches(),
-    fetchLegaFemminileCupMatches(standings),
-    fetchCevChampionsLeagueMatches(standings),
-    fetchCevClubCupMatches(standings),
-    fetchFipavCupCalendars(),
+    tracker.load('cups:lega-m', 'Coppe Lega maschile',
+      async () => attachDomesticCupTeamIds(await fetchLegaVolleyCupMatches(), standings),
+      previousCupMatches(match => match.id.startsWith('legavolley-cup-'))),
+    tracker.load('cups:lega-f', 'Coppe Lega femminile',
+      () => fetchLegaFemminileCupMatches(standings),
+      previousCupMatches(match => match.id.startsWith('lvf-'))),
+    tracker.load('cups:cev-champions', 'CEV Champions League',
+      () => fetchCevChampionsLeagueMatches(standings),
+      previousCupMatches(match => match.id.startsWith('cev-champions-league-'))),
+    tracker.load('cups:cev-other', 'CEV Cup e Challenge Cup',
+      () => fetchCevClubCupMatches(standings),
+      previousCupMatches(match => match.id.startsWith('cev-cev-volleyball-'))),
+    tracker.load('cups:fipav', 'Coppe FIPAV Serie B',
+      () => guardedFetch(fetchFipavCupCalendars),
+      previous && {
+        matches: previousCupMatches(match => match.id.startsWith('fipav-CIB')),
+        previousSeason: previous.sourceStatus?.['cups:fipav']?.label.includes('stagione precedente') ?? false,
+      }),
   ]);
-  const domesticCupMatches = attachDomesticCupTeamIds(maleCupMatches, standings);
+  if (fipavCups.previousSeason) {
+    tracker.statuses['cups:fipav'].label += ' (include dati della stagione precedente)';
+  }
   const matches = [...legaMatchesWithHistoryResults, ...missingFemaleHistoryResults,
-    ...fipavMatches, ...fipavCupMatches, ...domesticCupMatches,
+    ...fipavMatches, ...fipavCups.matches, ...maleCupMatches,
     ...femaleCupMatches, ...championsLeagueMatches, ...europeanClubCupMatches]
     .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
   if (matches.length === 0) throw new Error('Nessuna partita trovata nei calendari ufficiali');
@@ -962,12 +1153,10 @@ async function main() {
   if (missingCompetitions.length > 0) {
     throw new Error(`Calendari senza partite: ${missingCompetitions.join(', ')}`);
   }
-  const outputDirectory = fileURLToPath(new URL('../public/', import.meta.url));
-
   await mkdir(outputDirectory, { recursive: true });
   await writeFile(
     `${outputDirectory}matches.json`,
-    `${JSON.stringify({ generatedAt: new Date().toISOString(), season: seasonStartYear, matches, standings }, null, 2)}\n`,
+    `${JSON.stringify({ generatedAt: new Date().toISOString(), season: seasonStartYear, matches, standings, sourceStatus: tracker.statuses }, null, 2)}\n`,
   );
   console.log(
     `Calendari aggiornati: ${matches.length} partite da 9 categorie e ${standings.length} classifiche ufficiali, incluse le coppe pubblicate.`,
