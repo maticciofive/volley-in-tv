@@ -4,6 +4,7 @@ import {
   ChevronDown, ChevronUp, Search, ChevronLeft, ChevronRight, RefreshCw, X
 } from 'lucide-react';
 import { getRosterUrl } from './rosters';
+import { formatMatchUpdate, getMatchUpdate, type SourceStatus } from './match-update';
 
 // ==================== TYPES ====================
 interface Match {
@@ -90,7 +91,7 @@ interface CalendarFeed {
   generatedAt: string;
   matches: Match[];
   standings: StandingsTable[];
-  sourceStatus?: Record<string, { label: string; updatedAt: string; stale: boolean }>;
+  sourceStatus?: SourceStatus;
 }
 
 // ==================== COMPETITIONS ====================
@@ -879,11 +880,12 @@ function MatchContextBadge({ tournament }: { tournament?: string }) {
   );
 }
 
-function MatchCard({ match, standings, firstLeg, recentResultsByTeam }: {
+function MatchCard({ match, standings, firstLeg, recentResultsByTeam, sourceStatus }: {
   match: Match;
   standings: StandingsTable[];
   firstLeg?: Match;
   recentResultsByTeam: Map<string, RecentResult[]>;
+  sourceStatus: SourceStatus;
 }) {
   const comp = getCompetition(match.competition);
   const isToday = match.date === getTodayString();
@@ -918,21 +920,24 @@ function MatchCard({ match, standings, firstLeg, recentResultsByTeam }: {
       standings={standings}
       firstLeg={firstLeg}
       recentResultsByTeam={recentResultsByTeam}
+      sourceStatus={sourceStatus}
     />
   );
 }
 
-function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentResultsByTeam }: {
+function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentResultsByTeam, sourceStatus }: {
   match: Match;
   comp: Competition;
   isToday: boolean;
   standings: StandingsTable[];
   firstLeg?: Match;
   recentResultsByTeam: Map<string, RecentResult[]>;
+  sourceStatus: SourceStatus;
 }) {
   const [showCoverage, setShowCoverage] = useState(false);
   const hasSpecificBroadcast = Boolean(match.tv || match.streaming?.length);
   const coveragePanelId = `coverage-${match.id}`;
+  const updatedAt = getMatchUpdate(match, sourceStatus);
 
   const teamName = (name: string, teamId?: string) => {
     const rosterUrl = getRosterUrl(match.competition, teamId, match.date);
@@ -1077,6 +1082,9 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
           </p>
         </div>
       )}
+      <p className="mt-1 text-xs text-gray-500" title="Data più vecchia tra le fonti utilizzate per la gara">
+        {updatedAt ? `Aggiornato il ${formatMatchUpdate(updatedAt)}` : 'Aggiornamento non disponibile'}
+      </p>
     </div>
   );
 }
@@ -1087,12 +1095,14 @@ function DaySection({
   standings,
   firstLegs,
   recentResultsByTeam,
+  sourceStatus,
 }: {
   date: string;
   dayMatches: Match[];
   standings: StandingsTable[];
   firstLegs: Map<string, Match>;
   recentResultsByTeam: Map<string, RecentResult[]>;
+  sourceStatus: SourceStatus;
 }) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
@@ -1241,6 +1251,7 @@ function DaySection({
                       standings={standings}
                       firstLeg={firstLegs.get(match.id)}
                       recentResultsByTeam={recentResultsByTeam}
+                      sourceStatus={sourceStatus}
                     />
                   ))}
               </div>
@@ -1294,6 +1305,7 @@ function DaySection({
                             standings={standings}
                             firstLeg={firstLegs.get(match.id)}
                             recentResultsByTeam={recentResultsByTeam}
+                            sourceStatus={sourceStatus}
                           />
                         ))}
                     </div>
@@ -1312,6 +1324,7 @@ function PlayedMatchesAccordion({
   standings,
   firstLegs,
   recentResultsByTeam,
+  sourceStatus,
   heading = 'Gare giocate',
   showMatchDates = true,
 }: {
@@ -1319,6 +1332,7 @@ function PlayedMatchesAccordion({
   standings: StandingsTable[];
   firstLegs: Map<string, Match>;
   recentResultsByTeam: Map<string, RecentResult[]>;
+  sourceStatus: SourceStatus;
   heading?: string;
   showMatchDates?: boolean;
 }) {
@@ -1353,6 +1367,7 @@ function PlayedMatchesAccordion({
                 standings={standings}
                 firstLeg={firstLegs.get(match.id)}
                 recentResultsByTeam={recentResultsByTeam}
+                sourceStatus={sourceStatus}
               />
             </article>
           ))}
@@ -1768,24 +1783,6 @@ export default function App() {
         </div>
       </header>
 
-      {Object.values(sourceStatus).length > 0 && (
-        <details className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-amber-900 text-xs">
-          <summary className="cursor-pointer font-semibold">
-            {Object.values(sourceStatus).some(source => source.stale)
-              ? 'Alcune fonti non sono aggiornate: consulta data e ora'
-              : 'Fonti e data dell’ultimo controllo'}
-          </summary>
-          <ul className="max-w-7xl mx-auto mt-2 space-y-1">
-            {Object.entries(sourceStatus).map(([key, source]) => (
-              <li key={key}>{source.label}: {source.stale ? 'dati conservati dal' : 'aggiornamento o verifica del'} {new Date(source.updatedAt).toLocaleString('it-IT', {
-                timeZone: 'Europe/Rome', day: '2-digit', month: '2-digit', year: 'numeric',
-                hour: '2-digit', minute: '2-digit',
-              })}</li>
-            ))}
-          </ul>
-        </details>
-      )}
-
       {loadError && (
         <div role="alert" className="bg-red-50 border-b border-red-200 text-red-800 text-sm px-4 py-3 text-center">
           Aggiornamento calendari non riuscito: {loadError}. Riprova con il pulsante Aggiorna.
@@ -2067,6 +2064,7 @@ export default function App() {
                 standings={standings}
                 firstLegs={firstLegsByMatchId}
                 recentResultsByTeam={recentResultsByTeam}
+                sourceStatus={sourceStatus}
                 heading={`Gare disputate il ${formatDate(previousPlayedDay.date)}`}
                 showMatchDates={false}
               />
@@ -2091,6 +2089,7 @@ export default function App() {
                     standings={standings}
                     firstLegs={firstLegsByMatchId}
                     recentResultsByTeam={recentResultsByTeam}
+                    sourceStatus={sourceStatus}
                   />
                 ))}
                 {isDailyFocus && hasTodayMatches && previousPlayedDay && (
@@ -2100,6 +2099,7 @@ export default function App() {
                     standings={standings}
                     firstLegs={firstLegsByMatchId}
                     recentResultsByTeam={recentResultsByTeam}
+                    sourceStatus={sourceStatus}
                     heading={`Gare disputate il ${formatDate(previousPlayedDay.date)}`}
                     showMatchDates={false}
                   />
@@ -2112,6 +2112,7 @@ export default function App() {
                 standings={standings}
                 firstLegs={firstLegsByMatchId}
                 recentResultsByTeam={recentResultsByTeam}
+                sourceStatus={sourceStatus}
               />
             )}
           </>
