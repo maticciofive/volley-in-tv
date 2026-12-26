@@ -50,6 +50,8 @@ I collegamenti alle rose verificati per la stagione 2026/27 sono mantenuti manua
 
 GitHub Actions tenta di aggiornare i dati ogni giorno alle **05:00 e alle 17:00, ora italiana** (con cambio automatico tra ora solare e legale), e permette anche un avvio manuale. Gli eventi pianificati possono essere ritardati o saltati da GitHub. Dopo aver verificato tutte le categorie, il workflow salva il feed aggiornato nel repository e pubblica il commit che lo contiene. Se una fonte non risponde o il calendario è incompleto, il workflow fallisce e non pubblica un aggiornamento basato sul feed precedente: l’errore resta visibile in Actions.
 
+Le richieste ai feed FIPAV non inviano un'origine MyVolley artificiale. In caso di errore HTTP, i log riportano anche gli eventuali identificativi diagnostici della risposta; questo non garantisce che il server accetti le richieste da GitHub Actions. Non è ancora disponibile un fallback automatico completo verso altre fonti.
+
 Per le emittenti vale una regola semplice: le schede distinguono la copertura generale del campionato dai canali assegnati alla singola gara. I badge sulla partita compaiono solo quando la programmazione specifica è presente nei dati; il riepilogo generale non è una conferma per quel singolo incontro. Per esempio, nella stagione 2026/27 la FIPAV ha annunciato tutte le 112 gare di A3 femminile su A3Live e YouTube FIPAV. Il progetto è indipendente e non è un sito ufficiale né è affiliato a FIPAV o alle Leghe.
 
 ## Come funziona

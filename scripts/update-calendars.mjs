@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { fetchText } from './fetch-text.mjs';
 
 const seasonStartYear = new Date().getUTCMonth() >= 7
   ? new Date().getUTCFullYear()
@@ -17,27 +18,6 @@ function decodeHtml(text) {
 
 function textContent(html) {
   return decodeHtml(html.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
-}
-
-async function fetchText(url) {
-  const response = await fetch(url, {
-    headers: {
-      accept: 'text/html,application/json,*/*',
-      'accept-language': 'it-IT,it;q=0.9',
-      'user-agent':
-        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ' +
-        '(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
-      referer: 'https://www.myvolley.net/',
-      origin: 'https://www.myvolley.net',
-    },
-    signal: AbortSignal.timeout(30000),
-  });
-  if (!response.ok) {
-    const error = new Error(`${response.status} ${response.statusText}: ${url}`);
-    error.status = response.status;
-    throw error;
-  }
-  return response.text();
 }
 
 function makeDate(year, month, day) {
