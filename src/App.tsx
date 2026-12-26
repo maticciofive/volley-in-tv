@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { getRosterUrl } from './rosters';
 import { formatMatchUpdate, getMatchUpdate, type SourceStatus } from './match-update';
+import { findSelectedTeam } from './team-search';
 
 // ==================== TYPES ====================
 interface Match {
@@ -1460,26 +1461,10 @@ export default function App() {
     [cupFilters, selectedGroup]
   );
 
-  const selectedTeam = useMemo(() => {
-    const query = normalizeTeamName(searchTerm);
-    if (query.length < 3) return undefined;
-
-    const candidates = standings.flatMap(table =>
-      table.teams
-        .filter(team => {
-          const name = normalizeTeamName(team.name);
-          return name.includes(query) || query.includes(name);
-        })
-        .map(team => ({ competition: table.competition, group: table.group, team }))
-    );
-    const uniqueCandidates = new Map(
-      candidates.map(candidate => [
-        `${candidate.competition}:${candidate.group}:${candidate.team.id}`,
-        candidate,
-      ])
-    );
-    return uniqueCandidates.size === 1 ? [...uniqueCandidates.values()][0] : undefined;
-  }, [standings, searchTerm]);
+  const selectedTeam = useMemo(
+    () => findSelectedTeam(standings, matches, searchTerm, normalizeTeamName),
+    [standings, matches, searchTerm]
+  );
 
   useEffect(() => {
     if (!selectedTeam) return;
@@ -1601,40 +1586,27 @@ export default function App() {
   }, [matches, selectedCompetitions, weekDates, searchTerm, selectedDate, selectedGroup, selectedGroupTable, selectedCupFilter, selectedTeam]);
 
   const playedMatches = useMemo(() => {
-    if (selectedCupFilter) {
-      return matches
-        .filter(match =>
-          match.competition === selectedCupFilter.competition &&
-          match.tournament === selectedCupFilter.tournament &&
-          !match.restingTeam &&
-          match.date < getTodayString() &&
-          Boolean(match.result)
-        )
-        .sort((a, b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time));
-    }
-    if (selectedGroupTable) {
-      return matches
-        .filter(match =>
-          match.competition === selectedGroupTable.competition &&
-          match.group === selectedGroupTable.group &&
-          !match.restingTeam &&
-          match.date < getTodayString() &&
-          Boolean(match.result)
-        )
-        .sort((a, b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time));
-    }
-    if (selectedTeam) {
-      return matches
-        .filter(match =>
-          !match.restingTeam &&
-          match.date < getTodayString() &&
-          Boolean(match.result) &&
+    if (!selectedCupFilter && !selectedGroupTable && !selectedTeam) return [];
+    return matches
+      .filter(match =>
+        !match.restingTeam &&
+        match.date < getTodayString() &&
+        Boolean(match.result) &&
+        (!selectedTeam || (
+          selectedCompetitions.includes(match.competition) &&
           (match.homeTeamId === selectedTeam.team.id || match.awayTeamId === selectedTeam.team.id)
-        )
-        .sort((a, b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time));
-    }
-    return [];
-  }, [matches, selectedGroupTable, selectedCupFilter, selectedTeam]);
+        )) &&
+        (!selectedCupFilter || (
+          match.competition === selectedCupFilter.competition &&
+          match.tournament === selectedCupFilter.tournament
+        )) &&
+        (!selectedGroupTable || (
+          match.competition === selectedGroupTable.competition &&
+          match.group === selectedGroupTable.group
+        ))
+      )
+      .sort((a, b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time));
+  }, [matches, selectedCompetitions, selectedGroupTable, selectedCupFilter, selectedTeam]);
 
   const matchesByDate = useMemo(() => {
     const grouped: Record<string, Match[]> = {};
@@ -2069,6 +2041,15 @@ export default function App() {
                 showMatchDates={false}
               />
             )}
+            {selectedTeam && (
+              <PlayedMatchesAccordion
+                matches={playedMatches}
+                standings={standings}
+                firstLegs={firstLegsByMatchId}
+                recentResultsByTeam={recentResultsByTeam}
+                sourceStatus={sourceStatus}
+              />
+            )}
             {filteredMatches.length === 0 && !(isDailyFocus && previousPlayedDay) ? (
               <div className="text-center py-16">
                 <div className="text-6xl mb-4">🏐</div>
@@ -2106,7 +2087,7 @@ export default function App() {
                 )}
               </>
             )}
-            {(selectedGroupTable || selectedCupFilter || selectedTeam) && (
+            {!selectedTeam && (selectedGroupTable || selectedCupFilter) && (
               <PlayedMatchesAccordion
                 matches={playedMatches}
                 standings={standings}

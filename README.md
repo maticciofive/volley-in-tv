@@ -24,7 +24,7 @@ Tra campionati e calendari diversi, trovare la prossima partita può sembrare un
 
 - **Pianifica la settimana:** scorri le giornate e individua subito partite e riposi.
 - **Vai dritto alla gara:** seleziona una data per vedere gli incontri in programma quel giorno.
-- **Segui la tua squadra:** cerca per nome della squadra o dell’impianto; i risultati sono raggruppati per data.
+- **Segui la tua squadra:** cerca per nome della squadra o dell’impianto; per una squadra riconosciuta trovi prima le gare giocate in un elenco espandibile, poi le prossime gare raggruppate per data.
 - **Filtra con precisione:** scegli i campionati oppure un girone; per ogni squadra trovi posizione, ultime cinque gare e il link alla classifica FIPAV.
 - **Controlla i risultati:** per le partite giocate mostra il punteggio quando è presente nei dati.
 - **Non perdere il conto:** gli avvisi di riposo sono distinti dalle partite.
