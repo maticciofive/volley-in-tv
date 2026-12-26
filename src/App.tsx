@@ -1,4 +1,4 @@
-import { createContext, memo, useContext, useDeferredValue, useState, useMemo, useEffect, useCallback, useRef } from 'react';
+import { createContext, memo, useContext, useDeferredValue, useId, useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import {
   Tv, Calendar, ExternalLink, Monitor, Filter,
   ChevronDown, ChevronUp, Search, ChevronLeft, ChevronRight, RefreshCw, X
@@ -8,6 +8,7 @@ import { getClubChannelUrl } from './club-channels';
 import { formatMatchUpdate, getMatchUpdate, type SourceStatus } from './match-update';
 import { findSelectedTeam } from './team-search';
 import { getRecentMatchDates, getUpcomingMatchDates } from './calendar-history';
+import { formatDateKey, generateDateRange, getCalendarCounts, getCalendarWeekStarts, getWeekStartForDate, isCalendarDate } from './calendar-navigation';
 import { getBroadcastUrl } from './broadcast-links';
 import { getRepresentativeScore, getRomeDateTime, roundForecastProbabilities } from './forecast';
 import { getOfficialMatchDetailUrl } from './match-details';
@@ -15,6 +16,7 @@ import { getCurrentLiveScore, getOfficialLiveScoreUrl, isLiveScore, type LiveSco
 import { getForecastSnapshot, isForecastSnapshot, type ForecastSnapshot } from './forecast-snapshots';
 import { MatchScore } from './MatchScore';
 import { associateLiveScores, readFipavEvents, readMenEvents, readWomenEvents } from './live-feed';
+import { followedMatchKey, readFollowedMatches, writeFollowedMatches, type FollowedMatch } from './followed-matches';
 
 // ==================== TYPES ====================
 interface Match {
@@ -110,6 +112,11 @@ interface CalendarFeed {
 const ForecastContext = createContext<{
   now: string;
   liveScores: Map<string, LiveScore>;
+} | null>(null);
+
+const FollowedMatchesContext = createContext<{
+  keys: Set<string>;
+  toggle: (match: FollowedMatch) => void;
 } | null>(null);
 
 // ==================== COMPETITIONS ====================
@@ -647,24 +654,6 @@ function getGroupLabel(table?: StandingsTable, group?: string) {
   return `Girone ${table?.groupName ?? group ?? 'non indicato'}`;
 }
 
-function generateDateRange(startDate: string, days: number): string[] {
-  const dates: string[] = [];
-  const start = new Date(startDate + 'T00:00:00');
-  for (let i = 0; i < days; i++) {
-    const d = new Date(start);
-    d.setDate(d.getDate() + i);
-    dates.push(formatDateKey(d));
-  }
-  return dates;
-}
-
-function formatDateKey(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
 function getTodayString(): string {
   return formatDateKey(new Date());
 }
@@ -675,13 +664,6 @@ function getCurrentWeekStart(): string {
   const diff = today.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
   const monday = new Date(today.setDate(diff));
   return formatDateKey(monday);
-}
-
-function getWeekStartForDate(dateString: string): string {
-  const date = new Date(dateString + 'T00:00:00');
-  const daysSinceMonday = (date.getDay() + 6) % 7;
-  date.setDate(date.getDate() - daysSinceMonday);
-  return formatDateKey(date);
 }
 
 function scrollToElement(element: HTMLElement) {
@@ -757,6 +739,7 @@ function isCalendarFeed(value: unknown): value is CalendarFeed {
     feed.matches.every(match =>
       typeof match.id === 'string' &&
       typeof match.date === 'string' &&
+      isCalendarDate(match.date) &&
       typeof match.time === 'string' &&
       typeof match.home === 'string' &&
       typeof match.away === 'string' &&
@@ -910,12 +893,36 @@ function MatchContextBadge({ tournament }: { tournament?: string }) {
   );
 }
 
-function MatchCard({ match, standings, firstLeg, recentResultsByTeam, sourceStatus }: {
+function FollowButton({ match, inFollowedList = false }: { match: FollowedMatch; inFollowedList?: boolean }) {
+  const context = useContext(FollowedMatchesContext);
+  if (!context) throw new Error('Contesto gare seguite non disponibile');
+  const followed = context.keys.has(followedMatchKey(match));
+  const action = followed ? 'Rimuovi dalle gare che seguo' : 'Aggiungi alle gare che seguo';
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        context.toggle(match);
+        if (inFollowedList && followed) document.getElementById('followed-matches-heading')?.focus();
+      }}
+      aria-pressed={followed}
+      aria-label={`${action}: ${match.home} - ${match.away}`}
+      className={`inline-flex flex-shrink-0 items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 ${
+        followed ? 'border-blue-300 bg-blue-100 text-blue-800 hover:bg-blue-200' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-100'
+      }`}
+    >
+      {followed ? (inFollowedList ? 'Rimuovi' : 'Seguita ✓') : 'Segui'}
+    </button>
+  );
+}
+
+function MatchCard({ match, standings, firstLeg, recentResultsByTeam, sourceStatus, inFollowedList = false }: {
   match: Match;
   standings: StandingsTable[];
   firstLeg?: Match;
   recentResultsByTeam: Map<string, RecentResult[]>;
   sourceStatus: SourceStatus;
+  inFollowedList?: boolean;
 }) {
   const comp = getCompetition(match.competition);
   const isToday = match.date === getTodayString();
@@ -951,6 +958,7 @@ function MatchCard({ match, standings, firstLeg, recentResultsByTeam, sourceStat
       firstLeg={firstLeg}
       recentResultsByTeam={recentResultsByTeam}
       sourceStatus={sourceStatus}
+      inFollowedList={inFollowedList}
     />
   );
 }
@@ -969,7 +977,7 @@ function BroadcastBadge({ label, match, kind }: { label: string; match: Match; k
   ) : <span className={className}>{content}</span>;
 }
 
-function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentResultsByTeam, sourceStatus }: {
+function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentResultsByTeam, sourceStatus, inFollowedList }: {
   match: Match;
   comp: Competition;
   isToday: boolean;
@@ -977,13 +985,15 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
   firstLeg?: Match;
   recentResultsByTeam: Map<string, RecentResult[]>;
   sourceStatus: SourceStatus;
+  inFollowedList: boolean;
 }) {
   const forecastContext = useContext(ForecastContext);
+  const instanceId = useId();
   const [showCoverage, setShowCoverage] = useState(false);
   const [showForecast, setShowForecast] = useState(false);
   const hasSpecificBroadcast = Boolean(match.tv || match.streaming?.length);
-  const coveragePanelId = `coverage-${match.id}`;
-  const forecastPanelId = `forecast-${match.id}`;
+  const coveragePanelId = `coverage-${instanceId}`;
+  const forecastPanelId = `forecast-${instanceId}`;
   const updatedAt = getMatchUpdate(match, sourceStatus);
   const forecastSnapshot = getForecastSnapshot(match);
   const forecast = forecastSnapshot?.prediction;
@@ -1054,6 +1064,9 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
               </span>
             )}
           </div>
+          <div className="mb-2 flex justify-end">
+            <FollowButton match={match} inFollowedList={inFollowedList} />
+          </div>
           <div className="grid grid-cols-1 gap-2 font-semibold text-gray-900 text-sm sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:text-base">
             <div className="min-w-0">
               {teamName(match.home, match.homeTeamId)}
@@ -1064,7 +1077,7 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
                 group={match.group}
                 match={match}
                 recentResultsByTeam={recentResultsByTeam}
-                menuId={`${match.id}-home`}
+                menuId={`${instanceId}-home`}
               />
             </div>
             <span className="justify-self-center text-gray-400 sm:self-start">vs</span>
@@ -1077,7 +1090,7 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
                 group={match.group}
                 match={match}
                 recentResultsByTeam={recentResultsByTeam}
-                menuId={`${match.id}-away`}
+                menuId={`${instanceId}-away`}
                 align="right"
               />
             </div>
@@ -1517,6 +1530,103 @@ const PlayedMatchesAccordion = memo(function PlayedMatchesAccordion({
   );
 });
 
+const CalendarStrip = memo(function CalendarStrip({
+  weeks, counts, currentWeek, selectedDate, today, visible, scrollRequest, onSelectDate,
+}: {
+  weeks: string[];
+  counts: Map<string, { games: number; rests: number }>;
+  currentWeek: string;
+  selectedDate: string | null;
+  today: string;
+  visible: boolean;
+  scrollRequest: number;
+  onSelectDate: (date: string) => void;
+}) {
+  const stripRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const strip = stripRef.current;
+    if (!strip || !visible) return;
+    const alignSelected = () => {
+      const target = selectedDate
+        ? strip.querySelector<HTMLElement>(`[data-calendar-date="${selectedDate}"]`)
+        : strip.querySelector<HTMLElement>(`[data-calendar-week="${currentWeek}"]`);
+      if (!target) return;
+      const stripBounds = strip.getBoundingClientRect();
+      const bounds = target.getBoundingClientRect();
+      if (!selectedDate || bounds.left < stripBounds.left) {
+        strip.scrollLeft += bounds.left - stripBounds.left;
+      } else if (bounds.right > stripBounds.right) {
+        strip.scrollLeft += bounds.right - stripBounds.right;
+      }
+    };
+    alignSelected();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', alignSelected);
+      return () => window.removeEventListener('resize', alignSelected);
+    }
+    const observer = new ResizeObserver(alignSelected);
+    observer.observe(strip);
+    return () => observer.disconnect();
+  }, [weeks, currentWeek, selectedDate, visible, scrollRequest]);
+
+  return (
+    <div
+      ref={stripRef}
+      role="region"
+      aria-label="Settimane del calendario, scorri orizzontalmente"
+      tabIndex={0}
+      className="flex overflow-x-auto gap-3 pb-3"
+    >
+      {weeks.map(week => {
+        const dates = generateDateRange(week, 7);
+        const label = `${formatShortDateWithYear(dates[0])} - ${formatShortDateWithYear(dates[dates.length - 1])}`;
+        return (
+          <div key={week} data-calendar-week={week} role="group" aria-label={`Settimana ${label}`} className="flex-shrink-0 border-r border-gray-200 pr-3 last:border-r-0">
+            <p className="mb-1 text-center text-xs font-medium text-gray-600">Settimana {label}</p>
+            <div className="flex gap-1">
+              {dates.map(date => {
+                const count = counts.get(date);
+                const games = count?.games ?? 0;
+                const rests = count?.rests ?? 0;
+                const isToday = date === today;
+                const hasSchedule = games + rests > 0;
+                return (
+                  <button
+                    key={date}
+                    type="button"
+                    data-calendar-date={date}
+                    aria-label={`${formatDate(date)}: ${games} partite, ${rests} riposi`}
+                    aria-pressed={selectedDate === date}
+                    onClick={() => onSelectDate(date)}
+                    className={`flex-shrink-0 text-center px-3 py-2 rounded-xl min-w-[60px] ${
+                      selectedDate === date
+                        ? 'bg-blue-700 text-white ring-2 ring-blue-300'
+                        : isToday
+                          ? 'bg-blue-600 text-white'
+                          : hasSchedule
+                            ? 'bg-gray-100 text-gray-800'
+                            : 'bg-gray-50 text-gray-400'
+                    }`}
+                  >
+                    <div className="text-xs font-medium">{formatShortDate(date).split(' ')[0]}</div>
+                    <div className="text-lg font-bold">{new Date(date + 'T00:00:00').getDate()}</div>
+                    {hasSchedule && (
+                      <div className={`text-xs mt-0.5 ${selectedDate === date || isToday ? 'text-blue-200' : 'text-gray-500'}`}>
+                        🏐{games}{rests > 0 && ` ⏸${rests}`}
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+});
+
 export default function App() {
   const [matches, setMatches] = useState<Match[]>([]);
   const [standings, setStandings] = useState<StandingsTable[]>([]);
@@ -1524,6 +1634,8 @@ export default function App() {
     competitions.map(c => c.key)
   );
   const [currentWeekStart, setCurrentWeekStart] = useState(getCurrentWeekStart());
+  const [calendarScrollRequest, setCalendarScrollRequest] = useState(0);
+  const [calendarDateError, setCalendarDateError] = useState<string | null>(null);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [dateToOpen, setDateToOpen] = useState<string | null>(null);
   const [selectedGroup, setSelectedGroup] = useState('');
@@ -1531,6 +1643,45 @@ export default function App() {
   const [searchTerm, setSearchTerm] = useState('');
   const deferredSearchTerm = useDeferredValue(searchTerm);
   const [recentTeamSearches, setRecentTeamSearches] = useState<string[]>([]);
+  const [followedState, setFollowedState] = useState<{ matches: FollowedMatch[]; error: string | null; canSave: boolean }>(() => {
+    try {
+      return { matches: readFollowedMatches(window.localStorage), error: null, canSave: true };
+    } catch (error) {
+      console.error('Lettura delle gare seguite non riuscita:', error);
+      return { matches: [], error: 'Impossibile leggere le gare salvate: le nuove selezioni non saranno salvate. Controlla i dati del browser e ricarica la pagina.', canSave: false };
+    }
+  });
+  const toggleFollowedMatch = useCallback((match: FollowedMatch) => {
+    const key = followedMatchKey(match);
+    const next = followedState.matches.some(saved => followedMatchKey(saved) === key)
+      ? followedState.matches.filter(saved => followedMatchKey(saved) !== key)
+      : [...followedState.matches, {
+        id: match.id, competition: match.competition, date: match.date, home: match.home, away: match.away,
+      }];
+    if (!followedState.canSave) {
+      setFollowedState({ ...followedState, matches: next });
+      return;
+    }
+    try {
+      writeFollowedMatches(window.localStorage, next);
+      setFollowedState({ matches: next, error: null, canSave: true });
+    } catch (error) {
+      console.error('Salvataggio delle gare seguite non riuscito:', error);
+      setFollowedState({ matches: next, error: 'Impossibile salvare le gare nel browser: le modifiche potrebbero andare perse alla chiusura.', canSave: true });
+    }
+  }, [followedState]);
+  const followedContext = useMemo(() => ({
+    keys: new Set(followedState.matches.map(followedMatchKey)),
+    toggle: toggleFollowedMatch,
+  }), [followedState.matches, toggleFollowedMatch]);
+  const followedMatches = useMemo(() => {
+    const currentMatches = new Map(matches.filter(match => !match.restingTeam)
+      .map(match => [followedMatchKey(match), match]));
+    return followedState.matches
+      .map(saved => ({ saved, match: currentMatches.get(followedMatchKey(saved)) }))
+      .sort((a, b) => (a.match?.date ?? a.saved.date).localeCompare(b.match?.date ?? b.saved.date) ||
+        (a.match?.time ?? '').localeCompare(b.match?.time ?? ''));
+  }, [followedState.matches, matches]);
   const [showInfo, setShowInfo] = useState(false);
   const [lastUpdate, setLastUpdate] = useState<string | null>(null);
   const [sourceStatus, setSourceStatus] = useState<NonNullable<CalendarFeed['sourceStatus']>>({});
@@ -1635,6 +1786,16 @@ export default function App() {
   }, [matches]);
 
   const weekDates = useMemo(() => generateDateRange(currentWeekStart, 7), [currentWeekStart]);
+  const calendarWeeks = useMemo(
+    () => getCalendarWeekStarts(currentWeekStart, matches.map(match => match.date)),
+    [currentWeekStart, matches]
+  );
+  const selectCalendarDate = useCallback((date: string) => {
+    setCalendarDateError(null);
+    setSelectedGroup('');
+    setSelectedDate(date);
+    setCurrentWeekStart(getWeekStartForDate(date));
+  }, []);
   const selectedGroupTable = useMemo(
     () => standings.find(table => `${table.competition}:${table.group}` === selectedGroup),
     [standings, selectedGroup]
@@ -1752,7 +1913,7 @@ export default function App() {
     return firstLegs;
   }, [matches]);
 
-  const filteredMatches = useMemo(() => {
+  const calendarMatches = useMemo(() => {
     const normalizedSearch = deferredSearchTerm.trim().toLowerCase();
     return matches.filter(m => {
       if (!selectedCompetitions.includes(m.competition)) return false;
@@ -1785,11 +1946,17 @@ export default function App() {
           m.tournament?.toLowerCase().includes(normalizedSearch)
         );
       }
-      if (selectedGroup) return true;
-      if (selectedDate) return m.date === selectedDate;
-      return weekDates.includes(m.date);
+      return true;
     });
-  }, [matches, selectedCompetitions, weekDates, deferredSearchTerm, selectedDate, selectedGroup, selectedGroupTable, selectedCupFilter, selectedTeam]);
+  }, [matches, selectedCompetitions, deferredSearchTerm, selectedGroup, selectedGroupTable, selectedCupFilter, selectedTeam]);
+
+  const calendarCounts = useMemo(() => getCalendarCounts(calendarMatches), [calendarMatches]);
+  const filteredMatches = useMemo(() => {
+    if (selectedTeam || deferredSearchTerm.trim() || selectedGroup) return calendarMatches;
+    return calendarMatches.filter(match => selectedDate
+      ? match.date === selectedDate
+      : weekDates.includes(match.date));
+  }, [calendarMatches, deferredSearchTerm, selectedGroup, selectedTeam, selectedDate, weekDates]);
 
   const playedMatches = useMemo(() => {
     if (!selectedCupFilter && !selectedGroupTable && !selectedTeam) return [];
@@ -1898,11 +2065,13 @@ export default function App() {
   const goToToday = () => {
     setSelectedGroup('');
     setSelectedDate(null);
+    setCalendarDateError(null);
     setCurrentWeekStart(getCurrentWeekStart());
+    setCalendarScrollRequest(previous => previous + 1);
   };
 
-  const totalMatchesInWeek = filteredMatches.filter(match => !match.restingTeam).length;
-  const restingTeamsInWeek = filteredMatches.length - totalMatchesInWeek;
+  const totalMatchesInWeek = weekDates.reduce((total, date) => total + (calendarCounts.get(date)?.games ?? 0), 0);
+  const restingTeamsInWeek = weekDates.reduce((total, date) => total + (calendarCounts.get(date)?.rests ?? 0), 0);
   const seasonMatchCount = matches.filter(match => !match.restingTeam).length;
   const seasonRestCount = matches.length - seasonMatchCount;
   const todayMatches = filteredMatches.filter(
@@ -1913,6 +2082,7 @@ export default function App() {
 
   return (
     <ForecastContext.Provider value={forecastContext}>
+    <FollowedMatchesContext.Provider value={followedContext}>
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <header className="bg-gradient-to-r from-blue-900 via-indigo-900 to-purple-900 text-white shadow-xl">
@@ -2011,11 +2181,57 @@ export default function App() {
         </div>
       )}
 
+      <section aria-labelledby="followed-matches-heading" className="max-w-7xl mx-auto px-4 py-4">
+        <div className="rounded-2xl border border-blue-200 bg-white p-4 shadow-sm">
+          <h2 id="followed-matches-heading" tabIndex={-1} className="font-bold text-lg text-blue-900">
+            Gare che seguo ({followedState.matches.length})
+          </h2>
+          {followedState.error && (
+            <p role="alert" className="mt-2 text-sm text-red-700">{followedState.error}</p>
+          )}
+          {followedMatches.length === 0 ? (
+            <p className="mt-2 text-sm text-gray-600">Seleziona «Segui» su una gara per ritrovarla qui.</p>
+          ) : isLoading && matches.length === 0 ? (
+            <p className="mt-2 text-sm text-gray-600">Caricamento delle gare seguite...</p>
+          ) : (
+            <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2">
+              {followedMatches.map(({ saved, match }) => (
+                <article key={followedMatchKey(saved)}>
+                  <h3 className="mb-2 text-sm font-semibold text-gray-700">
+                    <time dateTime={match?.date ?? saved.date}>{formatDate(match?.date ?? saved.date)}</time>
+                  </h3>
+                  {match ? (
+                    <MatchCard
+                      match={match}
+                      standings={standings}
+                      firstLeg={firstLegsByMatchId.get(match.id)}
+                      recentResultsByTeam={recentResultsByTeam}
+                      sourceStatus={sourceStatus}
+                      inFollowedList
+                    />
+                  ) : (
+                    <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="font-semibold text-sm text-gray-900">{saved.home} - {saved.away}</p>
+                          <p className="mt-1 text-xs text-gray-600">Gara non presente nei dati attuali; la selezione è conservata.</p>
+                        </div>
+                        <FollowButton match={saved} inFollowedList />
+                      </div>
+                    </div>
+                  )}
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
       {/* Week Navigation */}
       <nav className={`sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm ${selectedGroup ? 'hidden' : ''}`}>
         <div className="max-w-7xl mx-auto px-4">
           <div className="flex items-center justify-between py-3">
-            <button onClick={goToPrevWeek} className="p-2 rounded-lg hover:bg-gray-100 transition-colors">
+            <button type="button" aria-label="Settimana precedente" onClick={goToPrevWeek} disabled={currentWeekStart === '0001-01-01'} className="p-2 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-40">
               <ChevronLeft size={20} />
             </button>
 
@@ -2027,7 +2243,7 @@ export default function App() {
                 <p className="font-bold text-gray-900 text-sm">
                   {new Date(weekDates[0] + 'T00:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })}
                   {' - '}
-                  {new Date(weekDates[6] + 'T00:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  {new Date(weekDates[weekDates.length - 1] + 'T00:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
                 <p className="text-xs text-gray-500">
                   {totalMatchesInWeek} partite
@@ -2036,7 +2252,7 @@ export default function App() {
               </div>
             </div>
 
-            <button onClick={goToNextWeek} className="p-2 rounded-lg hover:bg-gray-100 transition-colors">
+            <button type="button" aria-label="Settimana successiva" onClick={goToNextWeek} disabled={currentWeekStart === '9999-12-27'} className="p-2 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-40">
               <ChevronRight size={20} />
             </button>
           </div>
@@ -2046,56 +2262,29 @@ export default function App() {
             <input
               id="calendar-date"
               type="date"
+              min="0001-01-01"
+              max="9999-12-31"
               value={selectedDate ?? currentWeekStart}
               onChange={(event) => {
-              if (event.target.value) {
-                setSelectedGroup('');
-                setSelectedDate(event.target.value);
-                setCurrentWeekStart(getWeekStartForDate(event.target.value));
-              }
+                if (!event.target.value) return;
+                if (isCalendarDate(event.target.value)) selectCalendarDate(event.target.value);
+                else setCalendarDateError('Inserisci una data valida tra il 01/01/0001 e il 31/12/9999.');
               }}
               className="rounded-lg border border-gray-200 px-2 py-1 text-gray-700"
             />
           </div>
 
-          <div className="flex overflow-x-auto gap-1 pb-3 scrollbar-hide">
-            {weekDates.map(date => {
-              const dayMatches = matchesByDate[date] || [];
-              const isToday = date === getTodayString();
-              const dayGameCount = dayMatches.filter(match => !match.restingTeam).length;
-              const dayRestCount = dayMatches.length - dayGameCount;
-              const hasSchedule = dayMatches.length > 0;
-              return (
-                <button
-                  key={date}
-                  type="button"
-                  aria-label={`${formatShortDate(date)}: ${dayGameCount} partite, ${dayRestCount} riposi`}
-                  onClick={() => {
-                    setSelectedGroup('');
-                    setSelectedDate(date);
-                    setCurrentWeekStart(getWeekStartForDate(date));
-                  }}
-                  className={`flex-shrink-0 text-center px-3 py-2 rounded-xl min-w-[60px] ${
-                    selectedDate === date
-                      ? 'bg-blue-700 text-white ring-2 ring-blue-300'
-                      : isToday
-                        ? 'bg-blue-600 text-white'
-                        : hasSchedule
-                          ? 'bg-gray-100 text-gray-800'
-                          : 'bg-gray-50 text-gray-400'
-                  }`}
-                >
-                  <div className="text-xs font-medium">{formatShortDate(date).split(' ')[0]}</div>
-                  <div className="text-lg font-bold">{new Date(date + 'T00:00:00').getDate()}</div>
-                  {hasSchedule && (
-                    <div className={`text-xs mt-0.5 ${isToday ? 'text-blue-200' : 'text-gray-500'}`}>
-                      🏐{dayGameCount}{dayRestCount > 0 && ` ⏸${dayRestCount}`}
-                    </div>
-                  )}
-                </button>
-              );
-            })}
-          </div>
+          {calendarDateError && <p role="alert" className="pb-2 text-center text-xs text-red-700">{calendarDateError}</p>}
+          <CalendarStrip
+            weeks={calendarWeeks}
+            counts={calendarCounts}
+            currentWeek={currentWeekStart}
+            selectedDate={selectedDate}
+            today={today}
+            visible={!selectedGroup}
+            scrollRequest={calendarScrollRequest}
+            onSelectDate={selectCalendarDate}
+          />
         </div>
       </nav>
 
@@ -2400,6 +2589,7 @@ export default function App() {
         </div>
       </footer>
     </div>
+    </FollowedMatchesContext.Provider>
     </ForecastContext.Provider>
   );
 }
