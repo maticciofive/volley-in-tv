@@ -24,7 +24,9 @@ Tra campionati e calendari diversi, trovare la prossima partita può sembrare un
 
 - **Pianifica la settimana:** scorri le giornate e individua subito partite e riposi.
 - **Vai dritto alla gara:** seleziona una data per vedere gli incontri in programma quel giorno.
+- **Rivedi le date recenti:** sotto i campionati trovi fino a cinque date precedenti con gare dei campionati selezionati.
 - **Segui la tua squadra:** cerca per nome della squadra o dell’impianto; per una squadra riconosciuta trovi prima le gare giocate in un elenco espandibile, poi le prossime gare raggruppate per data.
+- **Visita i canali dei club:** quando verificato, trovi il collegamento YouTube accanto al nome della squadra; non indica necessariamente la diretta della partita.
 - **Filtra con precisione:** scegli i campionati oppure un girone; per ogni squadra trovi posizione, ultime cinque gare e il link alla classifica FIPAV.
 - **Controlla i risultati:** per le partite giocate mostra il punteggio quando è presente nei dati.
 - **Non perdere il conto:** gli avvisi di riposo sono distinti dalle partite.
@@ -52,7 +54,7 @@ GitHub Actions tenta di aggiornare i dati ogni giorno alle **09:00 e alle 21:00,
 
 Le richieste ai feed FIPAV non inviano un'origine MyVolley artificiale. In caso di errore HTTP, i log riportano anche gli eventuali identificativi diagnostici della risposta; questo non garantisce che il server accetti le richieste da GitHub Actions. Per i calendari di Serie A si ricorre alle Leghe; per quelli di B e le relative classifiche si tenta Pallavolo.it, solo quando le associazioni con i dati precedenti sono verificabili. Le date e gli impianti non disponibili dalla fonte alternativa restano quelli precedenti. Le fonti alternative possono limitare le richieste o non essere disponibili, quindi il fallback non è garantito. Il pulsante di ricarica legge il feed già pubblicato; il pulsante GitHub apre il workflow, avviabile manualmente dagli utenti autorizzati con “Run workflow”.
 
-Per le emittenti vale una regola semplice: le schede distinguono la copertura generale del campionato dai canali assegnati alla singola gara. I badge sulla partita compaiono solo quando la programmazione specifica è presente nei dati; il riepilogo generale non è una conferma per quel singolo incontro. Per esempio, nella stagione 2026/27 la FIPAV ha annunciato tutte le 112 gare di A3 femminile su A3Live e YouTube FIPAV. Il progetto è indipendente e non è un sito ufficiale né è affiliato a FIPAV o alle Leghe.
+Per le emittenti vale una regola semplice: le schede distinguono la copertura generale del campionato dai canali assegnati alla singola gara. I badge sulla partita compaiono solo quando la programmazione specifica è presente nei dati; quando il servizio è riconoscibile, il badge apre il suo sito o canale ufficiale, non necessariamente la diretta della gara. Alcune trasmissioni possono essere soggette a restrizioni geografiche. Il riepilogo generale non è una conferma per quel singolo incontro. Per esempio, nella stagione 2026/27 la FIPAV ha annunciato tutte le 112 gare di A3 femminile su A3Live e YouTube FIPAV. Il progetto è indipendente e non è un sito ufficiale né è affiliato a FIPAV o alle Leghe.
 
 ## Come funziona
 

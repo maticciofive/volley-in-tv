@@ -4,8 +4,11 @@ import {
   ChevronDown, ChevronUp, Search, ChevronLeft, ChevronRight, RefreshCw, X
 } from 'lucide-react';
 import { getRosterUrl } from './rosters';
+import { getClubChannelUrl } from './club-channels';
 import { formatMatchUpdate, getMatchUpdate, type SourceStatus } from './match-update';
 import { findSelectedTeam } from './team-search';
+import { getRecentMatchDates } from './calendar-history';
+import { getBroadcastUrl } from './broadcast-links';
 
 // ==================== TYPES ====================
 interface Match {
@@ -667,6 +670,14 @@ function getWeekStartForDate(dateString: string): string {
   return formatDateKey(date);
 }
 
+function scrollToElement(element: HTMLElement) {
+  const navigationHeight = document.querySelector('nav')?.getBoundingClientRect().height ?? 0;
+  window.scrollTo({
+    top: window.scrollY + element.getBoundingClientRect().top - navigationHeight - 12,
+    behavior: 'smooth',
+  });
+}
+
 function getCurrentSeasonLabel(): string {
   const now = new Date();
   const startYear = now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1;
@@ -926,6 +937,20 @@ function MatchCard({ match, standings, firstLeg, recentResultsByTeam, sourceStat
   );
 }
 
+function BroadcastBadge({ label, match, kind }: { label: string; match: Match; kind: 'tv' | 'streaming' }) {
+  const url = getBroadcastUrl(label, match.id, match.competition);
+  const className = `inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full font-medium ${
+    kind === 'tv' ? 'bg-blue-100 text-blue-800' : 'bg-purple-100 text-purple-800'
+  }`;
+  const content = <>{kind === 'tv' ? <Tv size={11} /> : <Monitor size={11} />} {label}</>;
+
+  return url ? (
+    <a href={url} target="_blank" rel="noopener noreferrer" className={`${className} hover:underline focus-visible:outline focus-visible:outline-2`} aria-label={`Apri ${label} (nuova scheda)`}>
+      {content}
+    </a>
+  ) : <span className={className}>{content}</span>;
+}
+
 function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentResultsByTeam, sourceStatus }: {
   match: Match;
   comp: Competition;
@@ -942,6 +967,7 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
 
   const teamName = (name: string, teamId?: string) => {
     const rosterUrl = getRosterUrl(match.competition, teamId, match.date);
+    const channelUrl = getClubChannelUrl(match.competition, teamId, match.date);
     return (
       <div className="font-bold">
         {name}{' '}
@@ -957,6 +983,20 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
           </a>
         ) : (
           <span className="inline-block text-xs font-normal text-gray-500">Rosa non disponibile</span>
+        )}
+        {channelUrl && (
+          <>
+            {' '}
+            <a
+              href={channelUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Canale YouTube ${name} (si apre in una nuova scheda)`}
+              className="inline-block text-xs font-medium text-red-700 underline hover:text-red-900"
+            >
+              YouTube ↗
+            </a>
+          </>
         )}
       </div>
     );
@@ -1033,16 +1073,8 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
       </div>
 
       <div className="mt-3 flex flex-wrap gap-1.5">
-        {match.tv && (
-          <span className="inline-flex items-center gap-1 text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full font-medium">
-            <Tv size={11} /> {match.tv}
-          </span>
-        )}
-        {match.streaming?.map((s, i) => (
-          <span key={i} className="inline-flex items-center gap-1 text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded-full font-medium">
-            <Monitor size={11} /> {s}
-          </span>
-        ))}
+        {match.tv && <BroadcastBadge label={match.tv} match={match} kind="tv" />}
+        {match.streaming?.map((s, i) => <BroadcastBadge key={i} label={s} match={match} kind="streaming" />)}
       </div>
       <button
         type="button"
@@ -1164,13 +1196,6 @@ function DaySection({
     competitions.findIndex(competition => competition.key === b.competition.key) ||
     (a.descriptor ?? '').localeCompare(b.descriptor ?? '', 'it', { numeric: true })
   );
-  const scrollToElement = (element: HTMLElement) => {
-    const navigationHeight = document.querySelector('nav')?.getBoundingClientRect().height ?? 0;
-    window.scrollTo({
-      top: window.scrollY + element.getBoundingClientRect().top - navigationHeight - 12,
-      behavior: 'smooth',
-    });
-  };
   const returnToDayIndex = () => {
     if (!sectionRef.current) return;
     scrollToElement(sectionRef.current);
@@ -1178,7 +1203,7 @@ function DaySection({
   };
 
   return (
-    <div ref={sectionRef} className="mb-8">
+    <div ref={sectionRef} id={`day-${date}`} className="mb-8">
       <div ref={headerRef} className={`py-3 px-4 rounded-xl mb-4 ${isToday ? 'bg-gradient-to-r from-amber-100 to-orange-100 border-2 border-amber-300' : 'bg-white border border-gray-200 shadow-sm'}`}>
         <div className="flex items-center justify-between">
           <h3 className={`font-bold text-lg ${isToday ? 'text-amber-800' : 'text-gray-900'}`}>
@@ -1386,6 +1411,7 @@ export default function App() {
   );
   const [currentWeekStart, setCurrentWeekStart] = useState(getCurrentWeekStart());
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [dateToOpen, setDateToOpen] = useState<string | null>(null);
   const [selectedGroup, setSelectedGroup] = useState('');
   const [showFilters, setShowFilters] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -1623,28 +1649,23 @@ export default function App() {
     !selectedDate &&
     !selectedTeam &&
     weekDates.includes(getTodayString());
+  const recentMatchDates = useMemo(
+    () => getRecentMatchDates(matches, selectedCompetitions, getTodayString()),
+    [matches, selectedCompetitions]
+  );
   const previousPlayedDay = useMemo(() => {
     if (!isDailyFocus) return null;
 
-    const today = getTodayString();
-    const eligibleMatches = matches.filter(match =>
-      !match.restingTeam &&
-      selectedCompetitions.includes(match.competition) &&
-      match.date < today
-    );
-    const previousDate = eligibleMatches
-      .map(match => match.date)
-      .sort()
-      .pop();
+    const previousDate = recentMatchDates[0];
     if (!previousDate) return null;
 
     return {
       date: previousDate,
-      matches: eligibleMatches
-        .filter(match => match.date === previousDate)
+      matches: matches
+        .filter(match => !match.restingTeam && selectedCompetitions.includes(match.competition) && match.date === previousDate)
         .sort((a, b) => a.time.localeCompare(b.time)),
     };
-  }, [matches, selectedCompetitions, isDailyFocus]);
+  }, [matches, selectedCompetitions, isDailyFocus, recentMatchDates]);
 
   const displayDates = useMemo(() => {
     if (searchTerm.trim() || selectedGroup) {
@@ -1657,6 +1678,14 @@ export default function App() {
     }
     return weekDates;
   }, [searchTerm, matchesByDate, selectedDate, weekDates, selectedGroup, isDailyFocus]);
+
+  useEffect(() => {
+    if (!dateToOpen || dateToOpen !== selectedDate) return;
+    const section = document.getElementById(`day-${dateToOpen}`);
+    if (section) scrollToElement(section);
+    else console.error(`Gare non trovate per la data ${dateToOpen}`);
+    setDateToOpen(null);
+  }, [dateToOpen, selectedDate]);
 
   const toggleCompetition = (key: CompetitionKey) => {
     setSelectedGroup('');
@@ -2015,6 +2044,37 @@ export default function App() {
                   {comp.shortName}
                 </button>
               ))}
+            </div>
+            <div className="mt-4">
+              <h4 className="mb-2 font-semibold text-gray-900 text-sm">Ultime date di gara</h4>
+              {recentMatchDates.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {recentMatchDates.map(date => (
+                    <button
+                      key={date}
+                      type="button"
+                      onClick={() => {
+                        setSearchTerm('');
+                        setSelectedGroup('');
+                        setSelectedDate(date);
+                        setCurrentWeekStart(getWeekStartForDate(date));
+                        setDateToOpen(date);
+                      }}
+                      aria-label={`Vai alle gare di ${formatDate(date)}`}
+                      aria-pressed={selectedDate === date}
+                      className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-all ${
+                        selectedDate === date
+                          ? 'border-blue-600 bg-blue-100 text-blue-800'
+                          : 'border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100'
+                      }`}
+                    >
+                      {formatShortDateWithYear(date)}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-gray-500">Nessuna data precedente per i campionati selezionati.</p>
+              )}
             </div>
           </div>
         )}
