@@ -22,3 +22,15 @@ test('selects tournament sources separately and does not invent an unknown date'
   assert.equal(getMatchUpdate({ id: 'lvf-a1f-1', competition: 'a1f', tournament: 'Coppa Italia' }, statuses), '2026-12-26T09:00:00Z');
   assert.equal(getMatchUpdate({ id: 'unknown', competition: 'bm', group: 'A' }, statuses), undefined);
 });
+
+test('includes the official legacy source date when its match details are used', () => {
+  const statuses = {
+    'calendar:A1:M:U': status('2026-12-26T09:00:00Z'),
+    'league-legacy:A1:M:U': status('2026-12-25T09:00:00Z', true),
+    'cups:lega-m': status('2026-12-26T09:00:00Z'),
+    'cups:lega-m-legacy:1015': status('2026-12-25T09:00:00Z', true),
+  };
+  const detailUrl = 'https://ww2.legavolley.it/Tabellino.asp?IdGara=42';
+  assert.equal(getMatchUpdate({ id: 'fipav-A1-M-U-1', competition: 'superlega', group: 'U', detailUrl }, statuses), '2026-12-25T09:00:00Z');
+  assert.equal(getMatchUpdate({ id: 'legavolley-cup-1015-42', competition: 'superlega', tournament: 'Coppa Italia', detailUrl }, statuses), '2026-12-25T09:00:00Z');
+});

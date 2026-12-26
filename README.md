@@ -24,11 +24,12 @@ Tra campionati e calendari diversi, trovare la prossima partita può sembrare un
 
 - **Pianifica la settimana:** scorri le giornate e individua subito partite e riposi.
 - **Vai dritto alla gara:** seleziona una data per vedere gli incontri in programma quel giorno.
-- **Rivedi le date recenti:** sotto i campionati trovi fino a cinque date precedenti con gare dei campionati selezionati.
+- **Esplora le date di gara:** sotto i campionati trovi fino a cinque date precedenti e cinque successive con gare dei campionati selezionati.
 - **Segui la tua squadra:** cerca per nome della squadra o dell’impianto; per una squadra riconosciuta trovi prima le gare giocate in un elenco espandibile, poi le prossime gare raggruppate per data.
 - **Visita i canali dei club:** quando verificato, trovi il collegamento YouTube accanto al nome della squadra; non indica necessariamente la diretta della partita.
 - **Filtra con precisione:** scegli i campionati oppure un girone; per ogni squadra trovi posizione, ultime cinque gare e il link alla classifica FIPAV.
-- **Controlla i risultati:** per le partite giocate mostra il punteggio quando è presente nei dati.
+- **Controlla i risultati:** per le partite giocate mostra il punteggio quando è presente nei dati e, se disponibile, il link al dettaglio ufficiale della gara.
+- **Consulta il pronostico:** apri il riquadro sotto le prossime gare di campionato per vedere, quando i dati bastano, le probabilità stimate dei sei risultati e della vittoria di ciascuna squadra; non sono garanzie.
 - **Non perdere il conto:** gli avvisi di riposo sono distinti dalle partite.
 - **Scegli dove seguirle:** consulta la copertura TV e streaming dei campionati e apri i canali disponibili.
 
@@ -42,11 +43,11 @@ Tra campionati e calendari diversi, trovare la prossima partita può sembrare un
 | Serie B | Serie B1 |
 | — | Serie B2 |
 
-Nel feed incluso nel repository ci sono **4.763 partite di stagione**, riposi esclusi, su 4.915 voci complessive. Il conteggio può cambiare con gli aggiornamenti dei calendari.
+Il numero di partite nel feed può cambiare con gli aggiornamenti dei calendari.
 
 ## Da dove arrivano i dati
 
-I calendari delle competizioni maschili e quelli di Serie A3, B1 e B2 femminili arrivano dai feed MyVolley collegati alla FIPAV. Per Serie A1 e A2 femminili, il progetto legge i calendari e i risultati pubblicati dalla Lega Volley Femminile.
+I calendari delle competizioni maschili e quelli di Serie A3, B1 e B2 femminili arrivano dai feed MyVolley collegati alla FIPAV. Per SuperLega, A2 e A3 maschili e le rispettive Coppe Italia, i risultati sono integrati anche dall'archivio ufficiale Lega Volley, leggendo tutte le fasi disponibili e associando con cautela numero gara e squadre. Per A3 il girone Bianco è il campionato 1001, il Blu il 1002. Il sito moderno della Lega può rifiutare le richieste automatiche; l'archivio pubblico è una fonte alternativa, non una garanzia di disponibilità. Per A1 e A2 femminili il progetto legge i calendari e tutte le giornate dei risultati della Lega Volley Femminile; per A3 femminile continua a usare FIPAV. I link ai tabellini o match center sono mostrati solo se forniti dalle fonti ufficiali e associati alla partita.
 
 I collegamenti alle rose verificati per la stagione 2026/27 sono mantenuti manualmente in `src/rosters.ts`: usano le pagine delle Leghe per le Serie A maschili e A1/A2 femminili e Volleybox per le altre categorie. Nel feed attuale sono presenti i collegamenti per tutte le squadre di B maschile, B1 e B2 femminile; la completezza delle rose dipende dai dati pubblicati da Volleybox. I collegamenti non vengono aggiornati dal generatore dei calendari e vanno verificati e aggiornati per ogni nuova stagione.
 
@@ -56,11 +57,21 @@ Le richieste ai feed FIPAV non inviano un'origine MyVolley artificiale. In caso 
 
 Per le emittenti vale una regola semplice: le schede distinguono la copertura generale del campionato dai canali assegnati alla singola gara. I badge sulla partita compaiono solo quando la programmazione specifica è presente nei dati; quando il servizio è riconoscibile, il badge apre il suo sito o canale ufficiale, non necessariamente la diretta della gara. Alcune trasmissioni possono essere soggette a restrizioni geografiche. Il riepilogo generale non è una conferma per quel singolo incontro. Per esempio, nella stagione 2026/27 la FIPAV ha annunciato tutte le 112 gare di A3 femminile su A3Live e YouTube FIPAV. Il progetto è indipendente e non è un sito ufficiale né è affiliato a FIPAV o alle Leghe.
 
+Il pronostico confronta le squadre con un indice pesato: rating che tiene conto della forza delle avversarie 25%, rendimento stagionale 18%, forma recente 16%, casa/trasferta 14%, set 12%, scontri diretti 6%, classifica 5% e riposo 4%. Questi sono pesi euristici dei fattori nell'indice, non probabilità né stime indipendenti del loro effetto: diversi fattori sono correlati. Un modello logistico regolarizzato stima la probabilità di vittoria combinando esempi precedenti dei campionati con quelli del singolo campionato; la regolarizzazione è stata scelta su un periodo storico di sviluppo. Per ripartire la probabilità tra i tre punteggi possibili per ciascuna vincitrice, il modello usa fino a 40 gare simili e le frequenze precedenti dello stesso campionato, considerando anche i set concessi nelle vittorie e conquistati nelle sconfitte, in generale e in casa o trasferta. Il singolo risultato più probabile non è necessariamente quello della squadra favorita sommando tutti i risultati.
+
+Il **pronostico di sintesi** è un riepilogo distinto dal risultato esatto più probabile. Per ciascuno dei sei risultati possibili si calcola la somma delle differenze assolute nei set di casa e trasferta rispetto a ogni possibile esito, pesata per la probabilità di quell'esito; si sceglie il risultato con il minore errore atteso. In caso di parità si preferisce il risultato con probabilità maggiore e, se ancora pari, il primo nell'ordine 3-0, 3-1, 3-2, 0-3, 1-3, 2-3. È un'applicazione del principio di scegliere una previsione puntuale coerente con la perdita, discusso da [Tilmann Gneiting](https://arxiv.org/abs/0912.0902), non una garanzia di prevedere il punteggio esatto. Un 3-2 o 2-3 di sintesi può riflettere anche incertezza sulla vincitrice, non necessariamente un'alta probabilità di tie-break. La probabilità del punteggio di sintesi e il risultato esatto più probabile restano visibili separatamente.
+
+Per le gare future il modello usa anche i risultati già conclusi al momento dell'aggiornamento e, se disponibile e aggiornata, la posizione nella classifica ufficiale; altrimenti usa quella ricostruita. Le gare mancanti o fonti non aggiornate possono influenzarlo. Richiede almeno tre gare per squadra e venti esempi storici, esclude coppe e stagioni diverse e non considera infortuni o formazioni. Le probabilità sono stime, possono essere meno affidabili nei campionati con pochi dati e non costituiscono garanzie.
+
+I pronostici delle gare future vengono aggiornati con il feed; dopo l'inizio vengono conservate le probabilità pubblicate prima della gara. Il punteggio di sintesi visualizzato è ricalcolato da tali probabilità con il criterio corrente e non rappresenta necessariamente un punteggio pubblicato prima della gara. Per le gare già concluse senza un pronostico salvato, quando i dati bastano viene mostrata una **stima ricostruita**, calcolata dopo la partita usando solo le gare precedenti al giorno dell'incontro. Non è il pronostico effettivamente pubblicato prima della gara; eventuali correzioni successive dei dati storici possono influenzarla. Le gare senza dati sufficienti restano senza pronostico.
+
+Il controllo storico riproducibile `node scripts/forecast-backtest.mjs` confronta il pronostico con la distribuzione dei risultati precedenti dello stesso campionato, usando solo partite di date anteriori a quella valutata per statistiche e addestramento. Riporta accuratezza, log-loss e Brier score sia per i sei punteggi sia per la vittoria, anche sulle ultime giornate valutate, e fasce di calibrazione. Confronta inoltre errore medio sui set e precisione esatta del punteggio di sintesi rispetto al risultato più probabile. I risultati storici non garantiscono prestazioni future.
+
 ## Come funziona
 
 ```mermaid
 flowchart LR
-    A[Feed MyVolley e Lega Volley Femminile] --> B["scripts/update-calendars.mjs"]
+    A[Feed MyVolley e Leghe Volley] --> B["scripts/update-calendars.mjs"]
     B --> C[ public/matches.json ]
     C --> D[Build Vite]
     D --> E[GitHub Pages]

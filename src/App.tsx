@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
+import { createContext, useContext, useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import {
   Tv, Calendar, ExternalLink, Monitor, Filter,
   ChevronDown, ChevronUp, Search, ChevronLeft, ChevronRight, RefreshCw, X
@@ -7,8 +7,11 @@ import { getRosterUrl } from './rosters';
 import { getClubChannelUrl } from './club-channels';
 import { formatMatchUpdate, getMatchUpdate, type SourceStatus } from './match-update';
 import { findSelectedTeam } from './team-search';
-import { getRecentMatchDates } from './calendar-history';
+import { getRecentMatchDates, getUpcomingMatchDates } from './calendar-history';
 import { getBroadcastUrl } from './broadcast-links';
+import { getRepresentativeScore, getRomeDateTime, roundForecastProbabilities } from './forecast';
+import { getOfficialMatchDetailUrl } from './match-details';
+import { getForecastSnapshot, isForecastSnapshot, type ForecastSnapshot } from './forecast-snapshots';
 
 // ==================== TYPES ====================
 interface Match {
@@ -27,6 +30,8 @@ interface Match {
   restingTeam?: string;
   tv?: string;
   streaming?: string[];
+  detailUrl?: string;
+  forecastSnapshot?: ForecastSnapshot;
   result?: {
     homeSets: number;
     awaySets: number;
@@ -97,6 +102,10 @@ interface CalendarFeed {
   standings: StandingsTable[];
   sourceStatus?: SourceStatus;
 }
+
+const ForecastContext = createContext<{
+  now: string;
+} | null>(null);
 
 // ==================== COMPETITIONS ====================
 const competitions: Competition[] = [
@@ -757,6 +766,9 @@ function isCalendarFeed(value: unknown): value is CalendarFeed {
       (match.tv === undefined || typeof match.tv === 'string') &&
       (match.streaming === undefined ||
         (Array.isArray(match.streaming) && match.streaming.every(channel => typeof channel === 'string'))) &&
+      (match.detailUrl === undefined ||
+        (typeof match.detailUrl === 'string' && getOfficialMatchDetailUrl(match.detailUrl) !== undefined)) &&
+      (match.forecastSnapshot === undefined || isForecastSnapshot(match.forecastSnapshot)) &&
       (match.result === undefined ||
         (typeof match.result.homeSets === 'number' &&
           typeof match.result.awaySets === 'number' &&
@@ -960,10 +972,24 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
   recentResultsByTeam: Map<string, RecentResult[]>;
   sourceStatus: SourceStatus;
 }) {
+  const forecastContext = useContext(ForecastContext);
   const [showCoverage, setShowCoverage] = useState(false);
+  const [showForecast, setShowForecast] = useState(false);
   const hasSpecificBroadcast = Boolean(match.tv || match.streaming?.length);
   const coveragePanelId = `coverage-${match.id}`;
+  const forecastPanelId = `forecast-${match.id}`;
   const updatedAt = getMatchUpdate(match, sourceStatus);
+  const forecastSnapshot = getForecastSnapshot(match);
+  const forecast = forecastSnapshot?.prediction;
+  const forecastPercentages = forecast ? roundForecastProbabilities(forecast.probabilities) : [];
+  const representativeScore = forecast ? getRepresentativeScore(forecast.probabilities) : undefined;
+  const mostLikelyScore = forecast?.probabilities.reduce((best, item) =>
+    item.probability > best.probability ? item : best).score;
+  const homeWinPercentage = forecastPercentages.filter(item => item.score.startsWith('3-'))
+    .reduce((sum, item) => sum + item.percentage, 0);
+  const matchStarted = Boolean(match.result || (forecastContext &&
+    /^([01]\d|2[0-3]):[0-5]\d$/.test(match.time) &&
+    `${match.date}T${match.time}` <= forecastContext.now));
 
   const teamName = (name: string, teamId?: string) => {
     const rosterUrl = getRosterUrl(match.competition, teamId, match.date);
@@ -1047,14 +1073,20 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
             </div>
           </div>
           {match.result && (
-            <div className="mt-2 flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center rounded-lg bg-green-100 border border-green-300 px-2.5 py-1 text-sm font-black text-green-800">
+            <div className="mt-2 flex flex-col items-center gap-1 text-center">
+              <span className="inline-flex items-center rounded-lg bg-green-100 border border-green-300 px-4 py-1 text-2xl sm:text-3xl font-black text-green-800">
                 {match.result.homeSets} - {match.result.awaySets}
               </span>
               {match.result.setPoints && (
                 <span className="text-xs text-gray-600">
                   Set: {match.result.setPoints.map(set => `${set.home}-${set.away}`).join(', ')}
                 </span>
+              )}
+              {getOfficialMatchDetailUrl(match.detailUrl) && (
+                <a href={getOfficialMatchDetailUrl(match.detailUrl)} target="_blank" rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 hover:underline">
+                  Dettagli partita <ExternalLink size={12} />
+                </a>
               )}
             </div>
           )}
@@ -1076,6 +1108,83 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
         {match.tv && <BroadcastBadge label={match.tv} match={match} kind="tv" />}
         {match.streaming?.map((s, i) => <BroadcastBadge key={i} label={s} match={match} kind="streaming" />)}
       </div>
+      <>
+          <button
+            type="button"
+            onClick={() => setShowForecast(!showForecast)}
+            aria-expanded={showForecast}
+            aria-controls={forecastPanelId}
+            aria-label={`Pronostico ${match.home} - ${match.away}`}
+            className="mt-3 flex w-full items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-left text-sm font-semibold text-indigo-900 hover:bg-indigo-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+          >
+            {showForecast ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+            Pronostico e probabilità
+          </button>
+          {showForecast && (
+            <div id={forecastPanelId} className="mt-2 rounded-lg border border-indigo-100 bg-white/70 px-3 py-2 text-sm text-gray-700">
+              {forecast && representativeScore && mostLikelyScore ? (
+                <>
+                  <p>
+                    <strong className="text-indigo-800">
+                      Probabilità di vittoria: {match.home} (casa) {homeWinPercentage}% · {match.away} (trasferta) {100 - homeWinPercentage}%.
+                    </strong>
+                  </p>
+                  <p className="mt-1 font-semibold">Pronostico di sintesi (set casa - set trasferta):</p>
+                  <p>In casa: {match.home} — <strong>{representativeScore[0]} set</strong></p>
+                  <p>In trasferta: {match.away} — <strong>{representativeScore[2]} set</strong></p>
+                  <p className="mt-1">
+                    Probabilità di questo punteggio: <strong>{forecastPercentages.find(item => item.score === representativeScore)!.percentage}%</strong>.
+                    È scelto per ridurre l'errore medio atteso sui set, considerando tutti i risultati.
+                    Non è necessariamente il più probabile; un 3-2 può riflettere anche l'incertezza sulla vincitrice.
+                  </p>
+                  <p className="mt-2 font-semibold">Probabilità stimate per risultato (set casa - set trasferta):</p>
+                  <div className="mt-1 grid grid-cols-3 gap-x-3 gap-y-1">
+                    {forecastPercentages.map(({ score, percentage }) => (
+                      <span key={score}>{score}: <strong>{percentage}%</strong></span>
+                    ))}
+                  </div>
+                  <p className="mt-1">
+                    Il singolo risultato più probabile è <strong>{mostLikelyScore}</strong>.
+                    La probabilità di vittoria somma i tre punteggi favorevoli e può indicare l'altra squadra.
+                  </p>
+                  <p className="mt-1">
+                    Indice di confronto: rating e forza avversarie 25%, andamento stagionale 18%, forma recente 16%,
+                    casa/trasferta 14%, set 12%, scontri diretti 6%, classifica 5%, riposo 4%.
+                    Sono pesi indicativi dei fattori, non probabilità.
+                    {' '}Analizzate {forecast.homeGames} e {forecast.awayGames} gare.
+                    {' '}{match.home} in casa: {forecast.homeVenueWins} vinte e {forecast.homeVenueGames - forecast.homeVenueWins} perse;
+                    {' '}{match.away} in trasferta: {forecast.awayVenueWins} vinte e {forecast.awayVenueGames - forecast.awayVenueWins} perse.
+                  </p>
+                  {forecast.previousMeeting && (
+                    <p className="mt-1">
+                      Ultimo scontro diretto: {forecast.previousMeeting.homeTeamId === match.homeTeamId ? match.home : match.away} (casa)
+                      {' '}{forecast.previousMeeting.homeSets} - {forecast.previousMeeting.awaySets}{' '}
+                      {forecast.previousMeeting.homeTeamId === match.homeTeamId ? match.away : match.home} (trasferta)
+                      {' '}· {formatShortDateWithYear(forecast.previousMeeting.date)}.
+                    </p>
+                  )}
+                  <p className="mt-1 text-gray-500">Stima non garantita, basata sui dati disponibili; non considera infortuni o formazioni.</p>
+                  {forecastSnapshot && (
+                    <p className="mt-1 text-gray-500">
+                      {forecastSnapshot.origin === 'reconstructed'
+                        ? `Stima ricostruita dopo la gara il ${formatMatchUpdate(forecastSnapshot.createdAt)}, usando solo risultati precedenti al giorno della partita. Non è un pronostico pubblicato prima della gara.`
+                        : `Probabilità salvate prima della gara: ${formatMatchUpdate(forecastSnapshot.createdAt)}. Il punteggio di sintesi è ricalcolato da queste probabilità.`}
+                    </p>
+                  )}
+                </>
+              ) : (
+                <p className="mt-1">
+                  <strong>Pronostico non disponibile.</strong>{' '}
+                  {match.tournament
+                    ? 'I pronostici delle coppe non sono disponibili.'
+                    : matchStarted
+                      ? 'Dati storici precedenti alla gara insufficienti per ricostruire il pronostico.'
+                      : 'Attendi il prossimo aggiornamento: servono dati storici sufficienti e un orario di inizio valido.'}
+                </p>
+              )}
+            </div>
+          )}
+      </>
       <button
         type="button"
         onClick={() => setShowCoverage(!showCoverage)}
@@ -1421,6 +1530,12 @@ export default function App() {
   const [sourceStatus, setSourceStatus] = useState<NonNullable<CalendarFeed['sourceStatus']>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [forecastNow, setForecastNow] = useState(() => getRomeDateTime(new Date()));
+
+  useEffect(() => {
+    const interval = window.setInterval(() => setForecastNow(getRomeDateTime(new Date())), 30000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   const refreshData = useCallback(async () => {
     setIsLoading(true);
@@ -1649,9 +1764,14 @@ export default function App() {
     !selectedDate &&
     !selectedTeam &&
     weekDates.includes(getTodayString());
+  const today = getTodayString();
   const recentMatchDates = useMemo(
-    () => getRecentMatchDates(matches, selectedCompetitions, getTodayString()),
-    [matches, selectedCompetitions]
+    () => getRecentMatchDates(matches, selectedCompetitions, today),
+    [matches, selectedCompetitions, today]
+  );
+  const upcomingMatchDates = useMemo(
+    () => getUpcomingMatchDates(matches, selectedCompetitions, today),
+    [matches, selectedCompetitions, today]
   );
   const previousPlayedDay = useMemo(() => {
     if (!isDailyFocus) return null;
@@ -1727,6 +1847,7 @@ export default function App() {
     .some(match => !match.restingTeam);
 
   return (
+    <ForecastContext.Provider value={{ now: forecastNow }}>
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <header className="bg-gradient-to-r from-blue-900 via-indigo-900 to-purple-900 text-white shadow-xl">
@@ -2045,37 +2166,42 @@ export default function App() {
                 </button>
               ))}
             </div>
-            <div className="mt-4">
-              <h4 className="mb-2 font-semibold text-gray-900 text-sm">Ultime date di gara</h4>
-              {recentMatchDates.length > 0 ? (
-                <div className="flex flex-wrap gap-2">
-                  {recentMatchDates.map(date => (
-                    <button
-                      key={date}
-                      type="button"
-                      onClick={() => {
-                        setSearchTerm('');
-                        setSelectedGroup('');
-                        setSelectedDate(date);
-                        setCurrentWeekStart(getWeekStartForDate(date));
-                        setDateToOpen(date);
-                      }}
-                      aria-label={`Vai alle gare di ${formatDate(date)}`}
-                      aria-pressed={selectedDate === date}
-                      className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-all ${
-                        selectedDate === date
-                          ? 'border-blue-600 bg-blue-100 text-blue-800'
-                          : 'border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100'
-                      }`}
-                    >
-                      {formatShortDateWithYear(date)}
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-xs text-gray-500">Nessuna data precedente per i campionati selezionati.</p>
-              )}
-            </div>
+            {[
+              { title: 'Ultime date di gara', dates: recentMatchDates, empty: 'Nessuna data precedente per i campionati selezionati.' },
+              { title: 'Prossime date di gara', dates: upcomingMatchDates, empty: 'Nessuna data successiva per i campionati selezionati.' },
+            ].map(({ title, dates, empty }) => (
+              <div key={title} className="mt-4">
+                <h4 className="mb-2 font-semibold text-gray-900 text-sm">{title}</h4>
+                {dates.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {dates.map(date => (
+                      <button
+                        key={date}
+                        type="button"
+                        onClick={() => {
+                          setSearchTerm('');
+                          setSelectedGroup('');
+                          setSelectedDate(date);
+                          setCurrentWeekStart(getWeekStartForDate(date));
+                          setDateToOpen(date);
+                        }}
+                        aria-label={`Vai alle gare di ${formatDate(date)}`}
+                        aria-pressed={selectedDate === date}
+                        className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-all ${
+                          selectedDate === date
+                            ? 'border-blue-600 bg-blue-100 text-blue-800'
+                            : 'border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100'
+                        }`}
+                      >
+                        {formatShortDateWithYear(date)}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-gray-500">{empty}</p>
+                )}
+              </div>
+            ))}
           </div>
         )}
       </div>
@@ -2200,5 +2326,6 @@ export default function App() {
         </div>
       </footer>
     </div>
+    </ForecastContext.Provider>
   );
 }

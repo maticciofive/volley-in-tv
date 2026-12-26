@@ -1,4 +1,4 @@
-export async function fetchText(url) {
+export async function fetchText(url, { encoding } = {}) {
   const headers = {
     accept: 'text/html,application/json,*/*',
     'accept-language': 'it-IT,it;q=0.9',
@@ -27,5 +27,5 @@ export async function fetchText(url) {
     error.challenge = response.headers.get('cf-mitigated') === 'challenge';
     throw error;
   }
-  return response.text();
+  return encoding ? new TextDecoder(encoding).decode(await response.arrayBuffer()) : response.text();
 }

@@ -3,10 +3,24 @@ import { fileURLToPath } from 'node:url';
 import { fetchText } from './fetch-text.mjs';
 import { createSourceTracker } from './source-status.mjs';
 import { parsePallavoloCalendar, parsePallavoloStandings } from './pallavolo-source.mjs';
+import { saveForecastSnapshots } from '../src/forecast-snapshots.ts';
+import {
+  parseLegacyLeaguePage, mergeLegacyLeagueMatches, findUniqueTeamPrefix,
+  parseFemaleScoreAndLink, mergeFemaleCalendarResults, validateLegacyFixtures,
+} from './lega-volley-source.mjs';
 
 const seasonStartYear = new Date().getUTCMonth() >= 7
   ? new Date().getUTCFullYear()
   : new Date().getUTCFullYear() - 1;
+
+async function fetchLegacyLeague(championship, { cup = false } = {}) {
+  const url = `https://ww2.legavolley.it/Calendario.asp?Anno=${seasonStartYear}&IdCampionato=${championship}`;
+  const parse = (html, phase) => parseLegacyLeaguePage(html, championship, seasonStartYear, phase, { allowEmpty: cup });
+  const initial = parse(await fetchText(url, { encoding: 'windows-1252' }));
+  const pages = await Promise.all(initial.phases.map(async phase =>
+    parse(await fetchText(`${url}&IdFase=${phase}`, { encoding: 'windows-1252' }), phase)));
+  return pages.flatMap(page => page.matches);
+}
 
 function decodeHtml(text) {
   return text
@@ -128,30 +142,23 @@ async function parseLegaFemminileMatches(html, competition, {
 
     const [, day, month, year] = dateMatch;
     const date = makeDate(Number(year), Number(month), Number(day));
-    let result;
-    const setWins = [...table.matchAll(/<th\b[^>]*class=["'][^"']*\bnum\b[^"']*["'][^>]*>([\s\S]*?)<\/th>/gi)]
-      .map(([, value]) => Number(textContent(value)))
-      .filter(value => Number.isInteger(value));
-    if (setWins.length >= 2) {
-      result = { homeSets: setWins[0], awaySets: setWins[1] };
-    }
-    if (date < today) {
-      const matchCenterLink = table.match(/<a\b[^>]*href=["']([^"']*\/match-center\/[^"']+)["'][^>]*>/i)?.[1];
-      if (matchCenterLink) {
-        try {
-          const matchCenterUrl = new URL(matchCenterLink, 'https://www.legavolleyfemminile.it').toString();
-          const matchCenterHtml = await fetchText(matchCenterUrl);
-          const scoreTable = matchCenterHtml.match(/<table\b[^>]*class=["'][^"']*table-set[^"']*punteggio[^"']*["'][\s\S]*?<\/table>/i)?.[0];
-          const scoreSpans = scoreTable?.match(/<span>(\d+)<\/span><span>(\d+)<\/span>/i);
-          if (scoreSpans) {
-            result = {
-              homeSets: Number(scoreSpans[2]),
-              awaySets: Number(scoreSpans[1]),
-            };
-          }
-        } catch {
-          // Keep the calendar entry when a match-center page is temporarily unavailable.
+    const parsedScore = parseFemaleScoreAndLink(table);
+    let result = parsedScore.result;
+    const { detailUrl } = parsedScore;
+    if (date < today && detailUrl && !result) {
+      try {
+        const matchCenterHtml = await fetchText(detailUrl);
+        const scoreTable = matchCenterHtml.match(/<table\b[^>]*class=["'][^"']*table-set[^"']*punteggio[^"']*["'][\s\S]*?<\/table>/i)?.[0];
+        const scoreSpans = scoreTable?.match(/<span>(\d+)<\/span><span>(\d+)<\/span>/i);
+        if (scoreSpans && Math.max(Number(scoreSpans[1]), Number(scoreSpans[2])) === 3 &&
+            Math.min(Number(scoreSpans[1]), Number(scoreSpans[2])) <= 2) {
+          result = {
+            homeSets: Number(scoreSpans[2]),
+            awaySets: Number(scoreSpans[1]),
+          };
         }
+      } catch (error) {
+        console.warn(`Dettagli LVF non disponibili per ${id}: ${error instanceof Error ? error.message : String(error)}`);
       }
     }
     const broadcasterImages = [...table.matchAll(/<img\b[^>]*src=["'][^"']*\/img\/tv\/([^/"']+)["'][^>]*>/gi)]
@@ -182,6 +189,7 @@ async function parseLegaFemminileMatches(html, competition, {
       round: tournament ? 'Coppa Italia' : 'Giornata non disponibile',
       ...(tournament && { tournament }),
       ...(result && { result }),
+      ...(detailUrl && { detailUrl }),
       ...(broadcasters.length > 0 && {
         tv: broadcasters[0],
         ...(broadcasters.length > 1 && { streaming: broadcasters.slice(1) }),
@@ -688,15 +696,7 @@ async function fetchLegaFemminileCupMatches(standings) {
         allowEmpty: true,
       }),
     ]);
-    const resultsById = new Map(resultMatches.map(match => [match.id, match]));
-    const mergedCalendar = calendarMatches.map(match => resultsById.get(match.id)?.result
-      ? { ...match, result: resultsById.get(match.id).result }
-      : match);
-    const calendarIds = new Set(calendarMatches.map(match => match.id));
-    matches.push(...attachLeagueTeamIds([
-      ...mergedCalendar,
-      ...resultMatches.filter(match => !calendarIds.has(match.id)),
-    ], standings));
+    matches.push(...attachLeagueTeamIds(mergeFemaleCalendarResults(calendarMatches, resultMatches), standings));
   }
   return matches;
 }
@@ -979,21 +979,13 @@ async function main() {
     async () => {
     const [calendarUrl, resultsUrl] = [
       `https://www.legavolleyfemminile.it/calendario/?serie=${series}&stagione=${seasonStartYear}`,
-      `https://www.legavolleyfemminile.it/risultati/?serie=${series}&stagione=${seasonStartYear}`,
+      `https://www.legavolleyfemminile.it/risultati/?serie=${series}&stagione=${seasonStartYear}&giornata=tutte`,
     ];
     const [calendarMatches, resultMatches] = await Promise.all([
       parseLegaFemminileMatches(await fetchText(calendarUrl), competition),
       parseLegaFemminileMatches(await fetchText(resultsUrl), competition),
     ]);
-    const resultsById = new Map(resultMatches.map(match => [match.id, match]));
-    const mergedCalendar = calendarMatches.map(match => resultsById.get(match.id)?.result
-      ? { ...match, result: resultsById.get(match.id).result }
-      : match);
-    const calendarIds = new Set(calendarMatches.map(match => match.id));
-    return [
-      ...mergedCalendar,
-      ...resultMatches.filter(match => !calendarIds.has(match.id)),
-    ];
+    return mergeFemaleCalendarResults(calendarMatches, resultMatches);
     },
     previous?.matches.filter(match => match.competition === competition && !match.tournament),
   )));
@@ -1063,6 +1055,44 @@ async function main() {
       ...matches,
     ];
   }
+  const legacyRegularGroups = [
+    ['A1', 'U', '999'], ['A2', 'U', '1000'], ['A3', 'A', '1001'], ['A3', 'B', '1002'],
+  ];
+  const legacyRegular = await Promise.all(legacyRegularGroups.map(([series, group, id]) => {
+    const competition = getCompetitionKey(series, 'M');
+    const expected = fipavMatches.filter(match => match.competition === competition &&
+      match.group === group && !match.restingTeam && match.id.startsWith('fipav-'))
+      .map(match => match.id.match(/-(\d+)$/)?.[1]).filter(Boolean);
+    return tracker.load(
+      `league-legacy:${series}:M:${group}`,
+      `Lega Volley ${series} M, girone ${group} (archivio ufficiale)`,
+      async () => validateLegacyFixtures(await fetchLegacyLeague(id), expected),
+      [],
+    );
+  }));
+  const previousById = new Map((previous?.matches ?? []).map(match => [match.id, match]));
+  for (const [index, [series, group]] of legacyRegularGroups.entries()) {
+    const competition = getCompetitionKey(series, 'M');
+    const current = fipavMatches.filter(match => match.competition === competition && match.group === group);
+    const retained = current.map(match => {
+      const old = previousById.get(match.id);
+      if (!old || old.date !== match.date || old.homeTeamId !== match.homeTeamId ||
+          old.awayTeamId !== match.awayTeamId) return match;
+      return {
+        ...match,
+        ...(!match.result && old.result && { result: old.result }),
+        ...(old.detailUrl && { detailUrl: old.detailUrl }),
+      };
+    });
+    const teams = standings.find(table => table.competition === competition && table.group === group)?.teams ?? [];
+    const merged = mergeLegacyLeagueMatches(retained, legacyRegular[index], name =>
+      findStandingsTeam(name, teams) ?? findUniqueTeamPrefix(name, teams, getMeaningfulTeamTokens));
+    if (merged.unmatched.length) console.warn(`Lega Volley ${series} ${group}: ${merged.unmatched.length} gare non associate con certezza: ${merged.unmatched.join('; ')}`);
+    fipavMatches = [
+      ...fipavMatches.filter(match => match.competition !== competition || match.group !== group),
+      ...merged.matches,
+    ];
+  }
   const femaleRoundsByMatch = new Map(
     femaleFipavHistory
       .filter(match => !match.restingTeam && match.homeTeamId && match.awayTeamId)
@@ -1115,7 +1145,7 @@ async function main() {
   updateRecentResults(standings, [...fipavMatches, ...legaMatchesWithHistoryResults, ...missingFemaleHistoryResults]);
   const previousCupMatches = predicate => previous?.matches.filter(match => match.tournament && predicate(match));
   const [
-    maleCupMatches,
+    initialMaleCupMatches,
     femaleCupMatches,
     championsLeagueMatches,
     europeanClubCupMatches,
@@ -1140,6 +1170,35 @@ async function main() {
         previousSeason: previous.sourceStatus?.['cups:fipav']?.label.includes('stagione precedente') ?? false,
       }),
   ]);
+  let maleCupMatches = initialMaleCupMatches;
+  const legacyCupGroups = [
+    ['1015', 'superlega', 'Coppa Italia SuperLega'],
+    ['1017', 'a2m', 'Coppa Italia A2'],
+    ['1016', 'a3m', 'Coppa Italia A3'],
+  ];
+  const legacyCups = await Promise.all(legacyCupGroups.map(([id, , tournament]) => tracker.load(
+    `cups:lega-m-legacy:${id}`, `${tournament} (archivio ufficiale)`,
+    () => fetchLegacyLeague(id, { cup: true }), [],
+  )));
+  for (const [index, [id, competition, tournament]] of legacyCupGroups.entries()) {
+    const current = maleCupMatches.filter(match => match.competition === competition);
+    const teams = standings.filter(table => table.competition === competition).flatMap(table => table.teams);
+    const merged = mergeLegacyLeagueMatches(current, legacyCups[index], name =>
+      findStandingsEntry(name, standings, competition)?.team ??
+      findUniqueTeamPrefix(name, teams, getMeaningfulTeamTokens), {
+      cup: true,
+      createMatch: (entry, home, away) => ({
+        id: `legavolley-cup-${id}-legacy-${entry.number}`,
+        date: entry.date, time: entry.time, home: entry.home, away: entry.away,
+        homeTeamId: home.id, awayTeamId: away.id, venue: entry.venue,
+        competition, group: 'Coppa Italia', round: entry.round, tournament,
+        ...(entry.result && { result: entry.result }),
+        ...(entry.detailUrl && { detailUrl: entry.detailUrl }),
+      }),
+    });
+    if (merged.unmatched.length) console.warn(`${tournament}: ${merged.unmatched.length} gare non associate con certezza: ${merged.unmatched.join('; ')}`);
+    maleCupMatches = [...maleCupMatches.filter(match => match.competition !== competition), ...merged.matches];
+  }
   if (fipavCups.previousSeason) {
     tracker.statuses['cups:fipav'].label += ' (include dati della stagione precedente)';
   }
@@ -1153,10 +1212,17 @@ async function main() {
   if (missingCompetitions.length > 0) {
     throw new Error(`Calendari senza partite: ${missingCompetitions.join(', ')}`);
   }
+  const generatedAt = new Date();
+  const freshStandings = standings.filter(table => {
+    const key = `${table.series}:${table.gender}:${table.group}`;
+    return tracker.statuses[`standings:${key}`]?.stale === false ||
+      tracker.statuses[`pallavolo-standings:${key}`]?.stale === false;
+  });
+  const matchesWithForecasts = saveForecastSnapshots(matches, previous?.matches ?? [], generatedAt, freshStandings);
   await mkdir(outputDirectory, { recursive: true });
   await writeFile(
     `${outputDirectory}matches.json`,
-    `${JSON.stringify({ generatedAt: new Date().toISOString(), season: seasonStartYear, matches, standings, sourceStatus: tracker.statuses }, null, 2)}\n`,
+    `${JSON.stringify({ generatedAt: generatedAt.toISOString(), season: seasonStartYear, matches: matchesWithForecasts, standings, sourceStatus: tracker.statuses }, null, 2)}\n`,
   );
   console.log(
     `Calendari aggiornati: ${matches.length} partite da 9 categorie e ${standings.length} classifiche ufficiali, incluse le coppe pubblicate.`,

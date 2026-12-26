@@ -5,6 +5,7 @@ interface MatchSource {
   competition: string;
   group?: string;
   tournament?: string;
+  detailUrl?: string;
 }
 
 const competitionSources: Record<string, [string, string]> = {
@@ -29,6 +30,10 @@ export function getMatchUpdate(match: MatchSource, statuses: SourceStatus): stri
             : match.id.startsWith('cev-cev-volleyball-') ? 'cups:cev-other'
               : undefined;
     keys = key ? [key] : [];
+    const legacyCup = match.id.match(/^legavolley-cup-(1015|1016|1017)-/);
+    if (legacyCup && (match.id.includes('-legacy-') || match.detailUrl?.startsWith('https://ww2.legavolley.it/'))) {
+      keys.push(`cups:lega-m-legacy:${legacyCup[1]}`);
+    }
   } else {
     const source = competitionSources[match.competition];
     if (!source || !match.group) return undefined;
@@ -39,6 +44,9 @@ export function getMatchUpdate(match: MatchSource, statuses: SourceStatus): stri
       keys.push(`league:${match.competition}`);
     } else if (gender === 'M' && ['A1', 'A2', 'A3'].includes(series)) {
       keys.push(`league:${series}:${gender}:${group}`);
+      if (match.detailUrl?.startsWith('https://ww2.legavolley.it/')) {
+        keys.push(`league-legacy:${series}:${gender}:${group}`);
+      }
     } else if (['B', 'B1', 'B2'].includes(series)) {
       keys.push(`pallavolo-calendar:${series}:${gender}:${group}`);
     }

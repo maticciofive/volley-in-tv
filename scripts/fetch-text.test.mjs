@@ -39,3 +39,8 @@ test('HTTP errors preserve their status and include safe diagnostic headers', as
       error.message.includes('cf-mitigated=challenge')
   );
 });
+
+test('decodes legacy league pages with their declared character encoding', async t => {
+  t.mock.method(globalThis, 'fetch', async () => new Response(Uint8Array.from([0x63, 0x69, 0x74, 0x74, 0xe0])));
+  assert.equal(await fetchText('https://ww2.legavolley.it/', { encoding: 'windows-1252' }), 'città');
+});
