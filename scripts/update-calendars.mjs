@@ -982,9 +982,13 @@ async function main() {
       `https://www.legavolleyfemminile.it/risultati/?serie=${series}&stagione=${seasonStartYear}`,
     ];
     const [calendarMatches, resultMatches] = await Promise.all([
-      parseLegaFemminileMatches(await fetchText(calendarUrl), competition),
-      parseLegaFemminileMatches(await fetchText(resultsUrl), competition),
+      parseLegaFemminileMatches(await fetchText(calendarUrl), competition, { allowEmpty: true }),
+      parseLegaFemminileMatches(await fetchText(resultsUrl), competition, { allowEmpty: true }),
     ]);
+    // Either page may legitimately be empty (e.g. no results yet or calendar fully played).
+    if (calendarMatches.length === 0 && resultMatches.length === 0) {
+      throw new Error(`Nessuna partita leggibile nel calendario Lega Volley Femminile ${competition}`);
+    }
     const resultsById = new Map(resultMatches.map(match => [match.id, match]));
     const mergedCalendar = calendarMatches.map(match => resultsById.get(match.id)?.result
       ? { ...match, result: resultsById.get(match.id).result }
