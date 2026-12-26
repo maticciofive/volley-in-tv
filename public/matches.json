@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T09:00:58.110Z",
+  "generatedAt": "2026-12-26T10:02:33.720Z",
   "season": 2026,
   "matches": [
     {
@@ -132519,23 +132519,13 @@
   "sourceStatus": {
     "league:a1f": {
       "label": "Lega Volley Femminile A1F",
-      "updatedAt": "2026-12-26T09:00:25.000Z",
+      "updatedAt": "2026-12-26T10:02:08.477Z",
       "stale": false
     },
     "league:a2f": {
       "label": "Lega Volley Femminile A2F",
-      "updatedAt": "2026-12-26T09:00:27.744Z",
+      "updatedAt": "2026-12-26T10:02:08.722Z",
       "stale": false
-    },
-    "calendar:A1:M:U": {
-      "label": "Calendario FIPAV A1 M, girone U",
-      "updatedAt": "2026-12-26T08:23:37.719Z",
-      "stale": true
-    },
-    "calendar:A1:F:U": {
-      "label": "Calendario FIPAV A1 F, girone U",
-      "updatedAt": "2026-12-26T08:23:37.719Z",
-      "stale": true
     },
     "calendar:A2:M:U": {
       "label": "Calendario FIPAV A2 M, girone U",
@@ -132544,6 +132534,16 @@
     },
     "calendar:A2:F:U": {
       "label": "Calendario FIPAV A2 F, girone U",
+      "updatedAt": "2026-12-26T08:23:37.719Z",
+      "stale": true
+    },
+    "calendar:A1:F:U": {
+      "label": "Calendario FIPAV A1 F, girone U",
+      "updatedAt": "2026-12-26T08:23:37.719Z",
+      "stale": true
+    },
+    "calendar:A1:M:U": {
+      "label": "Calendario FIPAV A1 M, girone U",
       "updatedAt": "2026-12-26T08:23:37.719Z",
       "stale": true
     },
@@ -132829,27 +132829,27 @@
     },
     "pallavolo-calendar:B:M:A": {
       "label": "Pallavolo.it calendario B M, girone A",
-      "updatedAt": "2026-12-26T09:00:37.848Z",
+      "updatedAt": "2026-12-26T10:02:19.070Z",
       "stale": false
     },
     "pallavolo-standings:B:M:A": {
       "label": "Pallavolo.it classifica B M, girone A",
-      "updatedAt": "2026-12-26T08:08:11+00:00",
+      "updatedAt": "2026-12-26T09:07:57+00:00",
       "stale": false
     },
     "pallavolo-calendar:B:M:B": {
       "label": "Pallavolo.it calendario B M, girone B",
-      "updatedAt": "2026-12-26T09:00:40.519Z",
+      "updatedAt": "2026-12-26T10:02:20.688Z",
       "stale": false
     },
     "pallavolo-standings:B:M:B": {
       "label": "Pallavolo.it classifica B M, girone B",
-      "updatedAt": "2026-12-26T08:08:11+00:00",
+      "updatedAt": "2026-12-26T09:07:57+00:00",
       "stale": false
     },
     "pallavolo-calendar:B:M:C": {
       "label": "Pallavolo.it calendario B M, girone C",
-      "updatedAt": "2026-12-26T09:00:42.602Z",
+      "updatedAt": "2026-12-26T10:02:22.034Z",
       "stale": false
     },
     "pallavolo-standings:B:M:C": {
@@ -133079,17 +133079,17 @@
     },
     "cups:cev-champions": {
       "label": "CEV Champions League",
-      "updatedAt": "2026-12-26T09:00:46.192Z",
-      "stale": false
-    },
-    "cups:cev-other": {
-      "label": "CEV Cup e Challenge Cup",
-      "updatedAt": "2026-12-26T09:00:54.836Z",
+      "updatedAt": "2026-12-26T10:02:24.457Z",
       "stale": false
     },
     "cups:lega-f": {
       "label": "Coppe Lega femminile",
-      "updatedAt": "2026-12-26T09:00:58.106Z",
+      "updatedAt": "2026-12-26T10:02:33.321Z",
+      "stale": false
+    },
+    "cups:cev-other": {
+      "label": "CEV Cup e Challenge Cup",
+      "updatedAt": "2026-12-26T10:02:33.716Z",
       "stale": false
     }
   }
