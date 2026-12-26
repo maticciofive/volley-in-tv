@@ -14,6 +14,7 @@ import { getOfficialMatchDetailUrl } from './match-details';
 import { getCurrentLiveScore, getOfficialLiveScoreUrl, isLiveScore, type LiveScore } from './live-score';
 import { getForecastSnapshot, isForecastSnapshot, type ForecastSnapshot } from './forecast-snapshots';
 import { MatchScore } from './MatchScore';
+import { associateLiveScores, readFipavEvents, readMenEvents, readWomenEvents } from './live-feed';
 
 // ==================== TYPES ====================
 interface Match {
@@ -108,7 +109,7 @@ interface CalendarFeed {
 
 const ForecastContext = createContext<{
   now: string;
-  timestamp: number;
+  liveScores: Map<string, LiveScore>;
 } | null>(null);
 
 // ==================== COMPETITIONS ====================
@@ -996,7 +997,9 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
     /^([01]\d|2[0-3]):[0-5]\d$/.test(match.time) &&
     `${match.date}T${match.time}` <= forecastContext.now));
   const liveScoreUrl = forecastContext && getOfficialLiveScoreUrl(match, forecastContext.now);
-  const liveScore = forecastContext ? getCurrentLiveScore(match, forecastContext.timestamp) : undefined;
+  const liveScore = forecastContext ? getCurrentLiveScore({
+    ...match, liveScore: forecastContext.liveScores.get(match.id) ?? match.liveScore,
+  }, Date.now()) : undefined;
 
   const teamName = (name: string, teamId?: string) => {
     const rosterUrl = getRosterUrl(match.competition, teamId, match.date);
@@ -1530,6 +1533,8 @@ export default function App() {
   const [sourceStatus, setSourceStatus] = useState<NonNullable<CalendarFeed['sourceStatus']>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [liveScores, setLiveScores] = useState<Map<string, LiveScore>>(() => new Map());
+  const [liveError, setLiveError] = useState<string | null>(null);
   const [clockNow, setClockNow] = useState(() => Date.now());
   const forecastNow = getRomeDateTime(new Date(clockNow));
 
@@ -1569,6 +1574,61 @@ export default function App() {
     const interval = window.setInterval(() => void refreshData(), 12 * 60 * 60 * 1000);
     return () => window.clearInterval(interval);
   }, [refreshData]);
+
+  useEffect(() => {
+    if (!matches.length) return;
+    let active = true;
+    let controller: AbortController | undefined;
+    const refreshLive = async () => {
+      controller?.abort();
+      const current = new AbortController();
+      controller = current;
+      const timeout = window.setTimeout(() => current.abort(), 15000);
+      const sources = ['men', 'women', 'fipav'] as const;
+      const labels = { men: 'Lega maschile', women: 'Lega femminile', fipav: 'FIPAV' };
+      try {
+        const responses = await Promise.allSettled(sources.map(async source => {
+          const response = await fetch(`https://volley-in-tv-live-source.reportvolley.workers.dev/${source}`, {
+            signal: current.signal, cache: 'no-store',
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const payload: unknown = await response.json();
+          if (!payload || typeof payload !== 'object' ||
+              !('checkedAt' in payload) || typeof payload.checkedAt !== 'string' ||
+              !('day' in payload) || typeof payload.day !== 'string' ||
+              !('data' in payload)) throw new Error('Risposta live non valida');
+          const checkedAt = payload.checkedAt;
+          const age = Date.now() - Date.parse(checkedAt);
+          if (!Number.isFinite(age) || age < 0 || age > 15 * 60 * 1000 ||
+              payload.day !== getRomeDateTime(new Date()).slice(0, 10)) {
+            throw new Error('Data di verifica non valida');
+          }
+          if (source === 'fipav') return readFipavEvents(payload.data, checkedAt);
+          return source === 'men'
+            ? readMenEvents(payload.data, payload.day, checkedAt)
+            : readWomenEvents(payload.data, payload.day, checkedAt);
+        }));
+        if (!active || controller !== current) return;
+        const failed = responses.flatMap((response, index) => {
+          if (response.status === 'fulfilled') return [];
+          console.error(`Livescore ${labels[sources[index]]}:`, response.reason);
+          return [labels[sources[index]]];
+        });
+        setLiveScores(associateLiveScores(matches, responses.flatMap(response =>
+          response.status === 'fulfilled' ? response.value : [])));
+        setLiveError(failed.length ? `Fonti live non disponibili: ${failed.join(', ')}.` : null);
+      } finally {
+        window.clearTimeout(timeout);
+      }
+    };
+    void refreshLive();
+    const interval = window.setInterval(() => void refreshLive(), 120000);
+    return () => {
+      active = false;
+      controller?.abort();
+      window.clearInterval(interval);
+    };
+  }, [matches]);
 
   const weekDates = useMemo(() => generateDateRange(currentWeekStart, 7), [currentWeekStart]);
   const selectedGroupTable = useMemo(
@@ -1848,7 +1908,7 @@ export default function App() {
     .some(match => !match.restingTeam);
 
   return (
-    <ForecastContext.Provider value={{ now: forecastNow, timestamp: clockNow }}>
+    <ForecastContext.Provider value={{ now: forecastNow, liveScores }}>
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <header className="bg-gradient-to-r from-blue-900 via-indigo-900 to-purple-900 text-white shadow-xl">
@@ -1909,6 +1969,11 @@ export default function App() {
       {loadError && (
         <div role="alert" className="bg-red-50 border-b border-red-200 text-red-800 text-sm px-4 py-3 text-center">
           Aggiornamento calendari non riuscito: {loadError}. Riprova con il pulsante Aggiorna.
+        </div>
+      )}
+      {liveError && (
+        <div role="status" className="mx-auto max-w-7xl px-4 py-2 text-sm text-amber-800">
+          {liveError} I collegamenti ai livescore ufficiali restano disponibili.
         </div>
       )}
 

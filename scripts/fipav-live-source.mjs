@@ -45,10 +45,19 @@ export function parseFipavLiveScore(payload) {
       rejected.push({ index, reason: 'Identità o punteggio non valido' });
       continue;
     }
+    const setIndex = homeSets + awaySets;
+    const hasCurrentSet = status === 'RUNNING' && setIndex < 5 &&
+      Array.isArray(entry.pt_a) && Array.isArray(entry.pt_b) &&
+      entry.pt_a.length === setIndex + 1 && entry.pt_b.length === setIndex + 1 &&
+      Number.isInteger(entry.pt_a[setIndex]) && entry.pt_a[setIndex] >= 0 &&
+      Number.isInteger(entry.pt_b[setIndex]) && entry.pt_b[setIndex] >= 0;
     matches.push({
       id, groupId, season, date, homeTeamId, awayTeamId, competition, homeSets, awaySets,
       status: status === 'RUNNING' ? 'live' : 'finished',
       official: status === 'END' && entry.ris_ufficiale === '1',
+      ...(hasCurrentSet && {
+        currentSet: { number: setIndex + 1, homePoints: entry.pt_a[setIndex], awayPoints: entry.pt_b[setIndex] },
+      }),
     });
   }
   return { matches, rejected };
