@@ -4,7 +4,8 @@ on:
   push:
     branches: [main, "television-broadcast-of-volleyball-479ff"]
   schedule:
-    - cron: "15 4,16 * * *"
+    - cron: "0 5,17 * * *"
+      timezone: "Europe/Rome"
   workflow_dispatch:
 
 permissions:
@@ -22,6 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    outputs:
+      commit: ${{ steps.save-calendars.outputs.commit }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -34,16 +37,18 @@ jobs:
       - name: Refresh calendars
         run: node scripts/update-calendars.mjs
       - name: Save refreshed calendars
+        id: save-calendars
         run: |
           if git diff --quiet -- public/matches.json; then
             echo "Calendar data is unchanged."
-            exit 0
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add public/matches.json
+            git commit -m "Update official volleyball calendars"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/matches.json
-          git commit -m "Update official volleyball calendars"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   build:
     needs: refresh-calendars
@@ -56,6 +61,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.refresh-calendars.outputs.commit || github.sha }}
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
