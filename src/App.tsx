@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useMemo, useEffect, useCallback, useRef } from 'react';
+import { createContext, memo, useContext, useDeferredValue, useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import {
   Tv, Calendar, ExternalLink, Monitor, Filter,
   ChevronDown, ChevronUp, Search, ChevronLeft, ChevronRight, RefreshCw, X
@@ -1234,8 +1234,9 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
   );
 }
 
-function DaySection({
+const DaySection = memo(function DaySection({
   date,
+  today,
   dayMatches,
   standings,
   firstLegs,
@@ -1243,6 +1244,7 @@ function DaySection({
   sourceStatus,
 }: {
   date: string;
+  today: string;
   dayMatches: Match[];
   standings: StandingsTable[];
   firstLegs: Map<string, Match>;
@@ -1251,7 +1253,7 @@ function DaySection({
 }) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
-  const isToday = date === getTodayString();
+  const isToday = date === today;
   const dayName = formatDate(date);
 
   if (dayMatches.length === 0) return null;
@@ -1455,9 +1457,9 @@ function DaySection({
       })}
     </div>
   );
-}
+});
 
-function PlayedMatchesAccordion({
+const PlayedMatchesAccordion = memo(function PlayedMatchesAccordion({
   matches,
   standings,
   firstLegs,
@@ -1513,7 +1515,7 @@ function PlayedMatchesAccordion({
       )}
     </section>
   );
-}
+});
 
 export default function App() {
   const [matches, setMatches] = useState<Match[]>([]);
@@ -1527,6 +1529,7 @@ export default function App() {
   const [selectedGroup, setSelectedGroup] = useState('');
   const [showFilters, setShowFilters] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const deferredSearchTerm = useDeferredValue(searchTerm);
   const [recentTeamSearches, setRecentTeamSearches] = useState<string[]>([]);
   const [showInfo, setShowInfo] = useState(false);
   const [lastUpdate, setLastUpdate] = useState<string | null>(null);
@@ -1537,6 +1540,7 @@ export default function App() {
   const [liveError, setLiveError] = useState<string | null>(null);
   const [clockNow, setClockNow] = useState(() => Date.now());
   const forecastNow = getRomeDateTime(new Date(clockNow));
+  const forecastContext = useMemo(() => ({ now: forecastNow, liveScores }), [forecastNow, liveScores]);
 
   useEffect(() => {
     const interval = window.setInterval(() => setClockNow(Date.now()), 30000);
@@ -1664,8 +1668,8 @@ export default function App() {
   );
 
   const selectedTeam = useMemo(
-    () => findSelectedTeam(standings, matches, searchTerm, normalizeTeamName),
-    [standings, matches, searchTerm]
+    () => findSelectedTeam(standings, matches, deferredSearchTerm, normalizeTeamName),
+    [standings, matches, deferredSearchTerm]
   );
 
   useEffect(() => {
@@ -1749,7 +1753,7 @@ export default function App() {
   }, [matches]);
 
   const filteredMatches = useMemo(() => {
-    const normalizedSearch = searchTerm.trim().toLowerCase();
+    const normalizedSearch = deferredSearchTerm.trim().toLowerCase();
     return matches.filter(m => {
       if (!selectedCompetitions.includes(m.competition)) return false;
       if (selectedGroup && !selectedGroupTable && !selectedCupFilter) return false;
@@ -1785,7 +1789,7 @@ export default function App() {
       if (selectedDate) return m.date === selectedDate;
       return weekDates.includes(m.date);
     });
-  }, [matches, selectedCompetitions, weekDates, searchTerm, selectedDate, selectedGroup, selectedGroupTable, selectedCupFilter, selectedTeam]);
+  }, [matches, selectedCompetitions, weekDates, deferredSearchTerm, selectedDate, selectedGroup, selectedGroupTable, selectedCupFilter, selectedTeam]);
 
   const playedMatches = useMemo(() => {
     if (!selectedCupFilter && !selectedGroupTable && !selectedTeam) return [];
@@ -1820,7 +1824,7 @@ export default function App() {
   }, [filteredMatches]);
 
   const isDailyFocus =
-    !searchTerm.trim() &&
+    !deferredSearchTerm.trim() &&
     !selectedGroup &&
     !selectedDate &&
     !selectedTeam &&
@@ -1849,7 +1853,7 @@ export default function App() {
   }, [matches, selectedCompetitions, isDailyFocus, recentMatchDates]);
 
   const displayDates = useMemo(() => {
-    if (searchTerm.trim() || selectedGroup) {
+    if (deferredSearchTerm.trim() || selectedGroup) {
       return Object.keys(matchesByDate).sort();
     }
     if (selectedDate) return [selectedDate];
@@ -1858,15 +1862,15 @@ export default function App() {
       return [today, ...weekDates.filter(date => date > today)];
     }
     return weekDates;
-  }, [searchTerm, matchesByDate, selectedDate, weekDates, selectedGroup, isDailyFocus]);
+  }, [deferredSearchTerm, matchesByDate, selectedDate, weekDates, selectedGroup, isDailyFocus]);
 
   useEffect(() => {
-    if (!dateToOpen || dateToOpen !== selectedDate) return;
+    if (searchTerm !== deferredSearchTerm || !dateToOpen || dateToOpen !== selectedDate) return;
     const section = document.getElementById(`day-${dateToOpen}`);
     if (section) scrollToElement(section);
     else console.error(`Gare non trovate per la data ${dateToOpen}`);
     setDateToOpen(null);
-  }, [dateToOpen, selectedDate]);
+  }, [dateToOpen, selectedDate, searchTerm, deferredSearchTerm]);
 
   const toggleCompetition = (key: CompetitionKey) => {
     setSelectedGroup('');
@@ -1908,7 +1912,7 @@ export default function App() {
     .some(match => !match.restingTeam);
 
   return (
-    <ForecastContext.Provider value={{ now: forecastNow, liveScores }}>
+    <ForecastContext.Provider value={forecastContext}>
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <header className="bg-gradient-to-r from-blue-900 via-indigo-900 to-purple-900 text-white shadow-xl">
@@ -2274,6 +2278,9 @@ export default function App() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-6">
+        {searchTerm !== deferredSearchTerm && (
+          <p role="status" className="mb-4 text-sm text-gray-600">Aggiornamento risultati...</p>
+        )}
         {isLoading && matches.length === 0 ? (
           <div className="text-center py-16">
             <RefreshCw size={32} className="mx-auto animate-spin text-blue-600" />
@@ -2318,6 +2325,7 @@ export default function App() {
                   <DaySection
                     key={date}
                     date={date}
+                    today={today}
                     dayMatches={matchesByDate[date] || []}
                     standings={standings}
                     firstLegs={firstLegsByMatchId}
