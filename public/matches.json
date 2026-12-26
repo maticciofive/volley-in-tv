@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T10:02:33.720Z",
+  "generatedAt": "2026-12-26T19:21:14.896Z",
   "season": 2026,
   "matches": [
     {
@@ -71269,104 +71269,6 @@
       }
     },
     {
-      "id": "lvf-a1f-5023",
-      "date": "2026-12-23",
-      "time": "20:00",
-      "home": "Numia Vero Volley Milano",
-      "away": "ChorusLife Volley Bergamo",
-      "venue": "Allianz Cloud - Milano",
-      "competition": "a1f",
-      "group": "Coppa Italia",
-      "round": "Coppa Italia",
-      "tournament": "Coppa Italia Serie A1",
-      "result": {
-        "homeSets": 3,
-        "awaySets": 0
-      },
-      "tv": "DAZN",
-      "streaming": [
-        "YouTube",
-        "Volleyball World TV",
-        "Sportcast"
-      ],
-      "homeTeamId": "8026",
-      "awayTeamId": "9160"
-    },
-    {
-      "id": "lvf-a1f-5024",
-      "date": "2026-12-23",
-      "time": "20:00",
-      "home": "Reale Mutua Fenera Chieri",
-      "away": "Igor Gorgonzola Novara",
-      "venue": "Palafenera - Chieri",
-      "competition": "a1f",
-      "group": "Coppa Italia",
-      "round": "Coppa Italia",
-      "tournament": "Coppa Italia Serie A1",
-      "result": {
-        "homeSets": 1,
-        "awaySets": 3
-      },
-      "tv": "DAZN",
-      "streaming": [
-        "YouTube",
-        "Volleyball World TV",
-        "Sportcast",
-        "tiktok-lvf"
-      ],
-      "homeTeamId": "8442",
-      "awayTeamId": "7447"
-    },
-    {
-      "id": "lvf-a1f-5021",
-      "date": "2026-12-23",
-      "time": "20:30",
-      "home": "Prosecco Doc A.Carraro Imoco Conegliano",
-      "away": "Omag Consolini Volley 1907",
-      "venue": "Palaverde - Villorba",
-      "competition": "a1f",
-      "group": "Coppa Italia",
-      "round": "Coppa Italia",
-      "tournament": "Coppa Italia Serie A1",
-      "result": {
-        "homeSets": 3,
-        "awaySets": 0
-      },
-      "tv": "DAZN",
-      "streaming": [
-        "YouTube",
-        "Volleyball World TV",
-        "Sportcast",
-        "Douyin"
-      ],
-      "homeTeamId": "7300",
-      "awayTeamId": "10863"
-    },
-    {
-      "id": "lvf-a1f-5022",
-      "date": "2026-12-23",
-      "time": "20:30",
-      "home": "Megabox Ond. Savio Vallefoglia",
-      "away": "Savino Del Bene Scandicci",
-      "venue": "Pala Megabox - Pesaro",
-      "competition": "a1f",
-      "group": "Coppa Italia",
-      "round": "Coppa Italia",
-      "tournament": "Coppa Italia Serie A1",
-      "result": {
-        "homeSets": 2,
-        "awaySets": 3
-      },
-      "tv": "DAZN",
-      "streaming": [
-        "YouTube",
-        "Volleyball World TV",
-        "Sportcast"
-      ],
-      "homeTeamId": "9005",
-      "awayTeamId": "7706"
-    },
-    {
       "id": "lvf-a1f-3110",
       "date": "2026-12-26",
       "time": "16:00",
@@ -132517,24 +132419,14 @@
     }
   ],
   "sourceStatus": {
-    "league:a1f": {
-      "label": "Lega Volley Femminile A1F",
-      "updatedAt": "2026-12-26T10:02:08.477Z",
-      "stale": false
-    },
     "league:a2f": {
       "label": "Lega Volley Femminile A2F",
       "updatedAt": "2026-12-26T10:02:08.722Z",
-      "stale": false
-    },
-    "calendar:A2:M:U": {
-      "label": "Calendario FIPAV A2 M, girone U",
-      "updatedAt": "2026-12-26T08:23:37.719Z",
       "stale": true
     },
-    "calendar:A2:F:U": {
-      "label": "Calendario FIPAV A2 F, girone U",
-      "updatedAt": "2026-12-26T08:23:37.719Z",
+    "league:a1f": {
+      "label": "Lega Volley Femminile A1F",
+      "updatedAt": "2026-12-26T10:02:08.477Z",
       "stale": true
     },
     "calendar:A1:F:U": {
@@ -132542,8 +132434,18 @@
       "updatedAt": "2026-12-26T08:23:37.719Z",
       "stale": true
     },
+    "calendar:A2:M:U": {
+      "label": "Calendario FIPAV A2 M, girone U",
+      "updatedAt": "2026-12-26T08:23:37.719Z",
+      "stale": true
+    },
     "calendar:A1:M:U": {
       "label": "Calendario FIPAV A1 M, girone U",
+      "updatedAt": "2026-12-26T08:23:37.719Z",
+      "stale": true
+    },
+    "calendar:A2:F:U": {
+      "label": "Calendario FIPAV A2 F, girone U",
       "updatedAt": "2026-12-26T08:23:37.719Z",
       "stale": true
     },
@@ -132829,27 +132731,27 @@
     },
     "pallavolo-calendar:B:M:A": {
       "label": "Pallavolo.it calendario B M, girone A",
-      "updatedAt": "2026-12-26T10:02:19.070Z",
+      "updatedAt": "2026-12-26T19:20:59.399Z",
       "stale": false
     },
     "pallavolo-standings:B:M:A": {
       "label": "Pallavolo.it classifica B M, girone A",
-      "updatedAt": "2026-12-26T09:07:57+00:00",
+      "updatedAt": "2026-12-26T19:07:38+00:00",
       "stale": false
     },
     "pallavolo-calendar:B:M:B": {
       "label": "Pallavolo.it calendario B M, girone B",
-      "updatedAt": "2026-12-26T10:02:20.688Z",
+      "updatedAt": "2026-12-26T19:21:01.178Z",
       "stale": false
     },
     "pallavolo-standings:B:M:B": {
       "label": "Pallavolo.it classifica B M, girone B",
-      "updatedAt": "2026-12-26T09:07:57+00:00",
+      "updatedAt": "2026-12-26T19:07:38+00:00",
       "stale": false
     },
     "pallavolo-calendar:B:M:C": {
       "label": "Pallavolo.it calendario B M, girone C",
-      "updatedAt": "2026-12-26T10:02:22.034Z",
+      "updatedAt": "2026-12-26T19:21:02.458Z",
       "stale": false
     },
     "pallavolo-standings:B:M:C": {
@@ -133079,17 +132981,17 @@
     },
     "cups:cev-champions": {
       "label": "CEV Champions League",
-      "updatedAt": "2026-12-26T10:02:24.457Z",
+      "updatedAt": "2026-12-26T19:21:05.990Z",
       "stale": false
     },
     "cups:lega-f": {
       "label": "Coppe Lega femminile",
-      "updatedAt": "2026-12-26T10:02:33.321Z",
+      "updatedAt": "2026-12-26T19:21:07.528Z",
       "stale": false
     },
     "cups:cev-other": {
       "label": "CEV Cup e Challenge Cup",
-      "updatedAt": "2026-12-26T10:02:33.716Z",
+      "updatedAt": "2026-12-26T19:21:14.893Z",
       "stale": false
     }
   }
