@@ -46,6 +46,8 @@ Nel feed incluso nel repository ci sono **4.763 partite di stagione**, riposi es
 
 I calendari delle competizioni maschili e quelli di Serie A3, B1 e B2 femminili arrivano dai feed MyVolley collegati alla FIPAV. Per Serie A1 e A2 femminili, il progetto legge i calendari e i risultati pubblicati dalla Lega Volley Femminile.
 
+I collegamenti alle rose verificati per la stagione 2026/27 sono mantenuti manualmente in `src/rosters.ts`: usano le pagine delle Leghe per le Serie A maschili e A1/A2 femminili e Volleybox per le altre categorie. Nel feed attuale sono presenti i collegamenti per tutte le squadre di B maschile, B1 e B2 femminile; la completezza delle rose dipende dai dati pubblicati da Volleybox. I collegamenti non vengono aggiornati dal generatore dei calendari e vanno verificati e aggiornati per ogni nuova stagione.
+
 GitHub Actions tenta di aggiornare i dati ogni giorno alle **04:15 UTC** e permette anche un avvio manuale. Dopo aver verificato tutte le categorie, salva il feed aggiornato nel repository prima di pubblicare il sito. Se una fonte non risponde o il calendario è incompleto, la workflow fallisce e non pubblica un aggiornamento basato sul feed precedente: l’errore resta visibile in Actions.
 
 Per le emittenti vale una regola semplice: le schede distinguono la copertura generale del campionato dai canali assegnati alla singola gara. I badge sulla partita compaiono solo quando la programmazione specifica è presente nei dati; il riepilogo generale non è una conferma per quel singolo incontro. Per esempio, nella stagione 2026/27 la FIPAV ha annunciato tutte le 112 gare di A3 femminile su A3Live e YouTube FIPAV. Il progetto è indipendente e non è un sito ufficiale né è affiliato a FIPAV o alle Leghe.

@@ -3,6 +3,7 @@ import {
   Tv, Calendar, ExternalLink, Monitor, Filter,
   ChevronDown, ChevronUp, Search, ChevronLeft, ChevronRight, RefreshCw, X
 } from 'lucide-react';
+import { getRosterUrl } from './rosters';
 
 // ==================== TYPES ====================
 interface Match {
@@ -925,6 +926,28 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
   const hasSpecificBroadcast = Boolean(match.tv || match.streaming?.length);
   const coveragePanelId = `coverage-${match.id}`;
 
+  const teamName = (name: string, teamId?: string) => {
+    const rosterUrl = getRosterUrl(match.competition, teamId, match.date);
+    return (
+      <div className="font-bold">
+        {name}{' '}
+        {rosterUrl ? (
+          <a
+            href={rosterUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Rosa ${name} (si apre in una nuova scheda)`}
+            className="inline-block text-xs font-medium text-blue-700 underline hover:text-blue-900"
+          >
+            Rosa ↗
+          </a>
+        ) : (
+          <span className="inline-block text-xs font-normal text-gray-500">Rosa non disponibile</span>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className={`rounded-xl border ${comp.borderColor} ${comp.bgColor} p-4 hover:shadow-md transition-all duration-200 ${isToday ? 'ring-2 ring-amber-400' : ''}`}>
       <div className="flex items-start justify-between gap-3">
@@ -943,7 +966,7 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
           </div>
           <div className="grid grid-cols-1 gap-2 font-semibold text-gray-900 text-sm sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:text-base">
             <div className="min-w-0">
-              <div className="font-bold">{match.home}</div>
+              {teamName(match.home, match.homeTeamId)}
               <TeamSummary
                 standings={standings}
                 teamId={match.homeTeamId}
@@ -956,7 +979,7 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
             </div>
             <span className="justify-self-center text-gray-400 sm:self-start">vs</span>
             <div className="min-w-0 text-right">
-              <div className="font-bold">{match.away}</div>
+              {teamName(match.away, match.awayTeamId)}
               <TeamSummary
                 standings={standings}
                 teamId={match.awayTeamId}
@@ -1122,24 +1145,22 @@ function DaySection({
     competitions.findIndex(competition => competition.key === b.competition.key) ||
     (a.descriptor ?? '').localeCompare(b.descriptor ?? '', 'it', { numeric: true })
   );
-  const scrollToElement = (element: HTMLElement, includeDayHeader: boolean) => {
+  const scrollToElement = (element: HTMLElement) => {
     const navigationHeight = document.querySelector('nav')?.getBoundingClientRect().height ?? 0;
-    const headerHeight = headerRef.current?.getBoundingClientRect().height ?? 0;
-    const offset = includeDayHeader ? Math.max(navigationHeight, 64 + headerHeight) : navigationHeight;
     window.scrollTo({
-      top: window.scrollY + element.getBoundingClientRect().top - offset - 12,
+      top: window.scrollY + element.getBoundingClientRect().top - navigationHeight - 12,
       behavior: 'smooth',
     });
   };
   const returnToDayIndex = () => {
     if (!sectionRef.current) return;
-    scrollToElement(sectionRef.current, false);
+    scrollToElement(sectionRef.current);
     headerRef.current?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
   };
 
   return (
     <div ref={sectionRef} className="mb-8">
-      <div ref={headerRef} className={`sticky top-16 z-30 py-3 px-4 rounded-xl mb-4 ${isToday ? 'bg-gradient-to-r from-amber-100 to-orange-100 border-2 border-amber-300' : 'bg-white border border-gray-200 shadow-sm'}`}>
+      <div ref={headerRef} className={`py-3 px-4 rounded-xl mb-4 ${isToday ? 'bg-gradient-to-r from-amber-100 to-orange-100 border-2 border-amber-300' : 'bg-white border border-gray-200 shadow-sm'}`}>
         <div className="flex items-center justify-between">
           <h3 className={`font-bold text-lg ${isToday ? 'text-amber-800' : 'text-gray-900'}`}>
             {isToday && <span className="mr-2">📍</span>}
@@ -1170,7 +1191,7 @@ function DaySection({
                     console.error(`Sezione non trovata: ${targetId}`);
                     return;
                   }
-                  scrollToElement(element, true);
+                  scrollToElement(element);
                 }}
                 aria-label={`Vai a ${competition.shortName}${descriptor ? `, ${descriptor}` : ''}, ${pendingCount} ${pendingCount === 1 ? 'gara' : 'gare'} senza risultato`}
                 title={`Vai a ${competition.shortName}${descriptor ? ` · ${descriptor}` : ''}`}
