@@ -68,6 +68,12 @@ I pronostici delle gare future vengono aggiornati con il feed; dopo l'inizio ven
 
 Il controllo storico riproducibile `node scripts/forecast-backtest.mjs` confronta il pronostico con la distribuzione dei risultati precedenti dello stesso campionato, usando solo partite di date anteriori a quella valutata per statistiche e addestramento. Riporta accuratezza, log-loss e Brier score sia per i sei punteggi sia per la vittoria, anche sulle ultime giornate valutate, e fasce di calibrazione. Confronta inoltre errore medio sui set e precisione esatta del punteggio di sintesi rispetto al risultato più probabile. I risultati storici non garantiscono prestazioni future.
 
+### Prova Cloudflare SuperLega
+
+Il Worker diagnostico in `workers/superlega-pilot/worker.js` verifica, solo quando viene chiamato, se la pagina pubblica del livescore è raggiungibile e riconoscibile. La risposta viene conservata nella cache per 10 minuti. Non aggiorna l'app, non salva risultati e non ha un controllo pianificato. Esistono anche parser locali sperimentali per le tre serie maschili e per i dati FIPAV di A3 femminile, B maschile, B1 e B2 femminile: i test per gli stati in diretta e i dati FIPAV usano esempi sintetici, non gare reali verificate. Si possono eseguire con `node --test scripts/superlega-pilot.test.mjs scripts/lega-volley-source.test.mjs scripts/fipav-live-source.test.mjs`. Prima di automatizzare le richieste o pubblicare i risultati occorre verificare le condizioni d'uso delle fonti e le associazioni con le partite del calendario.
+
+L'interfaccia è predisposta per mostrare in rosso lampeggiante un campo `liveScore` verificato del feed, con numero e parziale del set quando disponibili. Il punteggio live è separato dal risultato finale, che resta verde, e viene nascosto dopo circa 15 minuti senza aggiornamenti. Il generatore attuale **non fornisce** ancora il campo `liveScore`: questa predisposizione non attiva gli aggiornamenti automatici.
+
 ## Come funziona
 
 ```mermaid

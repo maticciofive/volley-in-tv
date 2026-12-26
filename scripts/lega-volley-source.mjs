@@ -15,6 +15,54 @@ function options(html, id) {
   }));
 }
 
+function parseMenLiveScoreSection(html, sectionId, { includeLive = true } = {}) {
+  const section = html.match(new RegExp(`<section\\b[^>]*\\bid=["']serie_${sectionId}["'][^>]*>([\\s\\S]*?)<\\/section>`, 'i'))?.[1];
+  if (!section) throw new Error(`Sezione ${sectionId} del livescore non trovata`);
+  const rows = [...section.matchAll(/<li\b[^>]*class=["'][^"']*\blivescore-riga\b[^"']*["'][^>]*>[\s\S]*?(?=<li\b[^>]*class=["'][^"']*\blivescore-riga\b|<\/ul>)/gi)];
+  const results = [];
+  const ids = new Set();
+  for (const [row] of rows) {
+    const openingTag = row.match(/^<li\b[^>]*>/i)?.[0];
+    if (!openingTag) throw new Error('Riga livescore non valida');
+    const state = openingTag.match(/\bstato-(attesa|live|finita)\b/i)?.[1]?.toLowerCase();
+    if (!state) throw new Error('Stato gara livescore non riconosciuto');
+    if (state === 'attesa' || (state === 'live' && !includeLive)) continue;
+    const id = openingTag.match(/\bid=["']filtro_(\d+)["']/i)?.[1];
+    const sets = [...row.matchAll(/<b\b[^>]*class=["'][^"']*\blivescore-set\b[^"']*["'][^>]*>\s*([0-3])\s*<\/b>/gi)]
+      .map(([, score]) => Number(score));
+    const teams = [...row.matchAll(/<img\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(([, src]) => {
+      const url = new URL(src.replace(/&#0*38;|&amp;/gi, '&'));
+      return url.hostname === 'www.legavolley.it' && url.pathname === '/GetLogo.aspx'
+        ? url.searchParams.get('Key') : null;
+    });
+    if (!id || ids.has(id) || sets.length !== 2 ||
+        (state === 'finita' && Math.max(...sets) !== 3) ||
+        Math.min(...sets) > 2 || teams.length !== 2 ||
+        !teams.every(team => team && /^\d+$/.test(team)) || teams[0] === teams[1]) {
+      throw new Error('Gara livescore non valida');
+    }
+    ids.add(id);
+    results.push({
+      id, homeTeamId: teams[0], awayTeamId: teams[1], homeSets: sets[0], awaySets: sets[1],
+      status: state === 'live' ? 'live' : 'finished',
+    });
+  }
+  return results;
+}
+
+export function parseMenLiveScore(html) {
+  return [
+    ...parseMenLiveScoreSection(html, 1).map(match => ({ ...match, competition: 'superlega' })),
+    ...parseMenLiveScoreSection(html, 2).map(match => ({ ...match, competition: 'a2m' })),
+    ...parseMenLiveScoreSection(html, 3).map(match => ({ ...match, competition: 'a3m' })),
+  ];
+}
+
+export function parseSuperlegaLiveScore(html) {
+  return parseMenLiveScoreSection(html, 1, { includeLive: false })
+    .map(({ status, ...match }) => match);
+}
+
 export function findUniqueTeamPrefix(name, teams, getTokens) {
   const tokens = [...getTokens(name)];
   const candidates = teams.filter(team => {

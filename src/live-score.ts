@@ -5,6 +5,39 @@ interface LiveScoreMatch {
   tournament?: string;
   restingTeam?: string;
   result?: { homeSets: number; awaySets: number };
+  liveScore?: LiveScore;
+}
+
+export interface LiveScore {
+  status: 'live';
+  homeSets: number;
+  awaySets: number;
+  updatedAt: string;
+  currentSet?: { number: number; homePoints: number; awayPoints: number };
+}
+
+export function isLiveScore(value: unknown): value is LiveScore {
+  if (!value || typeof value !== 'object') return false;
+  const score = value as Partial<LiveScore>;
+  const validNumber = (number: unknown, min: number, max: number) =>
+    typeof number === 'number' && Number.isInteger(number) && number >= min && number <= max;
+  if (score.status !== 'live' || !validNumber(score.homeSets, 0, 3) ||
+      !validNumber(score.awaySets, 0, 3) ||
+      (score.homeSets === 3 && score.awaySets === 3) ||
+      typeof score.updatedAt !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(score.updatedAt) ||
+      !Number.isFinite(Date.parse(score.updatedAt))) return false;
+  if (score.currentSet === undefined) return true;
+  const set = score.currentSet;
+  return set !== null && typeof set === 'object' &&
+    validNumber(set.number, 1, 5) && validNumber(set.homePoints, 0, 999) &&
+    validNumber(set.awayPoints, 0, 999);
+}
+
+export function getCurrentLiveScore(match: LiveScoreMatch, now: number): LiveScore | undefined {
+  if (match.result || match.restingTeam || !isLiveScore(match.liveScore) || !Number.isFinite(now)) return undefined;
+  const age = now - Date.parse(match.liveScore.updatedAt);
+  return age >= 0 && age <= 15 * 60 * 1000 ? match.liveScore : undefined;
 }
 
 const sources = new Map<string, string>([
@@ -13,7 +46,7 @@ const sources = new Map<string, string>([
   ['a3m', 'https://www.legavolley.it/livescore/'],
   ['a1f', 'https://ww2.legavolleyfemminile.it/MobileRisultatiOnline.asp?id=1'],
   ['a2f', 'https://ww2.legavolleyfemminile.it/MobileRisultatiOnline.asp?id=2'],
-  ['a3f', 'https://a3live.federvolley.it/'],
+  ['a3f', 'https://www.federvolley.it/livescore-a3-femminile'],
   ['bm', 'https://www.federvolley.it/livescore-serieb'],
   ['b1f', 'https://www.federvolley.it/livescore-serieb'],
   ['b2f', 'https://www.federvolley.it/livescore-serieb'],

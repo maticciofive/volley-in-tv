@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { findUniqueTeamPrefix, mergeFemaleCalendarResults, mergeLegacyLeagueMatches, parseFemaleScoreAndLink, parseLegacyLeaguePage, validateLegacyFixtures } from './lega-volley-source.mjs';
+import { findUniqueTeamPrefix, mergeFemaleCalendarResults, mergeLegacyLeagueMatches, parseFemaleScoreAndLink, parseLegacyLeaguePage, parseMenLiveScore, parseSuperlegaLiveScore, validateLegacyFixtures } from './lega-volley-source.mjs';
 import { getOfficialMatchDetailUrl } from '../src/match-details.ts';
 
 const page = (rows, phase = '1') => `
@@ -16,6 +16,42 @@ const previous = {
   id: 'fipav-A1-M-U-1', date: '2026-10-17', homeTeamId: 'a', awayTeamId: 'b',
   result: { homeSets: 3, awaySets: 1, setPoints: [{ home: 25, away: 20 }] },
 };
+
+test('reads only finished SuperLega livescore fixtures and validates their identities', () => {
+  const liveRow = (id, status, home, away) => `<li class="livescore-riga stato-${status}" id="filtro_${id}">
+    <img src="https://www.legavolley.it/GetLogo.aspx?Web=1&#038;Key=123">
+    <b class="livescore-set">${home}</b><b class="livescore-set">${away}</b>
+    <img src="https://www.legavolley.it/GetLogo.aspx?Web=1&#038;Key=456">
+    <ol><li>25-20</li></ol></li>`;
+  const livePage = rows => `<section id="serie_1"><ul>${rows}</ul></section>`;
+  const finished = liveRow(42, 'finita', 3, 1);
+  assert.deepEqual(parseSuperlegaLiveScore(livePage(finished + liveRow(43, 'live', 2, 1))), [
+    { id: '42', homeTeamId: '123', awayTeamId: '456', homeSets: 3, awaySets: 1 },
+  ]);
+  assert.equal(parseSuperlegaLiveScore(livePage(finished + liveRow(43, 'live', 3, 3))).length, 1);
+  assert.throws(() => parseSuperlegaLiveScore(livePage(liveRow(42, 'finita', 3, 3))), /non valida/);
+  assert.throws(() => parseSuperlegaLiveScore(livePage(finished + finished)), /non valida/);
+  assert.throws(() => parseSuperlegaLiveScore('<html></html>'), /non trovata/);
+});
+
+test('reads live and finished scores across the three male leagues without treating scheduled games as live', () => {
+  const row = (id, status, home, away) => `<li class="livescore-riga stato-${status}" id="filtro_${id}">
+    <img src="https://www.legavolley.it/GetLogo.aspx?Key=123">
+    <b class="livescore-set">${home}</b><b class="livescore-set">${away}</b>
+    <img src="https://www.legavolley.it/GetLogo.aspx?Key=456"></li>`;
+  const section = (id, rows) => `<section id="serie_${id}"><ul>${rows}</ul></section>`;
+  const page = section(1, row(1, 'attesa', 0, 0) + row(2, 'live', 0, 0)) +
+    section(2, row(3, 'live', 2, 1)) + section(3, row(4, 'finita', 2, 3));
+  assert.deepEqual(parseMenLiveScore(page).map(({ id, competition, status, homeSets, awaySets }) =>
+    ({ id, competition, status, homeSets, awaySets })), [
+    { id: '2', competition: 'superlega', status: 'live', homeSets: 0, awaySets: 0 },
+    { id: '3', competition: 'a2m', status: 'live', homeSets: 2, awaySets: 1 },
+    { id: '4', competition: 'a3m', status: 'finished', homeSets: 2, awaySets: 3 },
+  ]);
+  assert.throws(() => parseMenLiveScore(section(1, '') + section(2, '') + section(3, row(4, 'finita', 2, 2))), /non valida/);
+  assert.throws(() => parseMenLiveScore(section(1, '') + section(2, row(3, 'sospesa', 1, 0)) + section(3, '')), /non riconosciuto/);
+  assert.throws(() => parseMenLiveScore(section(1, '') + section(2, '')), /non trovata/);
+});
 
 test('reads phase, official fixture, result, detail link and rescheduled date', () => {
   const parsed = parseLegacyLeaguePage(page(row(1, '3-1', `onclick="Tabellino.asp?IdGara=42"`)), '999', 2026, '1');

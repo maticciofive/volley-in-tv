@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { getOfficialLiveScoreUrl } from '../src/live-score.ts';
+import { getCurrentLiveScore, getOfficialLiveScoreUrl, isLiveScore } from '../src/live-score.ts';
 
 const match = { competition: 'superlega', date: '2026-12-27', time: '18:00' };
 
@@ -20,7 +20,7 @@ test('selects the appropriate public source and excludes unverified tournaments'
   const now = '2026-12-27T18:00';
   assert.match(getOfficialLiveScoreUrl({ ...match, competition: 'a2m' }, now), /^https:\/\/www\.legavolley\.it\/livescore\//);
   assert.match(getOfficialLiveScoreUrl({ ...match, competition: 'a2f' }, now), /legavolleyfemminile\.it\/MobileRisultatiOnline\.asp\?id=2$/);
-  assert.equal(getOfficialLiveScoreUrl({ ...match, competition: 'a3f' }, now), 'https://a3live.federvolley.it/');
+  assert.equal(getOfficialLiveScoreUrl({ ...match, competition: 'a3f' }, now), 'https://www.federvolley.it/livescore-a3-femminile');
   assert.equal(getOfficialLiveScoreUrl({ ...match, competition: 'bm' }, now), 'https://www.federvolley.it/livescore-serieb');
   assert.equal(getOfficialLiveScoreUrl({ ...match, competition: 'b1f' }, now), 'https://www.federvolley.it/livescore-serieb');
   assert.equal(getOfficialLiveScoreUrl({ ...match, competition: 'b2f' }, now), 'https://www.federvolley.it/livescore-serieb');
@@ -28,4 +28,25 @@ test('selects the appropriate public source and excludes unverified tournaments'
   assert.equal(getOfficialLiveScoreUrl({ ...match, tournament: 'CEV Champions League 2027 | Men' }, now), undefined);
   assert.equal(getOfficialLiveScoreUrl({ ...match, competition: 'bm', tournament: 'Coppa Italia B Maschile' }, now), undefined);
   assert.equal(getOfficialLiveScoreUrl({ ...match, competition: 'unknown' }, now), undefined);
+});
+
+test('only displays fresh live scores and keeps final results separate', () => {
+  const liveScore = {
+    status: 'live', homeSets: 2, awaySets: 1, updatedAt: '2026-12-27T18:00:00.000Z',
+    currentSet: { number: 4, homePoints: 18, awayPoints: 16 },
+  };
+  const now = Date.parse('2026-12-27T18:15:00Z');
+  assert.deepEqual(getCurrentLiveScore({ ...match, liveScore }, now), liveScore);
+  assert.equal(getCurrentLiveScore({ ...match, liveScore }, now + 1), undefined);
+  assert.equal(getCurrentLiveScore({ ...match, liveScore }, Date.parse('2026-12-27T17:59:59Z')), undefined);
+  assert.equal(getCurrentLiveScore({ ...match, liveScore, result: { homeSets: 3, awaySets: 1 } }, now), undefined);
+  assert.equal(getCurrentLiveScore({ ...match, liveScore, restingTeam: 'Riposo' }, now), undefined);
+  assert.equal(isLiveScore({ ...liveScore, currentSet: undefined }), true);
+  for (const invalid of [
+    { ...liveScore, status: 'finished' },
+    { ...liveScore, homeSets: 3, awaySets: 3 },
+    { ...liveScore, updatedAt: 'invalid' },
+    { ...liveScore, currentSet: { number: 4, homePoints: -1, awayPoints: 16 } },
+    { ...liveScore, currentSet: { number: 6, homePoints: 18, awayPoints: 16 } },
+  ]) assert.equal(isLiveScore(invalid), false);
 });

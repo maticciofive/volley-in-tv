@@ -11,8 +11,9 @@ import { getRecentMatchDates, getUpcomingMatchDates } from './calendar-history';
 import { getBroadcastUrl } from './broadcast-links';
 import { getRepresentativeScore, getRomeDateTime, roundForecastProbabilities } from './forecast';
 import { getOfficialMatchDetailUrl } from './match-details';
-import { getOfficialLiveScoreUrl } from './live-score';
+import { getCurrentLiveScore, getOfficialLiveScoreUrl, isLiveScore, type LiveScore } from './live-score';
 import { getForecastSnapshot, isForecastSnapshot, type ForecastSnapshot } from './forecast-snapshots';
+import { MatchScore } from './MatchScore';
 
 // ==================== TYPES ====================
 interface Match {
@@ -33,6 +34,7 @@ interface Match {
   streaming?: string[];
   detailUrl?: string;
   forecastSnapshot?: ForecastSnapshot;
+  liveScore?: LiveScore;
   result?: {
     homeSets: number;
     awaySets: number;
@@ -106,6 +108,7 @@ interface CalendarFeed {
 
 const ForecastContext = createContext<{
   now: string;
+  timestamp: number;
 } | null>(null);
 
 // ==================== COMPETITIONS ====================
@@ -770,6 +773,7 @@ function isCalendarFeed(value: unknown): value is CalendarFeed {
       (match.detailUrl === undefined ||
         (typeof match.detailUrl === 'string' && getOfficialMatchDetailUrl(match.detailUrl) !== undefined)) &&
       (match.forecastSnapshot === undefined || isForecastSnapshot(match.forecastSnapshot)) &&
+      (match.liveScore === undefined || isLiveScore(match.liveScore)) &&
       (match.result === undefined ||
         (typeof match.result.homeSets === 'number' &&
           typeof match.result.awaySets === 'number' &&
@@ -992,6 +996,7 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
     /^([01]\d|2[0-3]):[0-5]\d$/.test(match.time) &&
     `${match.date}T${match.time}` <= forecastContext.now));
   const liveScoreUrl = forecastContext && getOfficialLiveScoreUrl(match, forecastContext.now);
+  const liveScore = forecastContext ? getCurrentLiveScore(match, forecastContext.timestamp) : undefined;
 
   const teamName = (name: string, teamId?: string) => {
     const rosterUrl = getRosterUrl(match.competition, teamId, match.date);
@@ -1074,24 +1079,7 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
               />
             </div>
           </div>
-          {match.result && (
-            <div className="mt-2 flex flex-col items-center gap-1 text-center">
-              <span className="inline-flex items-center rounded-lg bg-green-100 border border-green-300 px-4 py-1 text-2xl sm:text-3xl font-black text-green-800">
-                {match.result.homeSets} - {match.result.awaySets}
-              </span>
-              {match.result.setPoints && (
-                <span className="text-xs text-gray-600">
-                  Set: {match.result.setPoints.map(set => `${set.home}-${set.away}`).join(', ')}
-                </span>
-              )}
-              {getOfficialMatchDetailUrl(match.detailUrl) && (
-                <a href={getOfficialMatchDetailUrl(match.detailUrl)} target="_blank" rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 hover:underline">
-                  Dettagli partita <ExternalLink size={12} />
-                </a>
-              )}
-            </div>
-          )}
+          <MatchScore result={match.result} liveScore={liveScore} detailUrl={match.detailUrl} />
           {firstLeg?.result && (
             <p className="mt-2 break-words text-xs text-gray-600">
               <strong>Andata ({formatShortDateWithYear(firstLeg.date)} · {firstLeg.round}):</strong>{' '}
@@ -1542,10 +1530,11 @@ export default function App() {
   const [sourceStatus, setSourceStatus] = useState<NonNullable<CalendarFeed['sourceStatus']>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [forecastNow, setForecastNow] = useState(() => getRomeDateTime(new Date()));
+  const [clockNow, setClockNow] = useState(() => Date.now());
+  const forecastNow = getRomeDateTime(new Date(clockNow));
 
   useEffect(() => {
-    const interval = window.setInterval(() => setForecastNow(getRomeDateTime(new Date())), 30000);
+    const interval = window.setInterval(() => setClockNow(Date.now()), 30000);
     return () => window.clearInterval(interval);
   }, []);
 
@@ -1859,7 +1848,7 @@ export default function App() {
     .some(match => !match.restingTeam);
 
   return (
-    <ForecastContext.Provider value={{ now: forecastNow }}>
+    <ForecastContext.Provider value={{ now: forecastNow, timestamp: clockNow }}>
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <header className="bg-gradient-to-r from-blue-900 via-indigo-900 to-purple-900 text-white shadow-xl">
