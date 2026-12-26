@@ -84,6 +84,8 @@ test('merges female official results and detail links without losing calendar da
   assert.deepEqual(mergeFemaleCalendarResults(calendar, results), [
     { ...calendar[0], detailUrl: results[0].detailUrl }, results[1],
   ]);
+  assert.deepEqual(mergeFemaleCalendarResults([], results), results);
+  assert.deepEqual(mergeFemaleCalendarResults(calendar, []), calendar);
 });
 
 test('rejects incomplete or duplicate official fixture lists', () => {
