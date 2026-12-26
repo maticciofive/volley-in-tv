@@ -11,6 +11,7 @@ import { getRecentMatchDates, getUpcomingMatchDates } from './calendar-history';
 import { getBroadcastUrl } from './broadcast-links';
 import { getRepresentativeScore, getRomeDateTime, roundForecastProbabilities } from './forecast';
 import { getOfficialMatchDetailUrl } from './match-details';
+import { getOfficialLiveScoreUrl } from './live-score';
 import { getForecastSnapshot, isForecastSnapshot, type ForecastSnapshot } from './forecast-snapshots';
 
 // ==================== TYPES ====================
@@ -990,6 +991,7 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
   const matchStarted = Boolean(match.result || (forecastContext &&
     /^([01]\d|2[0-3]):[0-5]\d$/.test(match.time) &&
     `${match.date}T${match.time}` <= forecastContext.now));
+  const liveScoreUrl = forecastContext && getOfficialLiveScoreUrl(match, forecastContext.now);
 
   const teamName = (name: string, teamId?: string) => {
     const rosterUrl = getRosterUrl(match.competition, teamId, match.date);
@@ -1101,6 +1103,16 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
             <span className="mx-1">•</span>
             <span>📍 {match.venue}</span>
           </div>
+          {liveScoreUrl && (
+            <div className="mt-2 flex flex-col items-center text-center">
+              <a href={liveScoreUrl} target="_blank" rel="noopener noreferrer"
+                aria-label={`Apri il livescore ufficiale di ${comp.shortName} (nuova scheda)`}
+                className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-white px-3 py-1 text-xs font-semibold text-blue-700 motion-safe:animate-pulse hover:bg-blue-50 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">
+                Live Score ufficiale <ExternalLink size={12} />
+              </a>
+              <p className="mt-1 text-xs text-gray-500">Pagina generale: la gara potrebbe non essere presente.</p>
+            </div>
+          )}
         </div>
       </div>
 

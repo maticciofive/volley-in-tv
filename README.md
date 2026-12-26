@@ -29,6 +29,7 @@ Tra campionati e calendari diversi, trovare la prossima partita può sembrare un
 - **Visita i canali dei club:** quando verificato, trovi il collegamento YouTube accanto al nome della squadra; non indica necessariamente la diretta della partita.
 - **Filtra con precisione:** scegli i campionati oppure un girone; per ogni squadra trovi posizione, ultime cinque gare e il link alla classifica FIPAV.
 - **Controlla i risultati:** per le partite giocate mostra il punteggio quando è presente nei dati e, se disponibile, il link al dettaglio ufficiale della gara.
+- **Apri il livescore ufficiale:** il giorno della gara, dall'orario previsto e finché il risultato finale non è disponibile nell'app, puoi aprire la pagina generale della Lega o della FIPAV per i campionati supportati. Il collegamento non conferma che la gara sia iniziata o presente nella pagina e non aggiorna i risultati nell'app.
 - **Consulta il pronostico:** apri il riquadro sotto le prossime gare di campionato per vedere, quando i dati bastano, le probabilità stimate dei sei risultati e della vittoria di ciascuna squadra; non sono garanzie.
 - **Non perdere il conto:** gli avvisi di riposo sono distinti dalle partite.
 - **Scegli dove seguirle:** consulta la copertura TV e streaming dei campionati e apri i canali disponibili.
