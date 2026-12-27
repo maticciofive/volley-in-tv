@@ -26,6 +26,7 @@ Tra campionati e calendari diversi, trovare la prossima partita può sembrare un
 - **Vai dritto alla gara:** seleziona una data per vedere gli incontri in programma quel giorno.
 - **Esplora le date di gara:** sotto i campionati trovi fino a cinque date precedenti e cinque successive con gare dei campionati selezionati.
 - **Segui la tua squadra:** cerca per nome della squadra o dell’impianto; per una squadra riconosciuta trovi prima le gare giocate in un elenco espandibile, poi le prossime gare raggruppate per data.
+- **Squadre preferite:** usa la stella accanto alle squadre trovate o cercate di recente per salvarle nel browser. Spunta le squadre che vuoi includere e premi «Gare»: trovi prima l'elenco espandibile delle gare con risultato finale disponibile e poi i prossimi incontri non conclusi, comprese le coppe riconosciute. La selezione è indipendente dai filtri del calendario.
 - **Gare che seguo:** premi «Segui» sulla scheda di una partita per ritrovarla prima del calendario; puoi rimuoverla in qualsiasi momento. La selezione è salvata solo nel browser e resta anche dopo la chiusura. Se una gara non è presente nel feed, rimane nell'elenco come non disponibile finché non viene rimossa.
 - **Visita i canali dei club:** quando verificato, trovi il collegamento YouTube accanto al nome della squadra; non indica necessariamente la diretta della partita.
 - **Filtra con precisione:** scegli i campionati oppure un girone; per ogni squadra trovi posizione, ultime cinque gare e il link alla classifica FIPAV.

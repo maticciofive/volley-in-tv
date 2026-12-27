@@ -1,12 +1,12 @@
 import { createContext, memo, useContext, useDeferredValue, useId, useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import {
   Tv, Calendar, ExternalLink, Monitor, Filter,
-  ChevronDown, ChevronUp, Search, ChevronLeft, ChevronRight, RefreshCw, X
+  ChevronDown, ChevronUp, Search, ChevronLeft, ChevronRight, RefreshCw, Star, X
 } from 'lucide-react';
 import { getRosterUrl } from './rosters';
 import { getClubChannelUrl } from './club-channels';
 import { formatMatchUpdate, getMatchUpdate, type SourceStatus } from './match-update';
-import { findSelectedTeam } from './team-search';
+import { buildTeamCatalog, findSelectedTeam, searchTeamCatalog, teamKey } from './team-search';
 import { getRecentMatchDates, getUpcomingMatchDates } from './calendar-history';
 import { formatDateKey, generateDateRange, getCalendarCounts, getCalendarWeekStarts, getWeekStartForDate, isCalendarDate } from './calendar-navigation';
 import { getBroadcastUrl } from './broadcast-links';
@@ -17,6 +17,7 @@ import { getForecastSnapshot, isForecastSnapshot, type ForecastSnapshot } from '
 import { MatchScore } from './MatchScore';
 import { associateLiveScores, readFipavEvents, readMenEvents, readWomenEvents } from './live-feed';
 import { followedMatchKey, readFollowedMatches, writeFollowedMatches, type FollowedMatch } from './followed-matches';
+import { getFavoritePlayedMatches, getFavoriteUpcomingMatches, readFavoriteTeams, writeFavoriteTeams, type FavoriteTeam } from './favorite-teams';
 
 // ==================== TYPES ====================
 interface Match {
@@ -86,6 +87,13 @@ type CompetitionKey =
   | 'bm'
   | 'b1f'
   | 'b2f';
+
+interface TeamSelection {
+  competition: CompetitionKey;
+  group?: string;
+  id: string;
+  name: string;
+}
 
 interface Competition {
   key: CompetitionKey;
@@ -916,6 +924,25 @@ function FollowButton({ match, inFollowedList = false }: { match: FollowedMatch;
   );
 }
 
+function FavoriteStar({ team, favorite, onToggle }: {
+  team: Pick<FavoriteTeam, 'competition' | 'group' | 'id' | 'name'>;
+  favorite: boolean;
+  onToggle: (team: Pick<FavoriteTeam, 'competition' | 'group' | 'id' | 'name'>) => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={favorite}
+      aria-label={`${favorite ? 'Rimuovi' : 'Aggiungi'} ${team.name} ${favorite ? 'dalle' : 'alle'} squadre preferite (${competitions.find(comp => comp.key === team.competition)?.shortName ?? team.competition}${team.group ? `, ${team.group}` : ''})`}
+      title={favorite ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti'}
+      onClick={() => onToggle(team)}
+      className={`inline-flex h-8 w-8 flex-shrink-0 items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 ${favorite ? 'text-amber-500' : 'text-gray-500 hover:text-amber-500'}`}
+    >
+      <Star size={18} fill={favorite ? 'currentColor' : 'none'} />
+    </button>
+  );
+}
+
 function MatchCard({ match, standings, firstLeg, recentResultsByTeam, sourceStatus, inFollowedList = false }: {
   match: Match;
   standings: StandingsTable[];
@@ -1490,7 +1517,7 @@ const PlayedMatchesAccordion = memo(function PlayedMatchesAccordion({
   showMatchDates?: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
-  const contentId = 'played-matches-list';
+  const contentId = useId();
 
   return (
     <section className="mb-6 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
@@ -1627,6 +1654,35 @@ const CalendarStrip = memo(function CalendarStrip({
   );
 });
 
+const FavoriteGamesList = memo(function FavoriteGamesList({
+  matches, standings, firstLegs, recentResultsByTeam, sourceStatus,
+}: {
+  matches: Match[];
+  standings: StandingsTable[];
+  firstLegs: Map<string, Match>;
+  recentResultsByTeam: Map<string, RecentResult[]>;
+  sourceStatus: SourceStatus;
+}) {
+  return (
+    <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2">
+      {matches.map(match => (
+        <article key={match.id}>
+          <h4 className="mb-2 text-sm font-semibold text-gray-700">
+            <time dateTime={match.date}>{formatDate(match.date)}</time>
+          </h4>
+          <MatchCard
+            match={match}
+            standings={standings}
+            firstLeg={firstLegs.get(match.id)}
+            recentResultsByTeam={recentResultsByTeam}
+            sourceStatus={sourceStatus}
+          />
+        </article>
+      ))}
+    </div>
+  );
+});
+
 export default function App() {
   const [matches, setMatches] = useState<Match[]>([]);
   const [standings, setStandings] = useState<StandingsTable[]>([]);
@@ -1642,7 +1698,37 @@ export default function App() {
   const [showFilters, setShowFilters] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const deferredSearchTerm = useDeferredValue(searchTerm);
-  const [recentTeamSearches, setRecentTeamSearches] = useState<string[]>([]);
+  const [chosenTeam, setChosenTeam] = useState<TeamSelection | null>(null);
+  const [recentTeamSearches, setRecentTeamSearches] = useState<TeamSelection[]>([]);
+  const [showFavoriteGames, setShowFavoriteGames] = useState(false);
+  const [favoriteState, setFavoriteState] = useState<{ teams: FavoriteTeam[]; error: string | null; canSave: boolean }>(() => {
+    try {
+      return { teams: readFavoriteTeams(window.localStorage), error: null, canSave: true };
+    } catch (error) {
+      console.error('Lettura delle squadre preferite non riuscita:', error);
+      return { teams: [], error: 'Impossibile leggere le squadre preferite: le nuove selezioni non saranno salvate. Controlla i dati del browser e ricarica la pagina.', canSave: false };
+    }
+  });
+  const updateFavoriteTeams = useCallback((teams: FavoriteTeam[]) => {
+    if (!favoriteState.canSave) {
+      setFavoriteState({ ...favoriteState, teams });
+      return;
+    }
+    try {
+      writeFavoriteTeams(window.localStorage, teams);
+      setFavoriteState({ teams, error: null, canSave: true });
+    } catch (error) {
+      console.error('Salvataggio delle squadre preferite non riuscito:', error);
+      setFavoriteState({ teams, error: 'Impossibile salvare le squadre preferite nel browser: le modifiche potrebbero andare perse alla chiusura.', canSave: true });
+    }
+  }, [favoriteState]);
+  const toggleFavoriteTeam = useCallback((team: Pick<FavoriteTeam, 'competition' | 'group' | 'id' | 'name'>) => {
+    const key = teamKey(team);
+    updateFavoriteTeams(favoriteState.teams.some(saved => teamKey(saved) === key)
+      ? favoriteState.teams.filter(saved => teamKey(saved) !== key)
+      : [...favoriteState.teams, { competition: team.competition, group: team.group, id: team.id, name: team.name, selected: true }]);
+  }, [favoriteState.teams, updateFavoriteTeams]);
+  const favoriteKeys = useMemo(() => new Set(favoriteState.teams.map(teamKey)), [favoriteState.teams]);
   const [followedState, setFollowedState] = useState<{ matches: FollowedMatch[]; error: string | null; canSave: boolean }>(() => {
     try {
       return { matches: readFollowedMatches(window.localStorage), error: null, canSave: true };
@@ -1828,19 +1914,41 @@ export default function App() {
     [cupFilters, selectedGroup]
   );
 
-  const selectedTeam = useMemo(
-    () => findSelectedTeam(standings, matches, deferredSearchTerm, normalizeTeamName),
-    [standings, matches, deferredSearchTerm]
+  const teamCatalog = useMemo(
+    () => buildTeamCatalog(standings, matches, normalizeTeamName),
+    [standings, matches]
   );
+  const teamSearchResults = useMemo(
+    () => searchTeamCatalog(teamCatalog, deferredSearchTerm, normalizeTeamName),
+    [teamCatalog, deferredSearchTerm]
+  );
+  const selectedTeam = useMemo<TeamSelection | undefined>(() => {
+    if (chosenTeam && deferredSearchTerm === chosenTeam.name) return chosenTeam;
+    const candidate = findSelectedTeam(standings, matches, deferredSearchTerm, normalizeTeamName);
+    return candidate && {
+      competition: candidate.competition,
+      group: candidate.group,
+      id: candidate.team.id,
+      name: candidate.team.name,
+    };
+  }, [standings, matches, deferredSearchTerm, chosenTeam]);
+  const selectSearchTeam = useCallback((team: TeamSelection) => {
+    setChosenTeam(team);
+    setSelectedGroup('');
+    setSelectedDate(null);
+    setSelectedCompetitions(previous => previous.includes(team.competition)
+      ? previous
+      : [...previous, team.competition]);
+    setSearchTerm(team.name);
+  }, []);
 
   useEffect(() => {
     if (!selectedTeam) return;
-    const teamName = selectedTeam.team.name;
     setRecentTeamSearches(previous => {
-      if (previous[0] === teamName) return previous;
+      if (previous[0] && teamKey(previous[0]) === teamKey(selectedTeam)) return previous;
       return [
-        teamName,
-        ...previous.filter(name => normalizeTeamName(name) !== normalizeTeamName(teamName)),
+        selectedTeam,
+        ...previous.filter(team => teamKey(team) !== teamKey(selectedTeam)),
       ].slice(0, 5);
     });
   }, [selectedTeam]);
@@ -1932,8 +2040,8 @@ export default function App() {
         ) return false;
       }
       if (selectedTeam) {
-        const includesTeam = m.homeTeamId === selectedTeam.team.id ||
-          m.awayTeamId === selectedTeam.team.id;
+        const includesTeam = m.competition === selectedTeam.competition &&
+          (m.homeTeamId === selectedTeam.id || m.awayTeamId === selectedTeam.id);
         return includesTeam && !m.restingTeam && m.date >= getTodayString() &&
           (!m.result || m.date === getTodayString());
       }
@@ -1967,7 +2075,8 @@ export default function App() {
         Boolean(match.result) &&
         (!selectedTeam || (
           selectedCompetitions.includes(match.competition) &&
-          (match.homeTeamId === selectedTeam.team.id || match.awayTeamId === selectedTeam.team.id)
+          match.competition === selectedTeam.competition &&
+          (match.homeTeamId === selectedTeam.id || match.awayTeamId === selectedTeam.id)
         )) &&
         (!selectedCupFilter || (
           match.competition === selectedCupFilter.competition &&
@@ -1997,6 +2106,21 @@ export default function App() {
     !selectedTeam &&
     weekDates.includes(getTodayString());
   const today = getTodayString();
+  const favoriteGames = useMemo(
+    () => showFavoriteGames ? getFavoriteUpcomingMatches(matches, favoriteState.teams, today) : [],
+    [matches, favoriteState.teams, today, showFavoriteGames]
+  );
+  const favoritePlayedGames = useMemo(
+    () => showFavoriteGames ? getFavoritePlayedMatches(matches, favoriteState.teams, today) : [],
+    [matches, favoriteState.teams, today, showFavoriteGames]
+  );
+  const favoriteTeamsWithoutGames = useMemo(() => {
+    const teamsWithGames = new Set(favoriteGames.flatMap(match => [
+      ...(match.homeTeamId ? [teamKey({ competition: match.competition, id: match.homeTeamId })] : []),
+      ...(match.awayTeamId ? [teamKey({ competition: match.competition, id: match.awayTeamId })] : []),
+    ]));
+    return favoriteState.teams.filter(team => team.selected && !teamsWithGames.has(teamKey(team)));
+  }, [favoriteGames, favoriteState.teams]);
   const recentMatchDates = useMemo(
     () => getRecentMatchDates(matches, selectedCompetitions, today),
     [matches, selectedCompetitions, today]
@@ -2291,15 +2415,37 @@ export default function App() {
       {/* Filters */}
       <div className="max-w-7xl mx-auto px-4 pt-4">
         <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
-          <div className="relative flex-1 max-w-md">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Cerca squadra, impianto..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            />
+          <div className="w-full flex-1 max-w-md">
+            <div className="relative">
+              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Cerca squadra, impianto..."
+                value={searchTerm}
+                onChange={(e) => {
+                  setChosenTeam(null);
+                  setSearchTerm(e.target.value);
+                }}
+                className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              />
+            </div>
+            {searchTerm === deferredSearchTerm && teamSearchResults.length > 0 && (
+              <div role="group" aria-label="Squadre trovate" className="mt-2 max-h-40 overflow-y-auto rounded-xl border border-gray-200 bg-white p-2">
+                <p className="px-2 text-xs font-semibold text-gray-600">Squadre trovate</p>
+                {teamSearchResults.map(team => (
+                  <div key={teamKey(team)} className="flex items-center gap-1 border-b border-gray-100 last:border-b-0">
+                    <button
+                      type="button"
+                      onClick={() => selectSearchTeam(team)}
+                      className="min-w-0 flex-1 px-2 py-2 text-left text-xs text-gray-800 hover:text-blue-700 hover:underline"
+                    >
+                      {team.name} <span className="text-gray-500">· {getCompetition(team.competition).shortName}{team.group ? ` · ${team.group}` : ''}</span>
+                    </button>
+                    <FavoriteStar team={team} favorite={favoriteKeys.has(teamKey(team))} onToggle={toggleFavoriteTeam} />
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <button
@@ -2315,27 +2461,28 @@ export default function App() {
           {recentTeamSearches.length > 0 && (
             <div role="group" aria-label="Ultime 5 squadre cercate" className="flex min-w-0 flex-wrap items-center gap-1.5 sm:flex-1">
               <span className="text-xs font-medium text-gray-500">Ultime 5:</span>
-              {recentTeamSearches.map(teamName => (
+              {recentTeamSearches.map(team => (
                 <span
-                  key={teamName}
+                  key={teamKey(team)}
                   className="inline-flex max-w-full items-center overflow-hidden rounded-full border border-gray-200 bg-white"
                 >
                   <button
                     type="button"
-                    onClick={() => setSearchTerm(teamName)}
-                    aria-label={`Cerca di nuovo ${teamName}`}
-                    title={`Cerca di nuovo ${teamName}`}
+                    onClick={() => selectSearchTeam(team)}
+                    aria-label={`Cerca di nuovo ${team.name} (${getCompetition(team.competition).shortName})`}
+                    title={`Cerca di nuovo ${team.name} · ${getCompetition(team.competition).shortName}`}
                     className="max-w-[170px] truncate px-2 py-1 text-xs text-gray-700 hover:bg-gray-50"
                   >
-                    {teamName}
+                    {team.name}
                   </button>
+                  <FavoriteStar team={team} favorite={favoriteKeys.has(teamKey(team))} onToggle={toggleFavoriteTeam} />
                   <button
                     type="button"
                     onClick={() => setRecentTeamSearches(previous =>
-                      previous.filter(name => name !== teamName)
+                      previous.filter(saved => teamKey(saved) !== teamKey(team))
                     )}
-                    aria-label={`Rimuovi ${teamName} dalle ultime ricerche`}
-                    title={`Rimuovi ${teamName}`}
+                    aria-label={`Rimuovi ${team.name} dalle ultime ricerche`}
+                    title={`Rimuovi ${team.name}`}
                     className="flex h-7 w-7 flex-shrink-0 items-center justify-center border-l border-gray-200 text-gray-500 hover:bg-gray-100 hover:text-gray-800"
                   >
                     <X size={12} />
@@ -2345,6 +2492,96 @@ export default function App() {
             </div>
           )}
         </div>
+
+        <section aria-labelledby="favorite-teams-heading" className="mt-3 rounded-2xl border border-amber-200 bg-white p-4 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="favorite-teams-heading" tabIndex={-1} className="text-lg font-bold text-gray-900">
+              Squadre preferite ({favoriteState.teams.length})
+            </h2>
+            <button
+              type="button"
+              onClick={() => setShowFavoriteGames(previous => !previous)}
+              aria-expanded={showFavoriteGames}
+              aria-controls="favorite-games-results"
+              className="inline-flex items-center gap-1 rounded-lg bg-blue-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
+            >
+              Gare {showFavoriteGames ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+            </button>
+          </div>
+          {favoriteState.error && <p role="alert" className="mt-2 text-sm text-red-700">{favoriteState.error}</p>}
+          {favoriteState.teams.length === 0 ? (
+            <p className="mt-2 text-sm text-gray-600">Cerca una squadra e seleziona la stella per aggiungerla ai preferiti.</p>
+          ) : (
+            <fieldset className="mt-2">
+              <legend className="text-xs text-gray-600">Seleziona le squadre da includere nelle gare.</legend>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {favoriteState.teams.map(team => (
+                  <span key={teamKey(team)} className="inline-flex max-w-full items-center gap-1 rounded-xl border border-gray-200 bg-gray-50 px-2">
+                    <label className="flex min-w-0 items-center gap-2 py-2 text-sm text-gray-800">
+                      <input
+                        type="checkbox"
+                        checked={team.selected}
+                        onChange={(event) => updateFavoriteTeams(favoriteState.teams.map(saved =>
+                          teamKey(saved) === teamKey(team) ? { ...saved, selected: event.target.checked } : saved
+                        ))}
+                        aria-label={`Includi ${team.name} (${competitions.find(comp => comp.key === team.competition)?.shortName ?? team.competition}) nelle gare`}
+                      />
+                      <span className="break-words">{team.name} <span className="text-xs text-gray-500">· {competitions.find(comp => comp.key === team.competition)?.shortName ?? team.competition}{team.group ? ` · ${team.group}` : ''}</span></span>
+                    </label>
+                    <FavoriteStar
+                      team={team}
+                      favorite
+                      onToggle={removed => {
+                        toggleFavoriteTeam(removed);
+                        document.getElementById('favorite-teams-heading')?.focus();
+                      }}
+                    />
+                  </span>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          {showFavoriteGames && (
+            <div id="favorite-games-results" className="mt-4">
+              {!favoriteState.teams.some(team => team.selected) ? (
+                <p className="mt-2 text-sm text-gray-600">Seleziona almeno una squadra preferita.</p>
+              ) : isLoading && matches.length === 0 ? (
+                <p className="mt-2 text-sm text-gray-600">Caricamento calendari...</p>
+              ) : loadError && matches.length === 0 ? (
+                <p className="mt-2 text-sm text-red-700">Dati dei calendari non disponibili.</p>
+              ) : (
+                <>
+                  <PlayedMatchesAccordion
+                    matches={favoritePlayedGames}
+                    standings={standings}
+                    firstLegs={firstLegsByMatchId}
+                    recentResultsByTeam={recentResultsByTeam}
+                    sourceStatus={sourceStatus}
+                  />
+                  <h3 className="text-sm font-bold text-gray-900">Prossime gare delle squadre selezionate ({favoriteGames.length})</h3>
+                  {favoriteGames.length === 0 ? (
+                    <p className="mt-2 text-sm text-gray-600">Nessuna prossima gara trovata per le squadre selezionate.</p>
+                  ) : (
+                    <>
+                      {favoriteTeamsWithoutGames.length > 0 && (
+                        <p className="mt-2 text-sm text-gray-600">
+                          Nessuna prossima gara nei dati per: {favoriteTeamsWithoutGames.map(team => team.name).join(', ')}.
+                        </p>
+                      )}
+                      <FavoriteGamesList
+                        matches={favoriteGames}
+                        standings={standings}
+                        firstLegs={firstLegsByMatchId}
+                        recentResultsByTeam={recentResultsByTeam}
+                        sourceStatus={sourceStatus}
+                      />
+                    </>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+        </section>
 
         {showFilters && (
           <div className="mt-3 p-4 bg-white rounded-2xl border border-gray-200 shadow-sm">

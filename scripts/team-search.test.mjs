@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { findSelectedTeam } from '../src/team-search.ts';
+import { buildTeamCatalog, findSelectedTeam, searchTeamCatalog } from '../src/team-search.ts';
 
 const normalize = name => name.toLowerCase().trim();
 const standings = [
@@ -23,4 +23,20 @@ test('does not guess for ambiguous names or associate IDs from another competiti
     [{ competition: 'b1f', group: 'B', teams: [{ id: '1', name: 'Diversa' }] }],
     matches, 'Conegliano', normalize,
   ), undefined);
+});
+
+test('finds distinct teams by standings and match aliases, including teams without standings', () => {
+  const catalog = buildTeamCatalog(standings, matches, normalize);
+  assert.deepEqual(searchTeamCatalog(catalog, 'Imoco', normalize).map(team => team.id).sort(), ['1', '2']);
+  assert.deepEqual(searchTeamCatalog(catalog, 'Conegliano', normalize).map(team => team.id), ['1']);
+  assert.deepEqual(searchTeamCatalog(catalog, 'Altra', normalize).map(team => team.id), ['3']);
+  assert.equal(searchTeamCatalog(catalog, 'I', normalize).length, 0);
+});
+
+test('keeps teams with the same identifier distinct across competitions', () => {
+  const catalog = buildTeamCatalog([
+    { competition: 'a1f', group: 'U', teams: [{ id: '1', name: 'Volley Milano' }] },
+    { competition: 'bm', group: 'B', teams: [{ id: '1', name: 'Volley Milano' }] },
+  ], [], normalize);
+  assert.deepEqual(searchTeamCatalog(catalog, 'Milano', normalize).map(team => team.competition).sort(), ['a1f', 'bm']);
 });
