@@ -36,6 +36,21 @@ test('retains a live result only for the same fixture until a calendar result ar
   assert.equal(retainPreviousResults([fixture], [{ ...old, liveResultSource: undefined }])[0], fixture);
 });
 
+test('enriches matching final scores without replacing conflicting results or set points', () => {
+  const points = [{ home: 25, away: 23 }, { home: 25, away: 19 }, { home: 25, away: 18 }];
+  const withPoints = { ...event, result: { ...event.result, setPoints: points } };
+  const official = { ...fixture, result: { homeSets: 3, awaySets: 0 } };
+  const enriched = applyLiveResults([official], [withPoints])[0];
+  assert.deepEqual(enriched.result.setPoints, points);
+  assert.equal(enriched.liveResultSource, undefined);
+  const differentScore = { ...fixture, result: { homeSets: 3, awaySets: 1 } };
+  assert.equal(applyLiveResults([differentScore], [withPoints])[0], differentScore);
+  const conflicting = { ...fixture, result: { ...official.result, setPoints: [{ home: 25, away: 22 }] } };
+  assert.equal(applyLiveResults([conflicting], [withPoints])[0], conflicting);
+  assert.deepEqual(retainPreviousResults([official], [enriched])[0].result.setPoints, points);
+  assert.equal(retainPreviousResults([differentScore], [enriched])[0], differentScore);
+});
+
 test('requires a completed and internally consistent score in the women match center', () => {
   const score = { homeSets: 2, awaySets: 3, partials: ['25-20', '22-25', '15-25', '26-24', '14-16'] };
   assert.deepEqual(completedWomenResult(score), {
@@ -58,7 +73,8 @@ test('collects concluded results from the three available live sources', async t
   const menRow = `<li class="livescore-riga stato-finita" id="filtro_40887">
     <img src="https://www.legavolley.it/GetLogo.aspx?Key=6894">
     <b class="livescore-set">3</b><b class="livescore-set">0</b>
-    <img src="https://www.legavolley.it/GetLogo.aspx?Key=6892"></li>`;
+    <img src="https://www.legavolley.it/GetLogo.aspx?Key=6892">
+    <ol class="livescore-parziali"><li>25-23</li><li>25-19</li><li>25-18</li></ol></li>`;
   const menHtml = `<div data-lvsa-livescore></div>${[1, 2, 3].map(id =>
     `<section id="serie_${id}"><ul>${id === 3 ? menRow : ''}</ul></section>`).join('')}`;
   const womenHtml = `<div id="contenutoAutoReload"><div class="row live">${date}/${month}/${year} 00:00</div>
@@ -70,6 +86,7 @@ test('collects concluded results from the three available live sources', async t
     if (address.endsWith('/fipav')) return Response.json({ day, checkedAt: now.toISOString(), data: { rejected: [], matches: [{
       status: 'finished', id: '7001', date: day, season, competition: 'bm',
       homeTeamId: '8180', awayTeamId: '11575', homeSets: 3, awaySets: 1,
+      setPoints: [{ home: 25, away: 20 }, { home: 22, away: 25 }, { home: 25, away: 21 }, { home: 25, away: 23 }],
     }] } });
     if (address.startsWith('https://www.legavolleyfemminile.it/match-center/')) {
       return new Response(womenHtml, { headers: { 'last-modified': now.toUTCString() } });
@@ -90,6 +107,7 @@ test('collects concluded results from the three available live sources', async t
   assert.deepEqual(updated.map(match => [match.liveResultSource?.source, match.result?.homeSets, match.result?.awaySets]), [
     ['men', 3, 0], ['fipav', 3, 1], ['women', 3, 0],
   ]);
+  assert.deepEqual(updated.map(match => match.result.setPoints.length), [3, 4, 3]);
 });
 
 test('reports failure when no live source can be checked', async t => {

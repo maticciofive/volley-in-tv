@@ -16,7 +16,7 @@ export function MatchScore({ result, liveScore, detailUrl }: MatchScoreProps) {
         <span className="inline-flex items-center rounded-lg bg-green-100 border border-green-300 px-4 py-1 text-2xl sm:text-3xl font-black text-green-800">
           {result.homeSets} - {result.awaySets}
         </span>
-        {result.setPoints && (
+        {result.setPoints && result.setPoints.length > 0 && (
           <span className="text-xs text-gray-600">
             Set: {result.setPoints.map(set => `${set.home}-${set.away}`).join(', ')}
           </span>
@@ -37,6 +37,11 @@ export function MatchScore({ result, liveScore, detailUrl }: MatchScoreProps) {
       <span className="inline-flex items-center rounded-lg border border-red-300 bg-red-100 px-4 py-1 text-2xl sm:text-3xl font-black text-red-800 motion-safe:animate-[live-score-pulse_1.5s_ease-in-out_infinite]">
         {liveScore.homeSets} - {liveScore.awaySets}
       </span>
+      {liveScore.setPoints && liveScore.setPoints.length > 0 && (
+        <span className="text-xs text-gray-600">
+          Set: {liveScore.setPoints.map(set => `${set.home}-${set.away}`).join(', ')}
+        </span>
+      )}
       {liveScore.currentSet && (
         <span className="text-lg font-semibold text-gray-700">
           Set {liveScore.currentSet.number}: {liveScore.currentSet.homePoints} - {liveScore.currentSet.awayPoints}

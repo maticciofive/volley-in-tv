@@ -1,3 +1,5 @@
+import { areCompletedSetPoints, type SetPoints } from './set-points.ts';
+
 interface LiveScoreMatch {
   competition: string;
   date: string;
@@ -14,6 +16,7 @@ export interface LiveScore {
   awaySets: number;
   updatedAt: string;
   currentSet?: { number: number; homePoints: number; awayPoints: number };
+  setPoints?: SetPoints[];
 }
 
 export function isLiveScore(value: unknown): value is LiveScore {
@@ -27,6 +30,9 @@ export function isLiveScore(value: unknown): value is LiveScore {
       typeof score.updatedAt !== 'string' ||
       !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(score.updatedAt) ||
       !Number.isFinite(Date.parse(score.updatedAt))) return false;
+  if (score.setPoints !== undefined &&
+      (typeof score.homeSets !== 'number' || typeof score.awaySets !== 'number' ||
+        !areCompletedSetPoints(score.setPoints, score.homeSets, score.awaySets))) return false;
   if (score.currentSet === undefined) return true;
   const set = score.currentSet;
   return set !== null && typeof set === 'object' &&

@@ -49,9 +49,9 @@ test('reads current women live scores and rejects stale or unrecognized pages', 
   assert.deepEqual(womenMatchRow(womenCenter(), candidate, '2026-12-27'),
     ['Il Bisonte Firenze', 'Savino Del Bene Scandicci', '0-0', '6-9', '', '', '', '']);
   assert.deepEqual(womenMatchRow(womenCenter({ homeSets: 1, points: '25-20, 18-16' }), candidate, '2026-12-27'),
-    ['Il Bisonte Firenze', 'Savino Del Bene Scandicci', '1-0', '', '18-16', '', '', '']);
+    ['Il Bisonte Firenze', 'Savino Del Bene Scandicci', '1-0', '25-20', '18-16', '', '', '']);
   assert.deepEqual(womenMatchRow(womenCenter({ homeSets: 1, points: '25-20' }), candidate, '2026-12-27'),
-    ['Il Bisonte Firenze', 'Savino Del Bene Scandicci', '1-0', '', '', '', '', '']);
+    ['Il Bisonte Firenze', 'Savino Del Bene Scandicci', '1-0', '25-20', '', '', '', '']);
   assert.throws(() => womenMatchRow(womenCenter({ homeSets: 1, points: '25-20, 18-16, 1-0' }), candidate, '2026-12-27'), /non validi/);
   assert.equal(womenMatchRow(womenCenter({ points: '' }), candidate, '2026-12-27'), undefined);
   assert.equal(womenMatchRow(womenCenter({ homeSets: 3 }), candidate, '2026-12-27'), undefined);
@@ -93,6 +93,7 @@ test('returns extracted live scores, caches responses and reports source errors'
     assert.equal(body.data.length, 1);
     assert.equal(body.data[0].homeSets, 1);
     assert.deepEqual(body.data[0].currentSet, { number: 2, homePoints: 18, awayPoints: 16 });
+    assert.deepEqual(body.data[0].setPoints, [{ home: 25, away: 20 }]);
     assert.equal(JSON.stringify(body).includes('<section'), false);
     await Promise.all(waits);
     await worker.fetch(new Request(url), {}, context);
@@ -116,7 +117,7 @@ test('returns extracted live scores, caches responses and reports source errors'
         home: 'Casa', away: 'Ospite', date: day, time: '00:00', sets: '1 &nbsp; 0', points: '25-20, 18-16',
       })), { headers: { 'last-modified': now.toUTCString() } });
     const women = await worker.fetch(new Request('https://worker.example/women'), {}, context);
-    assert.deepEqual((await women.json()).data[0], ['Casa', 'Ospite', '1-0', '', '18-16', '', '', '']);
+    assert.deepEqual((await women.json()).data[0], ['Casa', 'Ospite', '1-0', '25-20', '18-16', '', '', '']);
     stored.clear();
     globalThis.fetch = async url => String(url).includes('match-center')
       ? new Response('unavailable', { status: 503 })

@@ -1,5 +1,6 @@
 import { parseMenLiveScore } from '../../scripts/lega-volley-source.mjs';
 import { parseFipavLiveScore } from '../../scripts/fipav-live-source.mjs';
+import { areCompletedSetPoints } from '../../src/set-points.ts';
 
 function romeDay(offset = 0) {
   const parts = new Intl.DateTimeFormat('en-CA', {
@@ -102,6 +103,15 @@ export function womenMatchRow(html, candidate, day) {
   const current = partials.length === completedSets + 1 ? partials[completedSets] : undefined;
   if (Math.max(homeSets, awaySets) === 3 || (!homeSets && !awaySets && !current)) return undefined;
   const row = [candidate.home, candidate.away, `${homeSets}-${awaySets}`, '', '', '', '', ''];
+  const completed = partials.slice(0, completedSets).map(partial => {
+    const [home, away] = partial.split('-').map(Number);
+    return { home, away };
+  });
+  if (completedSets > 0 && areCompletedSetPoints(completed, homeSets, awaySets)) {
+    partials.slice(0, completedSets).forEach((partial, index) => { row[3 + index] = partial; });
+  } else if (completedSets > 0 && completed.length === completedSets) {
+    console.warn(JSON.stringify({ source: 'women', id: candidate.id, message: 'Parziali conclusi non coerenti' }));
+  }
   if (current) row[3 + completedSets] = current;
   return row;
 }

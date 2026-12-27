@@ -34,6 +34,9 @@ test('associates live scores only to unique fixtures with matching identity and 
     assert.deepEqual(result.get('fipav-A1-M-U-69').currentSet, { number: 2, homePoints: 18, awayPoints: 16 });
     assert.deepEqual(result.get('fipav-B-M-A-7001').currentSet, { number: 2, homePoints: 18, awayPoints: 16 });
     assert.deepEqual(result.get('lvf-a1f-1').currentSet, { number: 2, homePoints: 18, awayPoints: 16 });
+    assert.deepEqual(result.get('fipav-A1-M-U-69').setPoints, [{ home: 25, away: 20 }]);
+    assert.deepEqual(result.get('fipav-B-M-A-7001').setPoints, [{ home: 25, away: 23 }]);
+    assert.deepEqual(result.get('lvf-a1f-1').setPoints, [{ home: 25, away: 20 }]);
     const florence = [{ id: 'lvf-a1f-3111', date: day, competition: 'a1f', home: 'Il Bisonte Firenze', away: 'Savino Del Bene Scandicci' }];
     const florenceEvents = readWomenRows([['Il Bisonte Firenze', 'Savino Del Bene Scandicci', '0-0', '4-6', '', '', '', '']], day, time);
     assert.deepEqual(associateLiveScores(florence, florenceEvents).get('lvf-a1f-3111').currentSet, { number: 1, homePoints: 4, awayPoints: 6 });

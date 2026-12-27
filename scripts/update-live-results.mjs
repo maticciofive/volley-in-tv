@@ -17,7 +17,9 @@ function romeDateTime(now) {
 
 function finishedEvents(events, checkedAt) {
   return events.map(({ score, ...event }) => ({
-    ...event, checkedAt, result: { homeSets: score.homeSets, awaySets: score.awaySets },
+    ...event, checkedAt, result: {
+      homeSets: score.homeSets, awaySets: score.awaySets, ...(score.setPoints && { setPoints: score.setPoints }),
+    },
   }));
 }
 
@@ -50,7 +52,8 @@ async function fipavResults(day, now) {
 async function womenResults(matches, day, now) {
   const localTime = romeDateTime(now);
   const fixtures = matches.filter(match =>
-    ['a1f', 'a2f'].includes(match.competition) && !match.tournament && !match.result &&
+    ['a1f', 'a2f'].includes(match.competition) && !match.tournament &&
+    (!match.result || (match.result.setPoints?.length ?? 0) < match.result.homeSets + match.result.awaySets) &&
     match.date === day && `${match.date}T${match.time}` <= localTime && match.detailUrl);
   const results = [];
   let successful = 0;

@@ -1,5 +1,6 @@
 import { getRosterUrl } from './rosters.ts';
 import { isLiveScore, type LiveScore } from './live-score.ts';
+import { areCompletedSetPoints } from './set-points.ts';
 
 export interface LiveFixture {
   id: string;
@@ -38,8 +39,9 @@ function dayFromSource(value: string): string | undefined {
   return new Date(`${day}T00:00:00Z`).toISOString().slice(0, 10) === day ? day : undefined;
 }
 
-function score(homeSets: unknown, awaySets: unknown, checkedAt: string, currentSet?: unknown): LiveScore {
-  const value = { status: 'live', homeSets, awaySets, updatedAt: checkedAt, ...(currentSet !== undefined && { currentSet }) };
+function score(homeSets: unknown, awaySets: unknown, checkedAt: string, currentSet?: unknown, setPoints?: unknown): LiveScore {
+  const value = { status: 'live', homeSets, awaySets, updatedAt: checkedAt,
+    ...(currentSet !== undefined && { currentSet }), ...(setPoints !== undefined && { setPoints }) };
   if (!isLiveScore(value)) throw new Error('Punteggio live non valido');
   return value;
 }
@@ -54,7 +56,7 @@ export function readMenEvents(data: unknown, day: string, checkedAt: string): Li
     }
     return {
       source: 'men', date: day, competition: match.competition, homeId: match.homeTeamId, awayId: match.awayTeamId,
-      score: score(match.homeSets, match.awaySets, checkedAt, match.currentSet),
+      score: score(match.homeSets, match.awaySets, checkedAt, match.currentSet, match.setPoints),
     };
   });
 }
@@ -78,7 +80,7 @@ export function readFipavEvents(data: unknown, checkedAt: string): LiveEvent[] {
     return {
       source: 'fipav', date, competition: match.competition, id: match.id,
       homeId: match.homeTeamId, awayId: match.awayTeamId,
-      score: score(match.homeSets, match.awaySets, checkedAt, match.currentSet),
+      score: score(match.homeSets, match.awaySets, checkedAt, match.currentSet, match.setPoints),
     };
   });
 }
@@ -98,9 +100,15 @@ export function readWomenRows(rows: string[][], day: string, checkedAt: string):
     const currentSet = partial ? {
       number: setIndex + 1, homePoints: Number(partial[1]), awayPoints: Number(partial[2]),
     } : undefined;
+    const completed = cells.slice(3, 3 + setIndex).map(cell => {
+      const points = cell.trim().match(/^(\d{1,3})\s*-\s*(\d{1,3})$/);
+      return points ? { home: Number(points[1]), away: Number(points[2]) } : undefined;
+    });
+    const setPoints = setIndex > 0 && areCompletedSetPoints(completed, home, away) ? completed : undefined;
+    if (completed.some(Boolean) && !setPoints) console.warn('Parziali live femminili non coerenti');
     events.push({
       source: 'women', date: day, homeName: cells[0], awayName: cells[1],
-      score: score(home, away, checkedAt, currentSet),
+      score: score(home, away, checkedAt, currentSet, setPoints),
     });
   }
   return events;
@@ -121,9 +129,11 @@ function leagueClubId(match: LiveFixture, teamId?: string): string | undefined {
   return url?.match(/^https:\/\/www\.legavolley\.it\/club\/[^/]+\/(\d+)\/$/)?.[1];
 }
 
-export function associateLiveEvents<T extends LiveEventIdentity>(fixtures: LiveFixture[], events: T[]): Map<string, T> {
+export function associateLiveEvents<T extends LiveEventIdentity>(
+  fixtures: LiveFixture[], events: T[], { includeFinished = false } = {},
+): Map<string, T> {
   const candidates = events.map(event => fixtures.filter(match => {
-    if (match.date !== event.date || match.result || match.restingTeam || match.tournament) return false;
+    if (match.date !== event.date || (!includeFinished && match.result) || match.restingTeam || match.tournament) return false;
     if (event.source === 'women') {
       return ['a1f', 'a2f'].includes(match.competition) &&
         normalize(match.home) === normalize(event.homeName ?? '') &&

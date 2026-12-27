@@ -1,3 +1,5 @@
+import { areCompletedSetPoints } from '../src/set-points.ts';
+
 const competitions = {
   'B:M': 'bm',
   'B1:F': 'b1f',
@@ -46,6 +48,13 @@ export function parseFipavLiveScore(payload) {
       continue;
     }
     const setIndex = homeSets + awaySets;
+    const completed = Array.isArray(entry.pt_a) && Array.isArray(entry.pt_b) &&
+      entry.pt_a.length >= setIndex && entry.pt_b.length >= setIndex
+      ? entry.pt_a.slice(0, setIndex).map((home, index) => ({ home, away: entry.pt_b[index] })) : undefined;
+    const setPoints = setIndex > 0 && areCompletedSetPoints(completed, homeSets, awaySets) ? completed : undefined;
+    if (setIndex > 0 && completed && !setPoints) {
+      console.warn(JSON.stringify({ source: 'fipav', id, message: 'Parziali conclusi non coerenti' }));
+    }
     const hasCurrentSet = status === 'RUNNING' && setIndex < 5 &&
       Array.isArray(entry.pt_a) && Array.isArray(entry.pt_b) &&
       entry.pt_a.length === setIndex + 1 && entry.pt_b.length === setIndex + 1 &&
@@ -55,6 +64,7 @@ export function parseFipavLiveScore(payload) {
       id, groupId, season, date, homeTeamId, awayTeamId, competition, homeSets, awaySets,
       status: status === 'RUNNING' ? 'live' : 'finished',
       official: status === 'END' && entry.ris_ufficiale === '1',
+      ...(setPoints && { setPoints }),
       ...(hasCurrentSet && {
         currentSet: { number: setIndex + 1, homePoints: entry.pt_a[setIndex], awayPoints: entry.pt_b[setIndex] },
       }),

@@ -1,3 +1,5 @@
+import { areCompletedSetPoints } from '../src/set-points.ts';
+
 function text(html) {
   return html.replace(/<[^>]*>/g, ' ')
     .replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&')
@@ -43,17 +45,26 @@ function parseMenLiveScoreSection(html, sectionId, { includeLive = true } = {}) 
     }
     ids.add(id);
     let currentSet;
-    if (state === 'live') {
-      const partials = row.match(/<ol\b[^>]*class=["'][^"']*\blivescore-parziali\b[^"']*["'][^>]*>([\s\S]*?)<\/ol>/i)?.[1];
-      if (partials !== undefined) {
-        const values = [...partials.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)]
-          .map(([, value]) => text(value).match(/^(\d{1,3})\s*-\s*(\d{1,3})$/));
-        const completedSets = sets[0] + sets[1];
-        if (values.some(value => !value) || values.length < completedSets || values.length > completedSets + 1) {
-          console.warn(JSON.stringify({ source: 'men', id, message: 'Parziali live non riconosciuti' }));
-        } else if (Math.max(...sets) < 3 && values.length === completedSets + 1) {
+    let setPoints;
+    const partials = row.match(/<ol\b[^>]*class=["'][^"']*\blivescore-parziali\b[^"']*["'][^>]*>([\s\S]*?)<\/ol>/i)?.[1];
+    if (partials !== undefined) {
+      const values = [...partials.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map(([, value]) => {
+        const points = text(value).match(/^(\d{1,3})\s*-\s*(\d{1,3})$/);
+        return points ? { home: Number(points[1]), away: Number(points[2]) } : undefined;
+      });
+      const completedSets = sets[0] + sets[1];
+      const maxValues = completedSets + (state === 'live' && Math.max(...sets) < 3 ? 1 : 0);
+      if (values.some(value => !value) || values.length < completedSets || values.length > maxValues) {
+        console.warn(JSON.stringify({ source: 'men', id, message: 'Parziali non riconosciuti' }));
+      } else {
+        const completed = values.slice(0, completedSets);
+        if (completedSets > 0) {
+          if (areCompletedSetPoints(completed, sets[0], sets[1])) setPoints = completed;
+          else console.warn(JSON.stringify({ source: 'men', id, message: 'Parziali conclusi non coerenti' }));
+        }
+        if (state === 'live' && Math.max(...sets) < 3 && values.length === completedSets + 1) {
           const current = values[completedSets];
-          currentSet = { number: completedSets + 1, homePoints: Number(current[1]), awayPoints: Number(current[2]) };
+          currentSet = { number: completedSets + 1, homePoints: current.home, awayPoints: current.away };
         }
       }
     }
@@ -61,6 +72,7 @@ function parseMenLiveScoreSection(html, sectionId, { includeLive = true } = {}) 
       id, homeTeamId: teams[0], awayTeamId: teams[1], homeSets: sets[0], awaySets: sets[1],
       status: state === 'live' ? 'live' : 'finished',
       ...(currentSet && { currentSet }),
+      ...(setPoints && { setPoints }),
     });
   }
   return results;

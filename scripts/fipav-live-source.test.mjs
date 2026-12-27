@@ -39,3 +39,16 @@ test('rejects unknown status, invalid identities and impossible final scores exp
   assert.deepEqual(rejected.map(entry => entry.index), [0, 1, 2, 3, 4, 5]);
   assert.throws(() => parseFipavLiveScore({ matches: null }), /non valido/);
 });
+
+test('preserves verified completed set points for live and finished matches', () => {
+  const { matches } = parseFipavLiveScore({ matches: [
+    { ...fixture, pt_a: [25, 18], pt_b: [23, 16] },
+    { ...fixture, id: '43', status: 'END', 'team1-setwin': 3,
+      pt_a: [25, 25, 25], pt_b: [20, 22, 23] },
+    { ...fixture, id: '44', pt_a: [20, 18], pt_b: [25, 16] },
+  ] });
+  assert.deepEqual(matches[0].setPoints, [{ home: 25, away: 23 }]);
+  assert.deepEqual(matches[1].setPoints, [{ home: 25, away: 20 }, { home: 25, away: 22 }, { home: 25, away: 23 }]);
+  assert.equal(matches[2].setPoints, undefined);
+  assert.deepEqual(matches[2].currentSet, { number: 2, homePoints: 18, awayPoints: 16 });
+});

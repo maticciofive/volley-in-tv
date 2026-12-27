@@ -49,7 +49,12 @@ test('only displays fresh live scores and keeps final results separate', () => {
     { ...liveScore, updatedAt: 'invalid' },
     { ...liveScore, currentSet: { number: 4, homePoints: -1, awayPoints: 16 } },
     { ...liveScore, currentSet: { number: 6, homePoints: 18, awayPoints: 16 } },
+    { ...liveScore, setPoints: [{ home: 25, away: 20 }] },
+    { ...liveScore, setPoints: [{ home: 25, away: 20 }, { home: 25, away: 20 }, { home: 25, away: 20 }] },
   ]) assert.equal(isLiveScore(invalid), false);
+  assert.equal(isLiveScore({ ...liveScore, setPoints: [
+    { home: 25, away: 20 }, { home: 22, away: 25 }, { home: 25, away: 21 },
+  ] }), true);
 });
 
 test('selects only current live matches and prefers the latest live feed over stored data', () => {

@@ -124800,7 +124800,21 @@
       "round": "Giornata 11 - Girone A",
       "result": {
         "homeSets": 3,
-        "awaySets": 0
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 25,
+            "away": 18
+          }
+        ]
       },
       "detailUrl": "https://ww2.legavolley.it/Tabellino.asp?IdGara=40887",
       "forecastSnapshot": {
@@ -125736,7 +125750,25 @@
       },
       "result": {
         "homeSets": 1,
-        "awaySets": 3
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 23,
+            "away": 25
+          }
+        ]
       },
       "liveResultSource": {
         "source": "men",
@@ -125806,7 +125838,21 @@
       },
       "result": {
         "homeSets": 3,
-        "awaySets": 0
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 16
+          },
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 25,
+            "away": 14
+          }
+        ]
       },
       "liveResultSource": {
         "source": "men",
@@ -125951,7 +125997,21 @@
       },
       "result": {
         "homeSets": 3,
-        "awaySets": 0
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 25,
+            "away": 16
+          }
+        ]
       },
       "liveResultSource": {
         "source": "men",
@@ -126015,7 +126075,21 @@
       },
       "result": {
         "homeSets": 3,
-        "awaySets": 0
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 25,
+            "away": 19
+          }
+        ]
       },
       "liveResultSource": {
         "source": "men",
@@ -126197,7 +126271,21 @@
       },
       "result": {
         "homeSets": 3,
-        "awaySets": 0
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 25,
+            "away": 16
+          }
+        ]
       },
       "liveResultSource": {
         "source": "men",
@@ -126264,6 +126352,28 @@
         "channelId": "UCCvANrN21QfwbC10bYxAz1A",
         "source": "league",
         "checkedAt": "2026-12-27T16:53:54.575Z"
+      },
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 27,
+            "away": 25
+          },
+          {
+            "home": 28,
+            "away": 26
+          },
+          {
+            "home": 25,
+            "away": 13
+          }
+        ]
+      },
+      "liveResultSource": {
+        "source": "men",
+        "checkedAt": "2026-12-27T18:54:18.726Z"
       }
     },
     {
@@ -126329,7 +126439,21 @@
       },
       "result": {
         "homeSets": 3,
-        "awaySets": 0
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 16
+          },
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 25,
+            "away": 19
+          }
+        ]
       },
       "liveResultSource": {
         "source": "men",

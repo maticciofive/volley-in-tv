@@ -11,11 +11,13 @@ test('renders live set scores with motion and keeps the final score green', asyn
     const liveScore = {
       status: 'live', homeSets: 2, awaySets: 1, updatedAt: '2026-12-27T18:00:00Z',
       currentSet: { number: 4, homePoints: 18, awayPoints: 16 },
+      setPoints: [{ home: 25, away: 20 }, { home: 22, away: 25 }, { home: 25, away: 21 }],
     };
     const live = renderToStaticMarkup(createElement(MatchScore, { liveScore }));
     assert.match(live, /IN DIRETTA/);
     assert.match(live, /motion-safe:animate-\[live-score-pulse_1\.5s_ease-in-out_infinite\]/);
     assert.match(live, /Set 4: 18 - 16/);
+    assert.match(live, /Set: 25-20, 22-25, 25-21/);
     const final = renderToStaticMarkup(createElement(MatchScore, {
       liveScore, result: { homeSets: 3, awaySets: 1, setPoints: [{ home: 25, away: 20 }] },
     }));

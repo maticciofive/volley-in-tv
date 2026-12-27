@@ -71,9 +71,23 @@ test('reads the current set only when the league supplies its partial score', t 
   const matches = parseMenLiveScore(page);
   assert.deepEqual(matches[0].currentSet, { number: 1, homePoints: 5, awayPoints: 9 });
   assert.deepEqual(matches[1].currentSet, { number: 2, homePoints: 13, awayPoints: 9 });
+  assert.deepEqual(matches[1].setPoints, [{ home: 20, away: 25 }]);
+  assert.deepEqual(matches[2].setPoints, [{ home: 20, away: 25 }]);
   assert.equal(matches[2].currentSet, undefined);
   assert.equal(matches[3].currentSet, undefined);
   assert.equal(warnings.length, 1);
+});
+
+test('reads completed set points of finished male league games', () => {
+  const row = `<li class="livescore-riga stato-finita" id="filtro_40887">
+    <img src="https://www.legavolley.it/GetLogo.aspx?Key=6894">
+    <b class="livescore-set">3</b><b class="livescore-set">0</b>
+    <img src="https://www.legavolley.it/GetLogo.aspx?Key=6892">
+    <ol class="livescore-parziali"><li>25-23</li><li>25-19</li><li>25-18</li></ol></li>`;
+  const html = [1, 2, 3].map(id => `<section id="serie_${id}"><ul>${id === 3 ? row : ''}</ul></section>`).join('');
+  assert.deepEqual(parseMenLiveScore(html)[0].setPoints, [
+    { home: 25, away: 23 }, { home: 25, away: 19 }, { home: 25, away: 18 },
+  ]);
 });
 
 test('reads phase, official fixture, result, detail link and rescheduled date', () => {
