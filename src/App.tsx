@@ -2400,22 +2400,6 @@ export default function App() {
           Aggiornamento calendari non riuscito: {loadError}. Riprova con il pulsante Aggiorna.
         </div>
       )}
-      {sourceStatus.youtube?.stale && (
-        <div role="status" className="mx-auto max-w-7xl px-4 py-2 text-sm text-amber-800">
-          La ricerca delle dirette YouTube delle Leghe non è aggiornata: alcuni video potrebbero mancare.
-        </div>
-      )}
-      {sourceStatus['youtube:highlights']?.stale && (
-        <div role="status" className="mx-auto max-w-7xl px-4 py-2 text-sm text-amber-800">
-          Alcuni canali highlights non sono disponibili: alcuni video potrebbero mancare.
-        </div>
-      )}
-      {sourceStatus['youtube:spike']?.stale && (
-        <div role="status" className="mx-auto max-w-7xl px-4 py-2 text-sm text-amber-800">
-          Alcuni canali Spike Volley non sono disponibili: alcune dirette potrebbero mancare.
-        </div>
-      )}
-
       {/* Info Panel */}
       {showInfo && (
         <div id="broadcast-info-panel" className="bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-blue-200">
