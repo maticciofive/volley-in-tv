@@ -1155,6 +1155,13 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
             </div>
           </div>
           <MatchScore result={match.result} liveScore={liveScore} detailUrl={match.detailUrl} />
+          {match.result && forecastContext && currentYoutubeHighlights(match.youtubeHighlights, forecastContext.clockNow).map(highlight => (
+            <a key={highlight.id} href={`https://www.youtube.com/watch?v=${highlight.id}`} target="_blank" rel="noopener noreferrer"
+              className="mt-2 inline-flex items-center gap-1 rounded-full bg-purple-100 px-3 py-1 text-xs font-semibold text-purple-800 hover:underline focus-visible:outline focus-visible:outline-2"
+              title={highlight.channel} aria-label={`Apri highlights su ${highlight.channel} (nuova scheda)`}>
+              <Monitor size={12} /> Highlights
+            </a>
+          ))}
           {firstLeg?.result && (
             <p className="mt-2 break-words text-xs text-gray-600">
               <strong>Andata ({formatShortDateWithYear(firstLeg.date)} · {firstLeg.round}):</strong>{' '}
@@ -1187,13 +1194,6 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
         {forecastContext && match.youtubeAlternates?.filter(video => currentYoutubeVideo(video, forecastContext.clockNow)).map(video => (
           <BroadcastBadge key={video.id} label={video.source === 'spike' ? 'YouTube Spike Volley' : 'YouTube'}
             match={match} kind="streaming" alternate={video} />
-        ))}
-        {match.result && forecastContext && currentYoutubeHighlights(match.youtubeHighlights, forecastContext.clockNow).map(highlight => (
-          <a key={highlight.id} href={`https://www.youtube.com/watch?v=${highlight.id}`} target="_blank" rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 rounded-full bg-purple-100 px-2 py-1 text-xs font-medium text-purple-800 hover:underline focus-visible:outline focus-visible:outline-2"
-            title={highlight.channel} aria-label={`Apri highlights su ${highlight.channel} (nuova scheda)`}>
-            <Monitor size={11} /> Highlights
-          </a>
         ))}
       </div>
       <>
