@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { getCurrentLiveScore, getOfficialLiveScoreUrl, isLiveScore } from '../src/live-score.ts';
+import { getCurrentLiveScore, getLiveMatches, getOfficialLiveScoreUrl, isLiveScore } from '../src/live-score.ts';
 
 const match = { competition: 'superlega', date: '2026-12-27', time: '18:00' };
 
@@ -49,4 +49,21 @@ test('only displays fresh live scores and keeps final results separate', () => {
     { ...liveScore, currentSet: { number: 4, homePoints: -1, awayPoints: 16 } },
     { ...liveScore, currentSet: { number: 6, homePoints: 18, awayPoints: 16 } },
   ]) assert.equal(isLiveScore(invalid), false);
+});
+
+test('selects only current live matches and prefers the latest live feed over stored data', () => {
+  const now = Date.parse('2026-12-27T18:10:00Z');
+  const stored = { status: 'live', homeSets: 0, awaySets: 0, updatedAt: '2026-12-27T18:00:00Z' };
+  const updated = { ...stored, homeSets: 1, updatedAt: '2026-12-27T18:09:00Z' };
+  const matches = [
+    { ...match, id: 'one', liveScore: stored },
+    { ...match, id: 'two', liveScore: { ...stored, updatedAt: '2026-12-27T17:00:00Z' } },
+    { ...match, id: 'three', liveScore: stored, result: { homeSets: 3, awaySets: 0 } },
+    { ...match, id: 'four', liveScore: stored, restingTeam: 'Riposo' },
+    { ...match, id: 'five', liveScore: stored },
+  ];
+  assert.deepEqual(getLiveMatches(matches, new Map([['one', updated]]), now), [
+    { match: matches[0], score: updated },
+    { match: matches[4], score: stored },
+  ]);
 });

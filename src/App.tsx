@@ -13,9 +13,10 @@ import { formatDateKey, generateDateRange, getCalendarCounts, getCalendarWeekSta
 import { getBroadcastUrl } from './broadcast-links';
 import { getRepresentativeScore, getRomeDateTime, roundForecastProbabilities } from './forecast';
 import { getOfficialMatchDetailUrl } from './match-details';
-import { getCurrentLiveScore, getOfficialLiveScoreUrl, isLiveScore, type LiveScore } from './live-score';
+import { getCurrentLiveScore, getLiveMatches, getOfficialLiveScoreUrl, isLiveScore, type LiveScore } from './live-score';
 import { getForecastSnapshot, isForecastSnapshot, type ForecastSnapshot } from './forecast-snapshots';
 import { MatchScore } from './MatchScore';
+import { LiveTicker } from './LiveTicker';
 import { associateLiveScores, readFipavEvents, readMenEvents, readWomenEvents } from './live-feed';
 import { followedMatchKey, readFollowedMatches, writeFollowedMatches, type FollowedMatch } from './followed-matches';
 import { getFavoritePlayedMatches, getFavoriteUpcomingMatches, readFavoriteTeams, writeFavoriteTeams, type FavoriteTeam } from './favorite-teams';
@@ -1466,14 +1467,15 @@ const DaySection = memo(function DaySection({
                 {[...matches]
                   .sort((a, b) => a.time.localeCompare(b.time))
                   .map(match => (
-                    <MatchCard
-                      key={match.id}
-                      match={match}
-                      standings={standings}
-                      firstLeg={firstLegs.get(match.id)}
-                      recentResultsByTeam={recentResultsByTeam}
-                      sourceStatus={sourceStatus}
-                    />
+                    <div key={match.id} id={`calendar-match-${encodeURIComponent(match.id)}`} tabIndex={-1}>
+                      <MatchCard
+                        match={match}
+                        standings={standings}
+                        firstLeg={firstLegs.get(match.id)}
+                        recentResultsByTeam={recentResultsByTeam}
+                        sourceStatus={sourceStatus}
+                      />
+                    </div>
                   ))}
               </div>
             </div>
@@ -1520,14 +1522,15 @@ const DaySection = memo(function DaySection({
                       {[...groupedMatches]
                         .sort((a, b) => a.time.localeCompare(b.time))
                         .map(match => (
-                          <MatchCard
-                            key={match.id}
-                            match={match}
-                            standings={standings}
-                            firstLeg={firstLegs.get(match.id)}
-                            recentResultsByTeam={recentResultsByTeam}
-                            sourceStatus={sourceStatus}
-                          />
+                          <div key={match.id} id={`calendar-match-${encodeURIComponent(match.id)}`} tabIndex={-1}>
+                            <MatchCard
+                              match={match}
+                              standings={standings}
+                              firstLeg={firstLegs.get(match.id)}
+                              recentResultsByTeam={recentResultsByTeam}
+                              sourceStatus={sourceStatus}
+                            />
+                          </div>
                         ))}
                     </div>
                   </div>
@@ -1735,6 +1738,7 @@ export default function App() {
   const [calendarDateError, setCalendarDateError] = useState<string | null>(null);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [dateToOpen, setDateToOpen] = useState<string | null>(null);
+  const [matchToOpen, setMatchToOpen] = useState<{ id: string; date: string } | null>(null);
   const [selectedGroup, setSelectedGroup] = useState('');
   const [showFilters, setShowFilters] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -1821,6 +1825,9 @@ export default function App() {
   const [clockNow, setClockNow] = useState(() => Date.now());
   const forecastNow = getRomeDateTime(new Date(clockNow));
   const forecastContext = useMemo(() => ({ now: forecastNow, liveScores, clockNow, youtubeLive }), [forecastNow, liveScores, clockNow, youtubeLive]);
+  const liveTickerMatches = useMemo(() => getLiveMatches(matches, liveScores, Date.now()).map(({ match, score }) => ({
+    id: match.id, home: match.home, away: match.away, competition: getCompetition(match.competition).shortName, score,
+  })), [matches, liveScores, clockNow]);
 
   useEffect(() => {
     const interval = window.setInterval(() => setClockNow(Date.now()), 30000);
@@ -2257,6 +2264,33 @@ export default function App() {
     setDateToOpen(null);
   }, [dateToOpen, selectedDate, searchTerm, deferredSearchTerm]);
 
+  useEffect(() => {
+    if (!matchToOpen || searchTerm !== deferredSearchTerm || matchToOpen.date !== selectedDate) return;
+    const card = document.getElementById(`calendar-match-${encodeURIComponent(matchToOpen.id)}`);
+    if (card) {
+      scrollToElement(card);
+      card.focus({ preventScroll: true });
+    } else {
+      console.error(`Scheda gara non trovata: ${matchToOpen.id}`);
+    }
+    setMatchToOpen(null);
+  }, [matchToOpen, selectedDate, searchTerm, deferredSearchTerm]);
+
+  const openLiveMatch = (id: string) => {
+    const match = matches.find(item => item.id === id);
+    if (!match) {
+      console.error(`Gara live non trovata: ${id}`);
+      return;
+    }
+    setChosenTeam(null);
+    setSearchTerm('');
+    setDateToOpen(null);
+    setSelectedCompetitions(previous => previous.includes(match.competition)
+      ? previous : [...previous, match.competition]);
+    selectCalendarDate(match.date);
+    setMatchToOpen({ id: match.id, date: match.date });
+  };
+
   const toggleCompetition = (key: CompetitionKey) => {
     setSelectedGroup('');
     setSelectedCompetitions(prev =>
@@ -2518,6 +2552,7 @@ export default function App() {
             scrollRequest={calendarScrollRequest}
             onSelectDate={selectCalendarDate}
           />
+          <LiveTicker matches={liveTickerMatches} onSelect={openLiveMatch} />
         </div>
       </nav>
 

@@ -40,6 +40,15 @@ export function getCurrentLiveScore(match: LiveScoreMatch, now: number): LiveSco
   return age >= 0 && age <= 15 * 60 * 1000 ? match.liveScore : undefined;
 }
 
+export function getLiveMatches<T extends LiveScoreMatch & { id: string }>(
+  matches: T[], liveScores: Map<string, LiveScore>, now: number,
+): { match: T; score: LiveScore }[] {
+  return matches.flatMap(match => {
+    const score = getCurrentLiveScore({ ...match, liveScore: liveScores.get(match.id) ?? match.liveScore }, now);
+    return score ? [{ match, score }] : [];
+  });
+}
+
 const sources = new Map<string, string>([
   ['superlega', 'https://www.legavolley.it/livescore/'],
   ['a2m', 'https://www.legavolley.it/livescore/'],

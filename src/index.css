@@ -11,6 +11,49 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+.live-ticker-viewport {
+  overflow: hidden;
+}
+
+.live-ticker-content {
+  display: flex;
+  width: max-content;
+  gap: 0.5rem;
+}
+
+.live-ticker-match {
+  flex: none;
+  white-space: nowrap;
+}
+
+.live-ticker-moving {
+  animation: live-ticker-scroll var(--ticker-duration) linear infinite;
+}
+
+.live-ticker-viewport:hover .live-ticker-moving {
+  animation-play-state: paused;
+}
+
+.live-ticker-viewport:focus-within,
+.live-ticker-paused {
+  overflow-x: auto;
+}
+
+.live-ticker-viewport:focus-within .live-ticker-moving,
+.live-ticker-paused .live-ticker-moving {
+  animation: none;
+}
+
+@keyframes live-ticker-scroll {
+  0%, 5% { transform: translateX(0); }
+  95%, 100% { transform: translateX(calc(0px - var(--ticker-distance))); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-ticker-viewport { overflow-x: auto; }
+  .live-ticker-moving { animation: none; }
+}
+
 /* Custom scrollbar for main content */
 ::-webkit-scrollbar {
   width: 8px;
