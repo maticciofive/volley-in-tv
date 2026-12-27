@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { associateYoutubeHighlights, fetchYoutubeHighlights } from './youtube-highlights.mjs';
+import { associateYoutubeHighlights, fetchYoutubeHighlights, selectYoutubeHighlights } from './youtube-highlights.mjs';
 import { currentYoutubeHighlights, isYoutubeHighlight } from '../src/youtube-streams.ts';
 
 const checkedAt = '2026-12-27T00:30:00Z';
@@ -83,15 +83,39 @@ test('does not associate future matches, ambiguous rematches, other teams or cha
     [{ ...video, publishedAt: '2025-12-21T12:00:00Z' }], checkedAt).size, 0);
 });
 
-test('associates a late highlight only with an explicit date and keeps multiple channels', () => {
+test('associates a late highlight only with an explicit date', () => {
   const late = { ...video, id: 'laterVideo1', publishedAt: '2027-01-19T12:00:00Z' };
   const checked = '2027-01-20T12:00:00Z';
   assert.equal(associateYoutubeHighlights([fixture], [late], checked).size, 0);
   const dated = { ...late, description: 'Gara del 20/12/2026' };
   assert.equal(associateYoutubeHighlights([fixture], [dated], checked).get(fixture.id)?.[0].id, late.id);
-  const second = { ...video, id: 'otherVideo1', channelTitle: 'Canale squadra' };
-  assert.deepEqual(associateYoutubeHighlights([fixture], [video, second], checkedAt)
-    .get(fixture.id).map(item => item.id), [video.id, second.id]);
+});
+
+test('selects one highlight, preferring a fresh link and then the official competition channel', () => {
+  const club = { ...video, id: 'otherVideo1', channelTitle: 'Canale squadra',
+    source: { url: 'https://www.youtube.com/@squadra', competitions: [], teams: [
+      { competition: fixture.competition, id: fixture.homeTeamId },
+    ] } };
+  for (const videos of [[club, video], [video, club]]) {
+    assert.deepEqual(associateYoutubeHighlights([fixture], videos, checkedAt)
+      .get(fixture.id).map(item => item.id), [video.id]);
+  }
+  const old = { id: video.id, channel: video.channelTitle, sourceUrl: source.url, checkedAt };
+  const fresh = { ...old, id: club.id, sourceUrl: club.source.url, checkedAt: '2026-12-27T01:00:00Z' };
+  assert.equal(selectYoutubeHighlights([old, fresh], fixture.competition)?.id, fresh.id);
+});
+
+test('matches A3 highlights by the verified league roster names, not an unrelated match', () => {
+  const match = { ...fixture, id: 'fipav-A3-M-A-1057', competition: 'a3m',
+    home: 'PERSONALTIME SDONÀ DI PIAVE VE', away: 'CAMPI REALI CANTÙ',
+    homeTeamId: '8667', awayTeamId: '11471' };
+  const leagueVideo = { ...video, title: 'Highlights | Personal Time San Donà di Piave - Campi Reali Cantù | A3',
+    source: { url: 'https://www.youtube.com/@legavolley', competitions: ['superlega', 'a2m', 'a3m'], teams: [] } };
+  assert.equal(associateYoutubeHighlights([match], [leagueVideo], checkedAt).get(match.id)?.[0].id, leagueVideo.id);
+  assert.equal(associateYoutubeHighlights([match], [{ ...leagueVideo,
+    title: leagueVideo.title.replace('Campi Reali Cantù', 'CUS Cagliari') }], checkedAt).size, 0);
+  assert.equal(associateYoutubeHighlights([match], [{ ...leagueVideo,
+    title: leagueVideo.title.replace('Highlights | ', '') }], checkedAt).size, 0);
 });
 
 test('validates highlight links and expires stale associations', () => {
@@ -99,6 +123,8 @@ test('validates highlight links and expires stale associations', () => {
   assert.equal(isYoutubeHighlight(item), true);
   assert.equal(isYoutubeHighlight({ ...item, sourceUrl: 'https://other.example/' }), false);
   assert.deepEqual(currentYoutubeHighlights([item], Date.parse(checkedAt) + 3600000), [item]);
+  assert.deepEqual(currentYoutubeHighlights([item, { ...item, id: 'otherVideo1' }],
+    Date.parse(checkedAt) + 3600000), [item]);
   assert.deepEqual(currentYoutubeHighlights([item], Date.parse(checkedAt) + 25 * 3600000), []);
 });
 

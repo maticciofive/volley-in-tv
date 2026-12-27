@@ -55,7 +55,7 @@ export function currentYoutubeHighlights(items: YoutubeHighlight[] | undefined, 
     if (!isYoutubeHighlight(item)) return false;
     const age = now - Date.parse(item.checkedAt);
     return age >= 0 && age <= 24 * 60 * 60 * 1000;
-  });
+  }).slice(0, 1);
 }
 
 export function readYoutubeUpcoming(value: unknown): Map<string, string> {

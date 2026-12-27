@@ -202,6 +202,16 @@ function officialMatchDescription(video) {
   return { names: [normalize(found[1]), normalize(found[2])], date };
 }
 
+export function selectYoutubeHighlights(items, competition) {
+  const priority = item => {
+    const index = publicChannels.findIndex(channel =>
+      channel.url === item.sourceUrl && channel.competitions.includes(competition));
+    return index < 0 ? publicChannels.length : index;
+  };
+  return [...items].sort((a, b) =>
+    Date.parse(b.checkedAt) - Date.parse(a.checkedAt) || priority(a) - priority(b))[0];
+}
+
 export function associateYoutubeHighlights(matches, videos, checkedAt) {
   const result = new Map();
   const checkedDate = new Date(checkedAt);
@@ -247,6 +257,10 @@ export function associateYoutubeHighlights(matches, videos, checkedAt) {
       items.push({ id: video.id, channel: video.channelTitle.trim().slice(0, 100),
         sourceUrl: video.source.url, checkedAt });
     }
+  }
+  for (const [matchId, items] of result) {
+    const match = matches.find(item => item.id === matchId);
+    result.set(matchId, [selectYoutubeHighlights(items, match.competition)]);
   }
   return result;
 }

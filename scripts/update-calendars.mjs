@@ -5,7 +5,7 @@ import { createSourceTracker } from './source-status.mjs';
 import { parsePallavoloCalendar, parsePallavoloStandings } from './pallavolo-source.mjs';
 import { saveForecastSnapshots } from '../src/forecast-snapshots.ts';
 import { associateYoutubeVideos, fetchSpikeVideos, fetchYoutubeVideos } from './youtube-source.mjs';
-import { associateYoutubeHighlights, fetchYoutubeHighlights } from './youtube-highlights.mjs';
+import { associateYoutubeHighlights, fetchYoutubeHighlights, selectYoutubeHighlights } from './youtube-highlights.mjs';
 import { isYoutubeHighlight, isYoutubeVideo } from '../src/youtube-streams.ts';
 import {
   parseLegacyLeaguePage, mergeLegacyLeagueMatches, findUniqueTeamPrefix,
@@ -1316,7 +1316,8 @@ async function main() {
     const videos = youtubeVideos.get(match.id) ?? [];
     const youtube = videos[0];
     const youtubeAlternates = videos.slice(1);
-    const youtubeHighlights = highlights.get(match.id);
+    const selectedHighlight = selectYoutubeHighlights(highlights.get(match.id) ?? [], match.competition);
+    const youtubeHighlights = selectedHighlight ? [selectedHighlight] : [];
     return { ...fixture, ...(youtube && { youtube }), ...(youtubeAlternates.length && { youtubeAlternates }),
       ...(youtubeHighlights?.length && { youtubeHighlights }) };
   });
