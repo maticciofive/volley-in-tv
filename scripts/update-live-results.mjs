@@ -1,4 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
+import { appendFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { readFipavEvents, readMenEvents } from '../src/live-feed.ts';
 import { parseMenLiveScore } from './lega-volley-source.mjs';
@@ -123,6 +124,9 @@ async function main() {
   const changed = matches.filter((match, index) => match !== feed.matches[index]).length;
   if (changed) {
     await writeFile(path, `${JSON.stringify({ ...feed, matches }, null, 2)}\n`);
+  }
+  if (process.env.GITHUB_OUTPUT) {
+    appendFileSync(process.env.GITHUB_OUTPUT, `live_changed=${changed > 0 ? 'true' : 'false'}\n`);
   }
   console.log(`Risultati live salvati: ${changed}`);
 }

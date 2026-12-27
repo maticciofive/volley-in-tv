@@ -126858,6 +126858,36 @@
           "examples": 50
         },
         "origin": "recorded"
+      },
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 19
+          },
+          {
+            "home": 15,
+            "away": 7
+          }
+        ]
+      },
+      "liveResultSource": {
+        "source": "men",
+        "checkedAt": "2026-12-27T22:07:15.371Z"
       }
     },
     {
@@ -126921,6 +126951,36 @@
         "source": "league",
         "checkedAt": "2026-12-27T16:53:54.575Z",
         "scheduledAt": "2026-12-27T18:00:00Z"
+      },
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 15,
+            "away": 17
+          }
+        ]
+      },
+      "liveResultSource": {
+        "source": "men",
+        "checkedAt": "2026-12-27T22:07:15.371Z"
       }
     },
     {

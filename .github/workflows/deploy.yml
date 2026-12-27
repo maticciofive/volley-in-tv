@@ -72,8 +72,16 @@ jobs:
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
       - name: Refresh completed live results
+        id: refresh-live-results
         if: ${{ github.event.schedule == '*/15 * * * *' }}
         run: node scripts/update-live-results.mjs
+      - name: Refresh highlights after live matches finish
+        if: ${{ github.event.schedule == '*/15 * * * *' && steps.refresh-live-results.outputs.live_changed == 'true' }}
+        run: |
+          sleep 600
+          node scripts/update-calendars.mjs
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
       - name: Save refreshed calendars
         id: save-calendars
         run: |
