@@ -443,6 +443,9 @@ function updateRecentResults(tables, historyMatches) {
 
 function attachLeagueTeamIds(matches, standings) {
   return matches.map(match => {
+    if (/^vincente gara\b/i.test(match.home) || /^vincente gara\b/i.test(match.away)) {
+      return match;
+    }
     const table = standings.find(entry =>
       entry.competition === match.competition && entry.group === 'U'
     );
@@ -537,6 +540,7 @@ function parseLegaVolleyCupMatches(html, cup) {
       group: 'Coppa Italia',
       round,
       tournament: cup.name,
+      detailUrl: `https://www.legavolley.it/match/${encodeURIComponent(id)}/`,
       ...(setCounts.length === 2 && setCounts[0] + setCounts[1] >= 3 && {
         result: { homeSets: setCounts[0], awaySets: setCounts[1] },
       }),
