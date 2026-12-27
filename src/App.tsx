@@ -1359,6 +1359,7 @@ const DaySection = memo(function DaySection({
     tournament?: string;
     descriptor?: string;
     target: Match;
+    matchCount: number;
     pendingCount: number;
   }>();
   for (const match of dayMatches) {
@@ -1380,6 +1381,7 @@ const DaySection = memo(function DaySection({
         : competition.key;
     const tag = categoryTags.get(key);
     if (tag) {
+      tag.matchCount += 1;
       if (!match.result) tag.pendingCount += 1;
     } else {
       categoryTags.set(key, {
@@ -1388,6 +1390,7 @@ const DaySection = memo(function DaySection({
         tournament,
         descriptor,
         target: match,
+        matchCount: 1,
         pendingCount: match.result ? 0 : 1,
       });
     }
@@ -1418,7 +1421,7 @@ const DaySection = memo(function DaySection({
         </div>
         {sortedCategoryTags.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-2">
-            {sortedCategoryTags.map(({ competition, group, tournament, descriptor, target, pendingCount }) => (
+            {sortedCategoryTags.map(({ competition, group, tournament, descriptor, target, matchCount, pendingCount }) => (
               <button
                 key={tournament
                   ? `cup:${competition.key}:${tournament}`
@@ -1438,14 +1441,14 @@ const DaySection = memo(function DaySection({
                   }
                   scrollToElement(element);
                 }}
-                aria-label={`Vai a ${competition.shortName}${descriptor ? `, ${descriptor}` : ''}, ${pendingCount} ${pendingCount === 1 ? 'gara' : 'gare'} senza risultato`}
+                aria-label={`Vai a ${competition.shortName}${descriptor ? `, ${descriptor}` : ''}, ${matchCount} ${matchCount === 1 ? 'gara' : 'gare'}${pendingCount > 0 ? `, ${pendingCount} senza risultato` : ''}`}
                 title={`Vai a ${competition.shortName}${descriptor ? ` · ${descriptor}` : ''}`}
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${competition.bgColor} ${competition.color} ${competition.borderColor}`}
               >
                 <span>{competition.gender === 'M' ? '♂' : '♀'}</span>
                 {competition.shortName}
                 {descriptor && <span className="font-normal">· {descriptor}</span>}
-                <span>({pendingCount})</span>
+                <span>({matchCount})</span>
               </button>
             ))}
           </div>
