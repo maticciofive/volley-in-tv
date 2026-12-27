@@ -7,7 +7,7 @@ import { createServer } from 'vite';
 test('renders live teams, set scores and an empty state', async () => {
   const server = await createServer({ configFile: false, server: { middlewareMode: true }, logLevel: 'silent' });
   try {
-    const { LiveTicker } = await server.ssrLoadModule('/src/LiveTicker.tsx');
+    const { LiveTicker, toggleTickerCategory } = await server.ssrLoadModule('/src/LiveTicker.tsx');
     const score = {
       status: 'live', homeSets: 2, awaySets: 1, updatedAt: '2026-12-27T18:00:00Z',
       currentSet: { number: 4, homePoints: 18, awayPoints: 16 },
@@ -20,7 +20,19 @@ test('renders live teams, set scores and an empty state', async () => {
     assert.match(markup, /2 - 1/);
     assert.match(markup, /set 4: 18-16/);
     assert.match(markup, /motion-safe:animate-pulse/);
-    assert.match(renderToStaticMarkup(createElement(LiveTicker, { matches: [], onSelect() {} })), /Nessuna gara in diretta rilevata/);
+    assert.match(markup, /aria-label="Categorie nel ticker"/);
+    assert.match(markup, /aria-pressed="true"[^>]*>Tutte<\/button>/);
+    assert.match(markup, /aria-pressed="true"[^>]*>A1<\/button>/);
+    const categories = ['A1', 'A2', 'A3'];
+    assert.deepEqual(toggleTickerCategory(null, 'A1', categories), ['A1']);
+    assert.deepEqual(toggleTickerCategory(['A1'], 'A2', categories), ['A1', 'A2']);
+    assert.deepEqual(toggleTickerCategory(['A1', 'A2'], 'A1', categories), ['A2']);
+    assert.equal(toggleTickerCategory(['A2'], 'A2', categories), null);
+    assert.equal(toggleTickerCategory(['A1', 'A2'], 'A3', categories), null);
+    assert.deepEqual(toggleTickerCategory(['A1'], 'A3', ['A2', 'A3']), ['A3']);
+    const empty = renderToStaticMarkup(createElement(LiveTicker, { matches: [], onSelect() {} }));
+    assert.match(empty, /Nessuna gara in diretta rilevata/);
+    assert.doesNotMatch(empty, /Categorie nel ticker/);
   } finally {
     await server.close();
   }
