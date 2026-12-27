@@ -125932,6 +125932,36 @@
         "channelId": "UCnQA-X8zl0Mwg0Aj2XYIipw",
         "source": "league",
         "checkedAt": "2026-12-27T16:53:54.575Z"
+      },
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 11
+          },
+          {
+            "home": 25,
+            "away": 27
+          },
+          {
+            "home": 25,
+            "away": 11
+          },
+          {
+            "home": 28,
+            "away": 30
+          },
+          {
+            "home": 19,
+            "away": 17
+          }
+        ]
+      },
+      "liveResultSource": {
+        "source": "women",
+        "checkedAt": "2026-12-27T20:02:13.000Z"
       }
     },
     {
@@ -126150,6 +126180,36 @@
           "examples": 50
         },
         "origin": "recorded"
+      },
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 28,
+            "away": 26
+          },
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 10,
+            "away": 15
+          }
+        ]
+      },
+      "liveResultSource": {
+        "source": "men",
+        "checkedAt": "2026-12-27T20:02:42.081Z"
       }
     },
     {
@@ -126206,6 +126266,36 @@
           "examples": 50
         },
         "origin": "recorded"
+      },
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 27,
+            "away": 25
+          },
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 21,
+            "away": 25
+          },
+          {
+            "home": 15,
+            "away": 13
+          }
+        ]
+      },
+      "liveResultSource": {
+        "source": "men",
+        "checkedAt": "2026-12-27T20:02:42.081Z"
       }
     },
     {
@@ -126520,6 +126610,32 @@
         "channelId": "UCCvANrN21QfwbC10bYxAz1A",
         "source": "league",
         "checkedAt": "2026-12-27T16:53:54.575Z"
+      },
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 29,
+            "away": 27
+          },
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 27,
+            "away": 25
+          }
+        ]
+      },
+      "liveResultSource": {
+        "source": "men",
+        "checkedAt": "2026-12-27T20:02:42.081Z"
       }
     },
     {
@@ -126582,6 +126698,32 @@
         "channelId": "UCCvANrN21QfwbC10bYxAz1A",
         "source": "league",
         "checkedAt": "2026-12-27T16:53:54.575Z"
+      },
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 27,
+            "away": 25
+          },
+          {
+            "home": 33,
+            "away": 35
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 25,
+            "away": 16
+          }
+        ]
+      },
+      "liveResultSource": {
+        "source": "men",
+        "checkedAt": "2026-12-27T20:02:42.081Z"
       }
     },
     {
@@ -126638,6 +126780,28 @@
           "examples": 50
         },
         "origin": "recorded"
+      },
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 21
+          },
+          {
+            "home": 25,
+            "away": 18
+          },
+          {
+            "home": 25,
+            "away": 14
+          }
+        ]
+      },
+      "liveResultSource": {
+        "source": "men",
+        "checkedAt": "2026-12-27T20:02:42.081Z"
       }
     },
     {
