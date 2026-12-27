@@ -123,6 +123,7 @@ test('does not predict started games, cups, other groups, other seasons or witho
   assert.equal(model.predict({ ...match, date: '2026-12-26', time: '14:00' }, '2026-12-26T14:00'), undefined);
   assert.equal(model.predict({ ...match, result: { homeSets: 3, awaySets: 0 } }, '2026-12-26T14:00'), undefined);
   assert.equal(model.predict({ ...match, tournament: 'Coppa' }, '2026-12-26T14:00'), undefined);
+  assert.ok(model.predict({ ...match, tournament: 'Coppa Italia SuperLega', group: 'Coppa Italia' }, '2026-12-26T14:00'));
   assert.equal(model.predict({ ...match, group: 'B' }, '2026-12-26T14:00'), undefined);
   assert.equal(model.predict({ ...match, date: '2027-08-01' }, '2026-12-26T14:00'), undefined);
   assert.equal(model.predict({ ...match, time: 'da definire' }, '2026-12-26T14:00'), undefined);

@@ -124,7 +124,8 @@ function isValidResult(match: ForecastMatch): boolean {
 
 function isLeagueMatch(match: ForecastMatch): boolean {
   return Boolean(match.group && match.homeTeamId && match.awayTeamId &&
-    match.homeTeamId !== match.awayTeamId && !match.tournament && !match.restingTeam);
+    match.homeTeamId !== match.awayTeamId && !match.restingTeam &&
+    (!match.tournament || /^Coppa Italia\b/i.test(match.tournament)));
 }
 
 function groupKey(match: ForecastMatch): string {
@@ -336,17 +337,35 @@ export function createForecastModel(matches: ForecastMatch[], asOfDate: string, 
   }
 
   const start = seasonStart(asOfDate);
-  const history = matches.filter(match => isLeagueMatch(match) && isValidResult(match) &&
+  const regularHistory = matches.filter(match => isLeagueMatch(match) && !match.tournament &&
+    isValidResult(match) &&
     match.date >= start && (match.date < asOfDate ||
       (match.date === asOfDate && options.completedThrough?.slice(0, 10) === asOfDate &&
         /^([01]\d|2[0-3]):[0-5]\d$/.test(match.time) &&
         `${match.date}T${match.time}` <= options.completedThrough)))
     .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+  const regularGroupsByCompetition = new Map<string, Set<string>>();
+  for (const match of regularHistory) {
+    const groupsForCompetition = regularGroupsByCompetition.get(match.competition) ?? new Set<string>();
+    groupsForCompetition.add(match.group!);
+    regularGroupsByCompetition.set(match.competition, groupsForCompetition);
+  }
+  const forecastGroupKey = (match: ForecastMatch): string => {
+    if (!/^Coppa Italia\b/i.test(match.tournament ?? '')) return groupKey(match);
+    const table = (options.standings ?? []).find(entry =>
+      entry.competition === match.competition &&
+      entry.teams.some(team => team.id === match.homeTeamId || team.id === match.awayTeamId));
+    if (table) return JSON.stringify([match.competition, table.group]);
+    const inferred = regularGroupsByCompetition.get(match.competition);
+    const group = inferred && inferred.size === 1 ? [...inferred][0] : 'U';
+    return JSON.stringify([match.competition, group]);
+  };
+  const history = regularHistory;
   for (let i = 0; i < history.length;) {
     let end = i + 1;
     while (end < history.length && history[end].date === history[i].date) end++;
     for (const match of history.slice(i, end)) {
-      const group = groups.get(groupKey(match));
+      const group = groups.get(forecastGroupKey(match));
       const matchup = group && getMatchup(group, match, match.date);
       if (matchup === undefined) continue;
       const examples = examplesByCompetition.get(match.competition) ?? [];
@@ -354,7 +373,7 @@ export function createForecastModel(matches: ForecastMatch[], asOfDate: string, 
       examplesByCompetition.set(match.competition, examples);
     }
     for (const match of history.slice(i, end)) {
-      const key = groupKey(match);
+      const key = forecastGroupKey(match);
       const group = groups.get(key) ?? { teams: new Map(), meetings: new Map() };
       updateGroup(group, match);
       groups.set(key, group);
@@ -368,9 +387,10 @@ export function createForecastModel(matches: ForecastMatch[], asOfDate: string, 
     [competition, fitWinnerModel(examples, globalWinnerModel, 8, 3)]));
 
   function forecastFor(match: ForecastMatch, useOfficialStandings: boolean): Forecast | undefined {
-    const group = groups.get(groupKey(match));
+    const key = forecastGroupKey(match);
+    const group = groups.get(key);
     if (!group || !match.homeTeamId || !match.awayTeamId) return undefined;
-    const positions = useOfficialStandings ? officialPositions.get(groupKey(match)) : undefined;
+    const positions = useOfficialStandings ? officialPositions.get(key) : undefined;
     const matchup = getMatchup(group, match, asOfDate, positions);
     const examples = examplesByCompetition.get(match.competition) ?? [];
     const winnerModel = winnerModels.get(match.competition);

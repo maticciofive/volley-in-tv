@@ -1260,7 +1260,9 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
                 <p className="mt-1">
                   <strong>Pronostico non disponibile.</strong>{' '}
                   {match.tournament
-                    ? 'I pronostici delle coppe non sono disponibili.'
+                    ? /^Coppa Italia\b/i.test(match.tournament)
+                      ? 'Dati storici precedenti alla gara insufficienti per elaborare il pronostico della Coppa Italia.'
+                      : 'I pronostici delle altre coppe europee o internazionali non sono disponibili.'
                     : matchStarted
                       ? 'Dati storici precedenti alla gara insufficienti per ricostruire il pronostico.'
                       : 'Attendi il prossimo aggiornamento: servono dati storici sufficienti e un orario di inizio valido.'}
