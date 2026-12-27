@@ -4,6 +4,7 @@ on:
   push:
     branches: [main, "television-broadcast-of-volleyball-479ff"]
   schedule:
+    - cron: "*/15 * * * *"
     - cron: "53 8,12,16,20 * * *"
       timezone: "Europe/Rome"
     - cron: "17 9,21 * * *"
@@ -27,6 +28,7 @@ jobs:
       contents: write
     outputs:
       commit: ${{ steps.save-calendars.outputs.commit }}
+      changed: ${{ steps.save-calendars.outputs.changed }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -38,6 +40,7 @@ jobs:
           node-version: '22'
       - name: Check whether a backup refresh is needed
         id: refresh-check
+        if: ${{ github.event.schedule != '*/15 * * * *' }}
         env:
           SCHEDULE: ${{ github.event.schedule }}
         run: |
@@ -68,23 +71,28 @@ jobs:
         run: node scripts/update-calendars.mjs
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      - name: Refresh completed live results
+        if: ${{ github.event.schedule == '*/15 * * * *' }}
+        run: node scripts/update-live-results.mjs
       - name: Save refreshed calendars
         id: save-calendars
         run: |
           if git diff --quiet -- public/matches.json public/youtube-videos.json && [ -f public/youtube-videos.json ] && git ls-files --error-unmatch public/youtube-videos.json >/dev/null 2>&1; then
             echo "Calendar data is unchanged."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add public/matches.json public/youtube-videos.json
             git commit -m "Update official volleyball calendars"
             git push origin "HEAD:${GITHUB_REF_NAME}"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   build:
     needs: refresh-calendars
-    if: ${{ always() && (needs.refresh-calendars.result == 'success' || needs.refresh-calendars.result == 'skipped') }}
+    if: ${{ always() && (needs.refresh-calendars.result == 'skipped' || (needs.refresh-calendars.result == 'success' && (github.event.schedule != '*/15 * * * *' || needs.refresh-calendars.outputs.changed == 'true'))) }}
     runs-on: ubuntu-latest
     permissions:
       contents: read

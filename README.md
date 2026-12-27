@@ -111,6 +111,8 @@ Apri l’indirizzo mostrato da Vite, di solito `http://localhost:3000/volley-in-
 
 `npm run dev` e `npm run build` **non aggiornano da soli** `public/matches.json`. Per scaricare i calendari prima di avviare o compilare l’app, esegui `npm run update:calendars`; poi usa `npm run dev` per lo sviluppo oppure `npm run build` per creare la versione di produzione in `dist/`.
 
+Ogni 15 minuti il workflow verifica anche i risultati conclusi disponibili dai livescore delle Leghe e FIPAV e salva soltanto le gare associate univocamente al calendario. Le fonti possono non coprire tutte le gare; classifiche e altre competizioni continuano ad aggiornarsi tramite il normale aggiornamento dei calendari. Il risultato ricavato dal live viene conservato se il calendario successivo non lo riporta ancora e sostituito quando questo fornisce un risultato.
+
 ## Contribuire
 
 Hai trovato una data sbagliata, una partita mancante o hai un’idea per migliorare il calendario? [Apri una issue](https://github.com/maticciofive/volley-in-tv/issues): ogni segnalazione aiuta a tenere il tabellone in ordine.

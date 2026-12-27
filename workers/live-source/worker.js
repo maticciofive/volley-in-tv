@@ -76,7 +76,7 @@ export function womenRows(html, day, now) {
   return { candidates, checkedAt };
 }
 
-export function womenMatchRow(html, candidate, day) {
+export function womenMatchScore(html, candidate, day) {
   const section = html.match(/<div\s+id=["']contenutoAutoReload["'][^>]*>([\s\S]*?)<div\s+class=["']row riga-arbitri["']/i)?.[1];
   if (!section) throw new Error('Match center femminile non riconosciuto');
   const date = section.match(/(\d{2})\/(\d{2})\/(\d{4})\s+\d{2}:\d{2}/);
@@ -93,14 +93,20 @@ export function womenMatchRow(html, candidate, day) {
       (sets[0] === 3 && sets[1] === 3)) throw new Error('Punteggio match center femminile non valido');
   const completedSets = sets[0] + sets[1];
   if (partials.length > completedSets + 1) throw new Error('Parziali match center femminile non validi');
+  return { homeSets: sets[0], awaySets: sets[1], partials };
+}
+
+export function womenMatchRow(html, candidate, day) {
+  const { homeSets, awaySets, partials } = womenMatchScore(html, candidate, day);
+  const completedSets = homeSets + awaySets;
   const current = partials.length === completedSets + 1 ? partials[completedSets] : undefined;
-  if (Math.max(...sets) === 3 || (!sets[0] && !sets[1] && !current)) return undefined;
-  const row = [candidate.home, candidate.away, `${sets[0]}-${sets[1]}`, '', '', '', '', ''];
+  if (Math.max(homeSets, awaySets) === 3 || (!homeSets && !awaySets && !current)) return undefined;
+  const row = [candidate.home, candidate.away, `${homeSets}-${awaySets}`, '', '', '', '', ''];
   if (current) row[3 + completedSets] = current;
   return row;
 }
 
-function assertWomenFresh(response) {
+export function assertWomenFresh(response) {
   const modified = Date.parse(response.headers.get('last-modified') ?? '');
   const age = Date.now() - modified;
   if (!Number.isFinite(age) || age < -15000 || age > 300000) {

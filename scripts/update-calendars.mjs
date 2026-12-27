@@ -7,6 +7,7 @@ import { saveForecastSnapshots } from '../src/forecast-snapshots.ts';
 import { associateYoutubeVideos, fetchSpikeVideos, fetchYoutubeVideos } from './youtube-source.mjs';
 import { associateYoutubeHighlights, fetchYoutubeHighlights, selectYoutubeHighlights } from './youtube-highlights.mjs';
 import { isYoutubeHighlight, isYoutubeVideo } from '../src/youtube-streams.ts';
+import { retainPreviousResults } from './live-results.mjs';
 import {
   parseLegacyLeaguePage, mergeLegacyLeagueMatches, findUniqueTeamPrefix,
   parseFemaleScoreAndLink, mergeFemaleCalendarResults, validateLegacyFixtures,
@@ -1087,7 +1088,7 @@ async function main() {
           old.awayTeamId !== match.awayTeamId) return match;
       return {
         ...match,
-        ...(!match.result && old.result && { result: old.result }),
+        ...(!match.result && old.result && !old.liveResultSource && { result: old.result }),
         ...(old.detailUrl && { detailUrl: old.detailUrl }),
       };
     });
@@ -1141,7 +1142,8 @@ async function main() {
             })),
           }),
         };
-    return { ...match, result };
+    const { liveResultSource: _liveResultSource, ...withoutLiveResult } = match;
+    return { ...withoutLiveResult, result };
   });
   const existingFemaleFixtures = new Set(
     legaMatchesWithHistoryResults.map(femaleFixtureKey).filter(Boolean)
@@ -1149,7 +1151,9 @@ async function main() {
   const missingFemaleHistoryResults = femaleHistoryResults.filter(
     match => !existingFemaleFixtures.has(femaleFixtureKey(match))
   );
-  updateRecentResults(standings, [...fipavMatches, ...legaMatchesWithHistoryResults, ...missingFemaleHistoryResults]);
+  updateRecentResults(standings, retainPreviousResults(
+    [...fipavMatches, ...legaMatchesWithHistoryResults, ...missingFemaleHistoryResults], previous?.matches ?? [],
+  ));
   const previousCupMatches = predicate => previous?.matches.filter(match => match.tournament && predicate(match));
   const [
     initialMaleCupMatches,
@@ -1209,10 +1213,10 @@ async function main() {
   if (fipavCups.previousSeason) {
     tracker.statuses['cups:fipav'].label += ' (include dati della stagione precedente)';
   }
-  const matches = [...legaMatchesWithHistoryResults, ...missingFemaleHistoryResults,
+  const matches = retainPreviousResults([...legaMatchesWithHistoryResults, ...missingFemaleHistoryResults,
     ...fipavMatches, ...fipavCups.matches, ...maleCupMatches,
     ...femaleCupMatches, ...championsLeagueMatches, ...europeanClubCupMatches]
-    .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+    .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time)), previous?.matches ?? []);
   if (matches.length === 0) throw new Error('Nessuna partita trovata nei calendari ufficiali');
   const missingCompetitions = ['superlega', 'a1f', 'a2m', 'a2f', 'a3m', 'a3f', 'bm', 'b1f', 'b2f']
     .filter(competition => !matches.some(match => match.competition === competition));

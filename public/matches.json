@@ -124889,6 +124889,36 @@
         "checkedAt": "2026-12-27T08:33:46.124Z",
         "unavailableInItaly": true,
         "scheduledAt": "2026-12-27T14:15:00Z"
+      },
+      "result": {
+        "homeSets": 2,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 15,
+            "away": 25
+          },
+          {
+            "home": 26,
+            "away": 24
+          },
+          {
+            "home": 14,
+            "away": 16
+          }
+        ]
+      },
+      "liveResultSource": {
+        "source": "women",
+        "checkedAt": "2026-12-27T18:43:57.000Z"
       }
     },
     {
@@ -124952,6 +124982,14 @@
         "source": "league",
         "checkedAt": "2026-12-27T08:33:46.124Z",
         "scheduledAt": "2026-12-27T15:00:00Z"
+      },
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0
+      },
+      "liveResultSource": {
+        "source": "men",
+        "checkedAt": "2026-12-27T18:43:58.929Z"
       }
     },
     {
@@ -125027,6 +125065,28 @@
         "source": "league",
         "checkedAt": "2026-12-27T08:33:46.124Z",
         "scheduledAt": "2026-12-27T15:45:00Z"
+      },
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 25,
+            "away": 15
+          }
+        ]
+      },
+      "liveResultSource": {
+        "source": "women",
+        "checkedAt": "2026-12-27T18:44:00.000Z"
       }
     },
     {
@@ -125095,6 +125155,32 @@
         "source": "league",
         "checkedAt": "2026-12-27T08:33:46.124Z",
         "scheduledAt": "2026-12-27T15:45:00Z"
+      },
+      "result": {
+        "homeSets": 3,
+        "awaySets": 1,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 9,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 17
+          },
+          {
+            "home": 25,
+            "away": 20
+          }
+        ]
+      },
+      "liveResultSource": {
+        "source": "women",
+        "checkedAt": "2026-12-27T18:44:00.000Z"
       }
     },
     {
@@ -125164,6 +125250,36 @@
         "checkedAt": "2026-12-27T08:33:46.124Z",
         "unavailableInItaly": true,
         "scheduledAt": "2026-12-27T15:45:00Z"
+      },
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 18,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 20
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 22
+          },
+          {
+            "home": 15,
+            "away": 10
+          }
+        ]
+      },
+      "liveResultSource": {
+        "source": "women",
+        "checkedAt": "2026-12-27T18:43:59.000Z"
       }
     },
     {
@@ -125232,6 +125348,36 @@
         "source": "league",
         "checkedAt": "2026-12-27T08:33:46.124Z",
         "scheduledAt": "2026-12-27T15:45:00Z"
+      },
+      "result": {
+        "homeSets": 3,
+        "awaySets": 2,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 16
+          },
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 17,
+            "away": 25
+          },
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 15,
+            "away": 12
+          }
+        ]
+      },
+      "liveResultSource": {
+        "source": "women",
+        "checkedAt": "2026-12-27T18:43:57.000Z"
       }
     },
     {
@@ -125301,6 +125447,28 @@
         "checkedAt": "2026-12-27T08:33:46.124Z",
         "unavailableInItaly": true,
         "scheduledAt": "2026-12-27T15:45:00Z"
+      },
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 19,
+            "away": 25
+          },
+          {
+            "home": 17,
+            "away": 25
+          }
+        ]
+      },
+      "liveResultSource": {
+        "source": "women",
+        "checkedAt": "2026-12-27T18:43:33.000Z"
       }
     },
     {
@@ -125369,6 +125537,28 @@
         "source": "league",
         "checkedAt": "2026-12-27T08:33:46.124Z",
         "scheduledAt": "2026-12-27T15:45:00Z"
+      },
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 26,
+            "away": 24
+          },
+          {
+            "home": 25,
+            "away": 20
+          }
+        ]
+      },
+      "liveResultSource": {
+        "source": "women",
+        "checkedAt": "2026-12-27T18:44:03.000Z"
       }
     },
     {
@@ -125438,6 +125628,32 @@
         "checkedAt": "2026-12-27T08:33:46.124Z",
         "unavailableInItaly": true,
         "scheduledAt": "2026-12-27T15:45:00Z"
+      },
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 25,
+            "away": 23
+          },
+          {
+            "home": 16,
+            "away": 25
+          },
+          {
+            "home": 12,
+            "away": 25
+          },
+          {
+            "home": 19,
+            "away": 25
+          }
+        ]
+      },
+      "liveResultSource": {
+        "source": "women",
+        "checkedAt": "2026-12-27T18:43:45.000Z"
       }
     },
     {
@@ -125496,6 +125712,28 @@
           "examples": 93
         },
         "origin": "recorded"
+      },
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 23,
+            "away": 25
+          },
+          {
+            "home": 30,
+            "away": 32
+          },
+          {
+            "home": 17,
+            "away": 25
+          }
+        ]
+      },
+      "liveResultSource": {
+        "source": "women",
+        "checkedAt": "2026-12-27T18:44:02.000Z"
       }
     },
     {
@@ -125564,6 +125802,28 @@
         "source": "league",
         "checkedAt": "2026-12-27T08:33:46.124Z",
         "scheduledAt": "2026-12-27T15:45:00Z"
+      },
+      "result": {
+        "homeSets": 0,
+        "awaySets": 3,
+        "setPoints": [
+          {
+            "home": 20,
+            "away": 25
+          },
+          {
+            "home": 22,
+            "away": 25
+          },
+          {
+            "home": 25,
+            "away": 27
+          }
+        ]
+      },
+      "liveResultSource": {
+        "source": "women",
+        "checkedAt": "2026-12-27T18:44:02.000Z"
       }
     },
     {
@@ -125620,6 +125880,14 @@
           "examples": 50
         },
         "origin": "recorded"
+      },
+      "result": {
+        "homeSets": 1,
+        "awaySets": 3
+      },
+      "liveResultSource": {
+        "source": "men",
+        "checkedAt": "2026-12-27T18:43:58.929Z"
       }
     },
     {
@@ -125683,6 +125951,14 @@
         "source": "league",
         "checkedAt": "2026-12-27T08:33:46.124Z",
         "scheduledAt": "2026-12-27T16:30:00Z"
+      },
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0
+      },
+      "liveResultSource": {
+        "source": "men",
+        "checkedAt": "2026-12-27T18:43:58.929Z"
       }
     },
     {
@@ -125821,6 +126097,14 @@
           }
         },
         "origin": "recorded"
+      },
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0
+      },
+      "liveResultSource": {
+        "source": "men",
+        "checkedAt": "2026-12-27T18:43:58.929Z"
       }
     },
     {
@@ -125877,6 +126161,14 @@
           "examples": 50
         },
         "origin": "recorded"
+      },
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0
+      },
+      "liveResultSource": {
+        "source": "men",
+        "checkedAt": "2026-12-27T18:43:58.929Z"
       }
     },
     {
@@ -126052,6 +126344,14 @@
         "source": "league",
         "checkedAt": "2026-12-27T08:33:46.124Z",
         "scheduledAt": "2026-12-27T17:00:00Z"
+      },
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0
+      },
+      "liveResultSource": {
+        "source": "men",
+        "checkedAt": "2026-12-27T18:43:58.929Z"
       }
     },
     {
@@ -126178,6 +126478,14 @@
         "source": "league",
         "checkedAt": "2026-12-27T08:33:46.124Z",
         "scheduledAt": "2026-12-27T17:00:00Z"
+      },
+      "result": {
+        "homeSets": 3,
+        "awaySets": 0
+      },
+      "liveResultSource": {
+        "source": "men",
+        "checkedAt": "2026-12-27T18:43:58.929Z"
       }
     },
     {

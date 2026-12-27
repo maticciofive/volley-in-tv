@@ -207,8 +207,9 @@ export function mergeLegacyLeagueMatches(previous, incoming, resolveTeam, { cup 
     const { match, index } = candidates[0];
     const sameScore = entry.result && match.result &&
       entry.result.homeSets === match.result.homeSets && entry.result.awaySets === match.result.awaySets;
+    const { liveResultSource: _liveResultSource, ...withoutLiveResult } = match;
     matches[index] = {
-      ...match,
+      ...(entry.result ? withoutLiveResult : match),
       ...(entry.result && { result: sameScore ? match.result : entry.result }),
       ...(entry.detailUrl && { detailUrl: entry.detailUrl }),
     };

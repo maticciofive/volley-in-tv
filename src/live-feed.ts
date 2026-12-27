@@ -1,5 +1,5 @@
-import { getRosterUrl } from './rosters';
-import { isLiveScore, type LiveScore } from './live-score';
+import { getRosterUrl } from './rosters.ts';
+import { isLiveScore, type LiveScore } from './live-score.ts';
 
 export interface LiveFixture {
   id: string;
@@ -14,7 +14,7 @@ export interface LiveFixture {
   result?: { homeSets: number; awaySets: number };
 }
 
-interface LiveEvent {
+interface LiveEventIdentity {
   source: 'men' | 'women' | 'fipav';
   date: string;
   competition?: string;
@@ -23,6 +23,9 @@ interface LiveEvent {
   awayId?: string;
   homeName?: string;
   awayName?: string;
+}
+
+interface LiveEvent extends LiveEventIdentity {
   score: LiveScore;
 }
 
@@ -118,7 +121,7 @@ function leagueClubId(match: LiveFixture, teamId?: string): string | undefined {
   return url?.match(/^https:\/\/www\.legavolley\.it\/club\/[^/]+\/(\d+)\/$/)?.[1];
 }
 
-export function associateLiveScores(fixtures: LiveFixture[], events: LiveEvent[]): Map<string, LiveScore> {
+export function associateLiveEvents<T extends LiveEventIdentity>(fixtures: LiveFixture[], events: T[]): Map<string, T> {
   const candidates = events.map(event => fixtures.filter(match => {
     if (match.date !== event.date || match.result || match.restingTeam || match.tournament) return false;
     if (event.source === 'women') {
@@ -138,9 +141,13 @@ export function associateLiveScores(fixtures: LiveFixture[], events: LiveEvent[]
   for (const list of candidates) for (const fixture of list) {
     fixtureCounts.set(fixture.id, (fixtureCounts.get(fixture.id) ?? 0) + 1);
   }
-  const result = new Map<string, LiveScore>();
+  const result = new Map<string, T>();
   candidates.forEach((list, index) => {
-    if (list.length === 1 && fixtureCounts.get(list[0].id) === 1) result.set(list[0].id, events[index].score);
+    if (list.length === 1 && fixtureCounts.get(list[0].id) === 1) result.set(list[0].id, events[index]);
   });
   return result;
+}
+
+export function associateLiveScores(fixtures: LiveFixture[], events: LiveEvent[]): Map<string, LiveScore> {
+  return new Map([...associateLiveEvents(fixtures, events)].map(([id, event]) => [id, event.score]));
 }

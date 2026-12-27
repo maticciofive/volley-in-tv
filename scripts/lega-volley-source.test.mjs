@@ -101,6 +101,9 @@ test('preserves partials for the same score, does not overwrite with 0-0, and re
   assert.deepEqual(mergeLegacyLeagueMatches([previous], unplayed, teams).matches[0].result, previous.result);
   const changed = parseLegacyLeaguePage(page(row(1, '2-3')), '999', 2026).matches;
   assert.deepEqual(mergeLegacyLeagueMatches([previous], changed, teams).matches[0].result, { homeSets: 2, awaySets: 3 });
+  const liveResult = { ...previous, liveResultSource: { source: 'men', checkedAt: '2026-12-27T18:00:00Z' } };
+  assert.equal(mergeLegacyLeagueMatches([liveResult], changed, teams).matches[0].liveResultSource, undefined);
+  assert.deepEqual(mergeLegacyLeagueMatches([liveResult], unplayed, teams).matches[0].liveResultSource, liveResult.liveResultSource);
   const mismatch = mergeLegacyLeagueMatches([{ ...previous, awayTeamId: 'other' }], played, teams);
   assert.equal(mismatch.unmatched.length, 1);
   assert.deepEqual(mismatch.matches[0].result, previous.result);
