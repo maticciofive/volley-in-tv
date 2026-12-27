@@ -18,7 +18,7 @@ import { MatchScore } from './MatchScore';
 import { associateLiveScores, readFipavEvents, readMenEvents, readWomenEvents } from './live-feed';
 import { followedMatchKey, readFollowedMatches, writeFollowedMatches, type FollowedMatch } from './followed-matches';
 import { getFavoritePlayedMatches, getFavoriteUpcomingMatches, readFavoriteTeams, writeFavoriteTeams, type FavoriteTeam } from './favorite-teams';
-import { currentYoutubeVideo, isYoutubeLabel, isYoutubeLive, isYoutubeVideo, type YoutubeLiveStatus, type YoutubeVideo } from './youtube-streams';
+import { currentYoutubeHighlights, currentYoutubeVideo, isYoutubeHighlight, isYoutubeLabel, isYoutubeLive, isYoutubeVideo, readYoutubeUpcoming, youtubeCountdown, type YoutubeHighlight, type YoutubeLiveStatus, type YoutubeVideo } from './youtube-streams';
 
 // ==================== TYPES ====================
 interface Match {
@@ -41,6 +41,8 @@ interface Match {
   forecastSnapshot?: ForecastSnapshot;
   liveScore?: LiveScore;
   youtube?: YoutubeVideo;
+  youtubeAlternates?: YoutubeVideo[];
+  youtubeHighlights?: YoutubeHighlight[];
   result?: {
     homeSets: number;
     awaySets: number;
@@ -771,6 +773,10 @@ function isCalendarFeed(value: unknown): value is CalendarFeed {
       (match.forecastSnapshot === undefined || isForecastSnapshot(match.forecastSnapshot)) &&
       (match.liveScore === undefined || isLiveScore(match.liveScore)) &&
       (match.youtube === undefined || isYoutubeVideo(match.youtube)) &&
+      (match.youtubeAlternates === undefined ||
+        (Array.isArray(match.youtubeAlternates) && match.youtubeAlternates.every(isYoutubeVideo))) &&
+      (match.youtubeHighlights === undefined ||
+        (Array.isArray(match.youtubeHighlights) && match.youtubeHighlights.every(isYoutubeHighlight))) &&
       (match.result === undefined ||
         (typeof match.result.homeSets === 'number' &&
           typeof match.result.awaySets === 'number' &&
@@ -995,19 +1001,25 @@ function MatchCard({ match, standings, firstLeg, recentResultsByTeam, sourceStat
   );
 }
 
-function BroadcastBadge({ label, match, kind }: { label: string; match: Match; kind: 'tv' | 'streaming' }) {
+function BroadcastBadge({ label, match, kind, alternate }: {
+  label: string; match: Match; kind: 'tv' | 'streaming'; alternate?: YoutubeVideo;
+}) {
   const context = useContext(ForecastContext);
-  const video = context && isYoutubeLabel(label) ? currentYoutubeVideo(match.youtube, context.clockNow) : undefined;
+  const video = context && isYoutubeLabel(label) ? currentYoutubeVideo(alternate ?? match.youtube, context.clockNow) : undefined;
+  if (isYoutubeLabel(label) && !video) return null;
   const isLive = Boolean(video && context && isYoutubeLive(video, context.youtubeLive, context.clockNow));
+  const countdown = video && context && youtubeCountdown(video, context.youtubeLive, context.clockNow, match);
   const url = video ? `https://www.youtube.com/watch?v=${video.id}` : getBroadcastUrl(label, match.id, match.competition);
   const className = `inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full font-medium ${
     kind === 'tv' ? 'bg-blue-100 text-blue-800' : 'bg-purple-100 text-purple-800'
   }`;
   const content = <>{kind === 'tv' ? <Tv size={11} /> : <Monitor size={11} />} {label}
-    {isLive && <span className="font-bold text-red-700">Live</span>}</>;
+    {isLive && <span className="font-bold text-red-700">Live</span>}
+    {countdown && <span className="font-bold">{countdown}</span>}
+    {video?.unavailableInItaly && <span>Non disponibile in Italia</span>}</>;
 
   return url ? (
-    <a href={url} target="_blank" rel="noopener noreferrer" className={`${className} hover:underline focus-visible:outline focus-visible:outline-2`} aria-label={`Apri ${label}${isLive ? ' in diretta' : ''} (nuova scheda)`}>
+    <a href={url} target="_blank" rel="noopener noreferrer" className={`${className} hover:underline focus-visible:outline focus-visible:outline-2`} aria-label={`Apri ${label}${isLive ? ' in diretta' : countdown ? `, ${countdown}` : ''}${video?.unavailableInItaly ? ', non disponibile in Italia' : ''} (nuova scheda)`}>
       {content}
     </a>
   ) : <span className={className}>{content}</span>;
@@ -1027,7 +1039,12 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
   const instanceId = useId();
   const [showCoverage, setShowCoverage] = useState(false);
   const [showForecast, setShowForecast] = useState(false);
-  const hasSpecificBroadcast = Boolean(match.tv || match.streaming?.length || (forecastContext && currentYoutubeVideo(match.youtube, forecastContext.clockNow)));
+  const hasSpecificBroadcast = Boolean(
+    (match.tv && !isYoutubeLabel(match.tv)) ||
+    match.streaming?.some(label => !isYoutubeLabel(label)) ||
+    (forecastContext && [match.youtube, ...(match.youtubeAlternates ?? [])]
+      .some(video => currentYoutubeVideo(video, forecastContext.clockNow)))
+  );
   const coveragePanelId = `coverage-${instanceId}`;
   const forecastPanelId = `forecast-${instanceId}`;
   const updatedAt = getMatchUpdate(match, sourceStatus);
@@ -1162,6 +1179,17 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
         {forecastContext && currentYoutubeVideo(match.youtube, forecastContext.clockNow) &&
           ![match.tv, ...(match.streaming ?? [])].some(label => label && isYoutubeLabel(label)) &&
           <BroadcastBadge label="YouTube" match={match} kind="streaming" />}
+        {forecastContext && match.youtubeAlternates?.filter(video => currentYoutubeVideo(video, forecastContext.clockNow)).map(video => (
+          <BroadcastBadge key={video.id} label={video.source === 'spike' ? 'YouTube Spike Volley' : 'YouTube'}
+            match={match} kind="streaming" alternate={video} />
+        ))}
+        {match.result && forecastContext && currentYoutubeHighlights(match.youtubeHighlights, forecastContext.clockNow).map(highlight => (
+          <a key={highlight.id} href={`https://www.youtube.com/watch?v=${highlight.id}`} target="_blank" rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 rounded-full bg-purple-100 px-2 py-1 text-xs font-medium text-purple-800 hover:underline focus-visible:outline focus-visible:outline-2"
+            title={highlight.channel} aria-label={`Apri highlights su ${highlight.channel} (nuova scheda)`}>
+            <Monitor size={11} /> Highlights
+          </a>
+        ))}
       </div>
       <>
           <button
@@ -1788,7 +1816,6 @@ export default function App() {
   const [liveScores, setLiveScores] = useState<Map<string, LiveScore>>(() => new Map());
   const [liveError, setLiveError] = useState<string | null>(null);
   const [youtubeLive, setYoutubeLive] = useState<YoutubeLiveStatus>();
-  const [youtubeError, setYoutubeError] = useState<string | null>(null);
   const [clockNow, setClockNow] = useState(() => Date.now());
   const forecastNow = getRomeDateTime(new Date(clockNow));
   const forecastContext = useMemo(() => ({ now: forecastNow, liveScores, clockNow, youtubeLive }), [forecastNow, liveScores, clockNow, youtubeLive]);
@@ -1887,9 +1914,9 @@ export default function App() {
 
   useEffect(() => {
     const day = forecastNow.slice(0, 10);
-    if (!matches.some(match => match.date === day && currentYoutubeVideo(match.youtube, Date.now()))) {
+    if (!matches.some(match => match.date === day &&
+      [match.youtube, ...(match.youtubeAlternates ?? [])].some(video => currentYoutubeVideo(video, Date.now())))) {
       setYoutubeLive(undefined);
-      setYoutubeError(null);
       return;
     }
     let active = true;
@@ -1915,13 +1942,12 @@ export default function App() {
         const age = Date.now() - Date.parse(payload.checkedAt);
         if (!Number.isFinite(age) || age < 0 || age > 5 * 60 * 1000) throw new Error('Stato YouTube non aggiornato');
         if (!active || controller !== current) return;
-        setYoutubeLive({ checkedAt: payload.checkedAt, ids: new Set(payload.data) });
-        setYoutubeError(null);
+        const upcoming = 'upcoming' in payload ? readYoutubeUpcoming(payload.upcoming) : undefined;
+        setYoutubeLive({ checkedAt: payload.checkedAt, ids: new Set(payload.data), upcoming });
       } catch (error) {
         if (!active || controller !== current) return;
         console.error('Stato live YouTube:', error);
         setYoutubeLive(undefined);
-        setYoutubeError('Stato live YouTube non disponibile; i link restano consultabili.');
       } finally {
         window.clearTimeout(timeout);
       }
@@ -2338,9 +2364,19 @@ export default function App() {
           {liveError} I collegamenti ai livescore ufficiali restano disponibili.
         </div>
       )}
-      {youtubeError && (
+      {sourceStatus.youtube?.stale && (
         <div role="status" className="mx-auto max-w-7xl px-4 py-2 text-sm text-amber-800">
-          {youtubeError}
+          La ricerca delle dirette YouTube delle Leghe non è aggiornata: alcuni video potrebbero mancare.
+        </div>
+      )}
+      {sourceStatus['youtube:highlights']?.stale && (
+        <div role="status" className="mx-auto max-w-7xl px-4 py-2 text-sm text-amber-800">
+          Alcuni canali highlights non sono disponibili: alcuni video potrebbero mancare.
+        </div>
+      )}
+      {sourceStatus['youtube:spike']?.stale && (
+        <div role="status" className="mx-auto max-w-7xl px-4 py-2 text-sm text-amber-800">
+          Alcuni canali Spike Volley non sono disponibili: alcune dirette potrebbero mancare.
         </div>
       )}
 

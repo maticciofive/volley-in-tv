@@ -1,0 +1,230 @@
+import { getClubChannelUrl } from '../src/club-channels.ts';
+import { getRosterUrl } from '../src/rosters.ts';
+import { youtubeApi } from './youtube-source.mjs';
+
+const publicChannels = [
+  { url: 'https://www.youtube.com/@legavolleyfemminile', competitions: ['a1f', 'a2f'] },
+  { url: 'https://www.youtube.com/@legavolley', competitions: ['superlega', 'a2m', 'a3m'] },
+  { url: 'https://www.youtube.com/channel/UCiWIC7oM6VY_5JB1xvXNUzA', competitions: ['a3f', 'bm', 'b1f', 'b2f'] },
+  ...['SpikeVolley_TV', 'SpikeVolley_TV1', 'SpikeVolley_TV2'].map(handle => ({
+    url: `https://www.youtube.com/@${handle}`, competitions: ['bm', 'b1f', 'b2f'],
+  })),
+];
+
+const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
+
+function isHighlight(title) {
+  return /\b(?:highlights?|sintesi)\b/i.test(title);
+}
+
+function youtubeLookup(url) {
+  const parsed = new URL(url);
+  if (parsed.hostname !== 'www.youtube.com') throw new Error('Canale YouTube non valido');
+  const segments = parsed.pathname.split('/').filter(Boolean);
+  if (segments.length === 1 && segments[0].startsWith('@')) return { forHandle: segments[0] };
+  if (segments.length === 2 && segments[0] === 'user') return { forUsername: segments[1] };
+  if (segments.length === 2 && segments[0] === 'channel' && /^UC[\w-]{22}$/.test(segments[1])) return { id: segments[1] };
+  throw new Error(`Canale non risolvibile tramite API: ${url}`);
+}
+
+function channelSources(matches) {
+  const sources = new Map(publicChannels.map(channel => [channel.url, { ...channel, teams: [] }]));
+  for (const match of matches) {
+    for (const teamId of [match.homeTeamId, match.awayTeamId]) {
+      const url = getClubChannelUrl(match.competition, teamId, match.date);
+      if (!url || !teamId) continue;
+      if (!sources.has(url)) sources.set(url, { url, competitions: [], teams: [] });
+      const source = sources.get(url);
+      if (!source.teams.some(team => team.competition === match.competition && team.id === teamId)) {
+        source.teams.push({ competition: match.competition, id: teamId });
+      }
+    }
+  }
+  return [...sources.values()];
+}
+
+async function mapConcurrent(items, limit, callback) {
+  const results = new Array(items.length);
+  let next = 0;
+  let fatal;
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length && !fatal) {
+      const index = next++;
+      try {
+        results[index] = { value: await callback(items[index]) };
+      } catch (error) {
+        if (error?.status === 401 || error?.status === 403 || error?.status === 429) fatal = error;
+        results[index] = { error };
+      }
+    }
+  }));
+  if (fatal) throw fatal;
+  return results;
+}
+
+export async function fetchYoutubeHighlights(key, matches, seasonStartYear, fetchImpl = fetch) {
+  if (!key) throw new Error('YOUTUBE_API_KEY non configurata');
+  const start = `${seasonStartYear}-07-31T22:00:00Z`;
+  const requestedSources = channelSources(matches);
+  const resolved = await mapConcurrent(requestedSources, 8, async source => {
+    const data = await youtubeApi('channels', {
+      part: 'snippet,contentDetails', ...youtubeLookup(source.url),
+    }, key, fetchImpl);
+    if (data.items.length !== 1) throw new Error(`Canale non trovato: ${source.url}`);
+    const channel = data.items[0];
+    if (!/^UC[\w-]{22}$/.test(channel.id ?? '') ||
+        typeof channel.contentDetails?.relatedPlaylists?.uploads !== 'string') {
+      throw new Error(`Canale non valido: ${source.url}`);
+    }
+    return { ...source, id: channel.id, playlist: channel.contentDetails.relatedPlaylists.uploads };
+  });
+  const failures = resolved.flatMap((result, index) => result.error
+    ? [{ url: requestedSources[index].url, message: String(result.error) }] : []);
+  const sources = new Map();
+  for (const { value } of resolved) {
+    if (!value) continue;
+    if (!sources.has(value.id)) sources.set(value.id, { ...value, urls: [], competitions: [], teams: [] });
+    const source = sources.get(value.id);
+    source.urls.push(value.url);
+    source.competitions.push(...value.competitions);
+    source.teams.push(...value.teams);
+  }
+  const channels = [...sources.values()];
+  const pages = await mapConcurrent(channels, 6, async source => {
+    const videos = [];
+    let pageToken;
+    let count = 0;
+    do {
+      if (++count > 200) throw new Error('Troppi video nel canale per una verifica completa');
+      const page = await youtubeApi('playlistItems', {
+        part: 'snippet,contentDetails,status', playlistId: source.playlist,
+        maxResults: '50', ...(pageToken && { pageToken }),
+      }, key, fetchImpl);
+      let older = false;
+      for (const item of page.items) {
+        if (!item || typeof item !== 'object' || typeof item.status?.privacyStatus !== 'string') {
+          throw new Error('Video della playlist non valido');
+        }
+        if (item.status.privacyStatus !== 'public') continue;
+        const publishedAt = item.contentDetails?.videoPublishedAt ?? item.snippet?.publishedAt;
+        if (typeof publishedAt !== 'string' || !Number.isFinite(Date.parse(publishedAt))) {
+          throw new Error('Data del video non valida');
+        }
+        if (publishedAt < start) { older = true; continue; }
+        const id = item.contentDetails?.videoId;
+        if (!/^[\w-]{11}$/.test(id ?? '') || item.snippet?.videoOwnerChannelId !== source.id ||
+            typeof item.snippet?.title !== 'string') throw new Error('Video o autore non valido');
+        if (!isHighlight(item.snippet.title)) continue;
+        videos.push({
+          id, channelId: source.id, title: item.snippet.title,
+          channelTitle: item.snippet.videoOwnerChannelTitle ?? item.snippet.channelTitle,
+          description: typeof item.snippet.description === 'string' ? item.snippet.description : '',
+          publishedAt, source,
+        });
+      }
+      pageToken = older ? undefined : page.nextPageToken;
+    } while (pageToken);
+    return videos;
+  });
+  pages.forEach((result, index) => {
+    if (result.error) {
+      for (const url of channels[index].urls) failures.push({ url, message: String(result.error) });
+    }
+  });
+  return { videos: pages.flatMap(result => result.value ?? []), failures };
+}
+
+function titleTeams(title) {
+  for (const part of title.replace(/\s+I\s+(?=(?:highlights?|sintesi)\b)/i, ' | ').split('|')) {
+    let text = part.trim().replace(/^\s*(?:highlights?|sintesi)\s*[:–—-]?\s*/i, '')
+      .replace(/\s+\d\s*[-–]\s*\d\s*$/, '');
+    const versus = text.split(/\s+vs?\.?\s+/i);
+    if (versus.length === 2) {
+      text = `${versus[0]} - ${versus[1].split(/\s+[-–—]\s+/)[0]}`;
+    }
+    const pair = text.split(/\s+[-–—]\s+/);
+    if (pair.length !== 2) continue;
+    const names = pair.map(normalize);
+    if (names.every(name => name.length >= 4)) return names;
+  }
+}
+
+function matchesName(variants, name) {
+  return variants.some(value => {
+    const full = normalize(value);
+    if (` ${full} `.includes(` ${name} `) || ` ${name} `.includes(` ${full} `)) return true;
+    const generic = new Set(['asd', 'ssd', 'srl', 'volley', 'pallavolo', 'fc']);
+    const tokens = text => text.split(' ').filter(token => !generic.has(token));
+    const wanted = tokens(name);
+    const available = tokens(full);
+    if (wanted.filter(token => token.length >= 4).length < 2) return false;
+    return ` ${available.join(' ')} `.includes(` ${wanted.join(' ')} `);
+  });
+}
+
+function matchesSource(match, source) {
+  return source.competitions.includes(match.competition) ||
+    source.teams.some(team => team.competition === match.competition &&
+      [match.homeTeamId, match.awayTeamId].includes(team.id));
+}
+
+function teamVariants(match, side) {
+  const name = match[side];
+  const roster = getRosterUrl(match.competition, match[`${side}TeamId`], match.date);
+  const slug = roster && new URL(roster).pathname.match(/^\/club\/([^/]+)\//)?.[1];
+  return [name, ...(slug ? [slug.replaceAll('-', ' ')] : [])];
+}
+
+function explicitDates(text) {
+  const result = new Set();
+  for (const match of text.matchAll(/\b(\d{1,2})[/.](\d{1,2})[/.](20\d{2})\b/g)) {
+    for (const [day, month] of [[match[1], match[2]], [match[2], match[1]]]) {
+      const value = `${match[3]}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+      const date = new Date(`${value}T00:00:00Z`);
+      if (Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value) result.add(value);
+    }
+  }
+  for (const match of text.matchAll(/\b(20\d{2}-\d{2}-\d{2})\b/g)) result.add(match[1]);
+  return result;
+}
+
+export function associateYoutubeHighlights(matches, videos, checkedAt) {
+  const result = new Map();
+  const checkedDate = new Date(checkedAt);
+  if (!Number.isFinite(checkedDate.getTime())) throw new Error('Data di verifica highlights non valida');
+  const rome = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(checkedDate);
+  const year = Number(rome.slice(0, 4)) - (Number(rome.slice(5, 7)) < 8 ? 1 : 0);
+  const seasonStart = `${year}-08-01`;
+  const seasonEnd = `${year + 1}-08-01`;
+  for (const video of videos) {
+    if (!/^[\w-]{11}$/.test(video.id ?? '') || !video.source || !isHighlight(video.title ?? '') ||
+        typeof video.channelTitle !== 'string' || !video.channelTitle.trim()) continue;
+    const names = titleTeams(video.title);
+    const published = Date.parse(video.publishedAt);
+    if (!names || !Number.isFinite(published) || published > Date.parse(checkedAt)) continue;
+    const dates = explicitDates(`${video.title}\n${video.description ?? ''}`);
+    const publishedDay = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit',
+    }).format(new Date(published));
+    const candidates = matches.filter(match => {
+      if (!match.result || match.restingTeam || match.date < seasonStart || match.date >= seasonEnd ||
+          !matchesSource(match, video.source)) return false;
+      const days = (Date.parse(`${publishedDay}T00:00:00Z`) - Date.parse(`${match.date}T00:00:00Z`)) / 86400000;
+      return days >= 0 && (days <= 14 || dates.has(match.date)) &&
+        matchesName(teamVariants(match, 'home'), names[0]) &&
+        matchesName(teamVariants(match, 'away'), names[1]);
+    });
+    if (candidates.length !== 1) continue;
+    const matchId = candidates[0].id;
+    if (!result.has(matchId)) result.set(matchId, []);
+    const items = result.get(matchId);
+    if (!items.some(item => item.id === video.id)) {
+      items.push({ id: video.id, channel: video.channelTitle.trim().slice(0, 100),
+        sourceUrl: video.source.url, checkedAt });
+    }
+  }
+  return result;
+}

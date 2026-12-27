@@ -68,14 +68,17 @@ async function youtubeStatus(request, env, ctx) {
     if (!Array.isArray(payload.videos) || payload.videos.length > 1000 ||
         !payload.videos.every(video => /^[\w-]{11}$/.test(video.id ?? '') &&
           /^\d{4}-\d{2}-\d{2}$/.test(video.date ?? '') &&
-          Number.isFinite(Date.parse(video.checkedAt)))) {
+          Number.isFinite(Date.parse(video.checkedAt)) &&
+          (video.channelId === undefined || /^UC[\w-]{22}$/.test(video.channelId)))) {
       throw new Error('Indice YouTube non valido');
     }
-    const ids = [...new Set(payload.videos.filter(video => {
+    const indexed = payload.videos.filter(video => {
       const age = Date.now() - Date.parse(video.checkedAt);
       return video.date === day && age >= 0 && age <= 24 * 60 * 60 * 1000;
-    }).map(video => video.id))].sort();
+    });
+    const ids = [...new Set(indexed.map(video => video.id))].sort();
     const live = [];
+    const upcoming = [];
     for (let offset = 0; offset < ids.length; offset += 50) {
       const url = new URL('https://www.googleapis.com/youtube/v3/videos');
       url.searchParams.set('part', 'snippet,liveStreamingDetails');
@@ -92,13 +95,21 @@ async function youtubeStatus(request, env, ctx) {
             (item.snippet.liveBroadcastContent === 'live' && !item.liveStreamingDetails?.actualStartTime)) {
           throw new Error('YouTube API: video non valido');
         }
-        if (['UCnQA-X8zl0Mwg0Aj2XYIipw', 'UCCvANrN21QfwbC10bYxAz1A'].includes(item.snippet.channelId) &&
-            item.snippet.liveBroadcastContent === 'live' && item.liveStreamingDetails?.actualStartTime &&
+        const sources = indexed.filter(video => video.id === item.id);
+        const channelAllowed = sources.some(video => video.channelId
+          ? video.channelId === item.snippet.channelId
+          : ['UCnQA-X8zl0Mwg0Aj2XYIipw', 'UCCvANrN21QfwbC10bYxAz1A'].includes(item.snippet.channelId));
+        if (!channelAllowed) continue;
+        if (item.snippet.liveBroadcastContent === 'live' && item.liveStreamingDetails?.actualStartTime &&
             !item.liveStreamingDetails.actualEndTime) live.push(item.id);
+        const scheduledAt = item.liveStreamingDetails?.scheduledStartTime;
+        if (item.snippet.liveBroadcastContent === 'upcoming' && typeof scheduledAt === 'string' &&
+            /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(scheduledAt) &&
+            Number.isFinite(Date.parse(scheduledAt))) upcoming.push({ id: item.id, scheduledAt });
       }
     }
     if (romeDay() !== day) throw new Error('La data è cambiata durante la verifica');
-    const response = Response.json({ day, checkedAt: new Date().toISOString(), data: live }, {
+    const response = Response.json({ day, checkedAt: new Date().toISOString(), data: live, upcoming }, {
       headers: { ...headers, 'Cache-Control': 'public, max-age=90' },
     });
     ctx.waitUntil(cache.put(cacheKey, response.clone()).catch(error => {

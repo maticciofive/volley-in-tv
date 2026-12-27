@@ -74,17 +74,23 @@ test('YouTube status checks only indexed videos and distinguishes live from upco
   const context = { waitUntil(promise) { waits.push(promise); } };
   const now = new Date();
   const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
-  const ids = ['3YPM8SOGRtk', 'JKluTjQntOs', 'otherVideo1'];
+  const ids = ['3YPM8SOGRtk', 'JKluTjQntOs', 'otherVideo1', 'spikeVideo1'];
+  const spikeChannel = `UC${'b'.repeat(22)}`;
   let requests = 0;
   globalThis.fetch = async (url, options) => {
     requests++;
-    if (typeof url === 'string') return Response.json({ videos: ids.map(id => ({ id, date: day, checkedAt: now.toISOString() })) });
+    if (typeof url === 'string') return Response.json({ videos: ids.map((id, index) => ({
+      id, date: day, checkedAt: now.toISOString(), ...(index === 3 && { channelId: spikeChannel }),
+    })) });
     assert.equal(url.searchParams.get('id'), [...ids].sort().join(','));
     assert.equal(url.searchParams.has('key'), false);
     assert.equal(options.headers['X-Goog-Api-Key'], 'test-key');
     return Response.json({ items: ids.map((id, index) => ({
-      id, snippet: { channelId: 'UCnQA-X8zl0Mwg0Aj2XYIipw', liveBroadcastContent: index === 1 ? 'upcoming' : 'live' },
-      liveStreamingDetails: { actualStartTime: now.toISOString(), ...(index === 2 && { actualEndTime: now.toISOString() }) },
+      id, snippet: { channelId: index === 3 ? spikeChannel : 'UCnQA-X8zl0Mwg0Aj2XYIipw',
+        liveBroadcastContent: index === 1 ? 'upcoming' : 'live' },
+      liveStreamingDetails: { actualStartTime: now.toISOString(),
+        ...(index === 1 && { scheduledStartTime: '2026-12-27T15:45:00Z' }),
+        ...(index === 2 && { actualEndTime: now.toISOString() }) },
     })) });
   };
   try {
@@ -92,7 +98,9 @@ test('YouTube status checks only indexed videos and distinguishes live from upco
     assert.equal((await worker.fetch(request, {}, context)).status, 503);
     const response = await worker.fetch(request, { YOUTUBE_API_KEY: 'test-key' }, context);
     assert.equal(response.status, 200);
-    assert.deepEqual((await response.json()).data, [ids[0]]);
+    const body = await response.json();
+    assert.deepEqual(body.data, [ids[0], ids[3]]);
+    assert.deepEqual(body.upcoming, [{ id: ids[1], scheduledAt: '2026-12-27T15:45:00Z' }]);
     assert.equal(requests, 2);
     await Promise.all(waits);
     globalThis.fetch = async () => new Response('', { status: 503 });

@@ -1,0 +1,100 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { associateYoutubeHighlights, fetchYoutubeHighlights } from './youtube-highlights.mjs';
+import { currentYoutubeHighlights, isYoutubeHighlight } from '../src/youtube-streams.ts';
+
+const checkedAt = '2026-12-27T00:30:00Z';
+const fixture = { id: 'b1f-test', date: '2026-12-20', time: '17:00', competition: 'b1f',
+  home: "LIFE 365.EU VOLLEY FORLI' FC", away: 'A.S.D. ORLANDINA VOLLEY ME',
+  homeTeamId: 'home', awayTeamId: 'away', result: { homeSets: 3, awaySets: 1 } };
+const source = { url: 'https://www.youtube.com/@SpikeVolley_TV', competitions: ['bm', 'b1f', 'b2f'], teams: [] };
+const video = { id: 'qnQ46nUxZf8', channelId: `UC${'a'.repeat(22)}`, channelTitle: 'SpikeVolley TV',
+  title: 'Highlights | LIFE 365.eu FORLÌ vs ORLANDINA VOLLEY | Serie B1 - Girone D FIPAV',
+  publishedAt: '2026-12-21T12:00:00Z', source };
+
+test('associates highlights to a played match despite omitted generic team words', () => {
+  const result = associateYoutubeHighlights([fixture], [video], checkedAt);
+  assert.deepEqual(result.get(fixture.id), [{ id: video.id, channel: 'SpikeVolley TV',
+    sourceUrl: source.url, checkedAt }]);
+});
+
+test('recognizes league title formats with I separators and final scores', () => {
+  const women = { ...fixture, id: 'women', competition: 'a1f',
+    home: 'Bergamo', away: 'Busto Arsizio' };
+  const womenVideo = { ...video, title: 'Bergamo - Busto Arsizio I Highlights I 16^ giornata LVF A1 Fineco',
+    source: { ...source, competitions: ['a1f'] } };
+  assert.equal(associateYoutubeHighlights([women], [womenVideo], checkedAt).get(women.id)?.[0].id, video.id);
+  const men = { ...fixture, id: 'men', competition: 'a2m',
+    home: 'Rinascita Lagonegro', away: 'Yuasa Battery Grottazzolina' };
+  const menVideo = { ...video, title: 'Highlights A2 | 10a Andata | Rinascita Lagonegro - Yuasa Battery Grottazzolina 3-2',
+    source: { ...source, competitions: ['a2m'] } };
+  assert.equal(associateYoutubeHighlights([men], [menVideo], checkedAt).get(men.id)?.[0].id, video.id);
+});
+
+test('does not associate future matches, ambiguous rematches, other teams or channels', () => {
+  assert.equal(associateYoutubeHighlights([{ ...fixture, result: undefined }], [video], checkedAt).size, 0);
+  assert.equal(associateYoutubeHighlights([fixture, { ...fixture, id: 'other' }], [video], checkedAt).size, 0);
+  assert.equal(associateYoutubeHighlights([fixture], [{ ...video, title: video.title.replace('ORLANDINA', 'ALTAMURA') }], checkedAt).size, 0);
+  const unrelated = { ...source, competitions: [], teams: [{ competition: 'b1f', id: 'other' }] };
+  assert.equal(associateYoutubeHighlights([fixture], [{ ...video, source: unrelated }], checkedAt).size, 0);
+  assert.equal(associateYoutubeHighlights([fixture], [{ ...video, title: video.title.replace('Highlights', 'Diretta') }], checkedAt).size, 0);
+  assert.equal(associateYoutubeHighlights([fixture], [{ ...video, publishedAt: '2027-01-01T00:00:00Z' }], checkedAt).size, 0);
+  assert.equal(associateYoutubeHighlights([{ ...fixture, date: '2025-12-20' }],
+    [{ ...video, publishedAt: '2025-12-21T12:00:00Z' }], checkedAt).size, 0);
+});
+
+test('associates a late highlight only with an explicit date and keeps multiple channels', () => {
+  const late = { ...video, id: 'laterVideo1', publishedAt: '2027-01-19T12:00:00Z' };
+  const checked = '2027-01-20T12:00:00Z';
+  assert.equal(associateYoutubeHighlights([fixture], [late], checked).size, 0);
+  const dated = { ...late, description: 'Gara del 20/12/2026' };
+  assert.equal(associateYoutubeHighlights([fixture], [dated], checked).get(fixture.id)?.[0].id, late.id);
+  const second = { ...video, id: 'otherVideo1', channelTitle: 'Canale squadra' };
+  assert.deepEqual(associateYoutubeHighlights([fixture], [video, second], checkedAt)
+    .get(fixture.id).map(item => item.id), [video.id, second.id]);
+});
+
+test('validates highlight links and expires stale associations', () => {
+  const item = { id: video.id, channel: video.channelTitle, sourceUrl: source.url, checkedAt };
+  assert.equal(isYoutubeHighlight(item), true);
+  assert.equal(isYoutubeHighlight({ ...item, sourceUrl: 'https://other.example/' }), false);
+  assert.deepEqual(currentYoutubeHighlights([item], Date.parse(checkedAt) + 3600000), [item]);
+  assert.deepEqual(currentYoutubeHighlights([item], Date.parse(checkedAt) + 25 * 3600000), []);
+});
+
+test('checks channels using the API, scans season uploads and reports isolated failures', async () => {
+  const calls = [];
+  const channelId = `UC${'a'.repeat(22)}`;
+  const fetchImpl = async (url, options) => {
+    calls.push(url.pathname);
+    assert.equal(options.headers['X-Goog-Api-Key'], 'test-key');
+    if (url.pathname.endsWith('/channels')) {
+      if (url.searchParams.get('forHandle') === '@SpikeVolley_TV2') return new Response('', { status: 404 });
+      return Response.json({ items: [{ id: channelId, contentDetails: { relatedPlaylists: { uploads: 'uploads' } } }] });
+    }
+    return Response.json({ items: [{
+      snippet: { videoOwnerChannelId: channelId, videoOwnerChannelTitle: video.channelTitle,
+        title: video.title, publishedAt: video.publishedAt },
+      contentDetails: { videoId: video.id, videoPublishedAt: video.publishedAt },
+      status: { privacyStatus: 'public' },
+    }] });
+  };
+  const result = await fetchYoutubeHighlights('test-key', [], 2026, fetchImpl);
+  assert.equal(result.videos.length, 1);
+  assert.ok(result.videos[0].source.competitions.includes('a3f'));
+  assert.equal(associateYoutubeHighlights([fixture], result.videos, checkedAt).get(fixture.id)?.[0].id, video.id);
+  assert.equal(result.failures.length, 1);
+  assert.equal(result.failures[0].url, 'https://www.youtube.com/@SpikeVolley_TV2');
+  assert.equal(calls.filter(path => path.endsWith('/channels')).length, 6);
+  assert.equal(calls.filter(path => path.endsWith('/playlistItems')).length, 1);
+  await assert.rejects(fetchYoutubeHighlights('test-key', [], 2026,
+    async () => new Response('', { status: 403 })), /HTTP 403/);
+  const failedPlaylist = await fetchYoutubeHighlights('test-key', [], 2026, async url => {
+    if (url.pathname.endsWith('/channels')) {
+      return Response.json({ items: [{ id: channelId, contentDetails: { relatedPlaylists: { uploads: 'uploads' } } }] });
+    }
+    return new Response('', { status: 503 });
+  });
+  assert.equal(failedPlaylist.failures.length, 6);
+  assert.ok(failedPlaylist.failures.some(failure => failure.url === 'https://www.youtube.com/@SpikeVolley_TV2'));
+});

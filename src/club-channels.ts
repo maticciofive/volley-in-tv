@@ -88,7 +88,7 @@ const clubChannels: Record<string, Record<string, string>> = {
     // PROSECCO DOC A.CARRARO IMOCO: https://www.legavolleyfemminile.it/club/prosecco-doc-a-carraro-imoco-conegliano/710953/roster/
     '7300': 'https://www.youtube.com/channel/UCbn-wUbxcw51VchCcXF0BqA',
     // IGOR GORGONZOLA NOVARA: https://www.legavolleyfemminile.it/club/igor-gorgonzola-novara/710948/roster/
-    '7447': 'https://www.youtube.com/c/IgorVolleyChannel',
+    '7447': 'https://www.youtube.com/@IgorVolleyChannel',
     // IL BISONTE FIRENZE: https://www.legavolleyfemminile.it/club/il-bisonte-firenze/710949/roster/
     '7650': 'https://www.youtube.com/user/BisonteAzzurraVolley',
     // SAVINO DEL BENE SCANDICCI: https://www.legavolleyfemminile.it/club/savino-del-bene-scandicci/710955/roster/
@@ -102,15 +102,15 @@ const clubChannels: Record<string, Record<string, string>> = {
     // CHORUSLIFE VOLLEY BERGAMO BG: https://www.legavolleyfemminile.it/club/choruslife-volley-bergamo/710944/roster/
     '9160': 'https://www.youtube.com/channel/UCIcScoLzPoQwpbxiH_E3TnA',
     // OMAG CONSOLINI VOLLEY 1907  RN: https://www.legavolleyfemminile.it/club/omag-consolini-volley-1907/710952/roster/
-    '10863': 'https://www.youtube.com/c/ConsoliniVolley',
+    '10863': 'https://www.youtube.com/@ConsoliniVolley',
     // CBF Balducci HR Macerata: https://www.youtube.com/watch?v=BrrQzBS8XGE
     '10865': 'https://www.youtube.com/channel/UCOKsNK4KSoDiX-CpB59tWGg',
     // UYBA Volley Busto Arsizio: https://www.youtube.com/watch?v=0SLO9AY2Klc
     '10895': 'https://www.youtube.com/channel/UCRQKEYEUd8KSd-X-yyXe6Eg',
     // BANCA VALSABBINA MILLENIUM BS: https://www.legavolleyfemminile.it/club/banca-valsabbina-millenium-brescia/710972/roster/
-    '11467': 'https://www.youtube.com/c/VolleyMilleniumBrescia',
+    '11467': 'https://www.youtube.com/@VolleyMilleniumBrescia',
     // CDA VOLLEY TALMASSONS FVG: https://www.legavolleyfemminile.it/club/cda-volley-talmassons-fvg/710971/roster/
-    '11469': 'https://www.youtube.com/c/asdVolleyTalmassons_fipav',
+    '11469': 'https://www.youtube.com/@asdVolleyTalmassons_fipav',
     // Granda Volley Cuneo: https://www.youtube.com/@GrandaVolleyCuneo/shorts
     '11655': 'https://www.youtube.com/@GrandaVolleyCuneo',
   },
@@ -172,7 +172,7 @@ const clubChannels: Record<string, Record<string, string>> = {
   },
   bm: {
     // Sant'Anna Tomcar: https://www.youtube.com/SANTANNAVOLLEY
-    '7482': 'https://www.youtube.com/SANTANNAVOLLEY',
+    '7482': 'https://www.youtube.com/@SANTANNAVOLLEY',
     // Roma 7 Volley: https://www.youtube.com/channel/UCvEee-U4KrS5uSSiBexEctg
     '7885': 'https://www.youtube.com/channel/UCvEee-U4KrS5uSSiBexEctg',
     // Armundia Virtus Team: https://www.youtube.com/watch?v=_aQiL-yco4Y
@@ -332,7 +332,7 @@ const clubChannels: Record<string, Record<string, string>> = {
     // Pallavolo San Giorgio: https://www.youtube.com/@PallavoloSangiorgio/streams
     '10587': 'https://www.youtube.com/@PallavoloSangiorgio',
     // Vicenza Volley: https://www.youtube.com/c/VicenzaVolley
-    '10704': 'https://www.youtube.com/c/VicenzaVolley',
+    '10704': 'https://www.youtube.com/@VicenzaVolley',
     // Pallavolo Cerea: https://www.youtube.com/@asdpallavolocerea5745
     '10778': 'https://www.youtube.com/@asdpallavolocerea5745',
     // CUS TORINO TO: https://www.custorino.it/
@@ -466,7 +466,7 @@ const clubChannels: Record<string, Record<string, string>> = {
     // Vitt Chiusi: https://www.youtube.com/watch?v=pnZkt11keKk
     '10817': 'https://www.youtube.com/@VittChiusi',
     // Volley Terracina: https://www.youtube.com/volleyterracinatv/videos
-    '10818': 'https://www.youtube.com/volleyterracinatv',
+    '10818': 'https://www.youtube.com/@volleyterracinatv',
     // ORSACUTI VOLLEY CAPURSO BA: https://www.orsacapurso.it/
     '10824': 'https://www.youtube.com/@orsacapurso',
     // FLV Cerignola: https://www.youtube.com/@Flvcerignola/videos

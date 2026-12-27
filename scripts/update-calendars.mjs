@@ -4,7 +4,9 @@ import { fetchText } from './fetch-text.mjs';
 import { createSourceTracker } from './source-status.mjs';
 import { parsePallavoloCalendar, parsePallavoloStandings } from './pallavolo-source.mjs';
 import { saveForecastSnapshots } from '../src/forecast-snapshots.ts';
-import { associateYoutubeVideos, fetchYoutubeVideos } from './youtube-source.mjs';
+import { associateYoutubeVideos, fetchSpikeVideos, fetchYoutubeVideos } from './youtube-source.mjs';
+import { associateYoutubeHighlights, fetchYoutubeHighlights } from './youtube-highlights.mjs';
+import { isYoutubeHighlight, isYoutubeVideo } from '../src/youtube-streams.ts';
 import {
   parseLegacyLeaguePage, mergeLegacyLeagueMatches, findUniqueTeamPrefix,
   parseFemaleScoreAndLink, mergeFemaleCalendarResults, validateLegacyFixtures,
@@ -1224,29 +1226,99 @@ async function main() {
       tracker.statuses[`pallavolo-standings:${key}`]?.stale === false;
   });
   const matchesWithForecasts = saveForecastSnapshots(matches, previous?.matches ?? [], generatedAt, freshStandings);
-  let youtubeVideos;
+  const youtubeSources = [];
+  const youtubeFailures = new Set();
+  const failedSpikeHandles = new Set();
+  let spikeChannels = [];
   try {
     const videos = await fetchYoutubeVideos(process.env.YOUTUBE_API_KEY);
-    youtubeVideos = associateYoutubeVideos(matchesWithForecasts, videos, generatedAt.toISOString());
+    youtubeSources.push(...videos);
     tracker.statuses.youtube = { label: 'YouTube', updatedAt: generatedAt.toISOString(), stale: false };
   } catch (error) {
     console.warn(`YouTube: aggiornamento non riuscito: ${error instanceof Error ? error.message : String(error)}`);
+    youtubeFailures.add('league');
     const previousStatus = previous?.sourceStatus?.youtube;
-    if (previousStatus) tracker.statuses.youtube = { ...previousStatus, stale: true };
-    const currentMatches = new Map(matchesWithForecasts.map(match => [match.id, match]));
-    youtubeVideos = new Map((previous?.matches ?? []).flatMap(match => {
-      const age = generatedAt.getTime() - Date.parse(match.youtube?.checkedAt);
-      const current = currentMatches.get(match.id);
-      return /^[\w-]{11}$/.test(match.youtube?.id ?? '') && age >= 0 && age <= 24 * 60 * 60 * 1000
-        && current && current.date === match.date && current.time === match.time &&
-        current.competition === match.competition && current.homeTeamId === match.homeTeamId &&
-        current.awayTeamId === match.awayTeamId && current.tournament === match.tournament
-        ? [[match.id, match.youtube]] : [];
-    }));
+    tracker.statuses.youtube = previousStatus
+      ? { ...previousStatus, stale: true }
+      : { label: 'YouTube (mai verificato)', updatedAt: generatedAt.toISOString(), stale: true };
+  }
+  try {
+    const spike = await fetchSpikeVideos(process.env.YOUTUBE_API_KEY);
+    spikeChannels = spike.channels;
+    youtubeSources.push(...spike.videos);
+    for (const failure of spike.failures) {
+      failedSpikeHandles.add(failure.handle);
+      console.warn(`YouTube ${failure.handle}: ${failure.message}`);
+    }
+    tracker.statuses['youtube:spike'] = {
+      label: 'YouTube Spike Volley', updatedAt: generatedAt.toISOString(), stale: spike.failures.length > 0,
+    };
+  } catch (error) {
+    console.warn(`YouTube Spike Volley: aggiornamento non riuscito: ${error instanceof Error ? error.message : String(error)}`);
+    youtubeFailures.add('spike');
+    const previousStatus = previous?.sourceStatus?.['youtube:spike'];
+    tracker.statuses['youtube:spike'] = previousStatus
+      ? { ...previousStatus, stale: true }
+      : { label: 'YouTube Spike Volley (mai verificato)', updatedAt: generatedAt.toISOString(), stale: true };
+  }
+  const youtubeVideos = associateYoutubeVideos(matchesWithForecasts, youtubeSources, generatedAt.toISOString(), spikeChannels);
+  const previousMatches = new Map((previous?.matches ?? []).map(match => [match.id, match]));
+  const matchesPrevious = match => {
+    const old = previousMatches.get(match.id);
+    return old && old.date === match.date && old.time === match.time &&
+      old.competition === match.competition && old.homeTeamId === match.homeTeamId &&
+      old.awayTeamId === match.awayTeamId && old.tournament === match.tournament ? old : undefined;
+  };
+  for (const match of matchesWithForecasts) {
+    const oldMatch = matchesPrevious(match);
+    const oldVideos = [oldMatch?.youtube, ...(oldMatch?.youtubeAlternates ?? [])];
+    for (const old of oldVideos) {
+      const age = generatedAt.getTime() - Date.parse(old?.checkedAt);
+      const failed = youtubeFailures.has(old?.source ?? 'league') ||
+        (old?.source === 'spike' && (old.sourceHandle ? failedSpikeHandles.has(old.sourceHandle) : failedSpikeHandles.size > 0));
+      if (!failed || !isYoutubeVideo(old) ||
+          age < 0 || age > 24 * 60 * 60 * 1000) continue;
+      if (!youtubeVideos.has(match.id)) youtubeVideos.set(match.id, []);
+      if (!youtubeVideos.get(match.id).some(existing => existing.id === old.id)) youtubeVideos.get(match.id).push(old);
+    }
+  }
+  let highlights = new Map();
+  let failedHighlightSources = new Set();
+  let allHighlightsFailed = false;
+  try {
+    const found = await fetchYoutubeHighlights(process.env.YOUTUBE_API_KEY, matchesWithForecasts, seasonStartYear);
+    highlights = associateYoutubeHighlights(matchesWithForecasts, found.videos, generatedAt.toISOString());
+    failedHighlightSources = new Set(found.failures.map(failure => failure.url));
+    for (const failure of found.failures) console.warn(`Highlights YouTube ${failure.url}: ${failure.message}`);
+    tracker.statuses['youtube:highlights'] = {
+      label: 'Highlights YouTube', updatedAt: generatedAt.toISOString(), stale: found.failures.length > 0,
+    };
+  } catch (error) {
+    console.warn(`Highlights YouTube: aggiornamento non riuscito: ${error instanceof Error ? error.message : String(error)}`);
+    allHighlightsFailed = true;
+    const previousStatus = previous?.sourceStatus?.['youtube:highlights'];
+    tracker.statuses['youtube:highlights'] = previousStatus
+      ? { ...previousStatus, stale: true }
+      : { label: 'Highlights YouTube (mai verificati)', updatedAt: generatedAt.toISOString(), stale: true };
+  }
+  for (const match of matchesWithForecasts) {
+    for (const item of matchesPrevious(match)?.youtubeHighlights ?? []) {
+      const age = generatedAt.getTime() - Date.parse(item.checkedAt);
+      if (!match.result || (!allHighlightsFailed && !failedHighlightSources.has(item.sourceUrl)) ||
+          !isYoutubeHighlight(item) || !Number.isFinite(age) ||
+          age < 0 || age > 24 * 60 * 60 * 1000) continue;
+      if (!highlights.has(match.id)) highlights.set(match.id, []);
+      if (!highlights.get(match.id).some(existing => existing.id === item.id)) highlights.get(match.id).push(item);
+    }
   }
   const matchesWithYoutube = matchesWithForecasts.map(match => {
-    const youtube = youtubeVideos.get(match.id);
-    return youtube ? { ...match, youtube } : match;
+    const { youtube: previousYoutube, youtubeAlternates: previousAlternates, youtubeHighlights: previousHighlights, ...fixture } = match;
+    const videos = youtubeVideos.get(match.id) ?? [];
+    const youtube = videos[0];
+    const youtubeAlternates = videos.slice(1);
+    const youtubeHighlights = highlights.get(match.id);
+    return { ...fixture, ...(youtube && { youtube }), ...(youtubeAlternates.length && { youtubeAlternates }),
+      ...(youtubeHighlights?.length && { youtubeHighlights }) };
   });
   await mkdir(outputDirectory, { recursive: true });
   await writeFile(
@@ -1255,9 +1327,11 @@ async function main() {
   );
   await writeFile(`${outputDirectory}youtube-videos.json`, `${JSON.stringify({
     generatedAt: generatedAt.toISOString(),
-    videos: matchesWithYoutube.filter(match => match.youtube).map(match => ({
-      id: match.youtube.id, date: match.date, checkedAt: match.youtube.checkedAt,
-    })),
+    videos: matchesWithYoutube.flatMap(match => [match.youtube, ...(match.youtubeAlternates ?? [])]
+      .filter(Boolean).map(video => ({
+        id: video.id, date: match.date, checkedAt: video.checkedAt,
+        ...(video.channelId && { channelId: video.channelId }),
+      }))),
   })}\n`);
   console.log(
     `Calendari aggiornati: ${matches.length} partite da 9 categorie e ${standings.length} classifiche ufficiali, incluse le coppe pubblicate.`,
