@@ -4722,7 +4722,15 @@
           }
         ]
       },
-      "detailUrl": "https://ww2.legavolley.it/Tabellino.asp?IdGara=40643"
+      "detailUrl": "https://ww2.legavolley.it/Tabellino.asp?IdGara=40643",
+      "youtubeHighlights": [
+        {
+          "id": "CoUDrNrW5fg",
+          "channel": "Lega Pallavolo Serie A",
+          "sourceUrl": "https://www.youtube.com/@legavolley",
+          "checkedAt": "2026-12-27T01:54:43.835Z"
+        }
+      ]
     },
     {
       "id": "fipav-A3-M-A-1004",

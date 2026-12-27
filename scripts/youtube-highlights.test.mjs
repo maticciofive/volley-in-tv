@@ -31,6 +31,21 @@ test('recognizes league title formats with I separators and final scores', () =>
   assert.equal(associateYoutubeHighlights([men], [menVideo], checkedAt).get(men.id)?.[0].id, video.id);
 });
 
+test('associates the official Union Napoli–Macerata highlight using the verified club alias', () => {
+  const match = { ...fixture, id: 'napoli-macerata', date: '2026-10-17', competition: 'a2m',
+    home: 'UNION NAPOLI', away: 'FISIOMED ALEMA ENERGY MACERATA',
+    homeTeamId: '10439', awayTeamId: '10549', result: { homeSets: 3, awaySets: 0 } };
+  const stream = { ...video, id: 'CoUDrNrW5fg', channelId: 'UCCvANrN21QfwbC10bYxAz1A',
+    channelTitle: 'Lega Pallavolo Serie A',
+    title: 'Highlights A2 | Union Napoli - Gruppo Fisiomed Macerata 3-0',
+    publishedAt: '2026-10-19T09:33:04Z',
+    source: { url: 'https://www.youtube.com/@legavolley', competitions: ['superlega', 'a2m', 'a3m'], teams: [] } };
+  assert.equal(associateYoutubeHighlights([match], [stream], checkedAt).get(match.id)?.[0].id, stream.id);
+  assert.equal(associateYoutubeHighlights([{ ...match, awayTeamId: 'other' }], [stream], checkedAt).size, 0);
+  assert.equal(associateYoutubeHighlights([match, { ...match, id: 'rematch', date: '2026-10-18' }],
+    [stream], checkedAt).size, 0);
+});
+
 test('uses official A1 descriptions and dates when a title omits club names', () => {
   const match = { ...fixture, id: 'macerata-san-giovanni', competition: 'a1f', date: '2026-12-26',
     home: 'Cbf Balducci Hr Macerata', away: 'Omag Consolini Volley 1907',

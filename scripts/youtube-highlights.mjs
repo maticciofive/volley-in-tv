@@ -11,6 +11,11 @@ const publicChannels = [
   })),
 ];
 
+const rosterAliases = {
+  // Official league highlight: https://www.youtube.com/watch?v=CoUDrNrW5fg
+  'a2m:10549': ['Gruppo Fisiomed Macerata'],
+};
+
 const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
 
@@ -175,7 +180,8 @@ function teamVariants(match, side) {
   const name = match[side];
   const roster = getRosterUrl(match.competition, match[`${side}TeamId`], match.date);
   const slug = roster && new URL(roster).pathname.match(/^\/club\/([^/]+)\//)?.[1];
-  return [name, ...(slug ? [slug.replaceAll('-', ' ')] : [])];
+  const aliases = roster ? rosterAliases[`${match.competition}:${match[`${side}TeamId`]}`] ?? [] : [];
+  return [name, ...(slug ? [slug.replaceAll('-', ' ')] : []), ...aliases];
 }
 
 function explicitDates(text) {
