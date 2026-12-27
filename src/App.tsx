@@ -1824,9 +1824,13 @@ export default function App() {
   const [clockNow, setClockNow] = useState(() => Date.now());
   const forecastNow = getRomeDateTime(new Date(clockNow));
   const forecastContext = useMemo(() => ({ now: forecastNow, liveScores, clockNow, youtubeLive }), [forecastNow, liveScores, clockNow, youtubeLive]);
-  const liveTickerMatches = useMemo(() => getLiveMatches(matches, liveScores, Date.now()).map(({ match, score }) => ({
-    id: match.id, home: match.home, away: match.away, competition: getCompetition(match.competition).shortName, score,
-  })), [matches, liveScores, clockNow]);
+  const liveTickerMatches = useMemo(() => getLiveMatches(matches, liveScores, Date.now()).map(({ match, score }) => {
+    const competition = getCompetition(match.competition);
+    return {
+      id: match.id, home: match.home, away: match.away, competition: competition.shortName,
+      bgColor: competition.bgColor, borderColor: competition.borderColor, color: competition.color, score,
+    };
+  }), [matches, liveScores, clockNow]);
 
   useEffect(() => {
     const interval = window.setInterval(() => setClockNow(Date.now()), 30000);

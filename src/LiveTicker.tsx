@@ -6,6 +6,9 @@ export interface LiveTickerItem {
   home: string;
   away: string;
   competition: string;
+  bgColor: string;
+  borderColor: string;
+  color: string;
   score: LiveScore;
 }
 
@@ -25,7 +28,10 @@ export function LiveTicker({ matches, onSelect }: {
   const [overflow, setOverflow] = useState(0);
   const [paused, setPaused] = useState(false);
   const [selectedCategories, setSelectedCategories] = useState<string[] | null>(null);
-  const categories = useMemo(() => [...new Set(matches.map(match => match.competition))], [matches]);
+  const categoryStyles = useMemo(() => new Map(matches.map(match => [
+    match.competition, { bgColor: match.bgColor, borderColor: match.borderColor, color: match.color },
+  ])), [matches]);
+  const categories = useMemo(() => [...categoryStyles.keys()], [categoryStyles]);
   const activeSelection = selectedCategories?.filter(category => categories.includes(category)) ?? [];
   const showAll = activeSelection.length === 0;
   const visibleMatches = showAll ? matches : matches.filter(match => activeSelection.includes(match.competition));
@@ -73,9 +79,9 @@ export function LiveTicker({ matches, onSelect }: {
         ) : (
           <div ref={viewportRef} className={`live-ticker-viewport min-w-0 flex-1${paused ? ' live-ticker-paused' : ''}`}>
             <div ref={contentRef} className={`live-ticker-content${overflow > 0 ? ' live-ticker-moving' : ''}`} style={animationStyle}>
-              {visibleMatches.map(({ id, home, away, competition, score }) => (
+              {visibleMatches.map(({ id, home, away, competition, bgColor, borderColor, score }) => (
                 <button key={id} type="button" onClick={() => onSelect(id)}
-                  className="live-ticker-match rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-left text-xs text-gray-900 hover:bg-red-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-700">
+                  className={`live-ticker-match rounded-lg border ${borderColor} ${bgColor} px-3 py-1.5 text-left text-xs text-gray-900 hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-700`}>
                   <span className="font-semibold uppercase">{home} - {away}</span>
                   <span className="ml-2 font-black text-red-800 motion-safe:animate-pulse inline-block">{score.homeSets} - {score.awaySets}</span>
                   {score.currentSet && <span className="ml-1 text-gray-600">(set {score.currentSet.number}: {score.currentSet.homePoints}-{score.currentSet.awayPoints})</span>}
@@ -100,11 +106,11 @@ export function LiveTicker({ matches, onSelect }: {
             className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-700 ${showAll ? 'border-red-700 bg-red-700 text-white' : 'border-gray-300 bg-white text-gray-700'}`}>
             Tutte
           </button>
-          {categories.map(category => {
+          {[...categoryStyles].map(([category, { bgColor, borderColor, color }]) => {
             const selected = showAll || activeSelection.includes(category);
             return (
               <button key={category} type="button" onClick={() => toggleCategory(category)} aria-pressed={selected}
-                className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-700 ${selected ? 'border-red-300 bg-red-100 text-red-800' : 'border-gray-300 bg-white text-gray-700'}`}>
+                className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-700 ${selected ? `${borderColor} ${bgColor} ${color}` : 'border-gray-300 bg-white text-gray-700'}`}>
                 {category}
               </button>
             );
