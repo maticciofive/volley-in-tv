@@ -1169,7 +1169,6 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
                 className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-white px-3 py-1 text-xs font-semibold text-blue-700 motion-safe:animate-pulse hover:bg-blue-50 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">
                 Live Score ufficiale <ExternalLink size={12} />
               </a>
-              <p className="mt-1 text-xs text-gray-500">Pagina generale: la gara potrebbe non essere presente.</p>
             </div>
           )}
         </div>

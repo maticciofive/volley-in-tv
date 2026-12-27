@@ -16,7 +16,7 @@ test('renders live teams, set scores and an empty state', async () => {
       matches: [{ id: 'one', home: 'Squadra A', away: 'Squadra B', competition: 'A1', score }],
       onSelect() {},
     }));
-    assert.match(markup, /Squadra A - Squadra B/);
+    assert.match(markup, /<span class="font-semibold uppercase">Squadra A - Squadra B<\/span>/);
     assert.match(markup, /2 - 1/);
     assert.match(markup, /set 4: 18-16/);
     assert.match(markup, /motion-safe:animate-pulse/);

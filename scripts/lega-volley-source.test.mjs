@@ -53,6 +53,29 @@ test('reads live and finished scores across the three male leagues without treat
   assert.throws(() => parseMenLiveScore(section(1, '') + section(2, '')), /non trovata/);
 });
 
+test('reads the current set only when the league supplies its partial score', t => {
+  const warnings = [];
+  t.mock.method(console, 'warn', message => warnings.push(message));
+  const row = (id, sets, partials) => `<li class="livescore-riga stato-live" id="filtro_${id}">
+    <img src="https://www.legavolley.it/GetLogo.aspx?Key=6894">
+    <b class="livescore-set">${sets[0]}</b><b class="livescore-set">${sets[1]}</b>
+    <img src="https://www.legavolley.it/GetLogo.aspx?Key=6892">
+    <ol class="livescore-parziali">${partials.map(value => `<li>${value}</li>`).join('')}</ol></li>`;
+  const page = `<section id="serie_1"><ul></ul></section><section id="serie_2"><ul></ul></section>
+    <section id="serie_3"><ul>
+      ${row('40887', [0, 0], ['5-9'])}
+      ${row('2', [0, 1], ['20-25', '13-9'])}
+      ${row('3', [0, 1], ['20-25'])}
+      ${row('4', [0, 0], ['non disponibile'])}
+    </ul></section>`;
+  const matches = parseMenLiveScore(page);
+  assert.deepEqual(matches[0].currentSet, { number: 1, homePoints: 5, awayPoints: 9 });
+  assert.deepEqual(matches[1].currentSet, { number: 2, homePoints: 13, awayPoints: 9 });
+  assert.equal(matches[2].currentSet, undefined);
+  assert.equal(matches[3].currentSet, undefined);
+  assert.equal(warnings.length, 1);
+});
+
 test('reads phase, official fixture, result, detail link and rescheduled date', () => {
   const parsed = parseLegacyLeaguePage(page(row(1, '3-1', `onclick="Tabellino.asp?IdGara=42"`)), '999', 2026, '1');
   assert.deepEqual(parsed.phases, ['1', '2']);

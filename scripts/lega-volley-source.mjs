@@ -42,9 +42,25 @@ function parseMenLiveScoreSection(html, sectionId, { includeLive = true } = {}) 
       throw new Error('Gara livescore non valida');
     }
     ids.add(id);
+    let currentSet;
+    if (state === 'live') {
+      const partials = row.match(/<ol\b[^>]*class=["'][^"']*\blivescore-parziali\b[^"']*["'][^>]*>([\s\S]*?)<\/ol>/i)?.[1];
+      if (partials !== undefined) {
+        const values = [...partials.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)]
+          .map(([, value]) => text(value).match(/^(\d{1,3})\s*-\s*(\d{1,3})$/));
+        const completedSets = sets[0] + sets[1];
+        if (values.some(value => !value) || values.length < completedSets || values.length > completedSets + 1) {
+          console.warn(JSON.stringify({ source: 'men', id, message: 'Parziali live non riconosciuti' }));
+        } else if (Math.max(...sets) < 3 && values.length === completedSets + 1) {
+          const current = values[completedSets];
+          currentSet = { number: completedSets + 1, homePoints: Number(current[1]), awayPoints: Number(current[2]) };
+        }
+      }
+    }
     results.push({
       id, homeTeamId: teams[0], awayTeamId: teams[1], homeSets: sets[0], awaySets: sets[1],
       status: state === 'live' ? 'live' : 'finished',
+      ...(currentSet && { currentSet }),
     });
   }
   return results;

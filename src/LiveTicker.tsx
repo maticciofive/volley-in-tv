@@ -76,7 +76,7 @@ export function LiveTicker({ matches, onSelect }: {
               {visibleMatches.map(({ id, home, away, competition, score }) => (
                 <button key={id} type="button" onClick={() => onSelect(id)}
                   className="live-ticker-match rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-left text-xs text-gray-900 hover:bg-red-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-700">
-                  <span className="font-semibold">{home} - {away}</span>
+                  <span className="font-semibold uppercase">{home} - {away}</span>
                   <span className="ml-2 font-black text-red-800 motion-safe:animate-pulse inline-block">{score.homeSets} - {score.awaySets}</span>
                   {score.currentSet && <span className="ml-1 text-gray-600">(set {score.currentSet.number}: {score.currentSet.homePoints}-{score.currentSet.awayPoints})</span>}
                   <span className="ml-2 text-gray-500">{competition}</span>

@@ -12,7 +12,8 @@ test('associates live scores only to unique fixtures with matching identity and 
     const day = '2026-12-27';
     const row = `<li class="livescore-riga stato-live" id="filtro_40353">
       <img src="https://www.legavolley.it/GetLogo.aspx?Key=6858"><b class="livescore-set">1</b>
-      <b class="livescore-set">0</b><img src="https://www.legavolley.it/GetLogo.aspx?Key=6868"></li>`;
+      <b class="livescore-set">0</b><img src="https://www.legavolley.it/GetLogo.aspx?Key=6868">
+      <ol class="livescore-parziali"><li>25-20</li><li>18-16</li></ol></li>`;
     const html = `<div data-lvsa-livescore></div>${[1, 2, 3].map(id =>
       `<section id="serie_${id}"><ul>${id === 1 ? row : ''}</ul></section>`).join('')}`;
     const men = readMenEvents(parseMenLiveScore(html), day, time);
@@ -30,11 +31,28 @@ test('associates live scores only to unique fixtures with matching identity and 
     ];
     const result = associateLiveScores(fixtures, [...men, ...fipav, ...women]);
     assert.equal(result.size, 3);
+    assert.deepEqual(result.get('fipav-A1-M-U-69').currentSet, { number: 2, homePoints: 18, awayPoints: 16 });
     assert.deepEqual(result.get('fipav-B-M-A-7001').currentSet, { number: 2, homePoints: 18, awayPoints: 16 });
     assert.deepEqual(result.get('lvf-a1f-1').currentSet, { number: 2, homePoints: 18, awayPoints: 16 });
     const florence = [{ id: 'lvf-a1f-3111', date: day, competition: 'a1f', home: 'Il Bisonte Firenze', away: 'Savino Del Bene Scandicci' }];
     const florenceEvents = readWomenRows([['Il Bisonte Firenze', 'Savino Del Bene Scandicci', '0-0', '4-6', '', '', '', '']], day, time);
     assert.deepEqual(associateLiveScores(florence, florenceEvents).get('lvf-a1f-3111').currentSet, { number: 1, homePoints: 4, awayPoints: 6 });
+    const secondSet = readWomenRows([['Il Bisonte Firenze', 'Savino Del Bene Scandicci', '1-0', '', '12-12', '', '', '']], day, time);
+    assert.deepEqual(associateLiveScores(florence, secondSet).get('lvf-a1f-3111').currentSet, { number: 2, homePoints: 12, awayPoints: 12 });
+    const trebaseleghe = [{
+      id: 'fipav-A3-M-A-1066', date: day, competition: 'a3m', home: 'SAV TREBASELEGHE',
+      away: 'PERSONALTIME SDONÀ DI PIAVE VE', homeTeamId: '10751', awayTeamId: '8667',
+    }];
+    const a3Events = readMenEvents([{
+      status: 'live', competition: 'a3m', homeTeamId: '6894', awayTeamId: '6892',
+      homeSets: 0, awaySets: 0, currentSet: { number: 1, homePoints: 7, awayPoints: 10 },
+    }], day, time);
+    assert.deepEqual(associateLiveScores(trebaseleghe, a3Events).get('fipav-A3-M-A-1066').currentSet,
+      { number: 1, homePoints: 7, awayPoints: 10 });
+    assert.throws(() => readMenEvents([{
+      status: 'live', competition: 'a3m', homeTeamId: '6894', awayTeamId: '6892',
+      homeSets: 0, awaySets: 0, currentSet: { number: 6, homePoints: 7, awayPoints: 10 },
+    }], day, time), /non valido/);
     assert.equal(associateLiveScores(fixtures, [...men, ...men]).size, 0);
     assert.equal(associateLiveScores([{ ...fixtures[0], date: '2026-12-28' }], men).size, 0);
     assert.equal(associateLiveScores([{ ...fixtures[1], awayTeamId: 'other' }], fipav).size, 0);

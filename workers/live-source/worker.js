@@ -54,7 +54,8 @@ export function womenRows(html, day, now) {
     const awayName = decodeText(away);
     const score = decodeText(sets).match(/^([0-3])\s+([0-3])$/);
     const points = decodeText(partial);
-    if (!homeName || !awayName || !score || (points && !/^\d{1,3}\s*-\s*\d{1,3}$/.test(points))) {
+    if (!homeName || !awayName || !score ||
+        (points && !/^\d{1,3}\s*-\s*\d{1,3}(?:\s*,\s*\d{1,3}\s*-\s*\d{1,3})*$/.test(points))) {
       throw new Error('Punteggio Lega femminile non riconosciuto');
     }
     const [, dd, mm, yyyy, time] = dateTime;
@@ -87,11 +88,15 @@ export function womenMatchRow(html, candidate, day) {
   }
   const sets = [...scoreboard.matchAll(/<span[^>]*>\s*([0-3])\s*<\/span>/gi)].map(match => Number(match[1]));
   const points = decodeText(scoreboard.replace(/<span[^>]*>[\s\S]*?<\/span>/gi, ''));
-  if (sets.length !== 2 || (points && !/^\d{1,3}\s*-\s*\d{1,3}$/.test(points)) ||
+  const partials = points ? points.split(/\s*,\s*/) : [];
+  if (sets.length !== 2 || partials.some(partial => !/^\d{1,3}\s*-\s*\d{1,3}$/.test(partial)) ||
       (sets[0] === 3 && sets[1] === 3)) throw new Error('Punteggio match center femminile non valido');
-  if (Math.max(...sets) === 3 || (!sets[0] && !sets[1] && !points)) return undefined;
+  const completedSets = sets[0] + sets[1];
+  if (partials.length > completedSets + 1) throw new Error('Parziali match center femminile non validi');
+  const current = partials.length === completedSets + 1 ? partials[completedSets] : undefined;
+  if (Math.max(...sets) === 3 || (!sets[0] && !sets[1] && !current)) return undefined;
   const row = [candidate.home, candidate.away, `${sets[0]}-${sets[1]}`, '', '', '', '', ''];
-  if (points) row[3 + sets[0] + sets[1]] = points;
+  if (current) row[3 + completedSets] = current;
   return row;
 }
 

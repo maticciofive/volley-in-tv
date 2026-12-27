@@ -35,25 +35,31 @@ test('reads current women live scores and rejects stale or unrecognized pages', 
     womenCard({ id: '3', sets: '3 &nbsp; 1', points: '25-18' }),
     womenCard({ id: '4', points: '' }),
     womenCard({ id: '5', home: 'Squadra A', away: 'Squadra B', sets: '1 &nbsp; 0', points: '18-16' }),
+    womenCard({ id: '6', home: 'Squadra C', away: 'Squadra D', sets: '1 &nbsp; 0', points: '25-20, 9-9' }),
   ].join(''));
   const result = womenRows(page, '2026-12-27', now);
   assert.deepEqual(result.candidates, [
     { id: '748092', home: 'Il Bisonte Firenze', away: 'Savino Del Bene Scandicci' },
     { id: '4', home: 'Il Bisonte Firenze', away: 'Savino Del Bene Scandicci' },
     { id: '5', home: 'Squadra A', away: 'Squadra B' },
+    { id: '6', home: 'Squadra C', away: 'Squadra D' },
   ]);
   assert.equal(result.checkedAt, '2026-12-27T14:35:09.000Z');
   const candidate = result.candidates[0];
   assert.deepEqual(womenMatchRow(womenCenter(), candidate, '2026-12-27'),
     ['Il Bisonte Firenze', 'Savino Del Bene Scandicci', '0-0', '6-9', '', '', '', '']);
-  assert.deepEqual(womenMatchRow(womenCenter({ homeSets: 1, points: '18-16' }), candidate, '2026-12-27'),
+  assert.deepEqual(womenMatchRow(womenCenter({ homeSets: 1, points: '25-20, 18-16' }), candidate, '2026-12-27'),
     ['Il Bisonte Firenze', 'Savino Del Bene Scandicci', '1-0', '', '18-16', '', '', '']);
+  assert.deepEqual(womenMatchRow(womenCenter({ homeSets: 1, points: '25-20' }), candidate, '2026-12-27'),
+    ['Il Bisonte Firenze', 'Savino Del Bene Scandicci', '1-0', '', '', '', '', '']);
+  assert.throws(() => womenMatchRow(womenCenter({ homeSets: 1, points: '25-20, 18-16, 1-0' }), candidate, '2026-12-27'), /non validi/);
   assert.equal(womenMatchRow(womenCenter({ points: '' }), candidate, '2026-12-27'), undefined);
   assert.equal(womenMatchRow(womenCenter({ homeSets: 3 }), candidate, '2026-12-27'), undefined);
   assert.throws(() => womenMatchRow(womenCenter({ away: 'Altra squadra' }), candidate, '2026-12-27'), /non riconosciuta/);
   assert.deepEqual(womenRows(womenPage('15:35:09', ''), '2026-12-27', now).candidates, []);
   assert.throws(() => womenRows(womenPage('15:29:00', womenCard()), '2026-12-27', now), /non aggiornato/);
   assert.throws(() => womenRows(womenPage('15:35:09', womenCard({ sets: 'sconosciuto' })), '2026-12-27', now), /non riconosciuto/);
+  assert.throws(() => womenRows(womenPage('15:35:09', womenCard({ points: '25-20, non valido' })), '2026-12-27', now), /non riconosciuto/);
   assert.throws(() => womenRows('<html>errore</html>', '2026-12-27', now), /non riconosciuta/);
 });
 
@@ -71,7 +77,8 @@ test('returns extracted live scores, caches responses and reports source errors'
   const row = `<li class="livescore-riga stato-live" id="filtro_42">
     <img src="https://www.legavolley.it/GetLogo.aspx?Key=123">
     <b class="livescore-set">1</b><b class="livescore-set">0</b>
-    <img src="https://www.legavolley.it/GetLogo.aspx?Key=456"></li>`;
+    <img src="https://www.legavolley.it/GetLogo.aspx?Key=456">
+    <ol class="livescore-parziali"><li>25-20</li><li>18-16</li></ol></li>`;
   const html = `<div data-lvsa-livescore></div>${[1, 2, 3].map(id =>
     `<section id="serie_${id}"><ul>${id === 1 ? row : ''}</ul></section>`).join('')}`;
   globalThis.fetch = async () => {
@@ -85,6 +92,7 @@ test('returns extracted live scores, caches responses and reports source errors'
     assert.equal(response.status, 200);
     assert.equal(body.data.length, 1);
     assert.equal(body.data[0].homeSets, 1);
+    assert.deepEqual(body.data[0].currentSet, { number: 2, homePoints: 18, awayPoints: 16 });
     assert.equal(JSON.stringify(body).includes('<section'), false);
     await Promise.all(waits);
     await worker.fetch(new Request(url), {}, context);
@@ -103,9 +111,9 @@ test('returns extracted live scores, caches responses and reports source errors'
       timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
     }).format(now);
     globalThis.fetch = async url => new Response(String(url).includes('match-center')
-      ? womenCenter({ home: 'Casa', away: 'Ospite', date: day, homeSets: 1, points: '18-16' })
+      ? womenCenter({ home: 'Casa', away: 'Ospite', date: day, homeSets: 1, points: '25-20, 18-16' })
       : womenPage(clock, womenCard({
-        home: 'Casa', away: 'Ospite', date: day, time: '00:00', sets: '1 &nbsp; 0', points: '18-16',
+        home: 'Casa', away: 'Ospite', date: day, time: '00:00', sets: '1 &nbsp; 0', points: '25-20, 18-16',
       })), { headers: { 'last-modified': now.toUTCString() } });
     const women = await worker.fetch(new Request('https://worker.example/women'), {}, context);
     assert.deepEqual((await women.json()).data[0], ['Casa', 'Ospite', '1-0', '', '18-16', '', '', '']);

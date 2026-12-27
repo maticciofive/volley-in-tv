@@ -51,7 +51,7 @@ export function readMenEvents(data: unknown, day: string, checkedAt: string): Li
     }
     return {
       source: 'men', date: day, competition: match.competition, homeId: match.homeTeamId, awayId: match.awayTeamId,
-      score: score(match.homeSets, match.awaySets, checkedAt),
+      score: score(match.homeSets, match.awaySets, checkedAt, match.currentSet),
     };
   });
 }
