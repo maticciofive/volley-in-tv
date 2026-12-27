@@ -1217,9 +1217,18 @@ async function main() {
   if (fipavCups.previousSeason) {
     tracker.statuses['cups:fipav'].label += ' (include dati della stagione precedente)';
   }
-  const matches = retainPreviousResults([...legaMatchesWithHistoryResults, ...missingFemaleHistoryResults,
+  const combinedMatches = [...legaMatchesWithHistoryResults, ...missingFemaleHistoryResults,
     ...fipavMatches, ...fipavCups.matches, ...maleCupMatches,
     ...femaleCupMatches, ...championsLeagueMatches, ...europeanClubCupMatches]
+    ;
+  const uniqueMatches = [...new Map(combinedMatches.map(match => [match.id, match])).entries()]
+    .map(([, match]) => match);
+  for (const match of combinedMatches) {
+    if (!match.tournament) continue;
+    const cupIndex = uniqueMatches.findIndex(item => item.id === match.id);
+    if (cupIndex >= 0) uniqueMatches[cupIndex] = match;
+  }
+  const matches = retainPreviousResults(uniqueMatches
     .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time)), previous?.matches ?? []);
   if (matches.length === 0) throw new Error('Nessuna partita trovata nei calendari ufficiali');
   const missingCompetitions = ['superlega', 'a1f', 'a2m', 'a2f', 'a3m', 'a3f', 'bm', 'b1f', 'b2f']

@@ -759,8 +759,11 @@ function isCalendarFeed(value: unknown): value is CalendarFeed {
       typeof match.time === 'string' &&
       typeof match.home === 'string' &&
       typeof match.away === 'string' &&
-      typeof match.homeTeamId === 'string' &&
-      (match.restingTeam !== undefined || typeof match.awayTeamId === 'string') &&
+      (match.tournament !== undefined
+        ? (match.homeTeamId === undefined || typeof match.homeTeamId === 'string') &&
+          (match.awayTeamId === undefined || typeof match.awayTeamId === 'string')
+        : typeof match.homeTeamId === 'string' &&
+          (match.restingTeam !== undefined || typeof match.awayTeamId === 'string')) &&
       typeof match.venue === 'string' &&
       competitions.some(competition => competition.key === match.competition) &&
       typeof match.group === 'string' &&
