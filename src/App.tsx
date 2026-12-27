@@ -4,6 +4,7 @@ import {
   ChevronDown, ChevronUp, Search, ChevronLeft, ChevronRight, RefreshCw, Star, X
 } from 'lucide-react';
 import { getRosterUrl } from './rosters';
+import { scheduleCalendarRefresh } from './calendar-refresh';
 import { getClubChannelUrl } from './club-channels';
 import { formatMatchUpdate, getMatchUpdate, type SourceStatus } from './match-update';
 import { buildTeamCatalog, findSelectedTeam, searchTeamCatalog, teamKey } from './team-search';
@@ -1813,6 +1814,7 @@ export default function App() {
   const [sourceStatus, setSourceStatus] = useState<NonNullable<CalendarFeed['sourceStatus']>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const refreshInProgress = useRef(false);
   const [liveScores, setLiveScores] = useState<Map<string, LiveScore>>(() => new Map());
   const [liveError, setLiveError] = useState<string | null>(null);
   const [youtubeLive, setYoutubeLive] = useState<YoutubeLiveStatus>();
@@ -1826,6 +1828,8 @@ export default function App() {
   }, []);
 
   const refreshData = useCallback(async () => {
+    if (refreshInProgress.current) return;
+    refreshInProgress.current = true;
     setIsLoading(true);
     setLoadError(null);
     try {
@@ -1847,14 +1851,14 @@ export default function App() {
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : 'Errore sconosciuto');
     } finally {
+      refreshInProgress.current = false;
       setIsLoading(false);
     }
   }, []);
 
   useEffect(() => {
     void refreshData();
-    const interval = window.setInterval(() => void refreshData(), 12 * 60 * 60 * 1000);
-    return () => window.clearInterval(interval);
+    return scheduleCalendarRefresh(() => void refreshData());
   }, [refreshData]);
 
   useEffect(() => {
@@ -2308,7 +2312,7 @@ export default function App() {
                 Programmazione Pallavolo
               </h1>
               <p className="mt-1 text-blue-200 text-sm sm:text-base">
-                Calendari e risultati • <span className="text-xs">Aggiornamenti alle 9:00 e alle 21:00</span>
+                Calendari e risultati • <span className="text-xs">Verifiche automatiche durante il giorno</span>
               </p>
               <p className="mt-1 text-blue-300 text-xs flex items-center gap-2 justify-center sm:justify-start">
                 <RefreshCw size={12} className={isLoading ? 'animate-spin' : ''} />

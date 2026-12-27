@@ -4,7 +4,9 @@ on:
   push:
     branches: [main, "television-broadcast-of-volleyball-479ff"]
   schedule:
-    - cron: "0 9,21 * * *"
+    - cron: "53 8,12,16,20 * * *"
+      timezone: "Europe/Rome"
+    - cron: "17 9,21 * * *"
       timezone: "Europe/Rome"
   workflow_dispatch:
 
@@ -34,7 +36,35 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Check whether a backup refresh is needed
+        id: refresh-check
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { appendFileSync } from 'node:fs';
+          import { BACKUP_SCHEDULE, shouldRefreshFeed } from './scripts/refresh-policy.mjs';
+          let generatedAt;
+          if (process.env.SCHEDULE === BACKUP_SCHEDULE) {
+            try {
+              const response = await fetch('https://maticciofive.github.io/volley-in-tv/matches.json', {
+                headers: { 'cache-control': 'no-cache' }, signal: AbortSignal.timeout(15000),
+              });
+              if (!response.ok) throw new Error(`HTTP ${response.status}`);
+              generatedAt = (await response.json()).generatedAt;
+              if (typeof generatedAt !== 'string' || !Number.isFinite(Date.parse(generatedAt))) {
+                console.warn('Data del feed non valida: eseguo il tentativo di riserva.');
+              }
+            } catch (error) {
+              console.warn(`Feed non leggibile: eseguo il tentativo di riserva. ${error.message}`);
+            }
+          }
+          const needed = shouldRefreshFeed(process.env.SCHEDULE, generatedAt, Date.now());
+          console.log(needed ? 'Aggiornamento necessario.' : 'Feed recente: tentativo di riserva non necessario.');
+          appendFileSync(process.env.GITHUB_OUTPUT, `needed=${needed}\n`);
+          NODE
       - name: Refresh calendars
+        if: ${{ steps.refresh-check.outputs.needed == 'true' }}
         run: node scripts/update-calendars.mjs
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
