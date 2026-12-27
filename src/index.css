@@ -49,6 +49,11 @@ body {
   95%, 100% { transform: translateX(calc(0px - var(--ticker-distance))); }
 }
 
+@keyframes live-score-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .live-ticker-viewport { overflow-x: auto; }
   .live-ticker-moving { animation: none; }

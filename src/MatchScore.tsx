@@ -34,11 +34,11 @@ export function MatchScore({ result, liveScore, detailUrl }: MatchScoreProps) {
   return (
     <div className="mt-2 flex flex-col items-center gap-1 text-center" aria-live="polite">
       <span className="text-xs font-bold text-red-700">● IN DIRETTA</span>
-      <span className="inline-flex items-center rounded-lg border border-red-300 bg-red-100 px-4 py-1 text-2xl sm:text-3xl font-black text-red-800 motion-safe:animate-pulse">
+      <span className="inline-flex items-center rounded-lg border border-red-300 bg-red-100 px-4 py-1 text-2xl sm:text-3xl font-black text-red-800 motion-safe:animate-[live-score-pulse_1.5s_ease-in-out_infinite]">
         {liveScore.homeSets} - {liveScore.awaySets}
       </span>
       {liveScore.currentSet && (
-        <span className="text-xs font-semibold text-gray-700">
+        <span className="text-lg font-semibold text-gray-700">
           Set {liveScore.currentSet.number}: {liveScore.currentSet.homePoints} - {liveScore.currentSet.awayPoints}
         </span>
       )}

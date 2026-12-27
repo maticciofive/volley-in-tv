@@ -14,14 +14,14 @@ test('renders live set scores with motion and keeps the final score green', asyn
     };
     const live = renderToStaticMarkup(createElement(MatchScore, { liveScore }));
     assert.match(live, /IN DIRETTA/);
-    assert.match(live, /motion-safe:animate-pulse/);
+    assert.match(live, /motion-safe:animate-\[live-score-pulse_1\.5s_ease-in-out_infinite\]/);
     assert.match(live, /Set 4: 18 - 16/);
     const final = renderToStaticMarkup(createElement(MatchScore, {
       liveScore, result: { homeSets: 3, awaySets: 1, setPoints: [{ home: 25, away: 20 }] },
     }));
     assert.match(final, /bg-green-100/);
     assert.match(final, /Set: 25-20/);
-    assert.doesNotMatch(final, /IN DIRETTA|animate-pulse/);
+    assert.doesNotMatch(final, /IN DIRETTA|live-score-pulse/);
     const withoutSet = renderToStaticMarkup(createElement(MatchScore, { liveScore: { ...liveScore, currentSet: undefined } }));
     assert.doesNotMatch(withoutSet, /Set \d/);
   } finally {
