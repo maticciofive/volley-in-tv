@@ -1816,7 +1816,6 @@ export default function App() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const refreshInProgress = useRef(false);
   const [liveScores, setLiveScores] = useState<Map<string, LiveScore>>(() => new Map());
-  const [liveError, setLiveError] = useState<string | null>(null);
   const [youtubeLive, setYoutubeLive] = useState<YoutubeLiveStatus>();
   const [clockNow, setClockNow] = useState(() => Date.now());
   const forecastNow = getRomeDateTime(new Date(clockNow));
@@ -1902,14 +1901,13 @@ export default function App() {
             : readWomenEvents(payload.data, payload.day, checkedAt);
         }));
         if (!active || controller !== current) return;
-        const failed = responses.flatMap((response, index) => {
-          if (response.status === 'fulfilled') return [];
-          console.error(`Livescore ${labels[sources[index]]}:`, response.reason);
-          return sources[index] === 'fipav' ? [] : [labels[sources[index]]];
+        responses.forEach((response, index) => {
+          if (response.status === 'rejected') {
+            console.error(`Livescore ${labels[sources[index]]}:`, response.reason);
+          }
         });
         setLiveScores(associateLiveScores(matches, responses.flatMap(response =>
           response.status === 'fulfilled' ? response.value : [])));
-        setLiveError(failed.length ? `Fonti live non disponibili: ${failed.join(', ')}.` : null);
       } finally {
         window.clearTimeout(timeout);
       }
@@ -2395,11 +2393,6 @@ export default function App() {
       {loadError && (
         <div role="alert" className="bg-red-50 border-b border-red-200 text-red-800 text-sm px-4 py-3 text-center">
           Aggiornamento calendari non riuscito: {loadError}. Riprova con il pulsante Aggiorna.
-        </div>
-      )}
-      {liveError && (
-        <div role="status" className="mx-auto max-w-7xl px-4 py-2 text-sm text-amber-800">
-          {liveError} I collegamenti ai livescore ufficiali restano disponibili.
         </div>
       )}
       {sourceStatus.youtube?.stale && (
