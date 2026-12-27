@@ -11,7 +11,7 @@ function romeDay(offset = 0) {
 
 const sources = {
   men: () => 'https://www.legavolley.it/livescore/',
-  women: () => 'https://ww2.legavolleyfemminile.it/MobileRisultatiOnline.asp?id=1',
+  women: () => 'https://www.legavolleyfemminile.it/lsbox/servizi_cron/cache_cron/_livescore.txt',
   fipav: () => `https://media.myvolley.net/public/json/live_score_serie_b/live_${romeDay(3600000).replaceAll('-', '_')}.json`,
 };
 const headers = { 'Access-Control-Allow-Origin': '*', 'X-Content-Type-Options': 'nosniff' };
@@ -23,18 +23,84 @@ function decodeText(value) {
     .replace(/\s+/g, ' ').trim();
 }
 
-function womenRows(html) {
-  if (!/id=["']HeadCol["']/i.test(html) || !/Risultati ON LINE/i.test(html)) {
-    throw new Error('Pagina Lega femminile non riconosciuta');
+export function womenRows(html, day, now) {
+  const main = html.match(/<div\s+id=["']main["'][^>]*>([\s\S]*?)<!--\s*#main\s*-->/i)?.[1];
+  if (!main || !/Partite in corso/i.test(main)) throw new Error('Pagina Lega femminile non riconosciuta');
+  const sourceTime = main.match(/ORA FILE:\s*(\d{2}):(\d{2}):(\d{2})/i);
+  if (!sourceTime) throw new Error('Data del livescore femminile non disponibile');
+  const [, hours, minutes, seconds] = sourceTime.map(Number);
+  if (hours > 23 || minutes > 59 || seconds > 59) throw new Error('Ora del livescore femminile non valida');
+  const clock = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+  }).format(new Date(now)).split(':').map(Number);
+  let age = clock[0] * 3600 + clock[1] * 60 + clock[2] - hours * 3600 - minutes * 60 - seconds;
+  if (age < -43200) age += 86400;
+  if (age < -15 || age > 300) throw new Error('Livescore femminile non aggiornato');
+  const checkedAt = new Date(now - Math.max(0, age) * 1000).toISOString();
+  const cards = main.split(/(?=<div\s+class=["']text-white["']\s+style=["'][^"']*["']\s*>)/i).slice(1);
+  if (!cards.length && /match-center\/\d+/i.test(main)) throw new Error('Gare Lega femminile non riconosciute');
+  const candidates = [];
+  for (const card of cards) {
+    const dateTime = card.match(/<div\s+class=["']p-3 border-right["']\s*>\s*(\d{2})\/(\d{2})\/(\d{4})\s*<br\s*\/?>\s*(\d{2}:\d{2})/i);
+    const home = card.match(/<div\s+class=["']p-3 text-right["']\s*>([\s\S]*?)<\/div>/i)?.[1];
+    const away = card.match(/<div\s+class=["']p-3["']\s*>([\s\S]*?)<\/div>/i)?.[1];
+    const sets = card.match(/<div\s+class=["']py-3 text-center font-weight-bold["'][^>]*>([\s\S]*?)<\/div>/i)?.[1];
+    const partial = card.match(/<div\s+class=["']mb-2["']\s*>([\s\S]*?)<\/div>/i)?.[1];
+    const id = card.match(/href=["']https:\/\/www\.legavolleyfemminile\.it\/match-center\/(\d+)\/["']/i)?.[1];
+    if (!dateTime || home === undefined || away === undefined || sets === undefined || partial === undefined || !id) {
+      throw new Error('Gara Lega femminile non riconosciuta');
+    }
+    const homeName = decodeText(home);
+    const awayName = decodeText(away);
+    const score = decodeText(sets).match(/^([0-3])\s+([0-3])$/);
+    const points = decodeText(partial);
+    if (!homeName || !awayName || !score || (points && !/^\d{1,3}\s*-\s*\d{1,3}$/.test(points))) {
+      throw new Error('Punteggio Lega femminile non riconosciuto');
+    }
+    const [, dd, mm, yyyy, time] = dateTime;
+    const date = `${yyyy}-${mm}-${dd}`;
+    const parsedDate = Date.parse(`${date}T00:00:00Z`);
+    if (!Number.isFinite(parsedDate) || new Date(parsedDate).toISOString().slice(0, 10) !== date ||
+        !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) throw new Error('Data gara femminile non valida');
+    if (date !== day || time > clock.slice(0, 2).join(':')) continue;
+    const homeSets = Number(score[1]);
+    const awaySets = Number(score[2]);
+    if (homeSets === 3 && awaySets === 3) throw new Error('Punteggio Lega femminile non valido');
+    if (Math.max(homeSets, awaySets) === 3) continue;
+    candidates.push({ id, home: homeName, away: awayName });
   }
-  const rows = [...html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)].map(([, row]) =>
-    [...row.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map(([, cell]) => decodeText(cell)));
-  const scores = rows.filter(cells =>
-    cells.length >= 8 && /^[0-3]\s*-\s*[0-3]$/.test(cells[2]));
-  if (!scores.length && !html.includes('Il servizio è attivo durante le gare in corso')) {
-    throw new Error('Risultati Lega femminile non riconosciuti');
+  if (candidates.length > 40 || new Set(candidates.map(candidate => candidate.id)).size !== candidates.length) {
+    throw new Error('Elenco gare femminili non valido');
   }
-  return scores.map(cells => cells.slice(0, 8));
+  return { candidates, checkedAt };
+}
+
+export function womenMatchRow(html, candidate, day) {
+  const section = html.match(/<div\s+id=["']contenutoAutoReload["'][^>]*>([\s\S]*?)<div\s+class=["']row riga-arbitri["']/i)?.[1];
+  if (!section) throw new Error('Match center femminile non riconosciuto');
+  const date = section.match(/(\d{2})\/(\d{2})\/(\d{4})\s+\d{2}:\d{2}/);
+  const names = [...section.matchAll(/<b\s+class=["']nome-squadra["']\s*>([\s\S]*?)<\/b>/gi)].map(match => decodeText(match[1]));
+  const scoreboard = section.match(/<div\s+class=["'][^"']*\bpunto-b\b[^"']*\bcount\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/i)?.[1];
+  if (!date || names.length !== 2 || scoreboard === undefined ||
+      `${date[3]}-${date[2]}-${date[1]}` !== day || names[0] !== candidate.home || names[1] !== candidate.away) {
+    throw new Error('Identità match center femminile non riconosciuta');
+  }
+  const sets = [...scoreboard.matchAll(/<span[^>]*>\s*([0-3])\s*<\/span>/gi)].map(match => Number(match[1]));
+  const points = decodeText(scoreboard.replace(/<span[^>]*>[\s\S]*?<\/span>/gi, ''));
+  if (sets.length !== 2 || (points && !/^\d{1,3}\s*-\s*\d{1,3}$/.test(points)) ||
+      (sets[0] === 3 && sets[1] === 3)) throw new Error('Punteggio match center femminile non valido');
+  if (Math.max(...sets) === 3 || (!sets[0] && !sets[1] && !points)) return undefined;
+  const row = [candidate.home, candidate.away, `${sets[0]}-${sets[1]}`, '', '', '', '', ''];
+  if (points) row[3 + sets[0] + sets[1]] = points;
+  return row;
+}
+
+function assertWomenFresh(response) {
+  const modified = Date.parse(response.headers.get('last-modified') ?? '');
+  const age = Date.now() - modified;
+  if (!Number.isFinite(age) || age < -15000 || age > 300000) {
+    throw new Error('File livescore femminile non aggiornato');
+  }
 }
 
 async function readBounded(response) {
@@ -141,22 +207,58 @@ export default {
         await upstream.body?.cancel();
         throw new Error(`HTTP ${upstream.status}`);
       }
+      if (source === 'women') {
+        try {
+          assertWomenFresh(upstream);
+        } catch (error) {
+          await upstream.body?.cancel();
+          throw error;
+        }
+      }
       const bytes = await readBounded(upstream);
       if (romeDay() !== day) throw new Error('La data è cambiata durante la verifica');
-      const text = new TextDecoder(source === 'women' ? 'windows-1252' : 'utf-8').decode(bytes);
+      const text = new TextDecoder('utf-8').decode(bytes);
       let data;
+      let checkedAt = new Date().toISOString();
       if (source === 'men') {
         if (!text.includes('data-lvsa-livescore')) throw new Error('Pagina Lega maschile non riconosciuta');
         data = /Oggi non ci sono gare\./i.test(text)
           ? [] : parseMenLiveScore(text).filter(match => match.status === 'live');
       } else if (source === 'women') {
-        data = womenRows(text);
+        const result = womenRows(text, day, Date.now());
+        let oldestCheck = Date.parse(result.checkedAt);
+        data = [];
+        for (let offset = 0; offset < result.candidates.length; offset += 5) {
+          const batch = result.candidates.slice(offset, offset + 5);
+          const rows = await Promise.all(batch.map(async candidate => {
+            const matchUrl = `https://www.legavolleyfemminile.it/match-center/${candidate.id}/?no_cache_sa=1`;
+            const matchResponse = await fetch(matchUrl, { signal: AbortSignal.timeout(10000) });
+            if (!matchResponse.ok) {
+              await matchResponse.body?.cancel();
+              throw new Error(`Match center ${candidate.id}: HTTP ${matchResponse.status}`);
+            }
+            try {
+              assertWomenFresh(matchResponse);
+            } catch (error) {
+              await matchResponse.body?.cancel();
+              throw error;
+            }
+            const matchText = new TextDecoder('utf-8').decode(await readBounded(matchResponse));
+            return { row: womenMatchRow(matchText, candidate, day), modified: Date.parse(matchResponse.headers.get('last-modified')) };
+          }));
+          for (const { row, modified } of rows) {
+            oldestCheck = Math.min(oldestCheck, modified);
+            if (row) data.push(row);
+          }
+        }
+        if (romeDay() !== day) throw new Error('La data è cambiata durante la verifica');
+        checkedAt = new Date(oldestCheck).toISOString();
       } else {
         const payload = JSON.parse(text);
         if (payload?.success !== true) throw new Error('Risposta FIPAV non valida');
         data = parseFipavLiveScore(payload);
       }
-      const response = Response.json({ day, checkedAt: new Date().toISOString(), data }, {
+      const response = Response.json({ day, checkedAt, data }, {
         headers: { ...headers, 'Cache-Control': 'public, max-age=90' },
       });
       ctx.waitUntil(cache.put(cacheKey, response.clone()).catch(error => {

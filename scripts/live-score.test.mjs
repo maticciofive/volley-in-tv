@@ -19,7 +19,8 @@ test('links to official live scores from the scheduled start on the same day', (
 test('selects the appropriate public source and excludes unverified tournaments', () => {
   const now = '2026-12-27T18:00';
   assert.match(getOfficialLiveScoreUrl({ ...match, competition: 'a2m' }, now), /^https:\/\/www\.legavolley\.it\/livescore\//);
-  assert.match(getOfficialLiveScoreUrl({ ...match, competition: 'a2f' }, now), /legavolleyfemminile\.it\/MobileRisultatiOnline\.asp\?id=2$/);
+  assert.equal(getOfficialLiveScoreUrl({ ...match, competition: 'a1f' }, now), 'https://www.legavolleyfemminile.it/livescore/');
+  assert.equal(getOfficialLiveScoreUrl({ ...match, competition: 'a2f' }, now), 'https://www.legavolleyfemminile.it/livescore/');
   assert.equal(getOfficialLiveScoreUrl({ ...match, competition: 'a3f' }, now), 'https://www.federvolley.it/livescore-a3-femminile');
   assert.equal(getOfficialLiveScoreUrl({ ...match, competition: 'bm' }, now), 'https://www.federvolley.it/livescore-serieb');
   assert.equal(getOfficialLiveScoreUrl({ ...match, competition: 'b1f' }, now), 'https://www.federvolley.it/livescore-serieb');
