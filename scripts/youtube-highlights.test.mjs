@@ -135,6 +135,31 @@ test('checks channels using the API, scans season uploads and reports isolated f
     }
     return new Response('', { status: 503 });
   });
+
   assert.equal(failedPlaylist.failures.length, 6);
   assert.ok(failedPlaylist.failures.some(failure => failure.url === 'https://www.youtube.com/@SpikeVolley_TV2'));
+});
+
+test('checks canonical team channels and skips upload playlists for channels without public videos', async () => {
+  const calls = [];
+  const emptyId = `UC${'b'.repeat(22)}`;
+  const otherId = `UC${'a'.repeat(22)}`;
+  const fetchImpl = async url => {
+    calls.push(url);
+    if (url.pathname.endsWith('/channels')) {
+      const empty = url.searchParams.get('forHandle') === '@volleysassuolo4373';
+      return Response.json({ items: [{
+        id: empty ? emptyId : otherId,
+        contentDetails: { relatedPlaylists: { uploads: empty ? 'empty' : 'uploads' } },
+        statistics: { videoCount: empty ? '0' : '1' },
+      }] });
+    }
+    return Response.json({ items: [] });
+  };
+  const match = { ...fixture, competition: 'a3m', homeTeamId: '11482', date: '2026-12-20' };
+  const result = await fetchYoutubeHighlights('test-key', [match], 2026, fetchImpl);
+  assert.deepEqual(result.failures, []);
+  assert.ok(calls.some(url => url.searchParams.get('forHandle') === '@volleysassuolo4373'));
+  assert.equal(calls.some(url => url.searchParams.get('playlistId') === 'empty'), false);
+  assert.equal(calls.filter(url => url.searchParams.get('playlistId') === 'uploads').length, 1);
 });

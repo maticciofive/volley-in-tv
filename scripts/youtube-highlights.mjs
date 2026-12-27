@@ -69,7 +69,7 @@ export async function fetchYoutubeHighlights(key, matches, seasonStartYear, fetc
   const requestedSources = channelSources(matches);
   const resolved = await mapConcurrent(requestedSources, 8, async source => {
     const data = await youtubeApi('channels', {
-      part: 'snippet,contentDetails', ...youtubeLookup(source.url),
+      part: 'snippet,contentDetails,statistics', ...youtubeLookup(source.url),
     }, key, fetchImpl);
     if (data.items.length !== 1) throw new Error(`Canale non trovato: ${source.url}`);
     const channel = data.items[0];
@@ -77,7 +77,8 @@ export async function fetchYoutubeHighlights(key, matches, seasonStartYear, fetc
         typeof channel.contentDetails?.relatedPlaylists?.uploads !== 'string') {
       throw new Error(`Canale non valido: ${source.url}`);
     }
-    return { ...source, id: channel.id, playlist: channel.contentDetails.relatedPlaylists.uploads };
+    return { ...source, id: channel.id, playlist: channel.contentDetails.relatedPlaylists.uploads,
+      publicVideoCount: channel.statistics?.videoCount };
   });
   const failures = resolved.flatMap((result, index) => result.error
     ? [{ url: requestedSources[index].url, message: String(result.error) }] : []);
@@ -93,6 +94,7 @@ export async function fetchYoutubeHighlights(key, matches, seasonStartYear, fetc
   const channels = [...sources.values()];
   const pages = await mapConcurrent(channels, 6, async source => {
     const videos = [];
+    if (source.publicVideoCount === '0') return videos;
     let pageToken;
     let count = 0;
     do {

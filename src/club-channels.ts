@@ -74,7 +74,7 @@ const clubChannels: Record<string, Record<string, string>> = {
     // TONNO CALLIPO VIBO VALENTIA: https://www.legavolley.it/club/tonno-callipo-vibo-valentia/6908/
     '11480': 'https://www.youtube.com/user/CALLIPOVOLLEYTV',
     // KERAKOLL SASSUOLO MO: https://www.legavolley.it/club/kerakoll-sassuolo/6904/
-    '11482': 'https://youtube.com/@volleysassuolo4373',
+    '11482': 'https://www.youtube.com/@volleysassuolo4373',
     // ALLIANZ ARBIT BRUGHERIO MB: https://www.legavolley.it/club/allianz-arbit-brugherio/6909/
     '11606': 'https://www.youtube.com/channel/UCNOb2DcJFTvhgzFzD0DlZvw',
     // Romeo Sorrento Folgore Massa: https://www.youtube.com/@folgoremassa
