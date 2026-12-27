@@ -121310,6 +121310,14 @@
       ],
       "homeTeamId": "10863",
       "awayTeamId": "7650",
+      "youtubeHighlights": [
+        {
+          "id": "V8tnTMNHNB0",
+          "channel": "Lega Volley Femminile",
+          "sourceUrl": "https://www.youtube.com/@legavolleyfemminile",
+          "checkedAt": "2026-12-27T01:31:14.192Z"
+        }
+      ],
       "forecastSnapshot": {
         "createdAt": "2026-12-26T22:07:37.337Z",
         "scheduledAt": "2026-12-20T17:00",
@@ -124877,7 +124885,15 @@
         "Douyin"
       ],
       "homeTeamId": "7300",
-      "awayTeamId": "10863"
+      "awayTeamId": "10863",
+      "youtubeHighlights": [
+        {
+          "id": "7CysB5Dxq-g",
+          "channel": "Lega Volley Femminile",
+          "sourceUrl": "https://www.youtube.com/@legavolleyfemminile",
+          "checkedAt": "2026-12-27T01:31:14.192Z"
+        }
+      ]
     },
     {
       "id": "lvf-a1f-5022",
@@ -124957,6 +124973,14 @@
       },
       "homeTeamId": "10865",
       "awayTeamId": "10863",
+      "youtubeHighlights": [
+        {
+          "id": "JWrgHi_vlm8",
+          "channel": "Lega Volley Femminile",
+          "sourceUrl": "https://www.youtube.com/@legavolleyfemminile",
+          "checkedAt": "2026-12-27T01:31:14.192Z"
+        }
+      ],
       "forecastSnapshot": {
         "createdAt": "2026-12-26T22:07:37.337Z",
         "scheduledAt": "2026-12-26T16:00",
@@ -126032,6 +126056,14 @@
       },
       "homeTeamId": "9160",
       "awayTeamId": "10895",
+      "youtubeHighlights": [
+        {
+          "id": "MnwGgZVlojI",
+          "channel": "Lega Volley Femminile",
+          "sourceUrl": "https://www.youtube.com/@legavolleyfemminile",
+          "checkedAt": "2026-12-27T01:31:14.192Z"
+        }
+      ],
       "forecastSnapshot": {
         "createdAt": "2026-12-26T22:07:37.337Z",
         "scheduledAt": "2026-12-26T20:00",

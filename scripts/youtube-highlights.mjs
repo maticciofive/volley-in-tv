@@ -189,6 +189,17 @@ function explicitDates(text) {
   return result;
 }
 
+function officialMatchDescription(video) {
+  if (video.channelId !== 'UCnQA-X8zl0Mwg0Aj2XYIipw' || typeof video.description !== 'string') return;
+  const found = /^Watch the Match Highlights from\s+(.+?)\s+vs\.?\s+(.+?),\s*(\d{1,2})\/(\d{1,2})\/(20\d{2})\s*$/im
+    .exec(video.description);
+  if (!found) return;
+  const date = `${found[5]}-${found[3].padStart(2, '0')}-${found[4].padStart(2, '0')}`;
+  const parsed = new Date(`${date}T00:00:00Z`);
+  if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) return;
+  return { names: [normalize(found[1]), normalize(found[2])], date };
+}
+
 export function associateYoutubeHighlights(matches, videos, checkedAt) {
   const result = new Map();
   const checkedDate = new Date(checkedAt);
@@ -203,6 +214,7 @@ export function associateYoutubeHighlights(matches, videos, checkedAt) {
     if (!/^[\w-]{11}$/.test(video.id ?? '') || !video.source || !isHighlight(video.title ?? '') ||
         typeof video.channelTitle !== 'string' || !video.channelTitle.trim()) continue;
     const names = titleTeams(video.title);
+    const officialDescription = officialMatchDescription(video);
     const published = Date.parse(video.publishedAt);
     if (!names || !Number.isFinite(published) || published > Date.parse(checkedAt)) continue;
     const dates = explicitDates(`${video.title}\n${video.description ?? ''}`);
@@ -213,9 +225,17 @@ export function associateYoutubeHighlights(matches, videos, checkedAt) {
       if (!match.result || match.restingTeam || match.date < seasonStart || match.date >= seasonEnd ||
           !matchesSource(match, video.source)) return false;
       const days = (Date.parse(`${publishedDay}T00:00:00Z`) - Date.parse(`${match.date}T00:00:00Z`)) / 86400000;
-      return days >= 0 && (days <= 14 || dates.has(match.date)) &&
-        matchesName(teamVariants(match, 'home'), names[0]) &&
-        matchesName(teamVariants(match, 'away'), names[1]);
+      if (days < 0 || (days > 14 && !dates.has(match.date))) return false;
+      const titleMatches = ['home', 'away'].map((side, index) =>
+        matchesName(teamVariants(match, side), names[index]));
+      if (!officialDescription) return titleMatches.every(Boolean);
+      if (officialDescription.date !== match.date ||
+          !['home', 'away'].every((side, index) =>
+            matchesName(teamVariants(match, side), officialDescription.names[index]))) return false;
+      return ['home', 'away'].every((side, index) =>
+        titleMatches[index] || !matches.some(other => other.competition === match.competition &&
+          ['home', 'away'].some(otherSide => other[`${otherSide}TeamId`] !== match[`${side}TeamId`] &&
+            matchesName(teamVariants(other, otherSide), names[index]))));
     });
     if (candidates.length !== 1) continue;
     const matchId = candidates[0].id;

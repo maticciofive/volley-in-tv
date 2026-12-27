@@ -31,6 +31,46 @@ test('recognizes league title formats with I separators and final scores', () =>
   assert.equal(associateYoutubeHighlights([men], [menVideo], checkedAt).get(men.id)?.[0].id, video.id);
 });
 
+test('uses official A1 descriptions and dates when a title omits club names', () => {
+  const match = { ...fixture, id: 'macerata-san-giovanni', competition: 'a1f', date: '2026-12-26',
+    home: 'Cbf Balducci Hr Macerata', away: 'Omag Consolini Volley 1907',
+    homeTeamId: '10865', awayTeamId: '10863' };
+  const stream = { ...video, id: 'JWrgHi_vlm8', channelId: 'UCnQA-X8zl0Mwg0Aj2XYIipw',
+    title: 'Macerata - San Giovanni in M.no I Highlights I 16^ giornata LVF A1 Fineco',
+    description: 'Watch the Match Highlights from Cbf Balducci Hr Macerata vs. Omag Consolini Volley 1907, 12/26/2026',
+    publishedAt: '2026-12-26T18:20:10Z', source: { ...source, competitions: ['a1f'] } };
+  assert.equal(associateYoutubeHighlights([match], [stream], checkedAt).get(match.id)?.[0].id, stream.id);
+  assert.equal(associateYoutubeHighlights([match], [{ ...stream, description: stream.description.replace('12/26', '12/25') }], checkedAt).size, 0);
+  assert.equal(associateYoutubeHighlights([match], [{ ...stream, channelId: 'UCother' }], checkedAt).size, 0);
+  assert.equal(associateYoutubeHighlights([{ ...match, competition: 'a2f' }], [stream], checkedAt).size, 0);
+  const earlier = { ...match, id: 'earlier', date: '2026-12-20' };
+  assert.deepEqual([...associateYoutubeHighlights([match, earlier], [stream], checkedAt).keys()], [match.id]);
+  const other = { ...match, id: 'other', away: 'San Giovanni in M.no Volley', awayTeamId: 'other' };
+  assert.equal(associateYoutubeHighlights([match, other], [stream], checkedAt).size, 0);
+});
+
+test('matches official descriptions even when both title names are abbreviated', () => {
+  const match = { ...fixture, competition: 'a1f', date: '2026-12-26',
+    home: 'Omag Consolini Volley 1907', away: 'Laica Cioccolato Uyba' };
+  const stream = { ...video, channelId: 'UCnQA-X8zl0Mwg0Aj2XYIipw',
+    title: 'San Giovanni - Busto Arsizio I Highlights I LVF A1',
+    description: 'Watch the Match Highlights from Omag Consolini Volley 1907 vs. Laica Cioccolato Uyba, 12/26/2026',
+    publishedAt: '2026-12-26T20:00:00Z', source: { ...source, competitions: ['a1f'] } };
+  assert.equal(associateYoutubeHighlights([match], [stream], checkedAt).get(match.id)?.[0].id, stream.id);
+});
+
+test('associates the official Bergamo highlight despite an unrelated name in its introduction', () => {
+  const match = { ...fixture, id: 'bergamo-busto', competition: 'a1f', date: '2026-12-26',
+    home: 'ChorusLife Volley Bergamo', away: 'Laica Cioccolato Uyba',
+    homeTeamId: '9160', awayTeamId: '10895' };
+  const stream = { ...video, id: 'MnwGgZVlojI', channelId: 'UCnQA-X8zl0Mwg0Aj2XYIipw',
+    title: 'Bergamo - Busto Arsizio I Highlights I 16^ giornata LVF A1 Fineco',
+    description: 'Gli Highlights della sfida della 16^ giornata LVF A1 Cbf Balducci Hr Macerata vs ChorusLife Volley Bergamo e Laica Cioccolato Uyba\n\nWatch the Match Highlights from ChorusLife Volley Bergamo vs. Laica Cioccolato Uyba, 12/26/2026',
+    publishedAt: '2026-12-26T20:38:22Z', source: { ...source, competitions: ['a1f'] } };
+  assert.equal(associateYoutubeHighlights([match], [stream], checkedAt).get(match.id)?.[0].id, stream.id);
+  assert.equal(associateYoutubeHighlights([match], [{ ...stream, description: stream.description.replace('Laica Cioccolato Uyba,', 'Un altra squadra,') }], checkedAt).size, 0);
+});
+
 test('does not associate future matches, ambiguous rematches, other teams or channels', () => {
   assert.equal(associateYoutubeHighlights([{ ...fixture, result: undefined }], [video], checkedAt).size, 0);
   assert.equal(associateYoutubeHighlights([fixture, { ...fixture, id: 'other' }], [video], checkedAt).size, 0);
