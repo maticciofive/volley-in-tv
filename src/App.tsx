@@ -1618,17 +1618,11 @@ const CalendarStrip = memo(function CalendarStrip({
     const strip = stripRef.current;
     if (!strip || !visible) return;
     const alignSelected = () => {
-      const target = selectedDate
-        ? strip.querySelector<HTMLElement>(`[data-calendar-date="${selectedDate}"]`)
-        : strip.querySelector<HTMLElement>(`[data-calendar-week="${currentWeek}"]`);
+      const target = strip.querySelector<HTMLElement>(`[data-calendar-week="${currentWeek}"]`);
       if (!target) return;
       const stripBounds = strip.getBoundingClientRect();
       const bounds = target.getBoundingClientRect();
-      if (!selectedDate || bounds.left < stripBounds.left) {
-        strip.scrollLeft += bounds.left - stripBounds.left;
-      } else if (bounds.right > stripBounds.right) {
-        strip.scrollLeft += bounds.right - stripBounds.right;
-      }
+      strip.scrollLeft += bounds.left - stripBounds.left;
     };
     alignSelected();
     if (typeof ResizeObserver === 'undefined') {
@@ -1638,7 +1632,7 @@ const CalendarStrip = memo(function CalendarStrip({
     const observer = new ResizeObserver(alignSelected);
     observer.observe(strip);
     return () => observer.disconnect();
-  }, [weeks, currentWeek, selectedDate, visible, scrollRequest]);
+  }, [weeks, currentWeek, visible, scrollRequest]);
 
   return (
     <div
@@ -1646,15 +1640,15 @@ const CalendarStrip = memo(function CalendarStrip({
       role="region"
       aria-label="Settimane del calendario, scorri orizzontalmente"
       tabIndex={0}
-      className="flex overflow-x-auto gap-3 pb-3"
+      className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3"
     >
       {weeks.map(week => {
         const dates = generateDateRange(week, 7);
         const label = `${formatShortDateWithYear(dates[0])} - ${formatShortDateWithYear(dates[dates.length - 1])}`;
         return (
-          <div key={week} data-calendar-week={week} role="group" aria-label={`Settimana ${label}`} className="flex-shrink-0 border-r border-gray-200 pr-3 last:border-r-0">
+          <div key={week} data-calendar-week={week} role="group" aria-label={`Settimana ${label}`} className="w-full shrink-0 snap-start px-1">
             <p className="mb-1 text-center text-xs font-medium text-gray-600">Settimana {label}</p>
-            <div className="flex gap-1">
+            <div className="grid grid-cols-7 gap-1">
               {dates.map(date => {
                 const count = counts.get(date);
                 const games = count?.games ?? 0;
@@ -1669,7 +1663,7 @@ const CalendarStrip = memo(function CalendarStrip({
                     aria-label={`${formatDate(date)}: ${games} partite, ${rests} riposi`}
                     aria-pressed={selectedDate === date}
                     onClick={() => onSelectDate(date)}
-                    className={`flex-shrink-0 text-center px-3 py-2 rounded-xl min-w-[60px] ${
+                    className={`min-w-0 rounded-xl px-1 py-2 text-center ${
                       selectedDate === date
                         ? 'bg-blue-700 text-white ring-2 ring-blue-300'
                         : isToday
@@ -1682,8 +1676,9 @@ const CalendarStrip = memo(function CalendarStrip({
                     <div className="text-xs font-medium">{formatShortDate(date).split(' ')[0]}</div>
                     <div className="text-lg font-bold">{new Date(date + 'T00:00:00').getDate()}</div>
                     {hasSchedule && (
-                      <div className={`text-xs mt-0.5 ${selectedDate === date || isToday ? 'text-blue-200' : 'text-gray-500'}`}>
-                        🏐{games}{rests > 0 && ` ⏸${rests}`}
+                      <div className={`mt-0.5 text-[10px] sm:text-xs ${selectedDate === date || isToday ? 'text-blue-200' : 'text-gray-500'}`}>
+                        <span className="block">🏐{games}</span>
+                        {rests > 0 && <span className="block">⏸{rests}</span>}
                       </div>
                     )}
                   </button>
@@ -2534,7 +2529,7 @@ export default function App() {
               type="date"
               min="0001-01-01"
               max="9999-12-31"
-              value={selectedDate ?? currentWeekStart}
+              value={selectedDate ?? (weekDates.includes(today) ? today : currentWeekStart)}
               onChange={(event) => {
                 if (!event.target.value) return;
                 if (isCalendarDate(event.target.value)) selectCalendarDate(event.target.value);
