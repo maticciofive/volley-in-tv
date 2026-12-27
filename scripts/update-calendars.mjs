@@ -4,6 +4,7 @@ import { fetchText } from './fetch-text.mjs';
 import { createSourceTracker } from './source-status.mjs';
 import { parsePallavoloCalendar, parsePallavoloStandings } from './pallavolo-source.mjs';
 import { saveForecastSnapshots } from '../src/forecast-snapshots.ts';
+import { associateYoutubeVideos, fetchYoutubeVideos } from './youtube-source.mjs';
 import {
   parseLegacyLeaguePage, mergeLegacyLeagueMatches, findUniqueTeamPrefix,
   parseFemaleScoreAndLink, mergeFemaleCalendarResults, validateLegacyFixtures,
@@ -1223,11 +1224,41 @@ async function main() {
       tracker.statuses[`pallavolo-standings:${key}`]?.stale === false;
   });
   const matchesWithForecasts = saveForecastSnapshots(matches, previous?.matches ?? [], generatedAt, freshStandings);
+  let youtubeVideos;
+  try {
+    const videos = await fetchYoutubeVideos(process.env.YOUTUBE_API_KEY);
+    youtubeVideos = associateYoutubeVideos(matchesWithForecasts, videos, generatedAt.toISOString());
+    tracker.statuses.youtube = { label: 'YouTube', updatedAt: generatedAt.toISOString(), stale: false };
+  } catch (error) {
+    console.warn(`YouTube: aggiornamento non riuscito: ${error instanceof Error ? error.message : String(error)}`);
+    const previousStatus = previous?.sourceStatus?.youtube;
+    if (previousStatus) tracker.statuses.youtube = { ...previousStatus, stale: true };
+    const currentMatches = new Map(matchesWithForecasts.map(match => [match.id, match]));
+    youtubeVideos = new Map((previous?.matches ?? []).flatMap(match => {
+      const age = generatedAt.getTime() - Date.parse(match.youtube?.checkedAt);
+      const current = currentMatches.get(match.id);
+      return /^[\w-]{11}$/.test(match.youtube?.id ?? '') && age >= 0 && age <= 24 * 60 * 60 * 1000
+        && current && current.date === match.date && current.time === match.time &&
+        current.competition === match.competition && current.homeTeamId === match.homeTeamId &&
+        current.awayTeamId === match.awayTeamId && current.tournament === match.tournament
+        ? [[match.id, match.youtube]] : [];
+    }));
+  }
+  const matchesWithYoutube = matchesWithForecasts.map(match => {
+    const youtube = youtubeVideos.get(match.id);
+    return youtube ? { ...match, youtube } : match;
+  });
   await mkdir(outputDirectory, { recursive: true });
   await writeFile(
     `${outputDirectory}matches.json`,
-    `${JSON.stringify({ generatedAt: generatedAt.toISOString(), season: seasonStartYear, matches: matchesWithForecasts, standings, sourceStatus: tracker.statuses }, null, 2)}\n`,
+    `${JSON.stringify({ generatedAt: generatedAt.toISOString(), season: seasonStartYear, matches: matchesWithYoutube, standings, sourceStatus: tracker.statuses }, null, 2)}\n`,
   );
+  await writeFile(`${outputDirectory}youtube-videos.json`, `${JSON.stringify({
+    generatedAt: generatedAt.toISOString(),
+    videos: matchesWithYoutube.filter(match => match.youtube).map(match => ({
+      id: match.youtube.id, date: match.date, checkedAt: match.youtube.checkedAt,
+    })),
+  })}\n`);
   console.log(
     `Calendari aggiornati: ${matches.length} partite da 9 categorie e ${standings.length} classifiche ufficiali, incluse le coppe pubblicate.`,
   );

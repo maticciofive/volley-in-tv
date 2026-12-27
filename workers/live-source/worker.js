@@ -50,9 +50,71 @@ async function readBounded(response) {
   return new Response(bounded).arrayBuffer();
 }
 
+async function youtubeStatus(request, env, ctx) {
+  if (!env.YOUTUBE_API_KEY) {
+    return Response.json({ error: 'YouTube non configurato' }, { status: 503, headers });
+  }
+  const day = romeDay();
+  const cache = caches.default;
+  const cacheKey = new Request(`${new URL(request.url).origin}/youtube?day=${day}`);
+  const cached = await cache.match(cacheKey);
+  if (cached) return cached;
+  try {
+    const index = await fetch('https://maticciofive.github.io/volley-in-tv/youtube-videos.json', {
+      signal: AbortSignal.timeout(10000), cache: 'no-store',
+    });
+    if (!index.ok) throw new Error(`Indice YouTube: HTTP ${index.status}`);
+    const payload = JSON.parse(new TextDecoder().decode(await readBounded(index)));
+    if (!Array.isArray(payload.videos) || payload.videos.length > 1000 ||
+        !payload.videos.every(video => /^[\w-]{11}$/.test(video.id ?? '') &&
+          /^\d{4}-\d{2}-\d{2}$/.test(video.date ?? '') &&
+          Number.isFinite(Date.parse(video.checkedAt)))) {
+      throw new Error('Indice YouTube non valido');
+    }
+    const ids = [...new Set(payload.videos.filter(video => {
+      const age = Date.now() - Date.parse(video.checkedAt);
+      return video.date === day && age >= 0 && age <= 24 * 60 * 60 * 1000;
+    }).map(video => video.id))].sort();
+    const live = [];
+    for (let offset = 0; offset < ids.length; offset += 50) {
+      const url = new URL('https://www.googleapis.com/youtube/v3/videos');
+      url.searchParams.set('part', 'snippet,liveStreamingDetails');
+      url.searchParams.set('id', ids.slice(offset, offset + 50).join(','));
+      const upstream = await fetch(url, {
+        headers: { 'X-Goog-Api-Key': env.YOUTUBE_API_KEY }, signal: AbortSignal.timeout(10000),
+      });
+      if (!upstream.ok) throw new Error(`YouTube API: HTTP ${upstream.status}`);
+      const data = JSON.parse(new TextDecoder().decode(await readBounded(upstream)));
+      if (!Array.isArray(data.items)) throw new Error('YouTube API: risposta non valida');
+      for (const item of data.items) {
+        if (!ids.includes(item.id) || !item.snippet ||
+            !['live', 'upcoming', 'none'].includes(item.snippet.liveBroadcastContent) ||
+            (item.snippet.liveBroadcastContent === 'live' && !item.liveStreamingDetails?.actualStartTime)) {
+          throw new Error('YouTube API: video non valido');
+        }
+        if (['UCnQA-X8zl0Mwg0Aj2XYIipw', 'UCCvANrN21QfwbC10bYxAz1A'].includes(item.snippet.channelId) &&
+            item.snippet.liveBroadcastContent === 'live' && item.liveStreamingDetails?.actualStartTime &&
+            !item.liveStreamingDetails.actualEndTime) live.push(item.id);
+      }
+    }
+    if (romeDay() !== day) throw new Error('La data è cambiata durante la verifica');
+    const response = Response.json({ day, checkedAt: new Date().toISOString(), data: live }, {
+      headers: { ...headers, 'Cache-Control': 'public, max-age=90' },
+    });
+    ctx.waitUntil(cache.put(cacheKey, response.clone()).catch(error => {
+      console.error(JSON.stringify({ source: 'youtube', message: 'Cache non disponibile', error: String(error) }));
+    }));
+    return response;
+  } catch (error) {
+    console.error(JSON.stringify({ source: 'youtube', message: 'Errore della fonte', error: String(error) }));
+    return Response.json({ error: 'YouTube non disponibile o non riconosciuto' }, { status: 502, headers });
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     const source = new URL(request.url).pathname.slice(1);
+    if (request.method === 'GET' && source === 'youtube') return youtubeStatus(request, env, ctx);
     if (request.method !== 'GET' || !Object.hasOwn(sources, source)) {
       return Response.json({ error: 'Fonte non disponibile' }, { status: 404, headers });
     }

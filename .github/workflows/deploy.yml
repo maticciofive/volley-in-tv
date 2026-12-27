@@ -36,15 +36,17 @@ jobs:
           node-version: '22'
       - name: Refresh calendars
         run: node scripts/update-calendars.mjs
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
       - name: Save refreshed calendars
         id: save-calendars
         run: |
-          if git diff --quiet -- public/matches.json; then
+          if git diff --quiet -- public/matches.json public/youtube-videos.json && [ -f public/youtube-videos.json ] && git ls-files --error-unmatch public/youtube-videos.json >/dev/null 2>&1; then
             echo "Calendar data is unchanged."
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add public/matches.json
+            git add public/matches.json public/youtube-videos.json
             git commit -m "Update official volleyball calendars"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi

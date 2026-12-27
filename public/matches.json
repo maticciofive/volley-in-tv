@@ -125929,6 +125929,10 @@
       ],
       "homeTeamId": "9005",
       "awayTeamId": "11467",
+      "youtube": {
+        "id": "3YPM8SOGRtk",
+        "checkedAt": "2026-12-27T00:31:02.424Z"
+      },
       "forecastSnapshot": {
         "createdAt": "2026-12-26T22:07:37.337Z",
         "scheduledAt": "2026-12-27T17:00",

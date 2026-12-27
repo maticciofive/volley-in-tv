@@ -62,3 +62,43 @@ test('returns extracted live scores, caches responses and reports source errors'
     globalThis.caches = originalCaches;
   }
 });
+
+test('YouTube status checks only indexed videos and distinguishes live from upcoming or ended streams', async () => {
+  const originalFetch = globalThis.fetch;
+  const originalCaches = globalThis.caches;
+  const waits = [];
+  globalThis.caches = { default: {
+    async match() { return undefined; },
+    async put() {},
+  } };
+  const context = { waitUntil(promise) { waits.push(promise); } };
+  const now = new Date();
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+  const ids = ['3YPM8SOGRtk', 'JKluTjQntOs', 'otherVideo1'];
+  let requests = 0;
+  globalThis.fetch = async (url, options) => {
+    requests++;
+    if (typeof url === 'string') return Response.json({ videos: ids.map(id => ({ id, date: day, checkedAt: now.toISOString() })) });
+    assert.equal(url.searchParams.get('id'), [...ids].sort().join(','));
+    assert.equal(url.searchParams.has('key'), false);
+    assert.equal(options.headers['X-Goog-Api-Key'], 'test-key');
+    return Response.json({ items: ids.map((id, index) => ({
+      id, snippet: { channelId: 'UCnQA-X8zl0Mwg0Aj2XYIipw', liveBroadcastContent: index === 1 ? 'upcoming' : 'live' },
+      liveStreamingDetails: { actualStartTime: now.toISOString(), ...(index === 2 && { actualEndTime: now.toISOString() }) },
+    })) });
+  };
+  try {
+    const request = new Request('https://worker.example/youtube?ids=arbitrary');
+    assert.equal((await worker.fetch(request, {}, context)).status, 503);
+    const response = await worker.fetch(request, { YOUTUBE_API_KEY: 'test-key' }, context);
+    assert.equal(response.status, 200);
+    assert.deepEqual((await response.json()).data, [ids[0]]);
+    assert.equal(requests, 2);
+    await Promise.all(waits);
+    globalThis.fetch = async () => new Response('', { status: 503 });
+    assert.equal((await worker.fetch(request, { YOUTUBE_API_KEY: 'test-key' }, context)).status, 502);
+  } finally {
+    globalThis.fetch = originalFetch;
+    globalThis.caches = originalCaches;
+  }
+});

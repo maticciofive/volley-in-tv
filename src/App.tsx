@@ -18,6 +18,7 @@ import { MatchScore } from './MatchScore';
 import { associateLiveScores, readFipavEvents, readMenEvents, readWomenEvents } from './live-feed';
 import { followedMatchKey, readFollowedMatches, writeFollowedMatches, type FollowedMatch } from './followed-matches';
 import { getFavoritePlayedMatches, getFavoriteUpcomingMatches, readFavoriteTeams, writeFavoriteTeams, type FavoriteTeam } from './favorite-teams';
+import { currentYoutubeVideo, isYoutubeLabel, isYoutubeLive, isYoutubeVideo, type YoutubeLiveStatus, type YoutubeVideo } from './youtube-streams';
 
 // ==================== TYPES ====================
 interface Match {
@@ -39,6 +40,7 @@ interface Match {
   detailUrl?: string;
   forecastSnapshot?: ForecastSnapshot;
   liveScore?: LiveScore;
+  youtube?: YoutubeVideo;
   result?: {
     homeSets: number;
     awaySets: number;
@@ -120,6 +122,8 @@ interface CalendarFeed {
 const ForecastContext = createContext<{
   now: string;
   liveScores: Map<string, LiveScore>;
+  clockNow: number;
+  youtubeLive?: YoutubeLiveStatus;
 } | null>(null);
 
 const FollowedMatchesContext = createContext<{
@@ -766,6 +770,7 @@ function isCalendarFeed(value: unknown): value is CalendarFeed {
         (typeof match.detailUrl === 'string' && getOfficialMatchDetailUrl(match.detailUrl) !== undefined)) &&
       (match.forecastSnapshot === undefined || isForecastSnapshot(match.forecastSnapshot)) &&
       (match.liveScore === undefined || isLiveScore(match.liveScore)) &&
+      (match.youtube === undefined || isYoutubeVideo(match.youtube)) &&
       (match.result === undefined ||
         (typeof match.result.homeSets === 'number' &&
           typeof match.result.awaySets === 'number' &&
@@ -991,14 +996,18 @@ function MatchCard({ match, standings, firstLeg, recentResultsByTeam, sourceStat
 }
 
 function BroadcastBadge({ label, match, kind }: { label: string; match: Match; kind: 'tv' | 'streaming' }) {
-  const url = getBroadcastUrl(label, match.id, match.competition);
+  const context = useContext(ForecastContext);
+  const video = context && isYoutubeLabel(label) ? currentYoutubeVideo(match.youtube, context.clockNow) : undefined;
+  const isLive = Boolean(video && context && isYoutubeLive(video, context.youtubeLive, context.clockNow));
+  const url = video ? `https://www.youtube.com/watch?v=${video.id}` : getBroadcastUrl(label, match.id, match.competition);
   const className = `inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full font-medium ${
     kind === 'tv' ? 'bg-blue-100 text-blue-800' : 'bg-purple-100 text-purple-800'
   }`;
-  const content = <>{kind === 'tv' ? <Tv size={11} /> : <Monitor size={11} />} {label}</>;
+  const content = <>{kind === 'tv' ? <Tv size={11} /> : <Monitor size={11} />} {label}
+    {isLive && <span className="font-bold text-red-700">Live</span>}</>;
 
   return url ? (
-    <a href={url} target="_blank" rel="noopener noreferrer" className={`${className} hover:underline focus-visible:outline focus-visible:outline-2`} aria-label={`Apri ${label} (nuova scheda)`}>
+    <a href={url} target="_blank" rel="noopener noreferrer" className={`${className} hover:underline focus-visible:outline focus-visible:outline-2`} aria-label={`Apri ${label}${isLive ? ' in diretta' : ''} (nuova scheda)`}>
       {content}
     </a>
   ) : <span className={className}>{content}</span>;
@@ -1018,7 +1027,7 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
   const instanceId = useId();
   const [showCoverage, setShowCoverage] = useState(false);
   const [showForecast, setShowForecast] = useState(false);
-  const hasSpecificBroadcast = Boolean(match.tv || match.streaming?.length);
+  const hasSpecificBroadcast = Boolean(match.tv || match.streaming?.length || (forecastContext && currentYoutubeVideo(match.youtube, forecastContext.clockNow)));
   const coveragePanelId = `coverage-${instanceId}`;
   const forecastPanelId = `forecast-${instanceId}`;
   const updatedAt = getMatchUpdate(match, sourceStatus);
@@ -1150,6 +1159,9 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
       <div className="mt-3 flex flex-wrap gap-1.5">
         {match.tv && <BroadcastBadge label={match.tv} match={match} kind="tv" />}
         {match.streaming?.map((s, i) => <BroadcastBadge key={i} label={s} match={match} kind="streaming" />)}
+        {forecastContext && currentYoutubeVideo(match.youtube, forecastContext.clockNow) &&
+          ![match.tv, ...(match.streaming ?? [])].some(label => label && isYoutubeLabel(label)) &&
+          <BroadcastBadge label="YouTube" match={match} kind="streaming" />}
       </div>
       <>
           <button
@@ -1775,9 +1787,11 @@ export default function App() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [liveScores, setLiveScores] = useState<Map<string, LiveScore>>(() => new Map());
   const [liveError, setLiveError] = useState<string | null>(null);
+  const [youtubeLive, setYoutubeLive] = useState<YoutubeLiveStatus>();
+  const [youtubeError, setYoutubeError] = useState<string | null>(null);
   const [clockNow, setClockNow] = useState(() => Date.now());
   const forecastNow = getRomeDateTime(new Date(clockNow));
-  const forecastContext = useMemo(() => ({ now: forecastNow, liveScores }), [forecastNow, liveScores]);
+  const forecastContext = useMemo(() => ({ now: forecastNow, liveScores, clockNow, youtubeLive }), [forecastNow, liveScores, clockNow, youtubeLive]);
 
   useEffect(() => {
     const interval = window.setInterval(() => setClockNow(Date.now()), 30000);
@@ -1870,6 +1884,56 @@ export default function App() {
       window.clearInterval(interval);
     };
   }, [matches]);
+
+  useEffect(() => {
+    const day = forecastNow.slice(0, 10);
+    if (!matches.some(match => match.date === day && currentYoutubeVideo(match.youtube, Date.now()))) {
+      setYoutubeLive(undefined);
+      setYoutubeError(null);
+      return;
+    }
+    let active = true;
+    let controller: AbortController | undefined;
+    const refreshYoutube = async () => {
+      controller?.abort();
+      const current = new AbortController();
+      controller = current;
+      const timeout = window.setTimeout(() => current.abort(), 15000);
+      try {
+        const response = await fetch('https://volley-in-tv-live-source.reportvolley.workers.dev/youtube', {
+          signal: current.signal, cache: 'no-store',
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const payload: unknown = await response.json();
+        if (!payload || typeof payload !== 'object' ||
+            !('day' in payload) || payload.day !== day ||
+            !('checkedAt' in payload) || typeof payload.checkedAt !== 'string' ||
+            !('data' in payload) || !Array.isArray(payload.data) ||
+            !payload.data.every(id => typeof id === 'string' && /^[\w-]{11}$/.test(id))) {
+          throw new Error('Risposta YouTube non valida');
+        }
+        const age = Date.now() - Date.parse(payload.checkedAt);
+        if (!Number.isFinite(age) || age < 0 || age > 5 * 60 * 1000) throw new Error('Stato YouTube non aggiornato');
+        if (!active || controller !== current) return;
+        setYoutubeLive({ checkedAt: payload.checkedAt, ids: new Set(payload.data) });
+        setYoutubeError(null);
+      } catch (error) {
+        if (!active || controller !== current) return;
+        console.error('Stato live YouTube:', error);
+        setYoutubeLive(undefined);
+        setYoutubeError('Stato live YouTube non disponibile; i link restano consultabili.');
+      } finally {
+        window.clearTimeout(timeout);
+      }
+    };
+    void refreshYoutube();
+    const interval = window.setInterval(() => void refreshYoutube(), 120000);
+    return () => {
+      active = false;
+      controller?.abort();
+      window.clearInterval(interval);
+    };
+  }, [matches, forecastNow.slice(0, 10)]);
 
   const weekDates = useMemo(() => generateDateRange(currentWeekStart, 7), [currentWeekStart]);
   const calendarWeeks = useMemo(
@@ -2272,6 +2336,11 @@ export default function App() {
       {liveError && (
         <div role="status" className="mx-auto max-w-7xl px-4 py-2 text-sm text-amber-800">
           {liveError} I collegamenti ai livescore ufficiali restano disponibili.
+        </div>
+      )}
+      {youtubeError && (
+        <div role="status" className="mx-auto max-w-7xl px-4 py-2 text-sm text-amber-800">
+          {youtubeError}
         </div>
       )}
 
