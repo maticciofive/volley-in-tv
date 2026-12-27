@@ -1622,7 +1622,7 @@ const CalendarStrip = memo(function CalendarStrip({
       if (!target) return;
       const stripBounds = strip.getBoundingClientRect();
       const bounds = target.getBoundingClientRect();
-      strip.scrollLeft += bounds.left - stripBounds.left;
+      strip.scrollLeft += (bounds.left + bounds.width / 2) - (stripBounds.left + stripBounds.width / 2);
     };
     alignSelected();
     if (typeof ResizeObserver === 'undefined') {
@@ -1640,14 +1640,15 @@ const CalendarStrip = memo(function CalendarStrip({
       role="region"
       aria-label="Settimane del calendario, scorri orizzontalmente"
       tabIndex={0}
-      className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3"
+      className="flex gap-3 overflow-x-auto pb-3"
     >
+      <div aria-hidden="true" className="w-5 shrink-0 sm:w-[calc(12.5%-0.75rem)]" />
       {weeks.map(week => {
         const dates = generateDateRange(week, 7);
         const label = `${formatShortDateWithYear(dates[0])} - ${formatShortDateWithYear(dates[dates.length - 1])}`;
         return (
-          <div key={week} data-calendar-week={week} role="group" aria-label={`Settimana ${label}`} className="w-full shrink-0 snap-start px-1">
-            <p className="mb-1 text-center text-xs font-medium text-gray-600">Settimana {label}</p>
+          <div key={week} data-calendar-week={week} role="group" aria-label={`Settimana ${label}`} className="w-[calc(100%-4rem)] shrink-0 px-1 sm:w-3/4">
+            <p className="mb-1 flex h-8 items-center justify-center text-center text-xs font-medium leading-4 text-gray-600">Settimana {label}</p>
             <div className="grid grid-cols-7 gap-1">
               {dates.map(date => {
                 const count = counts.get(date);
@@ -1663,7 +1664,7 @@ const CalendarStrip = memo(function CalendarStrip({
                     aria-label={`${formatDate(date)}: ${games} partite, ${rests} riposi`}
                     aria-pressed={selectedDate === date}
                     onClick={() => onSelectDate(date)}
-                    className={`min-w-0 rounded-xl px-1 py-2 text-center ${
+                    className={`flex h-24 min-w-0 flex-col items-center rounded-xl px-0 py-2 text-center sm:px-1 ${
                       selectedDate === date
                         ? 'bg-blue-700 text-white ring-2 ring-blue-300'
                         : isToday
@@ -1676,7 +1677,7 @@ const CalendarStrip = memo(function CalendarStrip({
                     <div className="text-xs font-medium">{formatShortDate(date).split(' ')[0]}</div>
                     <div className="text-lg font-bold">{new Date(date + 'T00:00:00').getDate()}</div>
                     {hasSchedule && (
-                      <div className={`mt-0.5 text-[10px] sm:text-xs ${selectedDate === date || isToday ? 'text-blue-200' : 'text-gray-500'}`}>
+                      <div className={`mt-0.5 whitespace-nowrap text-[9px] sm:text-xs ${selectedDate === date || isToday ? 'text-blue-200' : 'text-gray-500'}`}>
                         <span className="block">🏐{games}</span>
                         {rests > 0 && <span className="block">⏸{rests}</span>}
                       </div>
@@ -1688,6 +1689,7 @@ const CalendarStrip = memo(function CalendarStrip({
           </div>
         );
       })}
+      <div aria-hidden="true" className="w-5 shrink-0 sm:w-[calc(12.5%-0.75rem)]" />
     </div>
   );
 });
@@ -1903,7 +1905,7 @@ export default function App() {
         const failed = responses.flatMap((response, index) => {
           if (response.status === 'fulfilled') return [];
           console.error(`Livescore ${labels[sources[index]]}:`, response.reason);
-          return [labels[sources[index]]];
+          return sources[index] === 'fipav' ? [] : [labels[sources[index]]];
         });
         setLiveScores(associateLiveScores(matches, responses.flatMap(response =>
           response.status === 'fulfilled' ? response.value : [])));
