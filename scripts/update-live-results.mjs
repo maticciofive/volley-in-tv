@@ -6,6 +6,7 @@ import { parseMenLiveScore } from './lega-volley-source.mjs';
 import { fetchText } from './fetch-text.mjs';
 import { applyLiveResults, completedWomenResult } from './live-results.mjs';
 import { assertWomenFresh, womenMatchScore } from '../workers/live-source/worker.js';
+import { writeFeedManifest } from './feed-manifest.mjs';
 
 function romeDateTime(now) {
   const parts = new Intl.DateTimeFormat('en-GB', {
@@ -125,6 +126,7 @@ async function main() {
   if (changed) {
     await writeFile(path, `${JSON.stringify({ ...feed, matches }, null, 2)}\n`);
   }
+  await writeFeedManifest(fileURLToPath(new URL('../public/', import.meta.url)));
   if (process.env.GITHUB_OUTPUT) {
     appendFileSync(process.env.GITHUB_OUTPUT, `live_changed=${changed > 0 ? 'true' : 'false'}\n`);
   }

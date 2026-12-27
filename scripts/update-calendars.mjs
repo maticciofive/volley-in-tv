@@ -8,6 +8,7 @@ import { associateYoutubeVideos, fetchSpikeVideos, fetchYoutubeVideos } from './
 import { associateYoutubeHighlights, fetchYoutubeHighlights, selectYoutubeHighlights } from './youtube-highlights.mjs';
 import { isYoutubeHighlight, isYoutubeVideo } from '../src/youtube-streams.ts';
 import { retainPreviousResults } from './live-results.mjs';
+import { writeFeedManifest } from './feed-manifest.mjs';
 import {
   parseLegacyLeaguePage, mergeLegacyLeagueMatches, findUniqueTeamPrefix,
   parseFemaleScoreAndLink, mergeFemaleCalendarResults, validateLegacyFixtures,
@@ -1343,6 +1344,7 @@ async function main() {
     `${outputDirectory}matches.json`,
     `${JSON.stringify({ generatedAt: generatedAt.toISOString(), season: seasonStartYear, matches: matchesWithYoutube, standings, sourceStatus: tracker.statuses }, null, 2)}\n`,
   );
+  await writeFeedManifest(outputDirectory);
   await writeFile(`${outputDirectory}youtube-videos.json`, `${JSON.stringify({
     generatedAt: generatedAt.toISOString(),
     videos: matchesWithYoutube.flatMap(match => [match.youtube, ...(match.youtubeAlternates ?? [])]

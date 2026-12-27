@@ -18,6 +18,7 @@ import { getForecastSnapshot, isForecastSnapshot, type ForecastSnapshot } from '
 import { MatchScore } from './MatchScore';
 import { LiveTicker } from './LiveTicker';
 import { associateLiveScores, readFipavEvents, readMenEvents, readWomenEvents } from './live-feed';
+import { readCachedFeed, writeCachedFeed } from './feed-cache';
 import { followedMatchKey, readFollowedMatches, writeFollowedMatches, type FollowedMatch } from './followed-matches';
 import { getFavoritePlayedMatches, getFavoriteUpcomingMatches, readFavoriteTeams, writeFavoriteTeams, type FavoriteTeam } from './favorite-teams';
 import { currentYoutubeHighlights, currentYoutubeVideo, isYoutubeHighlight, isYoutubeLabel, isYoutubeLive, isYoutubeVideo, readYoutubeUpcoming, youtubeCountdown, type YoutubeHighlight, type YoutubeLiveStatus, type YoutubeVideo } from './youtube-streams';
@@ -959,7 +960,7 @@ function FavoriteStar({ team, favorite, onToggle }: {
   );
 }
 
-function MatchCard({ match, standings, firstLeg, recentResultsByTeam, sourceStatus, inFollowedList = false }: {
+const MatchCard = memo(function MatchCard({ match, standings, firstLeg, recentResultsByTeam, sourceStatus, inFollowedList = false }: {
   match: Match;
   standings: StandingsTable[];
   firstLeg?: Match;
@@ -1004,7 +1005,7 @@ function MatchCard({ match, standings, firstLeg, recentResultsByTeam, sourceStat
       inFollowedList={inFollowedList}
     />
   );
-}
+});
 
 function BroadcastBadge({ label, match, kind, alternate }: {
   label: string; match: Match; kind: 'tv' | 'streaming'; alternate?: YoutubeVideo;
@@ -1841,13 +1842,58 @@ export default function App() {
   const refreshData = useCallback(async () => {
     if (refreshInProgress.current) return;
     refreshInProgress.current = true;
-    setIsLoading(true);
     setLoadError(null);
+    let cachedRevision: string | undefined;
+    let cacheLoaded = false;
     try {
-      const response = await fetch(`${import.meta.env.BASE_URL}matches.json`, { cache: 'no-store' });
+      const cached = await readCachedFeed();
+      if (cached && isCalendarFeed(cached.data)) {
+        const data = cached.data;
+        cachedRevision = cached.revision;
+        cacheLoaded = true;
+        setMatches(data.matches);
+        setStandings(data.standings);
+        setSourceStatus(data.sourceStatus ?? {});
+        setLastUpdate(new Date(data.generatedAt).toLocaleString('it-IT', {
+          timeZone: 'Europe/Rome',
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        }));
+      }
+    } catch (error) {
+      console.warn('Cache calendario non disponibile:', error);
+    }
+    setIsLoading(!cacheLoaded);
+    try {
+      let revision: string | undefined;
+      try {
+        const manifestResponse = await fetch(`${import.meta.env.BASE_URL}feed-manifest.json`, {
+          cache: 'no-store',
+        });
+        if (manifestResponse.ok) {
+          const manifest: unknown = await manifestResponse.json();
+          if (manifest && typeof manifest === 'object' && 'revision' in manifest &&
+              typeof manifest.revision === 'string' && /^[a-f0-9]{16}$/i.test(manifest.revision)) {
+            revision = manifest.revision.toLowerCase();
+          }
+        }
+      } catch (error) {
+        console.warn('Manifesto calendari non disponibile:', error);
+      }
+      if (revision && revision === cachedRevision) return;
+      const response = await fetch(`${import.meta.env.BASE_URL}matches.json`, { cache: 'default' });
       if (!response.ok) throw new Error(`Risposta HTTP ${response.status}`);
       const data: unknown = await response.json();
       if (!isCalendarFeed(data)) throw new Error('Il feed dei calendari non è valido');
+      const activeRevision = revision ?? await (async () => {
+        const encoder = new TextEncoder();
+        const digest = await crypto.subtle.digest('SHA-256', encoder.encode(JSON.stringify(data)));
+        return Array.from(new Uint8Array(digest)).map(byte => byte.toString(16).padStart(2, '0')).join('').slice(0, 16);
+      })();
+      await writeCachedFeed(activeRevision, data);
       setMatches(data.matches);
       setStandings(data.standings);
       setSourceStatus(data.sourceStatus ?? {});
@@ -1857,7 +1903,7 @@ export default function App() {
         month: '2-digit',
         year: 'numeric',
         hour: '2-digit',
-        minute: '2-digit'
+        minute: '2-digit',
       }));
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : 'Errore sconosciuto');
