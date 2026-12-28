@@ -17,6 +17,7 @@ import { getCurrentLiveScore, getLiveMatches, getOfficialLiveScoreUrl, isLiveSco
 import { getForecastSnapshot, isForecastSnapshot, type ForecastSnapshot } from './forecast-snapshots';
 import { MatchScore } from './MatchScore';
 import { LiveMatchCards, LiveTicker } from './LiveTicker';
+import { MatchSummary } from './MatchSummary';
 import { associateLiveScores, readFipavEvents, readMenEvents, readWomenEvents } from './live-feed';
 import { readCachedFeed, writeCachedFeed } from './feed-cache';
 import { loadVerifiedFeed } from './feed-loader';
@@ -1976,6 +1977,41 @@ export default function App() {
       };
     });
   }, [matches, liveScores, clockNow]);
+  const summaryMatches = useMemo(() => {
+    const today = getTodayString();
+    const day = new Date(`${today}T12:00:00`);
+    day.setDate(day.getDate() - 14);
+    const minDate = formatDateKey(day);
+    day.setDate(day.getDate() + 28);
+    const maxDate = formatDateKey(day);
+    return matches.flatMap(match => {
+      if (match.restingTeam) return [];
+      const liveScore = getCurrentLiveScore({
+        ...match,
+        liveScore: liveScores.get(match.id) ?? match.liveScore,
+      }, clockNow);
+      if (!liveScore && (match.date < minDate || match.date > maxDate)) return [];
+      const table = findStandingsTable(standings, match.competition, match.group);
+      const descriptor = match.tournament ??
+        getGroupLabel(table, match.group);
+      const snapshot = getForecastSnapshot(match);
+      const forecast = snapshot
+        ? getRepresentativeScore(snapshot.prediction.probabilities)
+        : undefined;
+      return [{
+        id: match.id,
+        date: match.date,
+        time: match.time,
+        home: match.home,
+        away: match.away,
+        competition: getCompetition(match.competition).shortName,
+        descriptor,
+        result: match.result,
+        liveScore,
+        forecast,
+      }];
+    });
+  }, [matches, standings, liveScores, clockNow]);
 
   useEffect(() => {
     const interval = window.setInterval(() => setClockNow(Date.now()), 30000);
@@ -2711,6 +2747,9 @@ export default function App() {
           />
           <LiveTicker matches={liveTickerMatches} onSelect={openLiveMatch} />
           <LiveMatchCards matches={liveTickerMatches} onSelect={openLiveMatch} />
+          <div className="mt-2">
+            <MatchSummary matches={summaryMatches} onSelect={openLiveMatch} />
+          </div>
         </div>
       </nav>
 
