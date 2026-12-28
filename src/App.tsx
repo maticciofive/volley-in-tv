@@ -20,6 +20,7 @@ import { LiveTicker } from './LiveTicker';
 import { associateLiveScores, readFipavEvents, readMenEvents, readWomenEvents } from './live-feed';
 import { readCachedFeed, writeCachedFeed } from './feed-cache';
 import { loadVerifiedFeed } from './feed-loader';
+import { isMatchdayControlActive } from './matchday-window';
 import { followedMatchKey, readFollowedMatches, writeFollowedMatches, type FollowedMatch } from './followed-matches';
 import { getFavoritePlayedMatches, getFavoriteUpcomingMatches, readFavoriteTeams, writeFavoriteTeams, type FavoriteTeam } from './favorite-teams';
 import { currentYoutubeHighlights, currentYoutubeVideo, isYoutubeHighlight, isYoutubeLabel, isYoutubeLive, isYoutubeVideo, readYoutubeUpcoming, youtubeCountdown, type YoutubeHighlight, type YoutubeLiveStatus, type YoutubeVideo } from './youtube-streams';
@@ -1902,6 +1903,10 @@ export default function App() {
 
   useEffect(() => {
     if (!matches.length) return;
+    if (!isMatchdayControlActive(matches, Date.now())) {
+      setLiveScores(new Map());
+      return;
+    }
     let active = true;
     let controller: AbortController | undefined;
     const refreshLive = async () => {
@@ -1946,16 +1951,20 @@ export default function App() {
       }
     };
     void refreshLive();
-    const interval = window.setInterval(() => void refreshLive(), 120000);
+    const interval = window.setInterval(() => void refreshLive(), 60000);
     return () => {
       active = false;
       controller?.abort();
       window.clearInterval(interval);
     };
-  }, [matches]);
+  }, [matches, forecastNow]);
 
   useEffect(() => {
     const day = forecastNow.slice(0, 10);
+    if (!isMatchdayControlActive(matches, Date.now())) {
+      setYoutubeLive(undefined);
+      return;
+    }
     if (!matches.some(match => match.date === day &&
       [match.youtube, ...(match.youtubeAlternates ?? [])].some(video => currentYoutubeVideo(video, Date.now())))) {
       setYoutubeLive(undefined);
@@ -1995,7 +2004,7 @@ export default function App() {
       }
     };
     void refreshYoutube();
-    const interval = window.setInterval(() => void refreshYoutube(), 120000);
+    const interval = window.setInterval(() => void refreshYoutube(), 60000);
     return () => {
       active = false;
       controller?.abort();

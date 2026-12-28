@@ -5,8 +5,6 @@ on:
     branches: [main, "television-broadcast-of-volleyball-479ff"]
   schedule:
     - cron: "*/15 * * * *"
-    - cron: "53 8,12,16,20 * * *"
-      timezone: "Europe/Rome"
     - cron: "17 9,21 * * *"
       timezone: "Europe/Rome"
   workflow_dispatch:
@@ -79,10 +77,14 @@ jobs:
           exit 0
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      - name: Determine matchday result-control window
+        id: matchday-control
+        if: ${{ github.event.schedule == '*/15 * * * *' }}
+        run: node scripts/matchday-control.mjs
       - name: Refresh completed live results
         id: refresh-live-results
         continue-on-error: true
-        if: ${{ github.event.schedule == '*/15 * * * *' }}
+        if: ${{ github.event.schedule == '*/15 * * * *' && steps.matchday-control.outputs.matchday_active == 'true' }}
         run: |
           for attempt in 1 2 3; do
             node scripts/update-live-results.mjs && exit 0
@@ -92,7 +94,7 @@ jobs:
           node scripts/update-live-results.mjs || exit 0
       - name: Refresh highlights
         continue-on-error: true
-        if: ${{ github.event.schedule == '*/15 * * * *' }}
+        if: ${{ github.event.schedule == '*/15 * * * *' && steps.matchday-control.outputs.matchday_active == 'true' }}
         run: |
           for attempt in 1 2 3; do
             node scripts/update-highlights.mjs && exit 0
