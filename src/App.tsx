@@ -19,6 +19,7 @@ import { MatchScore } from './MatchScore';
 import { LiveTicker } from './LiveTicker';
 import { associateLiveScores, readFipavEvents, readMenEvents, readWomenEvents } from './live-feed';
 import { readCachedFeed, writeCachedFeed } from './feed-cache';
+import { loadVerifiedFeed } from './feed-loader';
 import { followedMatchKey, readFollowedMatches, writeFollowedMatches, type FollowedMatch } from './followed-matches';
 import { getFavoritePlayedMatches, getFavoriteUpcomingMatches, readFavoriteTeams, writeFavoriteTeams, type FavoriteTeam } from './favorite-teams';
 import { currentYoutubeHighlights, currentYoutubeVideo, isYoutubeHighlight, isYoutubeLabel, isYoutubeLive, isYoutubeVideo, readYoutubeUpcoming, youtubeCountdown, type YoutubeHighlight, type YoutubeLiveStatus, type YoutubeVideo } from './youtube-streams';
@@ -1871,32 +1872,10 @@ export default function App() {
     }
     setIsLoading(!cacheLoaded);
     try {
-      let revision: string | undefined;
-      try {
-        const manifestResponse = await fetch(`${import.meta.env.BASE_URL}feed-manifest.json`, {
-          cache: 'no-store',
-        });
-        if (manifestResponse.ok) {
-          const manifest: unknown = await manifestResponse.json();
-          if (manifest && typeof manifest === 'object' && 'revision' in manifest &&
-              typeof manifest.revision === 'string' && /^[a-f0-9]{16}$/i.test(manifest.revision)) {
-            revision = manifest.revision.toLowerCase();
-          }
-        }
-      } catch (error) {
-        console.warn('Manifesto calendari non disponibile:', error);
-      }
-      if (revision && revision === cachedRevision) return;
-      const response = await fetch(`${import.meta.env.BASE_URL}matches.json`, { cache: 'default' });
-      if (!response.ok) throw new Error(`Risposta HTTP ${response.status}`);
-      const data: unknown = await response.json();
-      if (!isCalendarFeed(data)) throw new Error('Il feed dei calendari non è valido');
-      const activeRevision = revision ?? await (async () => {
-        const encoder = new TextEncoder();
-        const digest = await crypto.subtle.digest('SHA-256', encoder.encode(JSON.stringify(data)));
-        return Array.from(new Uint8Array(digest)).map(byte => byte.toString(16).padStart(2, '0')).join('').slice(0, 16);
-      })();
-      await writeCachedFeed(activeRevision, data);
+      const loaded = await loadVerifiedFeed(import.meta.env.BASE_URL, isCalendarFeed);
+      if (loaded.revision === cachedRevision) return;
+      await writeCachedFeed(loaded.revision, loaded.data);
+      const data = loaded.data;
       setMatches(data.matches);
       setStandings(data.standings);
       setSourceStatus(data.sourceStatus ?? {});

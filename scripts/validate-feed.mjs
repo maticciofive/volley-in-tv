@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 
 const path = fileURLToPath(new URL('../public/matches.json', import.meta.url));
 const manifestPath = fileURLToPath(new URL('../public/feed-manifest.json', import.meta.url));
@@ -32,5 +33,10 @@ try {
 if (!manifest || manifest.matches !== feed.matches.length ||
     !/^[a-f0-9]{16}$/i.test(manifest.revision ?? '')) {
   throw new Error('Manifesto feed incoerente');
+}
+const feedBytes = await readFile(path);
+const revision = createHash('sha256').update(feedBytes).digest('hex').slice(0, 16);
+if (revision !== manifest.revision.toLowerCase()) {
+  throw new Error(`Revisioni incoerenti: feed ${revision}, manifesto ${manifest.revision}`);
 }
 console.log(`Feed valido: ${feed.matches.length} gare, ${feed.standings.length} classifiche`);
