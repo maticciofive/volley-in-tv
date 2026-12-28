@@ -2567,7 +2567,7 @@ export default function App() {
               </p>
               <p className="mt-1 text-blue-300 text-xs flex items-center gap-2 justify-center sm:justify-start">
                 <RefreshCw size={12} className={isLoading ? 'animate-spin' : ''} />
-                {lastUpdate ? `Ultima verifica del feed: ${lastUpdate}` : isLoading ? 'Caricamento calendari...' : 'Dati non disponibili'}
+                {lastUpdate ? `Ultimo aggiornamento del feed: ${lastUpdate}` : isLoading ? 'Caricamento calendari...' : 'Dati non disponibili'}
                 <span className="ml-2">
                   • {seasonMatchCount} partite in stagione
                   {seasonRestCount > 0 && ` • ${seasonRestCount} riposi`}
@@ -3178,7 +3178,7 @@ export default function App() {
             <a href="https://www.federvolley.it" target="_blank" rel="noopener noreferrer" className="underline ml-1">Federvolley</a>
           </p>
           <p className="text-xs mt-1 text-gray-500">
-            Ultima verifica del feed: {lastUpdate ?? 'non disponibile'}
+            Ultimo aggiornamento del feed: {lastUpdate ?? 'non disponibile'}
           </p>
         </div>
       </footer>
