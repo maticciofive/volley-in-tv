@@ -36,6 +36,12 @@ export function MatchSummary({ matches, onSelect }: {
 }) {
   const [expanded, setExpanded] = useState(false);
   const [filter, setFilter] = useState<SummaryFilter>('TUTTE');
+  const today = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Rome',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
 
   const visibleMatches = useMemo(() => matches.filter(match => {
     if (filter === 'LIVE') return Boolean(match.liveScore);
@@ -109,7 +115,14 @@ export function MatchSummary({ matches, onSelect }: {
           ) : (
             matchesByDate.map(({ date, categories }) => (
               <section key={date} className="border-t border-gray-100">
-                <h3 className="px-4 py-2 text-sm font-bold text-gray-700">{formatDateHeading(date)}</h3>
+                <h3 className={`px-4 py-2 text-sm font-bold ${
+                  date === today
+                    ? 'border-y border-amber-300 bg-amber-100 text-amber-800'
+                    : 'text-gray-700'
+                }`}>
+                  {date === today && <span className="mr-2">📍</span>}
+                  {formatDateHeading(date)}
+                </h3>
                 {categories.map(category => (
                   <div key={category.label}>
                     <h4 className={`border-t border-gray-100 px-4 py-1.5 text-xs font-bold ${category.color ?? 'text-gray-600'}`}>

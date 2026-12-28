@@ -2750,9 +2750,6 @@ export default function App() {
           />
           <LiveTicker matches={liveTickerMatches} onSelect={openLiveMatch} />
           <LiveMatchCards matches={liveTickerMatches} onSelect={openLiveMatch} />
-          <div className="mt-2">
-            <MatchSummary matches={summaryMatches} onSelect={openLiveMatch} />
-          </div>
         </div>
       </nav>
 
@@ -3042,6 +3039,22 @@ export default function App() {
                 )}
               </div>
             ))}
+            <div className="mt-4">
+              <MatchSummary
+                matches={summaryMatches.filter(match => {
+                  const referenceDate = selectedDate ?? getTodayString();
+                  const reference = new Date(`${referenceDate}T12:00:00`);
+                  const previous = new Date(reference);
+                  previous.setDate(previous.getDate() - 1);
+                  const next = new Date(reference);
+                  next.setDate(next.getDate() + 1);
+                  const previousDate = formatDateKey(previous);
+                  const nextDate = formatDateKey(next);
+                  return match.date === previousDate || match.date === referenceDate || match.date === nextDate;
+                })}
+                onSelect={openLiveMatch}
+              />
+            </div>
           </div>
         )}
       </div>
