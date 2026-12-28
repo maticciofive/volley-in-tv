@@ -35,8 +35,35 @@ export async function loadVerifiedFeed<T>(
   const pagesManifest = new URL('feed-manifest.json', githubPagesBase).toString();
   const pagesFeed = new URL('matches.json', githubPagesBase).toString();
   const rawBase = `https://raw.githubusercontent.com/maticciofive/volley-in-tv/${encodeURIComponent(branch)}/public/`;
+  let commitBase: string | undefined;
+  try {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 10000);
+    try {
+      const response = await fetch(
+        `https://api.github.com/repos/maticciofive/volley-in-tv/commits/${encodeURIComponent(branch)}`,
+        { cache: 'no-store', credentials: 'omit', signal: controller.signal, headers: { Accept: 'application/vnd.github+json' } },
+      );
+      if (response.ok) {
+        const resolved: unknown = await response.json();
+        if (resolved && typeof resolved === 'object' && 'sha' in resolved &&
+            typeof resolved.sha === 'string' && /^[a-f0-9]{40}$/i.test(resolved.sha)) {
+          commitBase = `https://raw.githubusercontent.com/maticciofive/volley-in-tv/${resolved.sha}/public/`;
+        }
+      }
+    } finally {
+      window.clearTimeout(timeout);
+    }
+  } catch {
+    commitBase = undefined;
+  }
   const sources = [
     { manifest: pagesManifest, feed: pagesFeed, name: 'GitHub Pages' },
+    ...(commitBase ? [{
+      manifest: `${commitBase}feed-manifest.json`,
+      feed: `${commitBase}matches.json`,
+      name: 'GitHub commit',
+    }] : []),
     { manifest: `${rawBase}feed-manifest.json`, feed: `${rawBase}matches.json`, name: 'GitHub raw' },
   ];
   let lastError: unknown;
