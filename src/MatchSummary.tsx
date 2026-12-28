@@ -10,6 +10,9 @@ export interface SummaryMatch {
   away: string;
   competition: string;
   descriptor?: string;
+  color?: string;
+  bgColor?: string;
+  borderColor?: string;
   result?: { homeSets: number; awaySets: number };
   liveScore?: LiveScore;
   forecast?: string;
@@ -42,7 +45,7 @@ export function MatchSummary({ matches, onSelect }: {
   }).sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time)), [matches, filter]);
 
   const matchesByDate = useMemo(() => {
-    const grouped = new Map<string, Map<string, { label: string; matches: SummaryMatch[] }>>();
+    const grouped = new Map<string, Map<string, { label: string; color?: string; bgColor?: string; borderColor?: string; matches: SummaryMatch[] }>>();
     for (const match of visibleMatches) {
       const days = grouped.get(match.date) ?? new Map();
       const key = match.descriptor
@@ -50,7 +53,11 @@ export function MatchSummary({ matches, onSelect }: {
         : match.competition;
       const category = days.get(key) ?? { label: match.descriptor
         ? `${match.competition} · ${match.descriptor}`
-        : match.competition, matches: [] };
+        : match.competition,
+        color: match.color,
+        bgColor: match.bgColor,
+        borderColor: match.borderColor,
+        matches: [] };
       category.matches.push(match);
       days.set(key, category);
       grouped.set(match.date, days);
@@ -105,7 +112,11 @@ export function MatchSummary({ matches, onSelect }: {
                 <h3 className="px-4 py-2 text-sm font-bold text-gray-700">{formatDateHeading(date)}</h3>
                 {categories.map(category => (
                   <div key={category.label}>
-                    <h4 className="border-t border-gray-100 px-4 py-1.5 text-xs font-bold text-gray-600">{category.label}</h4>
+                    <h4 className={`border-t border-gray-100 px-4 py-1.5 text-xs font-bold ${category.color ?? 'text-gray-600'}`}>
+                      <span className={`inline-flex rounded-full border px-2 py-1 ${category.bgColor ?? 'bg-gray-50'} ${category.borderColor ?? 'border-gray-200'} ${category.color ?? 'text-gray-600'}`}>
+                        {category.label}
+                      </span>
+                    </h4>
                     {category.matches.map(match => (
                     <button
                       key={match.id}
