@@ -67,19 +67,51 @@ jobs:
           appendFileSync(process.env.GITHUB_OUTPUT, `needed=${needed}\n`);
           NODE
       - name: Refresh calendars
+        continue-on-error: true
         if: ${{ steps.refresh-check.outputs.needed == 'true' }}
-        run: node scripts/update-calendars.mjs
+        run: |
+          for attempt in 1 2 3; do
+            node scripts/update-calendars.mjs && exit 0
+            echo "Refresh calendari fallito: tentativo $attempt/3"
+            sleep $((attempt * 30))
+          done
+          echo "Refresh calendari non riuscito: uso il feed validato precedente"
+          exit 0
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
       - name: Refresh completed live results
         id: refresh-live-results
+        continue-on-error: true
         if: ${{ github.event.schedule == '*/15 * * * *' }}
-        run: node scripts/update-live-results.mjs
+        run: |
+          for attempt in 1 2 3; do
+            node scripts/update-live-results.mjs && exit 0
+            echo "Refresh risultati live fallito: tentativo $attempt/3"
+            sleep $((attempt * 20))
+          done
+          node scripts/update-live-results.mjs || exit 0
       - name: Refresh highlights
+        continue-on-error: true
         if: ${{ github.event.schedule == '*/15 * * * *' }}
-        run: node scripts/update-highlights.mjs
+        run: |
+          for attempt in 1 2 3; do
+            node scripts/update-highlights.mjs && exit 0
+            echo "Refresh highlights fallito: tentativo $attempt/3"
+            sleep $((attempt * 20))
+          done
+          exit 0
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      - name: Validate calendar feed
+        id: validate-feed
+        run: |
+          if ! node scripts/validate-feed.mjs; then
+            echo "Feed locale non valido: ripristino l'ultimo feed verificato"
+            git show HEAD:public/matches.json > public/matches.json
+            git show HEAD:public/feed-manifest.json > public/feed-manifest.json
+            git show HEAD:public/youtube-videos.json > public/youtube-videos.json
+          fi
+          node scripts/validate-feed.mjs
       - name: Save refreshed calendars
         id: save-calendars
         run: |
@@ -98,7 +130,7 @@ jobs:
 
   build:
     needs: refresh-calendars
-    if: ${{ always() && (needs.refresh-calendars.result == 'skipped' || (needs.refresh-calendars.result == 'success' && (github.event.schedule != '*/15 * * * *' || needs.refresh-calendars.outputs.changed == 'true'))) }}
+    if: ${{ always() && needs.refresh-calendars.result != 'failure' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -115,9 +147,21 @@ jobs:
           node-version: '22'
           cache: 'npm'
       - name: Install dependencies
-        run: npm install
+        run: |
+          for attempt in 1 2 3; do
+            npm ci && exit 0
+            echo "Installazione dipendenze fallita: tentativo $attempt/3"
+            sleep $((attempt * 20))
+          done
+          exit 1
       - name: Build
-        run: npm run build
+        run: |
+          for attempt in 1 2 3; do
+            npm run build && exit 0
+            echo "Build fallita: tentativo $attempt/3"
+            sleep $((attempt * 20))
+          done
+          exit 1
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
@@ -134,6 +178,13 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+      - name: Retry GitHub Pages deployment
+        if: ${{ steps.deployment.outcome == 'failure' }}
+        id: deployment-retry
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-${{ github.run_attempt }}

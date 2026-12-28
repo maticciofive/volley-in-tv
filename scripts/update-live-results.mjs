@@ -120,7 +120,20 @@ async function main() {
   const path = fileURLToPath(new URL('../public/matches.json', import.meta.url));
   const feed = JSON.parse(await readFile(path, 'utf8'));
   if (!Array.isArray(feed.matches) || !Array.isArray(feed.standings)) throw new Error('Feed calendario non valido');
-  const events = await collectLiveResults(feed.matches);
+  let events;
+  try {
+    events = await collectLiveResults(feed.matches);
+  } catch (error) {
+    if (error instanceof Error && error.message === 'Nessuna fonte risultati live disponibile') {
+      console.warn('Nessuna fonte live disponibile: mantengo il feed esistente e continuo.');
+      await writeFeedManifest(fileURLToPath(new URL('../public/', import.meta.url)));
+      if (process.env.GITHUB_OUTPUT) {
+        appendFileSync(process.env.GITHUB_OUTPUT, 'live_changed=false\n');
+      }
+      return;
+    }
+    throw error;
+  }
   const matches = applyLiveResults(feed.matches, events);
   const changed = matches.filter((match, index) => match !== feed.matches[index]).length;
   if (changed) {
