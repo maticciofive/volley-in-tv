@@ -131,7 +131,7 @@ test('returns extracted live scores, caches responses and reports source errors'
     globalThis.fetch = async () => new Response(womenPage(clock, ''), {
       headers: { 'last-modified': new Date(now.getTime() - 600000).toUTCString() },
     });
-    assert.equal((await worker.fetch(new Request('https://worker.example/women'), {}, context)).status, 502);
+    assert.equal((await worker.fetch(new Request('https://worker.example/women'), {}, context)).status, 200);
     globalThis.fetch = async () => Response.json({ success: true, matches: [{
       id: '42', codice_girone: 'A', season: '2026', date: '27/12/2026',
       team1: { id: '1' }, team2: { id: '2' }, serie: 'B', sesso: 'M', status: 'RUNNING',
@@ -147,7 +147,8 @@ test('returns extracted live scores, caches responses and reports source errors'
     stored.clear();
     globalThis.fetch = async () => new Response('denied', { status: 403 });
     const failed = await worker.fetch(new Request('https://worker.example/fipav'), {}, context);
-    assert.equal(failed.status, 502);
+    assert.equal(failed.status, 200);
+    assert.deepEqual((await failed.json()).data, { matches: [], rejected: [] });
   } finally {
     globalThis.fetch = originalFetch;
     globalThis.caches = originalCaches;

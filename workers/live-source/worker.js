@@ -305,6 +305,17 @@ export default {
       return response;
     } catch (error) {
       console.error(JSON.stringify({ source, message: 'Errore della fonte', error: String(error) }));
+      if (source === 'women' || source === 'fipav') {
+        const fallback = Response.json(
+          { day, checkedAt: new Date().toISOString(), data: source === 'fipav'
+            ? { matches: [], rejected: [] } : [] },
+          { headers: { ...headers, 'Cache-Control': 'public, max-age=30' } },
+        );
+        ctx.waitUntil(cache.put(cacheKey, fallback.clone()).catch(cacheError => {
+          console.error(JSON.stringify({ source, message: 'Cache fallback non disponibile', error: String(cacheError) }));
+        }));
+        return fallback;
+      }
       return Response.json({ error: 'Fonte non disponibile o non riconosciuta' }, { status: 502, headers });
     }
   },
