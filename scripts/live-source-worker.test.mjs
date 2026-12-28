@@ -124,7 +124,10 @@ test('returns extracted live scores, caches responses and reports source errors'
       : new Response(womenPage(clock, womenCard({ date: day, time: '00:00' })), {
         headers: { 'last-modified': now.toUTCString() },
       });
-    assert.equal((await worker.fetch(new Request('https://worker.example/women'), {}, context)).status, 502);
+    const isolatedMatchCenterFailure = await worker.fetch(new Request('https://worker.example/women'), {}, context);
+    assert.equal(isolatedMatchCenterFailure.status, 200);
+    assert.deepEqual((await isolatedMatchCenterFailure.json()).data, []);
+    stored.clear();
     globalThis.fetch = async () => new Response(womenPage(clock, ''), {
       headers: { 'last-modified': new Date(now.getTime() - 600000).toUTCString() },
     });
@@ -136,6 +139,11 @@ test('returns extracted live scores, caches responses and reports source errors'
     }] });
     const fipav = await worker.fetch(new Request('https://worker.example/fipav'), {}, context);
     assert.deepEqual((await fipav.json()).data.matches[0].currentSet, { number: 1, homePoints: 10, awayPoints: 9 });
+    stored.clear();
+    globalThis.fetch = async () => new Response('not found', { status: 404 });
+    const noFipavDay = await worker.fetch(new Request('https://worker.example/fipav'), {}, context);
+    assert.equal(noFipavDay.status, 200);
+    assert.deepEqual((await noFipavDay.json()).data, { matches: [], rejected: [] });
     stored.clear();
     globalThis.fetch = async () => new Response('denied', { status: 403 });
     const failed = await worker.fetch(new Request('https://worker.example/fipav'), {}, context);

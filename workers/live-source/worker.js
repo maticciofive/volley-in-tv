@@ -224,6 +224,16 @@ export default {
     if (cached) return cached;
     try {
       const upstream = await fetch(url, { signal: AbortSignal.timeout(10000) });
+      if (source === 'fipav' && upstream.status === 404) {
+        const response = Response.json(
+          { day, checkedAt: new Date().toISOString(), data: { matches: [], rejected: [] } },
+          { headers: { ...headers, 'Cache-Control': 'public, max-age=90' } },
+        );
+        ctx.waitUntil(cache.put(cacheKey, response.clone()).catch(error => {
+          console.error(JSON.stringify({ source, message: 'Cache non disponibile', error: String(error) }));
+        }));
+        return response;
+      }
       if (!upstream.ok) {
         await upstream.body?.cancel();
         throw new Error(`HTTP ${upstream.status}`);
@@ -251,24 +261,31 @@ export default {
         data = [];
         for (let offset = 0; offset < result.candidates.length; offset += 5) {
           const batch = result.candidates.slice(offset, offset + 5);
-          const rows = await Promise.all(batch.map(async candidate => {
-            const matchUrl = `https://www.legavolleyfemminile.it/match-center/${candidate.id}/?no_cache_sa=1`;
-            const matchResponse = await fetch(matchUrl, { signal: AbortSignal.timeout(10000) });
-            if (!matchResponse.ok) {
-              await matchResponse.body?.cancel();
-              throw new Error(`Match center ${candidate.id}: HTTP ${matchResponse.status}`);
-            }
+          const rows = await Promise.allSettled(batch.map(async candidate => {
             try {
-              assertWomenFresh(matchResponse);
+              const matchUrl = `https://www.legavolleyfemminile.it/match-center/${candidate.id}/?no_cache_sa=1`;
+              const matchResponse = await fetch(matchUrl, { signal: AbortSignal.timeout(10000) });
+              if (!matchResponse.ok) {
+                await matchResponse.body?.cancel();
+                throw new Error(`Match center ${candidate.id}: HTTP ${matchResponse.status}`);
+              }
+              try {
+                assertWomenFresh(matchResponse);
+              } catch (error) {
+                await matchResponse.body?.cancel();
+                throw error;
+              }
+              const matchText = new TextDecoder('utf-8').decode(await readBounded(matchResponse));
+              return { row: womenMatchRow(matchText, candidate, day), modified: Date.parse(matchResponse.headers.get('last-modified')) };
             } catch (error) {
-              await matchResponse.body?.cancel();
-              throw error;
+              console.error(JSON.stringify({ source: 'women', message: `Match center ${candidate.id} non disponibile`, error: String(error) }));
+              return undefined;
             }
-            const matchText = new TextDecoder('utf-8').decode(await readBounded(matchResponse));
-            return { row: womenMatchRow(matchText, candidate, day), modified: Date.parse(matchResponse.headers.get('last-modified')) };
           }));
-          for (const { row, modified } of rows) {
-            oldestCheck = Math.min(oldestCheck, modified);
+          for (const entry of rows) {
+            if (entry.status !== 'fulfilled' || !entry.value) continue;
+            const { row, modified } = entry.value;
+            if (Number.isFinite(modified)) oldestCheck = Math.min(oldestCheck, modified);
             if (row) data.push(row);
           }
         }
