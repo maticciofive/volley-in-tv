@@ -18,6 +18,7 @@ import { getForecastSnapshot, isForecastSnapshot, type ForecastSnapshot } from '
 import { MatchScore } from './MatchScore';
 import { LiveMatchCards, LiveTicker } from './LiveTicker';
 import { MatchSummary } from './MatchSummary';
+import { getShortTeamName, getTeamLogoUrl } from './team-logos';
 import { associateLiveScores, readFipavEvents, readMenEvents, readWomenEvents } from './live-feed';
 import { readCachedFeed, writeCachedFeed } from './feed-cache';
 import { loadVerifiedFeed } from './feed-loader';
@@ -1076,9 +1077,21 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
   const teamName = (name: string, teamId?: string) => {
     const rosterUrl = getRosterUrl(match.competition, teamId, match.date);
     const channelUrl = getClubChannelUrl(match.competition, teamId, match.date);
+    const logoUrl = getTeamLogoUrl(match.competition, teamId);
     return (
       <div className="font-bold">
-        {name}{' '}
+        <span className="inline-flex items-center gap-1.5">
+          {logoUrl && (
+            <img
+              src={logoUrl}
+              alt=""
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              className="h-6 w-6 shrink-0 object-contain"
+            />
+          )}
+          <span>{getShortTeamName(name)}</span>
+        </span>{' '}
         {rosterUrl ? (
           <a
             href={rosterUrl}
@@ -1165,6 +1178,11 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
               <Monitor size={12} /> Highlights
             </a>
           ))}
+          {match.result && (!match.youtubeHighlights || match.youtubeHighlights.length === 0) && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-1 text-xs font-medium text-amber-800">
+              Highlights: in attesa
+            </span>
+          )}
           {firstLeg?.result && (
             <p className="mt-2 break-words text-xs text-gray-600">
               <strong>Andata ({formatShortDateWithYear(firstLeg.date)} · {firstLeg.round}):</strong>{' '}
@@ -2004,7 +2022,10 @@ export default function App() {
         time: match.time,
         home: match.home,
         away: match.away,
+        homeTeamId: match.homeTeamId,
+        awayTeamId: match.awayTeamId,
         competition: getCompetition(match.competition).shortName,
+        competitionKey: match.competition,
         descriptor,
         color: getCompetition(match.competition).color,
         bgColor: getCompetition(match.competition).bgColor,

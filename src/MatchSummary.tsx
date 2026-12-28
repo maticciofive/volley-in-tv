@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import type { LiveScore } from './live-score';
+import { getShortTeamName, getTeamLogoUrl } from './team-logos';
 
 export interface SummaryMatch {
   id: string;
@@ -8,7 +9,10 @@ export interface SummaryMatch {
   time: string;
   home: string;
   away: string;
+  homeTeamId?: string;
+  awayTeamId?: string;
   competition: string;
+  competitionKey?: string;
   descriptor?: string;
   color?: string;
   bgColor?: string;
@@ -150,7 +154,17 @@ export function MatchSummary({ matches, onSelect }: {
                       ) : <span />}
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-xs text-gray-600">
-                          {match.home} vs {match.away}
+                          <span className="inline-flex items-center gap-1">
+                            {getTeamLogoUrl(match.competitionKey ?? match.competition, match.homeTeamId) && (
+                              <img src={getTeamLogoUrl(match.competitionKey ?? match.competition, match.homeTeamId)} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-4 w-4 shrink-0 object-contain" />
+                            )}
+                            <span>{getShortTeamName(match.home, 18)}</span>
+                            <span>vs</span>
+                            {getTeamLogoUrl(match.competitionKey ?? match.competition, match.awayTeamId) && (
+                              <img src={getTeamLogoUrl(match.competitionKey ?? match.competition, match.awayTeamId)} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-4 w-4 shrink-0 object-contain" />
+                            )}
+                            <span>{getShortTeamName(match.away, 18)}</span>
+                          </span>
                           <span className="ml-2 whitespace-nowrap text-[10px] font-black text-indigo-700">
                             PRON. {match.forecast ?? '—'}
                           </span>

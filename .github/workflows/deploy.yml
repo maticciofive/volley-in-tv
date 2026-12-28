@@ -51,12 +51,13 @@ jobs:
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
             git add public/matches.json public/feed-manifest.json public/youtube-videos.json public/operation-status.json
             if [ -f public/live-worker-status.json ]; then
               git add public/live-worker-status.json
             fi
             git commit -m "Update official volleyball calendars"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
+            git push --atomic origin "HEAD:${GITHUB_REF_NAME}"
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"

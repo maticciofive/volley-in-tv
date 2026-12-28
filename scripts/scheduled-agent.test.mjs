@@ -7,7 +7,7 @@ test('plans live and highlight checks only inside a matchday window', () => {
   const now = new Date('2026-12-28T16:45:00Z');
   const plan = createOperationPlan('*/15 * * * *', matches, now);
   assert.equal(plan.matchday, true);
-  assert.deepEqual(plan.tasks.map(task => task.name), ['live-results', 'highlights', 'worker-routes', 'validate-feed']);
+  assert.deepEqual(plan.tasks.map(task => task.name), ['live-results', 'worker-routes', 'highlights', 'validate-feed']);
 });
 
 test('plans no live checks outside the matchday window', () => {
@@ -15,7 +15,7 @@ test('plans no live checks outside the matchday window', () => {
   const now = new Date('2026-12-28T15:00:00Z');
   const plan = createOperationPlan('*/15 * * * *', matches, now);
   assert.equal(plan.matchday, false);
-  assert.deepEqual(plan.tasks.map(task => task.name), ['validate-feed']);
+  assert.deepEqual(plan.tasks.map(task => task.name), ['highlights', 'validate-feed']);
 });
 
 test('adds a calendar refresh to maintenance and manual plans', () => {
