@@ -21,6 +21,11 @@ body {
   gap: 0.5rem;
 }
 
+.live-ticker-cycle {
+  display: flex;
+  gap: 0.5rem;
+}
+
 .live-ticker-match {
   flex: none;
   white-space: nowrap;
@@ -45,8 +50,8 @@ body {
 }
 
 @keyframes live-ticker-scroll {
-  0%, 5% { transform: translateX(0); }
-  95%, 100% { transform: translateX(calc(0px - var(--ticker-distance))); }
+  0% { transform: translateX(0); }
+  100% { transform: translateX(calc(0px - var(--ticker-distance))); }
 }
 
 @keyframes live-score-pulse {

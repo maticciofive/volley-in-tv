@@ -26,6 +26,7 @@ test('renders live teams, set scores and an empty state', async () => {
     assert.match(markup, /set 4: 18-16/);
     assert.match(markup, /motion-safe:animate-pulse/);
     assert.match(markup, /aria-label="Categorie nel ticker"/);
+    assert.equal((markup.match(/Squadra A - Squadra B/g) ?? []).length, 2);
     assert.match(markup, /aria-pressed="true"[^>]*>Tutte<\/button>/);
     assert.match(markup, /aria-pressed="true"[^>]*>A1<\/button>/);
     assert.match(markup, /aria-pressed="true"[^>]*class="[^"]*border-pink-200 bg-pink-50 text-pink-700"[^>]*>A1<\/button>/);

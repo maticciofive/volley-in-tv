@@ -26,6 +26,7 @@ export function LiveTicker({ matches, onSelect }: {
 }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const firstCycleRef = useRef<HTMLDivElement>(null);
   const [overflow, setOverflow] = useState(0);
   const [paused, setPaused] = useState(false);
   const [selectedCategories, setSelectedCategories] = useState<string[] | null>(null);
@@ -53,8 +54,10 @@ export function LiveTicker({ matches, onSelect }: {
   useEffect(() => {
     const viewport = viewportRef.current;
     const content = contentRef.current;
-    if (!viewport || !content) return;
-    const measure = () => setOverflow(Math.max(0, content.scrollWidth - viewport.clientWidth));
+    const firstCycle = firstCycleRef.current;
+    if (!viewport || !content || !firstCycle) return;
+    const gap = parseFloat(getComputedStyle(content).gap) || 0;
+    const measure = () => setOverflow(Math.max(0, firstCycle.scrollWidth + gap));
     measure();
     if (typeof ResizeObserver === 'undefined') {
       window.addEventListener('resize', measure);
@@ -80,11 +83,25 @@ export function LiveTicker({ matches, onSelect }: {
         ) : (
           <div ref={viewportRef} className={`live-ticker-viewport min-w-0 flex-1${paused ? ' live-ticker-paused' : ''}`}>
             <div ref={contentRef} className={`live-ticker-content${overflow > 0 ? ' live-ticker-moving' : ''}`} style={animationStyle}>
+              <div ref={firstCycleRef} className="live-ticker-cycle">
               {visibleMatches.map(({ id, home, away, competition, bgColor, borderColor, score }) => (
                 <button key={id} type="button" onClick={() => onSelect(id)}
                   className={`live-ticker-match rounded-lg border ${borderColor} ${bgColor} px-3 py-1.5 text-left text-xs text-gray-900 hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-700`}>
                   <span className="font-semibold uppercase">{home} - {away}</span>
                   <span className="ml-2 font-black text-red-800 motion-safe:animate-pulse inline-block">{score.homeSets} - {score.awaySets}</span>
+                  {score.currentSet && <span className="ml-1 text-gray-600">(set {score.currentSet.number}: {score.currentSet.homePoints}-{score.currentSet.awayPoints})</span>}
+                  <span className="ml-2 text-gray-500">{competition}</span>
+                </button>
+              ))}
+              </div>
+              </div>
+              <div className="live-ticker-cycle" aria-hidden="true">
+              {visibleMatches.map(({ id, home, away, competition, bgColor, borderColor, score }) => (
+                <button key={`loop-${id}`} type="button" tabIndex={-1} aria-hidden="true"
+                  onClick={() => onSelect(id)}
+                  className={`live-ticker-match rounded-lg border ${borderColor} ${bgColor} px-3 py-1.5 text-left text-xs text-gray-900`}>
+                  <span className="font-semibold uppercase">{home} - {away}</span>
+                  <span className="ml-2 font-black text-red-800 inline-block">{score.homeSets} - {score.awaySets}</span>
                   {score.currentSet && <span className="ml-1 text-gray-600">(set {score.currentSet.number}: {score.currentSet.homePoints}-{score.currentSet.awayPoints})</span>}
                   <span className="ml-2 text-gray-500">{competition}</span>
                 </button>
