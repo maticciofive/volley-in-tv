@@ -1,0 +1,15 @@
+{
+  "checkedAt": "2026-12-28T14:06:30.931Z",
+  "startedAt": "2026-12-28T14:06:30.703Z",
+  "schedule": "*/15 * * * *",
+  "matchday": false,
+  "success": true,
+  "results": [
+    {
+      "name": "validate-feed",
+      "success": true,
+      "attempt": 1,
+      "output": "Feed valido: 5213 gare, 30 classifiche\n"
+    }
+  ]
+}

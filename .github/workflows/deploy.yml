@@ -36,94 +36,22 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Check whether a backup refresh is needed
-        id: refresh-check
-        if: ${{ github.event.schedule != '*/15 * * * *' }}
+      - name: Run supervised scheduled operations
+        id: scheduled-agent
         env:
-          SCHEDULE: ${{ github.event.schedule }}
-        run: |
-          node --input-type=module <<'NODE'
-          import { appendFileSync } from 'node:fs';
-          import { BACKUP_SCHEDULE, shouldRefreshFeed } from './scripts/refresh-policy.mjs';
-          let generatedAt;
-          if (process.env.SCHEDULE === BACKUP_SCHEDULE) {
-            try {
-              const response = await fetch('https://maticciofive.github.io/volley-in-tv/matches.json', {
-                headers: { 'cache-control': 'no-cache' }, signal: AbortSignal.timeout(15000),
-              });
-              if (!response.ok) throw new Error(`HTTP ${response.status}`);
-              generatedAt = (await response.json()).generatedAt;
-              if (typeof generatedAt !== 'string' || !Number.isFinite(Date.parse(generatedAt))) {
-                console.warn('Data del feed non valida: eseguo il tentativo di riserva.');
-              }
-            } catch (error) {
-              console.warn(`Feed non leggibile: eseguo il tentativo di riserva. ${error.message}`);
-            }
-          }
-          const needed = shouldRefreshFeed(process.env.SCHEDULE, generatedAt, Date.now());
-          console.log(needed ? 'Aggiornamento necessario.' : 'Feed recente: tentativo di riserva non necessario.');
-          appendFileSync(process.env.GITHUB_OUTPUT, `needed=${needed}\n`);
-          NODE
-      - name: Refresh calendars
-        continue-on-error: true
-        if: ${{ steps.refresh-check.outputs.needed == 'true' }}
-        run: |
-          for attempt in 1 2 3; do
-            node scripts/update-calendars.mjs && exit 0
-            echo "Refresh calendari fallito: tentativo $attempt/3"
-            sleep $((attempt * 30))
-          done
-          echo "Refresh calendari non riuscito: uso il feed validato precedente"
-          exit 0
-        env:
+          SCHEDULE: ${{ github.event.schedule || 'workflow_dispatch' }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-      - name: Determine matchday result-control window
-        id: matchday-control
-        if: ${{ github.event.schedule == '*/15 * * * *' }}
-        run: node scripts/matchday-control.mjs
-      - name: Refresh completed live results
-        id: refresh-live-results
-        continue-on-error: true
-        if: ${{ github.event.schedule == '*/15 * * * *' && steps.matchday-control.outputs.matchday_active == 'true' }}
-        run: |
-          for attempt in 1 2 3; do
-            node scripts/update-live-results.mjs && exit 0
-            echo "Refresh risultati live fallito: tentativo $attempt/3"
-            sleep $((attempt * 20))
-          done
-          node scripts/update-live-results.mjs || exit 0
-      - name: Refresh highlights
-        continue-on-error: true
-        if: ${{ github.event.schedule == '*/15 * * * *' && steps.matchday-control.outputs.matchday_active == 'true' }}
-        run: |
-          for attempt in 1 2 3; do
-            node scripts/update-highlights.mjs && exit 0
-            echo "Refresh highlights fallito: tentativo $attempt/3"
-            sleep $((attempt * 20))
-          done
-          exit 0
-        env:
-          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-      - name: Validate calendar feed
-        id: validate-feed
-        run: |
-          if ! node scripts/validate-feed.mjs; then
-            echo "Feed locale non valido: ripristino l'ultimo feed verificato"
-            git show HEAD:public/matches.json > public/matches.json
-            git show HEAD:public/feed-manifest.json > public/feed-manifest.json
-            git show HEAD:public/youtube-videos.json > public/youtube-videos.json
-          fi
-          node scripts/validate-feed.mjs
+        run: node scripts/scheduled-agent.mjs
       - name: Save refreshed calendars
         id: save-calendars
         run: |
-          if git diff --quiet -- public/matches.json public/feed-manifest.json public/youtube-videos.json && [ -f public/youtube-videos.json ] && git ls-files --error-unmatch public/youtube-videos.json >/dev/null 2>&1; then
+          if git diff --quiet -- public/matches.json public/feed-manifest.json public/youtube-videos.json public/operation-status.json public/live-worker-status.json && [ -f public/youtube-videos.json ] && git ls-files --error-unmatch public/youtube-videos.json >/dev/null 2>&1; then
             echo "Calendar data is unchanged."
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add public/matches.json public/feed-manifest.json public/youtube-videos.json
+            git add public/matches.json public/feed-manifest.json public/youtube-videos.json public/operation-status.json public/live-worker-status.json
             git commit -m "Update official volleyball calendars"
             git push origin "HEAD:${GITHUB_REF_NAME}"
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -192,7 +120,7 @@ jobs:
           artifact_name: github-pages-${{ github.run_attempt }}
 
   deploy-live-worker:
-    if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
+    if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.schedule == '17 9,21 * * *' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
