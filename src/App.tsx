@@ -1586,25 +1586,29 @@ const PlayedMatchesAccordion = memo(function PlayedMatchesAccordion({
         {expanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
       </button>
       {expanded && (
-        <div id={contentId} className="space-y-4 border-t border-gray-100 p-4">
+        <div id={contentId} className="border-t border-gray-100 p-4">
           {matches.length === 0 ? (
             <p className="text-sm text-gray-500">Non risultano ancora gare giocate per questa selezione.</p>
-          ) : matches.map(match => (
-            <article key={match.id}>
-              {showMatchDates && (
-                <h3 className="mb-2 text-sm font-semibold text-gray-700">
-                  <time dateTime={match.date}>{formatDate(match.date)}</time>
-                </h3>
-              )}
-              <MatchCard
-                match={match}
-                standings={standings}
-                firstLeg={firstLegs.get(match.id)}
-                recentResultsByTeam={recentResultsByTeam}
-                sourceStatus={sourceStatus}
-              />
-            </article>
-          ))}
+          ) : (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {matches.map(match => (
+                <article key={match.id} className="min-w-0">
+                  {showMatchDates && (
+                    <h3 className="mb-2 text-sm font-semibold text-gray-700">
+                      <time dateTime={match.date}>{formatDate(match.date)}</time>
+                    </h3>
+                  )}
+                  <MatchCard
+                    match={match}
+                    standings={standings}
+                    firstLeg={firstLegs.get(match.id)}
+                    recentResultsByTeam={recentResultsByTeam}
+                    sourceStatus={sourceStatus}
+                  />
+                </article>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </section>
@@ -2889,7 +2893,7 @@ export default function App() {
                 firstLegs={firstLegsByMatchId}
                 recentResultsByTeam={recentResultsByTeam}
                 sourceStatus={sourceStatus}
-                heading={`Gare disputate il ${formatDate(previousPlayedDay.date)}`}
+                heading={`Gare disputate ${formatDate(previousPlayedDay.date)}`}
                 showMatchDates={false}
               />
             )}
@@ -2934,7 +2938,7 @@ export default function App() {
                     firstLegs={firstLegsByMatchId}
                     recentResultsByTeam={recentResultsByTeam}
                     sourceStatus={sourceStatus}
-                    heading={`Gare disputate il ${formatDate(previousPlayedDay.date)}`}
+                    heading={`Gare disputate ${formatDate(previousPlayedDay.date)}`}
                     showMatchDates={false}
                   />
                 )}
