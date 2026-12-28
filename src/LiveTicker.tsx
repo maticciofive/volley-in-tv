@@ -6,6 +6,7 @@ export interface LiveTickerItem {
   home: string;
   away: string;
   competition: string;
+  group?: string;
   bgColor: string;
   borderColor: string;
   color: string;
@@ -118,5 +119,66 @@ export function LiveTicker({ matches, onSelect }: {
         </div>
       )}
     </section>
+  );
+}
+
+export function LiveMatchCards({ matches, onSelect }: {
+  matches: LiveTickerItem[];
+  onSelect: (id: string) => void;
+}) {
+  const initials = (name: string) => name
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(word => word[0])
+    .join('')
+    .toUpperCase();
+  const shortName = (name: string) => name
+    .replace(/\b(?:Volley|Pallavolo|Academy|SSD|SRL|Società|C\d+)\b/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .split(' ')
+    .filter(word => word.length > 0)
+    .slice(0, 3)
+    .join(' ');
+  if (matches.length === 0) return null;
+  return (
+    <div className="grid grid-cols-2 gap-2 border-t border-red-100 py-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6" aria-label="Schede gare in diretta">
+      {matches.map(({ id, home, away, competition, group, bgColor, borderColor, score }) => (
+        <button key={id} type="button" onClick={() => onSelect(id)}
+          className={`min-h-24 rounded-xl border ${borderColor} ${bgColor} px-2 py-2 text-center text-gray-900 shadow-sm hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-700`}
+          aria-label={`Gara live ${home} contro ${away}, set ${score.homeSets} a ${score.awaySets}`}>
+          <span className="block truncate text-[10px] font-bold uppercase text-gray-600">
+            {competition}{group && group !== 'U' ? ` · ${group}` : ''}
+          </span>
+          <span className="mt-1 flex items-center justify-center gap-2">
+            <span className="flex min-w-0 flex-1 flex-col items-center">
+              <span title={home} className="grid h-8 w-8 place-items-center rounded-full bg-white/80 text-xs font-black text-gray-800 ring-1 ring-gray-200">{initials(home)}</span>
+              <span className="mt-1 max-w-full truncate text-[9px] font-bold text-gray-700">{shortName(home)}</span>
+            </span>
+            <span className="text-xs font-bold text-gray-400">vs</span>
+            <span className="flex min-w-0 flex-1 flex-col items-center">
+              <span title={away} className="grid h-8 w-8 place-items-center rounded-full bg-white/80 text-xs font-black text-gray-800 ring-1 ring-gray-200">{initials(away)}</span>
+              <span className="mt-1 max-w-full truncate text-[9px] font-bold text-gray-700">{shortName(away)}</span>
+            </span>
+          </span>
+          <span className="mt-1 block text-[10px] font-black uppercase text-red-700 motion-safe:animate-pulse">In diretta</span>
+          {score.currentSet && (
+            <span className="block text-[10px] font-bold uppercase text-gray-600">Set {score.currentSet.number}</span>
+          )}
+          {score.currentSet ? (
+            <span className="block text-lg font-black leading-tight text-gray-900">
+              {score.currentSet.homePoints}-{score.currentSet.awayPoints}
+            </span>
+          ) : (
+            <span className="block text-[10px] text-gray-500">Punteggio set non disponibile</span>
+          )}
+          <span className="block motion-safe:animate-[live-score-pulse_1.5s_ease-in-out_infinite] text-xl font-black leading-tight text-red-800">
+            {score.homeSets} - {score.awaySets}
+          </span>
+        </button>
+      ))}
+    </div>
   );
 }

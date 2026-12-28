@@ -16,7 +16,7 @@ import { getOfficialMatchDetailUrl } from './match-details';
 import { getCurrentLiveScore, getLiveMatches, getOfficialLiveScoreUrl, isLiveScore, type LiveScore } from './live-score';
 import { getForecastSnapshot, isForecastSnapshot, type ForecastSnapshot } from './forecast-snapshots';
 import { MatchScore } from './MatchScore';
-import { LiveTicker } from './LiveTicker';
+import { LiveMatchCards, LiveTicker } from './LiveTicker';
 import { associateLiveScores, readFipavEvents, readMenEvents, readWomenEvents } from './live-feed';
 import { readCachedFeed, writeCachedFeed } from './feed-cache';
 import { loadVerifiedFeed } from './feed-loader';
@@ -1831,13 +1831,16 @@ export default function App() {
   const [clockNow, setClockNow] = useState(() => Date.now());
   const forecastNow = getRomeDateTime(new Date(clockNow));
   const forecastContext = useMemo(() => ({ now: forecastNow, liveScores, clockNow, youtubeLive }), [forecastNow, liveScores, clockNow, youtubeLive]);
-  const liveTickerMatches = useMemo(() => getLiveMatches(matches, liveScores, Date.now()).map(({ match, score }) => {
-    const competition = getCompetition(match.competition);
-    return {
-      id: match.id, home: match.home, away: match.away, competition: competition.shortName,
-      bgColor: competition.bgColor, borderColor: competition.borderColor, color: competition.color, score,
-    };
-  }), [matches, liveScores, clockNow]);
+  const liveTickerMatches = useMemo(() => {
+    return getLiveMatches(matches, liveScores, Date.now()).map(({ match, score }) => {
+      const competition = getCompetition(match.competition);
+      return {
+        id: match.id, home: match.home, away: match.away, competition: competition.shortName,
+        group: match.tournament ? undefined : match.group,
+        bgColor: competition.bgColor, borderColor: competition.borderColor, color: competition.color, score,
+      };
+    });
+  }, [matches, liveScores, clockNow]);
 
   useEffect(() => {
     const interval = window.setInterval(() => setClockNow(Date.now()), 30000);
@@ -2572,6 +2575,7 @@ export default function App() {
             onSelectDate={selectCalendarDate}
           />
           <LiveTicker matches={liveTickerMatches} onSelect={openLiveMatch} />
+          <LiveMatchCards matches={liveTickerMatches} onSelect={openLiveMatch} />
         </div>
       </nav>
 

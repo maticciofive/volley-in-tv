@@ -7,7 +7,7 @@ import { createServer } from 'vite';
 test('renders live teams, set scores and an empty state', async () => {
   const server = await createServer({ configFile: false, server: { middlewareMode: true }, logLevel: 'silent' });
   try {
-    const { LiveTicker, toggleTickerCategory } = await server.ssrLoadModule('/src/LiveTicker.tsx');
+    const { LiveTicker, LiveMatchCards, toggleTickerCategory } = await server.ssrLoadModule('/src/LiveTicker.tsx');
     const score = {
       status: 'live', homeSets: 2, awaySets: 1, updatedAt: '2026-12-27T18:00:00Z',
       currentSet: { number: 4, homePoints: 18, awayPoints: 16 },
@@ -37,6 +37,18 @@ test('renders live teams, set scores and an empty state', async () => {
     assert.equal(toggleTickerCategory(['A2'], 'A2', categories), null);
     assert.equal(toggleTickerCategory(['A1', 'A2'], 'A3', categories), null);
     assert.deepEqual(toggleTickerCategory(['A1'], 'A3', ['A2', 'A3']), ['A3']);
+    const cards = renderToStaticMarkup(createElement(LiveMatchCards, {
+      matches: [
+        { id: 'one', home: 'Squadra A', away: 'Squadra B', competition: 'A1', group: 'U', bgColor: 'bg-pink-50', borderColor: 'border-pink-200', color: 'text-pink-700', score },
+      ],
+      onSelect() {},
+    }));
+    assert.match(cards, /A1/);
+    assert.match(cards, />SA<\/span>/);
+    assert.match(cards, />SB<\/span>/);
+    assert.match(cards, /In diretta/);
+    assert.match(cards, />18-16<\/span>/);
+    assert.match(cards, /Set 4/);
     const empty = renderToStaticMarkup(createElement(LiveTicker, { matches: [], onSelect() {} }));
     assert.match(empty, /Nessuna gara in diretta rilevata/);
     assert.doesNotMatch(empty, /Categorie nel ticker/);
