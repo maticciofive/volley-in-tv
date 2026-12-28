@@ -51,10 +51,10 @@ jobs:
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add public/matches.json public/feed-manifest.json public/youtube-videos.json public/operation-status.json public/live-worker-status.json
+            git add public/matches.json public/feed-manifest.json public/youtube-videos.json public/operation-status.json
             if [ -f public/live-worker-status.json ]; then
               git add public/live-worker-status.json
-            fi public/live-worker-status.json
+            fi
             git commit -m "Update official volleyball calendars"
             git push origin "HEAD:${GITHUB_REF_NAME}"
             echo "changed=true" >> "$GITHUB_OUTPUT"
