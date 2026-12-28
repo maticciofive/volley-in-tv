@@ -1590,23 +1590,78 @@ const PlayedMatchesAccordion = memo(function PlayedMatchesAccordion({
           {matches.length === 0 ? (
             <p className="text-sm text-gray-500">Non risultano ancora gare giocate per questa selezione.</p>
           ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {matches.map(match => (
-                <article key={match.id} className="min-w-0">
-                  {showMatchDates && (
-                    <h3 className="mb-2 text-sm font-semibold text-gray-700">
-                      <time dateTime={match.date}>{formatDate(match.date)}</time>
-                    </h3>
-                  )}
-                  <MatchCard
-                    match={match}
-                    standings={standings}
-                    firstLeg={firstLegs.get(match.id)}
-                    recentResultsByTeam={recentResultsByTeam}
-                    sourceStatus={sourceStatus}
-                  />
-                </article>
-              ))}
+            <div className="space-y-5">
+              {[...matches.reduce((groups, match) => {
+                const competition = getCompetition(match.competition);
+                const key = match.tournament
+                  ? `cup:${match.competition}:${match.tournament}`
+                  : `${match.competition}:${match.group ?? match.round.match(/Girone\s+([A-Za-z]+)/i)?.[1] ?? ''}`;
+                const group = groups.get(key) ?? {
+                  competition,
+                  tournament: match.tournament,
+                  group: match.tournament ? undefined : (match.group ?? match.round.match(/Girone\s+([A-Za-z]+)/i)?.[1]),
+                  matches: [] as Match[],
+                };
+                group.matches.push(match);
+                groups.set(key, group);
+                return groups;
+              }, new Map<string, {
+                competition: Competition;
+                tournament?: string;
+                group?: string;
+                matches: Match[];
+              }>()).values()]
+                .sort((a, b) =>
+                  competitions.findIndex(comp => comp.key === a.competition.key) -
+                    competitions.findIndex(comp => comp.key === b.competition.key) ||
+                  (a.tournament ?? getGroupLabel(findStandingsTable(standings, a.competition.key, a.group), a.group))
+                    .localeCompare(
+                      b.tournament ?? getGroupLabel(findStandingsTable(standings, b.competition.key, b.group), b.group),
+                      'it',
+                      { numeric: true },
+                    )
+                )
+                .map(category => (
+                  <section key={category.tournament
+                    ? `cup:${category.competition.key}:${category.tournament}`
+                    : `${category.competition.key}:${category.group ?? ''}`}>
+                    <div className="mb-2 flex flex-wrap items-center gap-2">
+                      <h3 className={`text-sm font-bold ${category.competition.color}`}>
+                        {category.competition.shortName}
+                      </h3>
+                      <span className={`rounded-full border px-2 py-1 text-xs font-bold ${category.competition.bgColor} ${category.competition.borderColor} ${category.competition.color}`}>
+                        {category.tournament ??
+                          getGroupLabel(
+                            findStandingsTable(standings, category.competition.key, category.group),
+                            category.group,
+                          )}
+                      </span>
+                      <span className="text-xs text-gray-500">
+                        {category.matches.length} {category.matches.length === 1 ? 'gara' : 'gare'}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                      {[...category.matches]
+                        .sort((a, b) => b.date.localeCompare(a.date) || a.time.localeCompare(b.time))
+                        .map(match => (
+                          <article key={match.id} className="min-w-0">
+                            {showMatchDates && (
+                              <h4 className="mb-2 text-sm font-semibold text-gray-700">
+                                <time dateTime={match.date}>{formatDate(match.date)}</time>
+                              </h4>
+                            )}
+                            <MatchCard
+                              match={match}
+                              standings={standings}
+                              firstLeg={firstLegs.get(match.id)}
+                              recentResultsByTeam={recentResultsByTeam}
+                              sourceStatus={sourceStatus}
+                            />
+                          </article>
+                        ))}
+                    </div>
+                  </section>
+                ))}
             </div>
           )}
         </div>
