@@ -215,4 +215,6 @@ jobs:
             echo "Deploy Worker saltato: CLOUDFLARE_API_TOKEN non configurato."
             exit 0
           fi
-          npx --yes wrangler@4 deploy workers/live-source/worker.js --name volley-in-tv-live-source
+          npx --yes wrangler@4 deploy workers/live-source/worker.js \
+            --name volley-in-tv-live-source \
+            --compatibility-date 2026-12-17
