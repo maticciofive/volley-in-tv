@@ -136,9 +136,6 @@ export function MatchSummary({ matches, onSelect }: {
                         <span className="shrink-0 text-right">
                           {match.liveScore.currentSet && (
                             <>
-                            <span className="block text-[12px] font-black text-gray-900">
-                              {match.liveScore.currentSet.homePoints}-{match.liveScore.currentSet.awayPoints}
-                            </span>
                             <span className="block text-[12px] font-black text-pink-700 motion-safe:animate-pulse">
                               {match.liveScore.homeSets}-{match.liveScore.awaySets}
                             </span>
