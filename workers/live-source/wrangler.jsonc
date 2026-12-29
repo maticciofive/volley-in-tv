@@ -1,0 +1,5 @@
+{
+  "name": "volley-in-tv-live-source",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-17"
+}

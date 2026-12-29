@@ -195,9 +195,7 @@ jobs:
             echo "Deploy Worker saltato: CLOUDFLARE_API_TOKEN non configurato."
             exit 0
           fi
-          npx --yes wrangler@4 deploy workers/live-source/worker.js \
-            --name volley-in-tv-live-source \
-            --compatibility-date 2026-12-17
+          npx --yes wrangler@4 deploy --config workers/live-source/wrangler.jsonc
       - name: Deploy refresh timer Worker
         continue-on-error: true
         env:
@@ -212,8 +210,5 @@ jobs:
           secrets_file="$(mktemp --suffix=.json)"
           trap 'rm -f "$secrets_file"' EXIT
           jq -n '{GITHUB_TOKEN: env.REFRESH_TIMER_TOKEN}' > "$secrets_file"
-          npx --yes wrangler@4 deploy workers/refresh-timer/worker.js \
-            --name volley-in-tv-timer \
-            --compatibility-date 2026-12-17 \
-            --triggers "*/15 * * * *" \
+          npx --yes wrangler@4 deploy --config workers/refresh-timer/wrangler.jsonc \
             --secrets-file "$secrets_file"
