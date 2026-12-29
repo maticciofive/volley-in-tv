@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-12-29T15:01:35.260Z",
-  "startedAt": "2026-12-29T15:00:32.841Z",
+  "checkedAt": "2026-12-29T15:16:16.314Z",
+  "startedAt": "2026-12-29T15:15:55.642Z",
   "schedule": "*/15 * * * *",
   "matchday": false,
   "success": true,
@@ -8,7 +8,7 @@
     {
       "name": "highlights",
       "success": true,
-      "attempt": 2,
+      "attempt": 1,
       "output": "Highlights aggiornati: 385"
     },
     {
