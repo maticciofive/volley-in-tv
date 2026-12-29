@@ -7,7 +7,10 @@ import { createServer } from 'vite';
 test('renders live teams, set scores and an empty state', async () => {
   const server = await createServer({ configFile: false, server: { middlewareMode: true }, logLevel: 'silent' });
   try {
-    const { LiveTicker, LiveMatchCards, toggleTickerCategory } = await server.ssrLoadModule('/src/LiveTicker.tsx');
+    const { getLiveCompetitionLabel, LiveTicker, LiveMatchCards, toggleTickerCategory } = await server.ssrLoadModule('/src/LiveTicker.tsx');
+    assert.equal(getLiveCompetitionLabel('SuperLega'), 'SuperLega');
+    assert.equal(getLiveCompetitionLabel('SuperLega', 'Coppa Italia SuperLega'), 'Coppa Italia SuperLega');
+    assert.equal(getLiveCompetitionLabel('SuperLega', 'CEV Champions League 2027 | Men'), 'CEV Champions League');
     const score = {
       status: 'live', homeSets: 2, awaySets: 1, updatedAt: '2026-12-27T18:00:00Z',
       currentSet: { number: 4, homePoints: 18, awayPoints: 16 },

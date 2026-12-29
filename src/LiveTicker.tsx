@@ -13,6 +13,11 @@ export interface LiveTickerItem {
   score: LiveScore;
 }
 
+/** Nelle coppe mostra il nome del torneo, senza la stagione dei tornei CEV ("... 2027 | Men"). */
+export function getLiveCompetitionLabel(shortName: string, tournament?: string): string {
+  return tournament?.replace(/\s+\d{4}\s*\|.*$/, '').trim() || shortName;
+}
+
 export function toggleTickerCategory(previous: string[] | null, category: string, categories: string[]): string[] | null {
   const active = previous?.filter(item => categories.includes(item)) ?? [];
   if (active.length === 0) return [category];

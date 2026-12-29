@@ -17,7 +17,7 @@ import { CLOCK_SKEW_MS, getCurrentLiveScore, getLiveMatches, getOfficialLiveScor
 import { getForecastSnapshot, isForecastSnapshot, type ForecastSnapshot } from './forecast-snapshots';
 import { getTeamSnapshot, isTeamSnapshot, saveTeamSnapshots, type TeamSnapshot } from './team-snapshots';
 import { MatchScore } from './MatchScore';
-import { LiveMatchCards, LiveTicker } from './LiveTicker';
+import { getLiveCompetitionLabel, LiveMatchCards, LiveTicker } from './LiveTicker';
 import { MatchSummary } from './MatchSummary';
 import { getShortTeamName, getTeamLogoUrl } from './team-logos';
 import { associateLiveScores, readFipavEvents, readMenEvents, readWomenEvents } from './live-feed';
@@ -1676,7 +1676,8 @@ export default function App() {
     return getLiveMatches(matches, liveScores, Date.now()).map(({ match, score }) => {
       const competition = getCompetition(match.competition);
       return {
-        id: match.id, home: match.home, away: match.away, competition: competition.shortName,
+        id: match.id, home: match.home, away: match.away,
+        competition: getLiveCompetitionLabel(competition.shortName, match.tournament),
         group: match.tournament ? undefined : match.group,
         bgColor: competition.bgColor, borderColor: competition.borderColor, color: competition.color, score,
       };
