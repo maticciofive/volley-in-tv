@@ -178,7 +178,8 @@ test('hides expired links and live status, and rejects malformed video identifie
   const status = { checkedAt, ids: new Set([video.id]) };
   assert.equal(isYoutubeLive(link, status, time + 120000), true);
   assert.equal(isYoutubeLive(link, status, time + 301000), false);
-  assert.equal(isYoutubeLive(link, status, time - 1), false);
+  assert.equal(isYoutubeLive(link, status, time - 1000), true);
+  assert.equal(isYoutubeLive(link, status, time - 15001), false);
 });
 
 test('counts down to the video start rather than the match start and stops at zero', () => {

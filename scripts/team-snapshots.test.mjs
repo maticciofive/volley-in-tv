@@ -109,3 +109,17 @@ test('cup fixtures retain league standings and prior results for teams from diff
   assert.equal(getTeamSnapshot(reconstructed.at(-1)).home.position, 2);
   assert.equal(getTeamSnapshot(reconstructed.at(-1)).away.position, 1);
 });
+
+test('stores conditions only for fixtures close to kickoff and removes distant copies', () => {
+  const played = fixture('played', '2026-12-20', 'a', 'b', { homeSets: 3, awaySets: 0 });
+  const near = fixture('near', '2027-01-05');
+  const distant = fixture('distant', '2027-02-20');
+  const now = new Date('2026-12-29T09:00:00Z');
+  const full = saveTeamSnapshots([played, near, distant], [], now, standings());
+  assert.ok(full.every(match => match.teamSnapshot));
+  const limited = saveTeamSnapshots(full, full, now, standings(), { daysAhead: 10 });
+  assert.deepEqual(limited.map(match => Boolean(match.teamSnapshot)), [true, true, false]);
+  assert.deepEqual(limited[2], distant);
+  const later = saveTeamSnapshots(limited, limited, new Date('2027-02-15T09:00:00Z'), standings(), { daysAhead: 10 });
+  assert.equal(getTeamSnapshot(later[2]).origin, 'recorded');
+});

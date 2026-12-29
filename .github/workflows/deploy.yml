@@ -87,7 +87,10 @@ jobs:
 
   build:
     needs: refresh-calendars
-    if: ${{ always() && needs.refresh-calendars.result != 'failure' }}
+    # Nei controlli pianificati si pubblica solo se i dati sono cambiati.
+    if: >-
+      ${{ always() && needs.refresh-calendars.result != 'failure' &&
+      (github.event_name != 'schedule' || needs.refresh-calendars.outputs.changed == 'true') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -111,6 +114,11 @@ jobs:
             sleep $((attempt * 20))
           done
           exit 1
+      - name: Typecheck and test
+        if: ${{ github.event_name == 'push' }}
+        run: |
+          npm run typecheck
+          npm test
       - name: Build
         run: |
           for attempt in 1 2 3; do

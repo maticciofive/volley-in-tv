@@ -10,6 +10,9 @@ interface LiveScoreMatch {
   liveScore?: LiveScore;
 }
 
+/** Scarto tollerato tra l'orologio del dispositivo e quello del server. */
+export const CLOCK_SKEW_MS = 15 * 1000;
+
 export interface LiveScore {
   status: 'live';
   homeSets: number;
@@ -43,7 +46,7 @@ export function isLiveScore(value: unknown): value is LiveScore {
 export function getCurrentLiveScore(match: LiveScoreMatch, now: number): LiveScore | undefined {
   if (match.result || match.restingTeam || !isLiveScore(match.liveScore) || !Number.isFinite(now)) return undefined;
   const age = now - Date.parse(match.liveScore.updatedAt);
-  return age >= 0 && age <= 15 * 60 * 1000 ? match.liveScore : undefined;
+  return age >= -CLOCK_SKEW_MS && age <= 15 * 60 * 1000 ? match.liveScore : undefined;
 }
 
 export function getLiveMatches<T extends LiveScoreMatch & { id: string }>(

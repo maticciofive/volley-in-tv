@@ -1,4 +1,5 @@
 import { getRomeDateTime } from './forecast.ts';
+import { CLOCK_SKEW_MS } from './live-score.ts';
 
 export interface YoutubeVideo {
   id: string;
@@ -80,7 +81,7 @@ export function currentYoutubeVideo(video: YoutubeVideo | undefined, now: number
 export function isYoutubeLive(video: YoutubeVideo, status: YoutubeLiveStatus | undefined, now: number): boolean {
   if (!status) return false;
   const age = now - Date.parse(status.checkedAt);
-  return age >= 0 && age <= 5 * 60 * 1000 && status.ids.has(video.id);
+  return age >= -CLOCK_SKEW_MS && age <= 5 * 60 * 1000 && status.ids.has(video.id);
 }
 
 export function youtubeCountdown(
@@ -89,7 +90,7 @@ export function youtubeCountdown(
 ): string | undefined {
   if (!currentYoutubeVideo(video, now) || isYoutubeLive(video, status, now)) return undefined;
   const age = status ? now - Date.parse(status.checkedAt) : NaN;
-  const fresh = age >= 0 && age <= 5 * 60 * 1000;
+  const fresh = age >= -CLOCK_SKEW_MS && age <= 5 * 60 * 1000;
   const scheduledAt = fresh && status?.upcoming ? status.upcoming.get(video.id) : video.scheduledAt;
   if (!isTimestamp(scheduledAt)) return undefined;
   const scheduled = Date.parse(scheduledAt);

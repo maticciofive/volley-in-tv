@@ -4,10 +4,11 @@ import { appendFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { getRomeDateTime } from '../src/forecast.ts';
-import { saveTeamSnapshots } from '../src/team-snapshots.ts';
+import { saveTeamSnapshots, SNAPSHOT_DAYS_AHEAD } from '../src/team-snapshots.ts';
 import { mergeCalendarFromDate } from './calendar-merge.mjs';
 import { getMatchdayWindow } from './matchday-window.mjs';
 import { writeFeedManifest } from './feed-manifest.mjs';
+import { serializeFeed } from './feed-file.mjs';
 import { BACKUP_SCHEDULE, INTERVAL_SCHEDULE, shouldRefreshFeed } from './refresh-policy.mjs';
 
 export function createOperationPlan(
@@ -88,16 +89,21 @@ async function readPreviousStatus(path) {
   }
 }
 
-async function restoreVerifiedFeed(path, manifestPath, matchesPath) {
-  const result = spawnSync('git', ['show', 'HEAD:public/matches.json'], { encoding: 'utf8' });
-  if (result.status !== 0) return false;
-  await writeFile(path, result.stdout);
-  const manifest = spawnSync('git', ['show', 'HEAD:public/feed-manifest.json'], { encoding: 'utf8' });
-  if (manifest.status === 0) await writeFile(manifestPath, manifest.stdout);
-  const validation = await runNode('scripts/validate-feed.mjs', 1);
-  if (validation.success) return true;
-  const matches = spawnSync('git', ['show', 'HEAD:public/matches.json'], { encoding: 'utf8' });
-  return matches.status === 0 && Boolean(matches.stdout);
+/** Legge un file dall'ultimo commit; il limite predefinito di spawnSync (1 MB) non basta per il feed. */
+export function readCommittedFile(path, cwd) {
+  const result = spawnSync('git', ['show', `HEAD:${path}`], {
+    encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, cwd,
+  });
+  return result.status === 0 && result.stdout ? result.stdout : undefined;
+}
+
+async function restoreVerifiedFeed(matchesPath, manifestPath) {
+  const matches = readCommittedFile('public/matches.json');
+  const manifest = readCommittedFile('public/feed-manifest.json');
+  if (matches === undefined || manifest === undefined) return false;
+  await writeFile(matchesPath, matches);
+  await writeFile(manifestPath, manifest);
+  return (await runNode('scripts/validate-feed.mjs', 1)).success;
 }
 
 async function main() {
@@ -132,7 +138,7 @@ async function main() {
 
   let validation = await runNode('scripts/validate-feed.mjs', 3);
   if (!validation.success) {
-    const restored = await restoreVerifiedFeed(matchesPath, manifestPath, matchesPath);
+    const restored = await restoreVerifiedFeed(matchesPath, manifestPath);
     validation = restored
       ? { success: true, attempt: 1, output: 'Feed ripristinato dall’ultimo commit verificato.' }
       : { success: false, attempt: 2, output: 'Nessun feed verificato disponibile per il ripristino.' };
@@ -142,7 +148,7 @@ async function main() {
   const refreshed = JSON.parse(await readFile(matchesPath, 'utf8'));
   const matchesFromToday = saveTeamSnapshots(
     mergeCalendarFromDate(refreshed.matches, feed.matches, currentDate),
-    preTaskMatches, new Date(), refreshed.standings,
+    preTaskMatches, new Date(), refreshed.standings, { daysAhead: SNAPSHOT_DAYS_AHEAD },
   );
   const matchesChanged = JSON.stringify(refreshed.matches) !== JSON.stringify(matchesFromToday);
   refreshed.matches = matchesFromToday;
@@ -185,7 +191,7 @@ async function main() {
     };
   }
   if (matchesChanged || automationChanged) {
-    await writeFile(matchesPath, `${JSON.stringify(refreshed, null, 2)}\n`);
+    await writeFile(matchesPath, serializeFeed(refreshed));
   }
   if (statusChanged) await writeFile(statusPath, `${JSON.stringify(status, null, 2)}\n`);
   await writeFeedManifest(fileURLToPath(new URL('../public/', import.meta.url)));
