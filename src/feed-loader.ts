@@ -4,6 +4,8 @@ interface FeedManifest {
   matches: number;
 }
 
+export const MAX_FEED_CHARACTERS = 32_000_000;
+
 export interface LoadedFeed<T = unknown> {
   revision: string;
   data: T;
@@ -82,7 +84,7 @@ export async function loadVerifiedFeed<T>(
           throw new Error('Struttura manifesto non valida');
         }
         const rawText = await fetchText(source.feed, controller.signal);
-        if (rawText.length > 12_000_000) throw new Error('Feed troppo grande');
+        if (rawText.length > MAX_FEED_CHARACTERS) throw new Error('Feed troppo grande');
         const revision = await sha256(rawText);
         if (revision !== manifest.revision.toLowerCase()) {
           throw new Error('Revisioni feed e manifesto non coincidono');

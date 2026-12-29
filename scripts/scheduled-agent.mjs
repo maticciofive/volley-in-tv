@@ -4,6 +4,7 @@ import { appendFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { getRomeDateTime } from '../src/forecast.ts';
+import { saveTeamSnapshots } from '../src/team-snapshots.ts';
 import { mergeCalendarFromDate } from './calendar-merge.mjs';
 import { getMatchdayWindow } from './matchday-window.mjs';
 import { writeFeedManifest } from './feed-manifest.mjs';
@@ -108,6 +109,7 @@ async function main() {
   if (!Array.isArray(feed.matches)) throw new Error('Feed calendario non valido');
   const schedule = process.env.SCHEDULE ?? 'workflow_dispatch';
   const startedAt = new Date();
+  const preTaskMatches = saveTeamSnapshots(feed.matches, feed.matches, startedAt, feed.standings);
   const currentDate = getRomeDateTime(startedAt).slice(0, 10);
   const previousCalendarResult = previousStatus?.results?.find(result => result.name === 'calendar');
   const previousCalendarAttemptAt = previousStatus?.lastCalendarAttemptAt ??
@@ -138,7 +140,10 @@ async function main() {
   results.push({ name: 'validate-feed', ...validation });
 
   const refreshed = JSON.parse(await readFile(matchesPath, 'utf8'));
-  const matchesFromToday = mergeCalendarFromDate(refreshed.matches, feed.matches, currentDate);
+  const matchesFromToday = saveTeamSnapshots(
+    mergeCalendarFromDate(refreshed.matches, feed.matches, currentDate),
+    preTaskMatches, new Date(), refreshed.standings,
+  );
   const matchesChanged = JSON.stringify(refreshed.matches) !== JSON.stringify(matchesFromToday);
   refreshed.matches = matchesFromToday;
   const failedTasks = results.filter(result => result.name !== 'validate-feed' && !result.success);

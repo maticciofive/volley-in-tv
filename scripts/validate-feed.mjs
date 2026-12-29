@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { isTeamSnapshot } from '../src/team-snapshots.ts';
 
 const path = fileURLToPath(new URL('../public/matches.json', import.meta.url));
 const manifestPath = fileURLToPath(new URL('../public/feed-manifest.json', import.meta.url));
@@ -22,6 +23,9 @@ for (const match of feed.matches) {
     throw new Error(`Gara calendario non valida: ${match?.id ?? 'sconosciuta'}`);
   }
   if (ids.has(match.id)) throw new Error(`ID gara duplicato: ${match.id}`);
+  if (match.teamSnapshot !== undefined && !isTeamSnapshot(match.teamSnapshot)) {
+    throw new Error(`Fotografia pre-gara non valida: ${match.id}`);
+  }
   ids.add(match.id);
 }
 let manifest;

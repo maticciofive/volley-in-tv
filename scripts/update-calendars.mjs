@@ -4,6 +4,7 @@ import { fetchText } from './fetch-text.mjs';
 import { createSourceTracker } from './source-status.mjs';
 import { parsePallavoloCalendar, parsePallavoloStandings } from './pallavolo-source.mjs';
 import { saveForecastSnapshots } from '../src/forecast-snapshots.ts';
+import { saveTeamSnapshots } from '../src/team-snapshots.ts';
 import { associateYoutubeVideos, fetchSpikeVideos, fetchYoutubeVideos } from './youtube-source.mjs';
 import { associateYoutubeHighlights, fetchYoutubeHighlights, selectYoutubeHighlights } from './youtube-highlights.mjs';
 import { isYoutubeHighlight, isYoutubeVideo } from '../src/youtube-streams.ts';
@@ -1341,9 +1342,9 @@ async function main() {
       ...(youtubeHighlights?.length && { youtubeHighlights }) };
   });
   const currentDate = getRomeDateTime(new Date()).date;
-  const publishedMatches = mergeCalendarFromDate(
+  const publishedMatches = saveTeamSnapshots(mergeCalendarFromDate(
     matchesWithYoutube, previous?.matches ?? [], currentDate,
-  );
+  ), previous?.matches ?? [], generatedAt, freshStandings);
   await mkdir(outputDirectory, { recursive: true });
   await writeFile(
     `${outputDirectory}matches.json`,

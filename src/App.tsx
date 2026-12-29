@@ -15,6 +15,7 @@ import { getRepresentativeScore, getRomeDateTime, roundForecastProbabilities } f
 import { getOfficialMatchDetailUrl } from './match-details';
 import { getCurrentLiveScore, getLiveMatches, getOfficialLiveScoreUrl, isLiveScore, type LiveScore } from './live-score';
 import { getForecastSnapshot, isForecastSnapshot, type ForecastSnapshot } from './forecast-snapshots';
+import { getTeamSnapshot, isTeamSnapshot, saveTeamSnapshots, type TeamSnapshot } from './team-snapshots';
 import { MatchScore } from './MatchScore';
 import { LiveMatchCards, LiveTicker } from './LiveTicker';
 import { MatchSummary } from './MatchSummary';
@@ -46,6 +47,7 @@ interface Match {
   streaming?: string[];
   detailUrl?: string;
   forecastSnapshot?: ForecastSnapshot;
+  teamSnapshot?: TeamSnapshot;
   liveScore?: LiveScore;
   youtube?: YoutubeVideo;
   youtubeAlternates?: YoutubeVideo[];
@@ -133,6 +135,7 @@ const ForecastContext = createContext<{
   liveScores: Map<string, LiveScore>;
   clockNow: number;
   youtubeLive?: YoutubeLiveStatus;
+  teamSnapshots: Map<string, TeamSnapshot>;
 } | null>(null);
 
 const FollowedMatchesContext = createContext<{
@@ -781,6 +784,7 @@ function isCalendarFeed(value: unknown): value is CalendarFeed {
       (match.detailUrl === undefined ||
         (typeof match.detailUrl === 'string' && getOfficialMatchDetailUrl(match.detailUrl) !== undefined)) &&
       (match.forecastSnapshot === undefined || isForecastSnapshot(match.forecastSnapshot)) &&
+      (match.teamSnapshot === undefined || isTeamSnapshot(match.teamSnapshot)) &&
       (match.liveScore === undefined || isLiveScore(match.liveScore)) &&
       (match.youtube === undefined || isYoutubeVideo(match.youtube)) &&
       (match.youtubeAlternates === undefined ||
@@ -819,24 +823,40 @@ function TeamSummary({
 }) {
   const [showRecent, setShowRecent] = useState(false);
   const [expandedOpponent, setExpandedOpponent] = useState<string | null>(null);
+  const context = useContext(ForecastContext);
+  const snapshot = getTeamSnapshot(match) ?? context?.teamSnapshots.get(match.id);
+  const conditions = teamId === match.homeTeamId ? snapshot?.home : snapshot?.away;
+  const historical = Boolean(match.result || (context && (
+    match.date < context.now.slice(0, 10) ||
+    (/^([01]\d|2[0-3]):[0-5]\d$/.test(match.time) && `${match.date}T${match.time}` <= context.now))));
   const table = findStandingsTable(standings, competition, group) ??
     standings.find(entry =>
       entry.competition === competition && entry.teams.some(team => team.id === teamId)
     );
   const team = table?.teams.find(entry => entry.id === teamId);
-  if (!team) return null;
+  if (!team && !conditions) return null;
   const recentResultsId = `recent-${menuId}`;
   const matchDateTime = `${match.date}T${match.time}`;
-  const recentResults = teamId
+  const recentResults = conditions?.recent ?? (!historical && teamId
     ? (recentResultsByTeam.get(teamId) ?? [])
       .filter(result => `${result.date}T${result.time}` < matchDateTime)
       .slice(-5)
       .reverse()
-    : [];
+    : []);
+  const position = conditions ? conditions.position : historical ? undefined : team?.position;
+  const teamName = team?.name ?? (teamId === match.homeTeamId ? match.home : match.away);
 
   return (
     <div className={`mt-1 min-w-0 text-[11px] leading-snug text-gray-600 sm:text-xs ${align === 'right' ? 'text-right' : ''}`}>
-      <div className="font-semibold text-gray-700">#{team.position} in classifica</div>
+      <div className="font-semibold text-gray-700">
+        {position !== undefined ? `#${position} in classifica` : 'Classifica non disponibile'}
+      </div>
+      {snapshot?.origin === 'recorded' && (
+        <div className="text-gray-500">
+          Dati salvati prima della gara
+        </div>
+      )}
+      {historical && !snapshot && <div className="text-gray-500">Dati pre-gara non disponibili</div>}
       {recentResults.length > 0 && (
         <>
           <button
@@ -844,7 +864,7 @@ function TeamSummary({
             onClick={() => setShowRecent(!showRecent)}
             aria-expanded={showRecent}
             aria-controls={recentResultsId}
-            aria-label={`Ultimi 5 risultati di ${team.name}`}
+            aria-label={`Ultimi 5 risultati di ${teamName}`}
             className={`mt-1 inline-flex min-h-7 items-center gap-1 px-1 font-medium text-blue-700 hover:text-blue-900 ${align === 'right' ? 'ml-auto' : ''}`}
           >
             {showRecent ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
@@ -1984,7 +2004,19 @@ export default function App() {
   const [youtubeLive, setYoutubeLive] = useState<YoutubeLiveStatus>();
   const [clockNow, setClockNow] = useState(() => Date.now());
   const forecastNow = getRomeDateTime(new Date(clockNow));
-  const forecastContext = useMemo(() => ({ now: forecastNow, liveScores, clockNow, youtubeLive }), [forecastNow, liveScores, clockNow, youtubeLive]);
+  const teamSnapshots = useMemo(() => {
+    const historical = matches.filter(match => match.result ||
+      match.date < forecastNow.slice(0, 10) ||
+      (/^([01]\d|2[0-3]):[0-5]\d$/.test(match.time) && `${match.date}T${match.time}` <= forecastNow));
+    const enriched = saveTeamSnapshots(matches, matches, new Date(clockNow), standings);
+    const ids = new Set(historical.map(match => match.id));
+    return new Map(enriched.flatMap(match => {
+      if (!ids.has(match.id)) return [];
+      const snapshot = getTeamSnapshot(match);
+      return snapshot ? [[match.id, snapshot] as const] : [];
+    }));
+  }, [matches, standings, forecastNow, clockNow]);
+  const forecastContext = useMemo(() => ({ now: forecastNow, liveScores, clockNow, youtubeLive, teamSnapshots }), [forecastNow, liveScores, clockNow, youtubeLive, teamSnapshots]);
   const liveTickerMatches = useMemo(() => {
     return getLiveMatches(matches, liveScores, Date.now()).map(({ match, score }) => {
       const competition = getCompetition(match.competition);
