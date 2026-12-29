@@ -8,6 +8,11 @@ on:
     - cron: "17 9,21 * * *"
       timezone: "Europe/Rome"
   workflow_dispatch:
+    inputs:
+      automatico:
+        description: "Usato dal timer Cloudflare: aggiorna solo se serve"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -26,7 +31,7 @@ jobs:
       contents: write
     outputs:
       commit: ${{ steps.save-calendars.outputs.commit }}
-      changed: ${{ steps.save-calendars.outputs.changed }}
+      publish: ${{ steps.published-feed.outputs.publish }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -39,7 +44,7 @@ jobs:
       - name: Run supervised scheduled operations
         id: scheduled-agent
         env:
-          SCHEDULE: ${{ github.event.schedule || 'workflow_dispatch' }}
+          SCHEDULE: ${{ github.event.schedule || (inputs.automatico && '*/15 * * * *') || 'workflow_dispatch' }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: node scripts/scheduled-agent.mjs
       - name: Save refreshed calendars
@@ -84,13 +89,26 @@ jobs:
             fi
           fi
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Compare with the published feed
+        id: published-feed
+        run: |
+          # Confronta il sito online: così un deploy fallito viene ritentato al controllo successivo.
+          if curl -fsS --max-time 20 "https://maticciofive.github.io/volley-in-tv/feed-manifest.json?run=${GITHUB_RUN_ID}" -o /tmp/published.json &&
+             cmp -s /tmp/published.json public/feed-manifest.json; then
+            echo "Il sito pubblica già questi dati."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
 
   build:
     needs: refresh-calendars
-    # Nei controlli pianificati si pubblica solo se i dati sono cambiati.
+    # Nei controlli automatici si pubblica solo se il sito non ha già gli stessi dati.
     if: >-
       ${{ always() && needs.refresh-calendars.result != 'failure' &&
-      (github.event_name != 'schedule' || needs.refresh-calendars.outputs.changed == 'true') }}
+      (github.event_name == 'push' ||
+      (github.event_name == 'workflow_dispatch' && !inputs.automatico) ||
+      needs.refresh-calendars.outputs.publish == 'true') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -115,7 +133,6 @@ jobs:
           done
           exit 1
       - name: Typecheck and test
-        if: ${{ github.event_name == 'push' }}
         run: |
           npm run typecheck
           npm test
@@ -155,7 +172,7 @@ jobs:
           artifact_name: github-pages-${{ github.run_attempt }}
 
   deploy-live-worker:
-    if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.schedule == '17 9,21 * * *' }}
+    if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.automatico) || github.event.schedule == '17 9,21 * * *' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -181,3 +198,22 @@ jobs:
           npx --yes wrangler@4 deploy workers/live-source/worker.js \
             --name volley-in-tv-live-source \
             --compatibility-date 2026-12-17
+      - name: Deploy refresh timer Worker
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          REFRESH_TIMER_TOKEN: ${{ secrets.REFRESH_TIMER_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$REFRESH_TIMER_TOKEN" ]; then
+            echo "Timer non pubblicato: configurare CLOUDFLARE_API_TOKEN e REFRESH_TIMER_TOKEN."
+            exit 0
+          fi
+          secrets_file="$(mktemp --suffix=.json)"
+          trap 'rm -f "$secrets_file"' EXIT
+          jq -n '{GITHUB_TOKEN: env.REFRESH_TIMER_TOKEN}' > "$secrets_file"
+          npx --yes wrangler@4 deploy workers/refresh-timer/worker.js \
+            --name volley-in-tv-timer \
+            --compatibility-date 2026-12-17 \
+            --triggers "*/15 * * * *" \
+            --secrets-file "$secrets_file"

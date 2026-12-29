@@ -88,6 +88,10 @@ Le associazioni richiedono data, campionato e squadre coerenti e un abbinamento 
 
 La prova non è ancora stata verificata con gare effettivamente in corso per tutte le fonti: i test di estrazione e associazione includono esempi sintetici. Il Worker non aggiorna automaticamente i risultati finali, che continuano ad arrivare dal feed dei calendari. Prima di un utilizzo continuativo occorre chiarire le condizioni di riutilizzo con i titolari delle fonti. Il precedente Worker diagnostico `workers/superlega-pilot/worker.js` rimane indipendente.
 
+### Timer degli aggiornamenti
+
+I cron di GitHub possono essere saltati anche per ore. Il Worker `workers/refresh-timer/worker.js` avvia quindi il workflow ogni 15 minuti; i cron di GitHub restano come riserva. Il workflow lo pubblica su Cloudflare quando sono presenti i segreti `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` e `REFRESH_TIMER_TOKEN`. Quest'ultimo è un token GitHub fine-grained limitato a questo repository, con il solo permesso Actions in lettura e scrittura: alla scadenza va rinnovato e il workflow rieseguito manualmente.
+
 ## Come funziona
 
 ```mermaid
