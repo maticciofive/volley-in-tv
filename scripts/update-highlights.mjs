@@ -4,6 +4,7 @@ import { appendFileSync } from 'node:fs';
 import { associateYoutubeHighlights, fetchYoutubeHighlights, selectYoutubeHighlights } from './youtube-highlights.mjs';
 import { isYoutubeHighlight } from '../src/youtube-streams.ts';
 import { writeFeedManifest } from './feed-manifest.mjs';
+import { serializeFeed } from './feed-file.mjs';
 
 export function applyDiscoveredHighlights(matches, discovered, now = new Date()) {
   return matches.map(match => {
@@ -54,7 +55,7 @@ async function main() {
   const matches = applyDiscoveredHighlights(feed.matches, discovered, now);
   const changed = matches.filter((match, index) => match !== feed.matches[index]).length;
   if (changed) {
-    await writeFile(path, `${JSON.stringify({ ...feed, matches }, null, 2)}\n`);
+    await writeFile(path, serializeFeed({ ...feed, matches }));
   }
   await writeFeedManifest(fileURLToPath(new URL('../public/', import.meta.url)));
   if (process.env.GITHUB_OUTPUT) {

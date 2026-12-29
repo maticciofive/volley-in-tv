@@ -39,7 +39,8 @@ test('only displays fresh live scores and keeps final results separate', () => {
   const now = Date.parse('2026-12-27T18:15:00Z');
   assert.deepEqual(getCurrentLiveScore({ ...match, liveScore }, now), liveScore);
   assert.equal(getCurrentLiveScore({ ...match, liveScore }, now + 1), undefined);
-  assert.equal(getCurrentLiveScore({ ...match, liveScore }, Date.parse('2026-12-27T17:59:59Z')), undefined);
+  assert.equal(getCurrentLiveScore({ ...match, liveScore }, Date.parse('2026-12-27T17:59:59Z')), liveScore);
+  assert.equal(getCurrentLiveScore({ ...match, liveScore }, Date.parse('2026-12-27T17:59:44Z')), undefined);
   assert.equal(getCurrentLiveScore({ ...match, liveScore, result: { homeSets: 3, awaySets: 1 } }, now), undefined);
   assert.equal(getCurrentLiveScore({ ...match, liveScore, restingTeam: 'Riposo' }, now), undefined);
   assert.equal(isLiveScore({ ...liveScore, currentSet: undefined }), true);

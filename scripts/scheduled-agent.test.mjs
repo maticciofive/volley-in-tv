@@ -1,6 +1,24 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createOperationPlan, operationStatusChanged } from './scheduled-agent.mjs';
+import { execFileSync } from 'node:child_process';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createOperationPlan, operationStatusChanged, readCommittedFile } from './scheduled-agent.mjs';
+
+test('reads committed feeds larger than the default process buffer for the emergency restore', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'volley-feed-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=test', '-c', 'user.email=test@example.com',
+    '-c', 'commit.gpgsign=false', ...args], { cwd: directory, stdio: 'ignore' });
+  const content = 'x'.repeat(3 * 1024 * 1024);
+  await writeFile(join(directory, 'feed.json'), content);
+  git('init');
+  git('add', 'feed.json');
+  git('commit', '-m', 'feed');
+  assert.equal(readCommittedFile('feed.json', directory), content);
+  assert.equal(readCommittedFile('missing.json', directory), undefined);
+});
 
 test('plans live and highlight checks only inside a matchday window', () => {
   const matches = [{ date: '2026-12-28', time: '18:00' }];

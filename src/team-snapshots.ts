@@ -93,9 +93,15 @@ export function getTeamSnapshot(match: SnapshotMatch): TeamSnapshot | undefined 
   return snapshot;
 }
 
+/** Oltre questo anticipo il feed non salva le condizioni: l'app mostra la classifica attuale. */
+export const SNAPSHOT_DAYS_AHEAD = 10;
+
 export function saveTeamSnapshots<T extends SnapshotMatch>(
   matches: T[], previousMatches: T[], now: Date, standings: SnapshotStandings[] = [],
+  { daysAhead = Infinity }: { daysAhead?: number } = {},
 ): T[] {
+  const horizon = Number.isFinite(daysAhead)
+    ? getRomeDateTime(new Date(now.getTime() + daysAhead * 86400000)).slice(0, 10) : undefined;
   const currentTime = getRomeDateTime(now);
   const previous = new Map(previousMatches.map(match => [match.id, match]));
   const fixtureKey = (match: SnapshotMatch) => JSON.stringify([
@@ -195,6 +201,11 @@ export function saveTeamSnapshots<T extends SnapshotMatch>(
     const started = Boolean(match.result || match.date < currentTime.slice(0, 10) ||
       (kickoffPattern.test(kickoff) && kickoff <= currentTime));
     if (!started && !kickoffPattern.test(kickoff)) return match;
+    if (!started && horizon !== undefined && match.date > horizon) {
+      if (!match.teamSnapshot) return match;
+      const { teamSnapshot: _distant, ...rest } = match;
+      return rest as T;
+    }
     const candidates = previousByFixture.get(fixtureKey(match)) ?? [];
     const old = previous.get(match.id) ?? (candidates.length === 1 ? candidates[0] : undefined);
     const oldSnapshot = old?.teamSnapshot ?? match.teamSnapshot;

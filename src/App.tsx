@@ -13,7 +13,7 @@ import { formatDateKey, generateDateRange, getCalendarCounts, getCalendarWeekSta
 import { getBroadcastUrl } from './broadcast-links';
 import { getRepresentativeScore, getRomeDateTime, roundForecastProbabilities } from './forecast';
 import { getOfficialMatchDetailUrl } from './match-details';
-import { getCurrentLiveScore, getLiveMatches, getOfficialLiveScoreUrl, isLiveScore, type LiveScore } from './live-score';
+import { CLOCK_SKEW_MS, getCurrentLiveScore, getLiveMatches, getOfficialLiveScoreUrl, isLiveScore, type LiveScore } from './live-score';
 import { getForecastSnapshot, isForecastSnapshot, type ForecastSnapshot } from './forecast-snapshots';
 import { getTeamSnapshot, isTeamSnapshot, saveTeamSnapshots, type TeamSnapshot } from './team-snapshots';
 import { MatchScore } from './MatchScore';
@@ -269,355 +269,6 @@ const competitions: Competition[] = [
     federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/B2/F',
     groups: [...Array.from({ length: 9 }, (_, i) => `Girone ${String.fromCharCode(65 + i)}`), 'Girone L'],
   },
-];
-
-// ==================== MATCHES - DATE CORRETTE ====================
-const matches: Match[] = [
-  // ===== SUPERLEGA - G.12 (26-27 dicembre 2026) =====
-  // Sabato 26 dicembre - 5 gare
-  { id: 'sl-72', date: '2026-12-26', time: '17:00', home: 'Tinet Prata di Pordenone', away: 'Pallavolo Padova', venue: 'Palazzetto Crisafulli, Pordenone', competition: 'superlega', round: 'G.12', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-71', date: '2026-12-26', time: '18:00', home: 'Acqua Sant\'Anna Cuneo', away: 'Valsa Group Modena', venue: 'Palazzetto dello Sport, Cuneo', competition: 'superlega', round: 'G.12', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-70', date: '2026-12-26', time: '18:00', home: 'Cisterna Volley', away: 'Sir Susa Scrai Perugia', venue: 'Palasport, Cisterna di Latina', competition: 'superlega', round: 'G.12', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-68', date: '2026-12-26', time: '18:30', home: 'Cucine Lube Civitanova', away: 'Rana Verona', venue: 'Eurosuole Forum, Civitanova Marche', competition: 'superlega', round: 'G.12', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-67', date: '2026-12-26', time: '19:00', home: 'Gas Sales Bluenergy Piacenza', away: 'Itas Trentino', venue: 'PalaBanca, Piacenza', competition: 'superlega', round: 'G.12', tv: 'VBTV', streaming: ['VBTV'] },
-  // Domenica 27 dicembre - 1 posticipo
-  { id: 'sl-69', date: '2026-12-27', time: '18:00', home: 'Allianz Milano', away: 'Vero Volley Monza', venue: 'Allianz Cloud, Milano', competition: 'superlega', round: 'G.12', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
-
-  // ===== A1 FEMMINILE - G.16 (26 dicembre 2026) =====
-  // Sabato 26 dicembre - 7 gare
-  { id: 'a1f-3110', date: '2026-12-26', time: '16:00', home: 'CBF Balducci HR Macerata', away: 'Omag Consolini Volley 1907', venue: 'Palasport Fontescodella, Macerata', competition: 'a1f', round: 'G.16', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3112', date: '2026-12-26', time: '17:00', home: 'Prosecco Doc A.Carraro Imoco', away: 'CDA Volley Talmassons', venue: 'PalaVerde, Villorba', competition: 'a1f', round: 'G.16', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3107', date: '2026-12-26', time: '18:00', home: 'Igor Gorgonzola Novara', away: 'Numia Vero Volley Milano', venue: 'Unipol Forum, Assago', competition: 'a1f', round: 'G.16', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
-  { id: 'a1f-3109', date: '2026-12-26', time: '20:00', home: 'Choruslife Volley Bergamo', away: 'Laica Uyba Busto Arsizio', venue: 'Choruslife Arena, Bergamo', competition: 'a1f', round: 'G.16', tv: 'DAZN', streaming: ['VBTV', 'DAZN'] },
-  { id: 'a1f-3111', date: '2026-12-26', time: '15:30', home: 'Il Bisonte Firenze', away: 'Savino Del Bene Scandicci', venue: 'Pala Big Mat, Firenze', competition: 'a1f', round: 'G.16', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3108', date: '2026-12-26', time: '17:00', home: 'Megabox Ond.Savio Vallefoglia', away: 'Banca Valsabbina Millennium', venue: 'PalaMegabox, Pesaro', competition: 'a1f', round: 'G.16', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3106', date: '2026-12-26', time: '18:00', home: 'Reale Mutua Fenera Chieri', away: 'Granda Volley', venue: 'PalaFenera, Chieri', competition: 'a1f', round: 'G.16', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
-
-  // ===== A2 MASCHILE - G.11 (27 dicembre 2026) =====
-  { id: 'a2m-g11-1', date: '2026-12-27', time: '18:00', home: 'Yuasa Battery Grottazzolina', away: 'Associati Fisiomed Macerata', venue: 'Palasport, Grottazzolina', competition: 'a2m', round: 'G.11', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g11-2', date: '2026-12-27', time: '18:00', home: 'Abba Pineto', away: 'Union Napoli', venue: 'Palasport, Pineto', competition: 'a2m', round: 'G.11', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g11-3', date: '2026-12-27', time: '18:00', home: 'Consoli Sferc Brescia', away: 'Conad Reggio Emilia', venue: 'Palasport, Brescia', competition: 'a2m', round: 'G.11', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g11-4', date: '2026-12-27', time: '18:00', home: 'Essence Hotels Fano', away: 'Consar Ravenna', venue: 'Palasport, Fano', competition: 'a2m', round: 'G.11', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g11-5', date: '2026-12-27', time: '18:00', home: 'Domotek Reggio Calabria', away: 'Sviluppo Sud Palmi', venue: 'Palasport, Reggio Calabria', competition: 'a2m', round: 'G.11', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g11-6', date: '2026-12-27', time: '18:00', home: 'Belluno Volley', away: 'Alva Inox Porto Viro', venue: 'Palasport, Belluno', competition: 'a2m', round: 'G.11', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g11-7', date: '2026-12-27', time: '18:00', home: 'JV Gioia del Colle', away: 'Rinascita Lagonegro', venue: 'Palasport, Gioia del Colle', competition: 'a2m', round: 'G.11', tv: 'DAZN', streaming: ['DAZN'] },
-
-  // ===== A2 MASCHILE - G.12 (3 gennaio 2027) =====
-  { id: 'a2m-g12-1', date: '2027-01-03', time: '18:00', home: 'Virtus Volley Napoli', away: 'Consar Ravenna', venue: 'Palasport, Napoli', competition: 'a2m', round: 'G.12', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g12-2', date: '2027-01-03', time: '18:00', home: 'Associati Fisiomed Macerata', away: 'Consoli Sferc Brescia', venue: 'Palasport, Macerata', competition: 'a2m', round: 'G.12', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g12-3', date: '2027-01-03', time: '18:00', home: 'Alva Inox Porto Viro', away: 'Abba Pineto', venue: 'Palasport, Porto Viro', competition: 'a2m', round: 'G.12', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g12-4', date: '2027-01-03', time: '18:00', home: 'Essence Hotels Fano', away: 'Conad Reggio Emilia', venue: 'Palasport, Fano', competition: 'a2m', round: 'G.12', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g12-5', date: '2027-01-03', time: '18:00', home: 'Belluno Volley', away: 'Domotek Reggio Calabria', venue: 'Palasport, Belluno', competition: 'a2m', round: 'G.12', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g12-6', date: '2027-01-03', time: '18:00', home: 'JV Gioia del Colle', away: 'Yuasa Battery Grottazzolina', venue: 'Palasport, Gioia del Colle', competition: 'a2m', round: 'G.12', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g12-7', date: '2027-01-03', time: '18:00', home: 'Sviluppo Sud Palmi', away: 'Rinascita Lagonegro', venue: 'Palasport, Palmi', competition: 'a2m', round: 'G.12', tv: 'DAZN', streaming: ['DAZN'] },
-
-  // ===== A2 MASCHILE - G.13 (6 gennaio 2027) =====
-  { id: 'a2m-g13-1', date: '2027-01-06', time: '18:00', home: 'Yuasa Battery Grottazzolina', away: 'Virtus Volley Napoli', venue: 'Palasport, Grottazzolina', competition: 'a2m', round: 'G.13', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g13-2', date: '2027-01-06', time: '18:00', home: 'Abba Pineto', away: 'Belluno Volley', venue: 'Palasport, Pineto', competition: 'a2m', round: 'G.13', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g13-3', date: '2027-01-06', time: '18:00', home: 'Consoli Sferc Brescia', away: 'JV Gioia del Colle', venue: 'Palasport, Brescia', competition: 'a2m', round: 'G.13', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g13-4', date: '2027-01-06', time: '18:00', home: 'Consar Ravenna', away: 'Sviluppo Sud Palmi', venue: 'Palasport, Ravenna', competition: 'a2m', round: 'G.13', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g13-5', date: '2027-01-06', time: '18:00', home: 'Rinascita Lagonegro', away: 'Essence Hotels Fano', venue: 'Palasport, Lagonegro', competition: 'a2m', round: 'G.13', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g13-6', date: '2027-01-06', time: '18:00', home: 'Conad Reggio Emilia', away: 'Associati Fisiomed Macerata', venue: 'Palasport, Reggio Emilia', competition: 'a2m', round: 'G.13', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g13-7', date: '2027-01-06', time: '18:00', home: 'Domotek Reggio Calabria', away: 'Alva Inox Porto Viro', venue: 'Palasport, Reggio Calabria', competition: 'a2m', round: 'G.13', tv: 'DAZN', streaming: ['DAZN'] },
-
-  // ===== A2 MASCHILE - G.14 (10 gennaio 2027) =====
-  { id: 'a2m-g14-1', date: '2027-01-10', time: '18:00', home: 'Virtus Volley Napoli', away: 'Yuasa Battery Grottazzolina', venue: 'Palasport, Napoli', competition: 'a2m', round: 'G.14', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g14-2', date: '2027-01-10', time: '18:00', home: 'Consar Ravenna', away: 'Abba Pineto', venue: 'Palasport, Ravenna', competition: 'a2m', round: 'G.14', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g14-3', date: '2027-01-10', time: '18:00', home: 'Sviluppo Sud Palmi', away: 'Consoli Sferc Brescia', venue: 'Palasport, Palmi', competition: 'a2m', round: 'G.14', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g14-4', date: '2027-01-10', time: '18:00', home: 'Alva Inox Porto Viro', away: 'Belluno Volley', venue: 'Palasport, Porto Viro', competition: 'a2m', round: 'G.14', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g14-5', date: '2027-01-10', time: '18:00', home: 'Essence Hotels Fano', away: 'Domotek Reggio Calabria', venue: 'Palasport, Fano', competition: 'a2m', round: 'G.14', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g14-6', date: '2027-01-10', time: '18:00', home: 'Rinascita Lagonegro', away: 'JV Gioia del Colle', venue: 'Palasport, Lagonegro', competition: 'a2m', round: 'G.14', tv: 'DAZN', streaming: ['DAZN'] },
-  { id: 'a2m-g14-7', date: '2027-01-10', time: '18:00', home: 'Conad Reggio Emilia', away: 'Associati Fisiomed Macerata', venue: 'Palasport, Reggio Emilia', competition: 'a2m', round: 'G.14', tv: 'DAZN', streaming: ['DAZN'] },
-
-  // ===== A3 MASCHILE - G.11 (27 dicembre 2026) =====
-  // Girone Bianco
-  { id: 'a3m-b-g11-1', date: '2026-12-27', time: '18:00', home: 'Campi Reali Cantù', away: 'Allianz Brugherio', venue: 'Palasport, Cantù', competition: 'a3m', round: 'G.11 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g11-2', date: '2026-12-27', time: '18:00', home: 'ErmGroup Altotevere', away: 'Kerakoll Sassuolo', venue: 'Palasport, Altotevere', competition: 'a3m', round: 'G.11 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g11-3', date: '2026-12-27', time: '18:00', home: 'Sarlux Sarroch', away: 'CUS Cagliari', venue: 'Palasport, Sarroch', competition: 'a3m', round: 'G.11 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g11-4', date: '2026-12-27', time: '18:00', home: 'Negrini CTE Acqui Terme', away: 'Gabbiano Farmamed Mantova', venue: 'Palasport, Acqui Terme', competition: 'a3m', round: 'G.11 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g11-5', date: '2026-12-27', time: '18:00', home: 'Monge Gerbaudo Savigliano', away: 'BP Termosanitari Ciriè', venue: 'Palasport, Savigliano', competition: 'a3m', round: 'G.11 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g11-6', date: '2026-12-27', time: '18:00', home: 'Sav Trebaseleghe', away: 'Personal Time San Donà', venue: 'Palasport, Trebaseleghe', competition: 'a3m', round: 'G.11 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  // Girone Blu
-  { id: 'a3m-bl-g11-1', date: '2026-12-27', time: '18:00', home: 'BCC Tecbus Castellana Grotte', away: 'Green Volley Galatone', venue: 'Palasport, Castellana Grotte', competition: 'a3m', round: 'G.11 - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g11-2', date: '2026-12-27', time: '18:00', home: 'Aurispa DFV Capo di Leuca', away: 'PAG Taviano', venue: 'Palasport, Capo di Leuca', competition: 'a3m', round: 'G.11 - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g11-3', date: '2026-12-27', time: '18:00', home: 'Plus Volleyball Sabaudia', away: 'Terni Volley Academy', venue: 'Palasport, Sabaudia', competition: 'a3m', round: 'G.11 - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g11-4', date: '2026-12-27', time: '18:00', home: 'Tonno Callipo Vibo Valentia', away: 'Corigliano Volley', venue: 'Palasport, Vibo Valentia', competition: 'a3m', round: 'G.11 - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g11-5', date: '2026-12-27', time: '18:00', home: 'Romeo Sorrento', away: 'EnergyTime Campobasso', venue: 'Palasport, Sorrento', competition: 'a3m', round: 'G.11 - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-
-  // ===== A3 MASCHILE - G.2 RITORNO (10 gennaio 2027) =====
-  // Girone Bianco
-  { id: 'a3m-b-g2r-1', date: '2027-01-10', time: '18:00', home: 'Campi Reali Cantù', away: 'ErmGroup Altotevere', venue: 'Palasport, Cantù', competition: 'a3m', round: 'G.2 Ritorno - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g2r-2', date: '2027-01-10', time: '18:00', home: 'Negrini CTE Acqui Terme', away: 'Monge Gerbaudo Savigliano', venue: 'Palasport, Acqui Terme', competition: 'a3m', round: 'G.2 Ritorno - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g2r-3', date: '2027-01-10', time: '18:00', home: 'CUS Cagliari', away: 'Gabbiano Farmamed Mantova', venue: 'Palasport, Cagliari', competition: 'a3m', round: 'G.2 Ritorno - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g2r-4', date: '2027-01-10', time: '18:00', home: 'Personal Time San Donà', away: 'Kerakoll Sassuolo', venue: 'Palasport, San Donà', competition: 'a3m', round: 'G.2 Ritorno - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g2r-5', date: '2027-01-10', time: '18:00', home: 'Sav Trebaseleghe', away: 'Sarlux Sarroch', venue: 'Palasport, Trebaseleghe', competition: 'a3m', round: 'G.2 Ritorno - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g2r-6', date: '2027-01-10', time: '18:00', home: 'BP Termosanitari Ciriè', away: 'Allianz Brugherio', venue: 'Palasport, Ciriè', competition: 'a3m', round: 'G.2 Ritorno - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  // Girone Blu
-  { id: 'a3m-bl-g2r-1', date: '2027-01-10', time: '18:00', home: 'Avimec Modica', away: 'Green Volley Galatone', venue: 'Palasport, Modica', competition: 'a3m', round: 'G.2 Ritorno - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g2r-2', date: '2027-01-10', time: '18:00', home: 'Aurispa DFV Capo di Leuca', away: 'Plus Volleyball Sabaudia', venue: 'Palasport, Capo di Leuca', competition: 'a3m', round: 'G.2 Ritorno - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g2r-3', date: '2027-01-10', time: '18:00', home: 'Tonno Callipo Vibo Valentia', away: 'Romeo Sorrento', venue: 'Palasport, Vibo Valentia', competition: 'a3m', round: 'G.2 Ritorno - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g2r-4', date: '2027-01-10', time: '18:00', home: 'PAG Taviano', away: 'BCC Tecbus Castellana Grotte', venue: 'Palasport, Taviano', competition: 'a3m', round: 'G.2 Ritorno - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g2r-5', date: '2027-01-10', time: '18:00', home: 'Terni Volley Academy', away: 'EnergyTime Campobasso', venue: 'Palasport, Terni', competition: 'a3m', round: 'G.2 Ritorno - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-
-  // ===== A3 MASCHILE - G.3 RITORNO (17 gennaio 2027) =====
-  // Girone Bianco
-  { id: 'a3m-b-g3r-1', date: '2027-01-17', time: '18:00', home: 'Sarlux Sarroch', away: 'ErmGroup Altotevere', venue: 'Palasport, Sarroch', competition: 'a3m', round: 'G.3 Ritorno - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g3r-2', date: '2027-01-17', time: '18:00', home: 'Gabbiano Farmamed Mantova', away: 'Sav Trebaseleghe', venue: 'Palasport, Mantova', competition: 'a3m', round: 'G.3 Ritorno - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g3r-3', date: '2027-01-17', time: '18:00', home: 'Personal Time San Donà', away: 'BP Termosanitari Ciriè', venue: 'Palasport, San Donà', competition: 'a3m', round: 'G.3 Ritorno - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g3r-4', date: '2027-01-17', time: '18:00', home: 'Monge Gerbaudo Savigliano', away: 'Campi Reali Cantù', venue: 'Palasport, Savigliano', competition: 'a3m', round: 'G.3 Ritorno - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g3r-5', date: '2027-01-17', time: '18:00', home: 'Kerakoll Sassuolo', away: 'Negrini CTE Acqui Terme', venue: 'Palasport, Sassuolo', competition: 'a3m', round: 'G.3 Ritorno - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g3r-6', date: '2027-01-17', time: '18:00', home: 'Allianz Brugherio', away: 'CUS Cagliari', venue: 'Palasport, Brugherio', competition: 'a3m', round: 'G.3 Ritorno - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  // Girone Blu
-  { id: 'a3m-bl-g3r-1', date: '2027-01-17', time: '18:00', home: 'BCC Tecbus Castellana Grotte', away: 'Plus Volleyball Sabaudia', venue: 'Palasport, Castellana Grotte', competition: 'a3m', round: 'G.3 Ritorno - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g3r-2', date: '2027-01-17', time: '18:00', home: 'EnergyTime Campobasso', away: 'Avimec Modica', venue: 'Palasport, Campobasso', competition: 'a3m', round: 'G.3 Ritorno - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g3r-3', date: '2027-01-17', time: '18:00', home: 'Green Volley Galatone', away: 'Terni Volley Academy', venue: 'Palasport, Galatone', competition: 'a3m', round: 'G.3 Ritorno - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g3r-4', date: '2027-01-17', time: '18:00', home: 'Romeo Sorrento', away: 'Aurispa DFV Capo di Leuca', venue: 'Palasport, Sorrento', competition: 'a3m', round: 'G.3 Ritorno - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g3r-5', date: '2027-01-17', time: '18:00', home: 'Corigliano Volley', away: 'PAG Taviano', venue: 'Palasport, Corigliano', competition: 'a3m', round: 'G.3 Ritorno - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-
-  // ===== A3 MASCHILE - G.4 RITORNO (24 gennaio 2027) =====
-  // Girone Bianco
-  { id: 'a3m-b-g4r-1', date: '2027-01-24', time: '18:00', home: 'Campi Reali Cantù', away: 'Sarlux Sarroch', venue: 'Palasport, Cantù', competition: 'a3m', round: 'G.4 Ritorno - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g4r-2', date: '2027-01-24', time: '18:00', home: 'ErmGroup Altotevere', away: 'Monge Gerbaudo Savigliano', venue: 'Palasport, Altotevere', competition: 'a3m', round: 'G.4 Ritorno - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g4r-3', date: '2027-01-24', time: '18:00', home: 'Negrini CTE Acqui Terme', away: 'Allianz Brugherio', venue: 'Palasport, Acqui Terme', competition: 'a3m', round: 'G.4 Ritorno - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g4r-4', date: '2027-01-24', time: '18:00', home: 'CUS Cagliari', away: 'Personal Time San Donà', venue: 'Palasport, Cagliari', competition: 'a3m', round: 'G.4 Ritorno - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g4r-5', date: '2027-01-24', time: '18:00', home: 'Sav Trebaseleghe', away: 'Kerakoll Sassuolo', venue: 'Palasport, Trebaseleghe', competition: 'a3m', round: 'G.4 Ritorno - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g4r-6', date: '2027-01-24', time: '18:00', home: 'BP Termosanitari Ciriè', away: 'Gabbiano Farmamed Mantova', venue: 'Palasport, Ciriè', competition: 'a3m', round: 'G.4 Ritorno - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  // Girone Blu
-  { id: 'a3m-bl-g4r-1', date: '2027-01-24', time: '18:00', home: 'Avimec Modica', away: 'Corigliano Volley', venue: 'Palasport, Modica', competition: 'a3m', round: 'G.4 Ritorno - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g4r-2', date: '2027-01-24', time: '18:00', home: 'Aurispa DFV Capo di Leuca', away: 'BCC Tecbus Castellana Grotte', venue: 'Palasport, Capo di Leuca', competition: 'a3m', round: 'G.4 Ritorno - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g4r-3', date: '2027-01-24', time: '18:00', home: 'Plus Volleyball Sabaudia', away: 'EnergyTime Campobasso', venue: 'Palasport, Sabaudia', competition: 'a3m', round: 'G.4 Ritorno - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g4r-4', date: '2027-01-24', time: '18:00', home: 'PAG Taviano', away: 'Green Volley Galatone', venue: 'Palasport, Taviano', competition: 'a3m', round: 'G.4 Ritorno - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g4r-5', date: '2027-01-24', time: '18:00', home: 'Terni Volley Academy', away: 'Tonno Callipo Vibo Valentia', venue: 'Palasport, Terni', competition: 'a3m', round: 'G.4 Ritorno - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-
-  // ===== A3 MASCHILE - G.12 (3 gennaio 2027) =====
-  // Girone Bianco
-  { id: 'a3m-b-g12-1', date: '2027-01-03', time: '18:00', home: 'Allianz Brugherio', away: 'Sav Trebaseleghe', venue: 'Palasport, Brugherio', competition: 'a3m', round: 'G.12 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g12-2', date: '2027-01-03', time: '18:00', home: 'Kerakoll Sassuolo', away: 'Campi Reali Cantù', venue: 'Palasport, Sassuolo', competition: 'a3m', round: 'G.12 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g12-3', date: '2027-01-03', time: '18:00', home: 'CUS Cagliari', away: 'ErmGroup Altotevere', venue: 'Palasport, Cagliari', competition: 'a3m', round: 'G.12 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g12-4', date: '2027-01-03', time: '18:00', home: 'Gabbiano Farmamed Mantova', away: 'Sarlux Sarroch', venue: 'Palasport, Mantova', competition: 'a3m', round: 'G.12 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g12-5', date: '2027-01-03', time: '18:00', home: 'BP Termosanitari Ciriè', away: 'Negrini CTE Acqui Terme', venue: 'Palasport, Ciriè', competition: 'a3m', round: 'G.12 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g12-6', date: '2027-01-03', time: '18:00', home: 'Personal Time San Donà', away: 'Monge Gerbaudo Savigliano', venue: 'Palasport, San Donà', competition: 'a3m', round: 'G.12 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  // Girone Blu
-  { id: 'a3m-bl-g12-1', date: '2027-01-03', time: '18:00', home: 'Green Volley Galatone', away: 'Romeo Sorrento', venue: 'Palasport, Galatone', competition: 'a3m', round: 'G.12 - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g12-2', date: '2027-01-03', time: '18:00', home: 'PAG Taviano', away: 'BCC Tecbus Castellana Grotte', venue: 'Palasport, Taviano', competition: 'a3m', round: 'G.12 - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g12-3', date: '2027-01-03', time: '18:00', home: 'Terni Volley Academy', away: 'Aurispa DFV Capo di Leuca', venue: 'Palasport, Terni', competition: 'a3m', round: 'G.12 - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g12-4', date: '2027-01-03', time: '18:00', home: 'Corigliano Volley', away: 'Plus Volleyball Sabaudia', venue: 'Palasport, Corigliano', competition: 'a3m', round: 'G.12 - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g12-5', date: '2027-01-03', time: '18:00', home: 'EnergyTime Campobasso', away: 'Tonno Callipo Vibo Valentia', venue: 'Palasport, Campobasso', competition: 'a3m', round: 'G.12 - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-
-  // ===== A3 MASCHILE - G.13 (10 gennaio 2027) =====
-  // Girone Bianco
-  { id: 'a3m-b-g13-1', date: '2027-01-10', time: '18:00', home: 'Campi Reali Cantù', away: 'Gabbiano Farmamed Mantova', venue: 'Palasport, Cantù', competition: 'a3m', round: 'G.13 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g13-2', date: '2027-01-10', time: '18:00', home: 'ErmGroup Altotevere', away: 'Sav Trebaseleghe', venue: 'Palasport, Altotevere', competition: 'a3m', round: 'G.13 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g13-3', date: '2027-01-10', time: '18:00', home: 'Sarlux Sarroch', away: 'Allianz Brugherio', venue: 'Palasport, Sarroch', competition: 'a3m', round: 'G.13 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g13-4', date: '2027-01-10', time: '18:00', home: 'Negrini CTE Acqui Terme', away: 'Kerakoll Sassuolo', venue: 'Palasport, Acqui Terme', competition: 'a3m', round: 'G.13 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g13-5', date: '2027-01-10', time: '18:00', home: 'Monge Gerbaudo Savigliano', away: 'CUS Cagliari', venue: 'Palasport, Savigliano', competition: 'a3m', round: 'G.13 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g13-6', date: '2027-01-10', time: '18:00', home: 'BP Termosanitari Ciriè', away: 'Personal Time San Donà', venue: 'Palasport, Ciriè', competition: 'a3m', round: 'G.13 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  // Girone Blu
-  { id: 'a3m-bl-g13-1', date: '2027-01-10', time: '18:00', home: 'BCC Tecbus Castellana Grotte', away: 'Corigliano Volley', venue: 'Palasport, Castellana Grotte', competition: 'a3m', round: 'G.13 - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g13-2', date: '2027-01-10', time: '18:00', home: 'Aurispa DFV Capo di Leuca', away: 'Green Volley Galatone', venue: 'Palasport, Capo di Leuca', competition: 'a3m', round: 'G.13 - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g13-3', date: '2027-01-10', time: '18:00', home: 'Plus Volleyball Sabaudia', away: 'PAG Taviano', venue: 'Palasport, Sabaudia', competition: 'a3m', round: 'G.13 - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g13-4', date: '2027-01-10', time: '18:00', home: 'Tonno Callipo Vibo Valentia', away: 'Terni Volley Academy', venue: 'Palasport, Vibo Valentia', competition: 'a3m', round: 'G.13 - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g13-5', date: '2027-01-10', time: '18:00', home: 'Romeo Sorrento', away: 'EnergyTime Campobasso', venue: 'Palasport, Sorrento', competition: 'a3m', round: 'G.13 - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-
-  // ===== A3 MASCHILE - G.14 (17 gennaio 2027) =====
-  // Girone Bianco
-  { id: 'a3m-b-g14-1', date: '2027-01-17', time: '18:00', home: 'Allianz Brugherio', away: 'Negrini CTE Acqui Terme', venue: 'Palasport, Brugherio', competition: 'a3m', round: 'G.14 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g14-2', date: '2027-01-17', time: '18:00', home: 'Kerakoll Sassuolo', away: 'Monge Gerbaudo Savigliano', venue: 'Palasport, Sassuolo', competition: 'a3m', round: 'G.14 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g14-3', date: '2027-01-17', time: '18:00', home: 'CUS Cagliari', away: 'BP Termosanitari Ciriè', venue: 'Palasport, Cagliari', competition: 'a3m', round: 'G.14 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g14-4', date: '2027-01-17', time: '18:00', home: 'Gabbiano Farmamed Mantova', away: 'ErmGroup Altotevere', venue: 'Palasport, Mantova', competition: 'a3m', round: 'G.14 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g14-5', date: '2027-01-17', time: '18:00', home: 'Personal Time San Donà', away: 'Campi Reali Cantù', venue: 'Palasport, San Donà', competition: 'a3m', round: 'G.14 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-b-g14-6', date: '2027-01-17', time: '18:00', home: 'Sav Trebaseleghe', away: 'Sarlux Sarroch', venue: 'Palasport, Trebaseleghe', competition: 'a3m', round: 'G.14 - Girone Bianco', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  // Girone Blu
-  { id: 'a3m-bl-g14-1', date: '2027-01-17', time: '18:00', home: 'Green Volley Galatone', away: 'Plus Volleyball Sabaudia', venue: 'Palasport, Galatone', competition: 'a3m', round: 'G.14 - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g14-2', date: '2027-01-17', time: '18:00', home: 'PAG Taviano', away: 'Tonno Callipo Vibo Valentia', venue: 'Palasport, Taviano', competition: 'a3m', round: 'G.14 - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g14-3', date: '2027-01-17', time: '18:00', home: 'Terni Volley Academy', away: 'BCC Tecbus Castellana Grotte', venue: 'Palasport, Terni', competition: 'a3m', round: 'G.14 - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g14-4', date: '2027-01-17', time: '18:00', home: 'Corigliano Volley', away: 'Aurispa DFV Capo di Leuca', venue: 'Palasport, Corigliano', competition: 'a3m', round: 'G.14 - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-  { id: 'a3m-bl-g14-5', date: '2027-01-17', time: '18:00', home: 'EnergyTime Campobasso', away: 'Romeo Sorrento', venue: 'Palasport, Campobasso', competition: 'a3m', round: 'G.14 - Girone Blu', tv: 'YouTube LegaVolley', streaming: ['YouTube LegaVolley'] },
-
-  // ===== SUPERLEGA - G.13 (3 gennaio 2027) =====
-  { id: 'sl-73', date: '2027-01-03', time: '18:00', home: 'Sir Susa Scrai Perugia', away: 'Allianz Milano', venue: 'Pala Barton, Perugia', competition: 'superlega', round: 'G.13', tv: 'DAZN', streaming: ['VBTV', 'DAZN'] },
-  { id: 'sl-74', date: '2027-01-03', time: '18:00', home: 'Itas Trentino', away: 'Rana Verona', venue: 'BLM Group Arena, Trento', competition: 'superlega', round: 'G.13', tv: 'DAZN', streaming: ['VBTV', 'DAZN'] },
-  { id: 'sl-75', date: '2027-01-03', time: '18:00', home: 'Valsa Group Modena', away: 'Gas Sales Bluenergy Piacenza', venue: 'Pala G. Panini, Modena', competition: 'superlega', round: 'G.13', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-76', date: '2027-01-03', time: '18:00', home: 'Cucine Lube Civitanova', away: 'Cuneo Volley', venue: 'Eurosuole Forum, Civitanova Marche', competition: 'superlega', round: 'G.13', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
-  { id: 'sl-77', date: '2027-01-03', time: '18:00', home: 'Vero Volley Monza', away: 'Tinet Prata di Pordenone', venue: 'Arena di Monza', competition: 'superlega', round: 'G.13', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-78', date: '2027-01-03', time: '18:00', home: 'Pallavolo Padova', away: 'Cisterna Volley', venue: 'Kioene Arena, Padova', competition: 'superlega', round: 'G.13', tv: 'VBTV', streaming: ['VBTV'] },
-
-  // ===== SUPERLEGA - G.14 (10 gennaio 2027) =====
-  { id: 'sl-79', date: '2027-01-10', time: '18:00', home: 'Rana Verona', away: 'Valsa Group Modena', venue: 'PalaOlimpia, Verona', competition: 'superlega', round: 'G.14', tv: 'DAZN', streaming: ['VBTV', 'DAZN'] },
-  { id: 'sl-80', date: '2027-01-10', time: '18:00', home: 'Gas Sales Bluenergy Piacenza', away: 'Cucine Lube Civitanova', venue: 'PalaBanca, Piacenza', competition: 'superlega', round: 'G.14', tv: 'DAZN', streaming: ['VBTV', 'DAZN'] },
-  { id: 'sl-81', date: '2027-01-10', time: '18:00', home: 'Pallavolo Padova', away: 'Itas Trentino', venue: 'Kioene Arena, Padova', competition: 'superlega', round: 'G.14', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-82', date: '2027-01-10', time: '19:00', home: 'Cisterna Volley', away: 'Vero Volley Monza', venue: 'Palasport, Cisterna di Latina', competition: 'superlega', round: 'G.14', tv: 'DAZN', streaming: ['VBTV', 'DAZN'] },
-  { id: 'sl-83', date: '2027-01-10', time: '18:00', home: 'Cuneo Volley', away: 'Allianz Milano', venue: 'Palazzetto dello Sport, Cuneo', competition: 'superlega', round: 'G.14', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-84', date: '2027-01-10', time: '18:00', home: 'Tinet Prata di Pordenone', away: 'Sir Susa Scrai Perugia', venue: 'Palazzetto Crisafulli, Pordenone', competition: 'superlega', round: 'G.14', tv: 'VBTV', streaming: ['VBTV'] },
-
-  // ===== SUPERLEGA - G.15 (13 gennaio 2027) =====
-  { id: 'sl-85', date: '2027-01-13', time: '20:30', home: 'Sir Susa Scrai Perugia', away: 'Gas Sales Bluenergy Piacenza', venue: 'Pala Barton, Perugia', competition: 'superlega', round: 'G.15', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
-  { id: 'sl-86', date: '2027-01-13', time: '20:30', home: 'Valsa Group Modena', away: 'Cucine Lube Civitanova', venue: 'Pala G. Panini, Modena', competition: 'superlega', round: 'G.15', tv: 'DAZN', streaming: ['VBTV', 'DAZN'] },
-  { id: 'sl-87', date: '2027-01-13', time: '20:30', home: 'Allianz Milano', away: 'Cisterna Volley', venue: 'Allianz Cloud, Milano', competition: 'superlega', round: 'G.15', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-88', date: '2027-01-14', time: '20:30', home: 'Vero Volley Monza', away: 'Pallavolo Padova', venue: 'Arena di Monza', competition: 'superlega', round: 'G.15', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay', 'DAZN'] },
-  { id: 'sl-89', date: '2027-01-13', time: '20:30', home: 'Cuneo Volley', away: 'Itas Trentino', venue: 'Palazzetto dello Sport, Cuneo', competition: 'superlega', round: 'G.15', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-90', date: '2027-01-13', time: '20:30', home: 'Tinet Prata di Pordenone', away: 'Rana Verona', venue: 'Palazzetto Crisafulli, Pordenone', competition: 'superlega', round: 'G.15', tv: 'VBTV', streaming: ['VBTV'] },
-
-  // ===== SUPERLEGA - G.16 (17 gennaio 2027) =====
-  { id: 'sl-91', date: '2027-01-16', time: '20:00', home: 'Rana Verona', away: 'Cuneo Volley', venue: 'PalaOlimpia, Verona', competition: 'superlega', round: 'G.16', tv: 'DAZN', streaming: ['VBTV', 'DAZN'] },
-  { id: 'sl-92', date: '2027-01-17', time: '18:00', home: 'Itas Trentino', away: 'Valsa Group Modena', venue: 'BLM Group Arena, Trento', competition: 'superlega', round: 'G.16', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
-  { id: 'sl-93', date: '2027-01-17', time: '18:00', home: 'Gas Sales Bluenergy Piacenza', away: 'Allianz Milano', venue: 'PalaBanca, Piacenza', competition: 'superlega', round: 'G.16', tv: 'DAZN', streaming: ['VBTV', 'DAZN'] },
-  { id: 'sl-94', date: '2027-01-17', time: '18:00', home: 'Cucine Lube Civitanova', away: 'Vero Volley Monza', venue: 'Eurosuole Forum, Civitanova Marche', competition: 'superlega', round: 'G.16', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-95', date: '2027-01-17', time: '18:00', home: 'Pallavolo Padova', away: 'Sir Susa Scrai Perugia', venue: 'Kioene Arena, Padova', competition: 'superlega', round: 'G.16', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-96', date: '2027-01-17', time: '18:00', home: 'Cisterna Volley', away: 'Tinet Prata di Pordenone', venue: 'Palasport, Cisterna di Latina', competition: 'superlega', round: 'G.16', tv: 'VBTV', streaming: ['VBTV'] },
-
-  // ===== SUPERLEGA - G.17 (24 gennaio 2027) =====
-  { id: 'sl-97', date: '2027-01-24', time: '18:00', home: 'Sir Susa Scrai Perugia', away: 'Itas Trentino', venue: 'Pala Barton, Perugia', competition: 'superlega', round: 'G.17', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
-  { id: 'sl-98', date: '2027-01-24', time: '18:00', home: 'Allianz Milano', away: 'Rana Verona', venue: 'Allianz Cloud, Milano', competition: 'superlega', round: 'G.17', tv: 'DAZN', streaming: ['VBTV', 'DAZN'] },
-  { id: 'sl-99', date: '2027-01-24', time: '18:00', home: 'Vero Volley Monza', away: 'Cuneo Volley', venue: 'Arena di Monza', competition: 'superlega', round: 'G.17', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-100', date: '2027-01-24', time: '18:00', home: 'Pallavolo Padova', away: 'Cucine Lube Civitanova', venue: 'Kioene Arena, Padova', competition: 'superlega', round: 'G.17', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-101', date: '2027-01-24', time: '18:00', home: 'Cisterna Volley', away: 'Valsa Group Modena', venue: 'Palasport, Cisterna di Latina', competition: 'superlega', round: 'G.17', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-102', date: '2027-01-24', time: '18:00', home: 'Tinet Prata di Pordenone', away: 'Gas Sales Bluenergy Piacenza', venue: 'Palazzetto Crisafulli, Pordenone', competition: 'superlega', round: 'G.17', tv: 'VBTV', streaming: ['VBTV'] },
-
-  // ===== SUPERLEGA - G.18 (31 gennaio 2027) =====
-  { id: 'sl-103', date: '2027-01-31', time: '18:00', home: 'Rana Verona', away: 'Sir Susa Scrai Perugia', venue: 'PalaOlimpia, Verona', competition: 'superlega', round: 'G.18', tv: 'DAZN', streaming: ['VBTV', 'DAZN'] },
-  { id: 'sl-104', date: '2027-01-31', time: '18:00', home: 'Itas Trentino', away: 'Allianz Milano', venue: 'BLM Group Arena, Trento', competition: 'superlega', round: 'G.18', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
-  { id: 'sl-105', date: '2027-01-31', time: '18:00', home: 'Valsa Group Modena', away: 'Vero Volley Monza', venue: 'Pala G. Panini, Modena', competition: 'superlega', round: 'G.18', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-106', date: '2027-01-31', time: '18:00', home: 'Gas Sales Bluenergy Piacenza', away: 'Pallavolo Padova', venue: 'PalaBanca, Piacenza', competition: 'superlega', round: 'G.18', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-107', date: '2027-01-31', time: '18:00', home: 'Cucine Lube Civitanova', away: 'Cisterna Volley', venue: 'Eurosuole Forum, Civitanova Marche', competition: 'superlega', round: 'G.18', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-108', date: '2027-01-31', time: '18:00', home: 'Cuneo Volley', away: 'Tinet Prata di Pordenone', venue: 'Palazzetto dello Sport, Cuneo', competition: 'superlega', round: 'G.18', tv: 'VBTV', streaming: ['VBTV'] },
-
-  // ===== SUPERLEGA - G.19 (14 febbraio 2027) =====
-  { id: 'sl-109', date: '2027-02-14', time: '18:00', home: 'Sir Susa Scrai Perugia', away: 'Cuneo Volley', venue: 'Pala Barton, Perugia', competition: 'superlega', round: 'G.19', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
-  { id: 'sl-110', date: '2027-02-14', time: '18:00', home: 'Allianz Milano', away: 'Valsa Group Modena', venue: 'Allianz Cloud, Milano', competition: 'superlega', round: 'G.19', tv: 'DAZN', streaming: ['VBTV', 'DAZN'] },
-  { id: 'sl-111', date: '2027-02-14', time: '18:00', home: 'Vero Volley Monza', away: 'Gas Sales Bluenergy Piacenza', venue: 'Arena di Monza', competition: 'superlega', round: 'G.19', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-112', date: '2027-02-14', time: '18:00', home: 'Pallavolo Padova', away: 'Rana Verona', venue: 'Kioene Arena, Padova', competition: 'superlega', round: 'G.19', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-113', date: '2027-02-14', time: '18:00', home: 'Cisterna Volley', away: 'Itas Trentino', venue: 'Palasport, Cisterna di Latina', competition: 'superlega', round: 'G.19', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-114', date: '2027-02-14', time: '18:00', home: 'Tinet Prata di Pordenone', away: 'Cucine Lube Civitanova', venue: 'Palazzetto Crisafulli, Pordenone', competition: 'superlega', round: 'G.19', tv: 'VBTV', streaming: ['VBTV'] },
-
-  // ===== SUPERLEGA - G.20 (21 febbraio 2027) =====
-  { id: 'sl-115', date: '2027-02-21', time: '18:00', home: 'Rana Verona', away: 'Vero Volley Monza', venue: 'PalaOlimpia, Verona', competition: 'superlega', round: 'G.20', tv: 'DAZN', streaming: ['VBTV', 'DAZN'] },
-  { id: 'sl-116', date: '2027-02-21', time: '18:00', home: 'Itas Trentino', away: 'Tinet Prata di Pordenone', venue: 'BLM Group Arena, Trento', competition: 'superlega', round: 'G.20', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
-  { id: 'sl-117', date: '2027-02-21', time: '18:00', home: 'Valsa Group Modena', away: 'Sir Susa Scrai Perugia', venue: 'Pala G. Panini, Modena', competition: 'superlega', round: 'G.20', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-118', date: '2027-02-21', time: '18:00', home: 'Gas Sales Bluenergy Piacenza', away: 'Cisterna Volley', venue: 'PalaBanca, Piacenza', competition: 'superlega', round: 'G.20', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-119', date: '2027-02-21', time: '18:00', home: 'Cucine Lube Civitanova', away: 'Allianz Milano', venue: 'Eurosuole Forum, Civitanova Marche', competition: 'superlega', round: 'G.20', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-120', date: '2027-02-21', time: '18:00', home: 'Cuneo Volley', away: 'Pallavolo Padova', venue: 'Palazzetto dello Sport, Cuneo', competition: 'superlega', round: 'G.20', tv: 'VBTV', streaming: ['VBTV'] },
-
-  // ===== SUPERLEGA - G.21 (24 febbraio 2027) =====
-  { id: 'sl-121', date: '2027-02-24', time: '20:30', home: 'Gas Sales Bluenergy Piacenza', away: 'Cuneo Volley', venue: 'PalaBanca, Piacenza', competition: 'superlega', round: 'G.21', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
-  { id: 'sl-122', date: '2027-02-24', time: '20:30', home: 'Cucine Lube Civitanova', away: 'Sir Susa Scrai Perugia', venue: 'Eurosuole Forum, Civitanova Marche', competition: 'superlega', round: 'G.21', tv: 'DAZN', streaming: ['VBTV', 'DAZN'] },
-  { id: 'sl-123', date: '2027-02-24', time: '20:30', home: 'Vero Volley Monza', away: 'Itas Trentino', venue: 'Arena di Monza', competition: 'superlega', round: 'G.21', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-124', date: '2027-02-24', time: '20:30', home: 'Pallavolo Padova', away: 'Allianz Milano', venue: 'Kioene Arena, Padova', competition: 'superlega', round: 'G.21', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-125', date: '2027-02-24', time: '20:30', home: 'Cisterna Volley', away: 'Rana Verona', venue: 'Palasport, Cisterna di Latina', competition: 'superlega', round: 'G.21', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-126', date: '2027-02-24', time: '20:30', home: 'Tinet Prata di Pordenone', away: 'Valsa Group Modena', venue: 'Palazzetto Crisafulli, Pordenone', competition: 'superlega', round: 'G.21', tv: 'VBTV', streaming: ['VBTV'] },
-
-  // ===== SUPERLEGA - G.22 (28 febbraio 2027) =====
-  { id: 'sl-127', date: '2027-02-28', time: '18:00', home: 'Sir Susa Scrai Perugia', away: 'Vero Volley Monza', venue: 'Pala Barton, Perugia', competition: 'superlega', round: 'G.22', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
-  { id: 'sl-128', date: '2027-02-28', time: '18:00', home: 'Rana Verona', away: 'Gas Sales Bluenergy Piacenza', venue: 'PalaOlimpia, Verona', competition: 'superlega', round: 'G.22', tv: 'DAZN', streaming: ['VBTV', 'DAZN'] },
-  { id: 'sl-129', date: '2027-02-28', time: '18:00', home: 'Itas Trentino', away: 'Cucine Lube Civitanova', venue: 'BLM Group Arena, Trento', competition: 'superlega', round: 'G.22', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-130', date: '2027-02-28', time: '18:00', home: 'Valsa Group Modena', away: 'Pallavolo Padova', venue: 'Pala G. Panini, Modena', competition: 'superlega', round: 'G.22', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-131', date: '2027-02-28', time: '18:00', home: 'Allianz Milano', away: 'Tinet Prata di Pordenone', venue: 'Allianz Cloud, Milano', competition: 'superlega', round: 'G.22', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'sl-132', date: '2027-02-28', time: '18:00', home: 'Cuneo Volley', away: 'Cisterna Volley', venue: 'Palazzetto dello Sport, Cuneo', competition: 'superlega', round: 'G.22', tv: 'VBTV', streaming: ['VBTV'] },
-
-  // ===== A1 FEMMINILE - G.17 (4-6 gennaio 2027) =====
-  { id: 'a1f-3118', date: '2027-01-04', time: '19:00', home: 'Savino Del Bene Scandicci', away: 'CBF Balducci HR Macerata', venue: 'Pala Big Mat, Firenze', competition: 'a1f', round: 'G.17', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3113', date: '2027-01-05', time: '19:00', home: 'Prosecco Doc A.Carraro Imoco', away: 'Reale Mutua Fenera Chieri', venue: 'PalaVerde, Villorba', competition: 'a1f', round: 'G.17', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
-  { id: 'a1f-3114', date: '2027-01-05', time: '18:00', home: 'Numia Vero Volley Milano', away: 'Choruslife Volley Bergamo', venue: 'Allianz Cloud, Milano', competition: 'a1f', round: 'G.17', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3115', date: '2027-01-05', time: '17:00', home: 'Granda Volley', away: 'Megabox Ond.Savio Vallefoglia', venue: 'Palazzetto dello Sport, Cuneo', competition: 'a1f', round: 'G.17', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3116', date: '2027-01-05', time: '17:00', home: 'CDA Volley Talmassons', away: 'Laica Uyba Busto Arsizio', venue: 'Palasport Comunale, Latisana', competition: 'a1f', round: 'G.17', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3119', date: '2027-01-05', time: '16:00', home: 'Banca Valsabbina Millennium', away: 'Il Bisonte Firenze', venue: 'Pala George, Montichiari', competition: 'a1f', round: 'G.17', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3117', date: '2027-01-06', time: '20:00', home: 'Omag Consolini Volley 1907', away: 'Igor Gorgonzola Novara', venue: 'Palazzetto dello Sport, Cervia', competition: 'a1f', round: 'G.17', tv: 'VBTV', streaming: ['VBTV'] },
-
-  // ===== A1 FEMMINILE - G.18 (8-9 gennaio 2027) =====
-  { id: 'a1f-3120', date: '2027-01-08', time: '18:00', home: 'Reale Mutua Fenera Chieri', away: 'CDA Volley Talmassons', venue: 'PalaFenera, Chieri', competition: 'a1f', round: 'G.18', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3121', date: '2027-01-09', time: '18:00', home: 'Laica Uyba Busto Arsizio', away: 'Numia Vero Volley Milano', venue: 'Hype Forum Biella', competition: 'a1f', round: 'G.18', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3122', date: '2027-01-09', time: '17:00', home: 'Megabox Ond.Savio Vallefoglia', away: 'Prosecco Doc A.Carraro Imoco', venue: 'Vitrifrigo Arena, Pesaro', competition: 'a1f', round: 'G.18', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3123', date: '2027-01-09', time: '17:00', home: 'Choruslife Volley Bergamo', away: 'Omag Consolini Volley 1907', venue: 'PalaFacchetti, Treviglio', competition: 'a1f', round: 'G.18', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3124', date: '2027-01-08', time: '18:00', home: 'Il Bisonte Firenze', away: 'Granda Volley', venue: 'Pala Big Mat, Firenze', competition: 'a1f', round: 'G.18', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3125', date: '2027-01-09', time: '16:00', home: 'CBF Balducci HR Macerata', away: 'Banca Valsabbina Millennium', venue: 'Palasport Fontescodella, Macerata', competition: 'a1f', round: 'G.18', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3126', date: '2027-01-09', time: '16:00', home: 'Igor Gorgonzola Novara', away: 'Savino Del Bene Scandicci', venue: 'Pala Igor, Novara', competition: 'a1f', round: 'G.18', tv: 'VBTV', streaming: ['VBTV'] },
-
-  // ===== A1 FEMMINILE - G.19 (15-16 gennaio 2027) =====
-  { id: 'a1f-3127', date: '2027-01-15', time: '20:30', home: 'Savino Del Bene Scandicci', away: 'Choruslife Volley Bergamo', venue: 'Pala Big Mat, Firenze', competition: 'a1f', round: 'G.19', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3128', date: '2027-01-16', time: '17:00', home: 'Laica Uyba Busto Arsizio', away: 'Reale Mutua Fenera Chieri', venue: 'Hype Forum Biella', competition: 'a1f', round: 'G.19', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3129', date: '2027-01-16', time: '17:00', home: 'Omag Consolini Volley 1907', away: 'Numia Vero Volley Milano', venue: 'Palazzetto dello Sport, Cervia', competition: 'a1f', round: 'G.19', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3130', date: '2027-01-16', time: '15:00', home: 'CDA Volley Talmassons', away: 'Megabox Ond.Savio Vallefoglia', venue: 'Palasport Comunale, Latisana', competition: 'a1f', round: 'G.19', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3131', date: '2027-01-16', time: '15:00', home: 'Granda Volley', away: 'CBF Balducci HR Macerata', venue: 'Palazzetto dello Sport, Cuneo', competition: 'a1f', round: 'G.19', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3132', date: '2027-01-16', time: '18:00', home: 'Banca Valsabbina Millennium', away: 'Igor Gorgonzola Novara', venue: 'Pala George, Montichiari', competition: 'a1f', round: 'G.19', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3133', date: '2027-01-16', time: '16:00', home: 'Prosecco Doc A.Carraro Imoco', away: 'Il Bisonte Firenze', venue: 'PalaVerde, Villorba', competition: 'a1f', round: 'G.19', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
-
-  // ===== A1 FEMMINILE - G.20 (22-23 gennaio 2027) =====
-  { id: 'a1f-3134', date: '2027-01-22', time: '18:00', home: 'Megabox Ond.Savio Vallefoglia', away: 'Reale Mutua Fenera Chieri', venue: 'PalaMegabox, Pesaro', competition: 'a1f', round: 'G.20', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3135', date: '2027-01-22', time: '20:30', home: 'Numia Vero Volley Milano', away: 'Savino Del Bene Scandicci', venue: 'Allianz Cloud, Milano', competition: 'a1f', round: 'G.20', tv: 'DAZN', streaming: ['VBTV', 'DAZN'] },
-  { id: 'a1f-3136', date: '2027-01-23', time: '17:00', home: 'Laica Uyba Busto Arsizio', away: 'Omag Consolini Volley 1907', venue: 'Hype Forum Biella', competition: 'a1f', round: 'G.20', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3137', date: '2027-01-21', time: '20:30', home: 'Choruslife Volley Bergamo', away: 'Banca Valsabbina Millennium', venue: 'Choruslife Arena, Bergamo', competition: 'a1f', round: 'G.20', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3138', date: '2027-01-23', time: '18:00', home: 'Igor Gorgonzola Novara', away: 'Granda Volley', venue: 'Pala Igor, Novara', competition: 'a1f', round: 'G.20', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3139', date: '2027-01-23', time: '17:00', home: 'CBF Balducci HR Macerata', away: 'Prosecco Doc A.Carraro Imoco', venue: 'Palasport Fontescodella, Macerata', competition: 'a1f', round: 'G.20', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3140', date: '2027-01-23', time: '16:00', home: 'Il Bisonte Firenze', away: 'CDA Volley Talmassons', venue: 'Pala Big Mat, Firenze', competition: 'a1f', round: 'G.20', tv: 'VBTV', streaming: ['VBTV'] },
-
-  // ===== A1 FEMMINILE - G.21 (29-30 gennaio 2027) =====
-  { id: 'a1f-3141', date: '2027-01-30', time: '17:00', home: 'Reale Mutua Fenera Chieri', away: 'Il Bisonte Firenze', venue: 'PalaFenera, Chieri', competition: 'a1f', round: 'G.21', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3142', date: '2027-01-29', time: '20:30', home: 'Banca Valsabbina Millennium', away: 'Numia Vero Volley Milano', venue: 'Pala George, Montichiari', competition: 'a1f', round: 'G.21', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3143', date: '2027-01-30', time: '17:00', home: 'Megabox Ond.Savio Vallefoglia', away: 'Laica Uyba Busto Arsizio', venue: 'PalaMegabox, Pesaro', competition: 'a1f', round: 'G.21', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3144', date: '2027-01-30', time: '16:00', home: 'Granda Volley', away: 'Choruslife Volley Bergamo', venue: 'Palazzetto dello Sport, Cuneo', competition: 'a1f', round: 'G.21', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3145', date: '2027-01-30', time: '18:00', home: 'Savino Del Bene Scandicci', away: 'Omag Consolini Volley 1907', venue: 'Pala Big Mat, Firenze', competition: 'a1f', round: 'G.21', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3146', date: '2027-01-30', time: '17:00', home: 'CDA Volley Talmassons', away: 'CBF Balducci HR Macerata', venue: 'Palasport Primo Carnera, Udine', competition: 'a1f', round: 'G.21', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a1f-3147', date: '2027-01-30', time: '15:00', home: 'Prosecco Doc A.Carraro Imoco', away: 'Igor Gorgonzola Novara', venue: 'PalaVerde, Villorba', competition: 'a1f', round: 'G.21', tv: 'Rai Sport', streaming: ['VBTV', 'RaiPlay'] },
-
-  // ===== A2 FEMMINILE - G.16 (26-27 dicembre 2026) =====
-  { id: 'a2f-g16-1', date: '2026-12-26', time: '17:00', home: 'Sigel Seap Marsala Volley', away: 'Akademia Sant\'Anna Messina', venue: 'Palasport, Marsala', competition: 'a2f', round: 'G.16', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g16-2', date: '2026-12-26', time: '17:00', home: 'C.B.L. Costa Volpino', away: 'VBC Cremonese', venue: 'Palasport, Costa Volpino', competition: 'a2f', round: 'G.16', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g16-3', date: '2026-12-26', time: '17:00', home: 'Futura Giovani Busto Arsizio', away: 'Wash4Green Monviso Volley', venue: 'Palasport, Busto Arsizio', competition: 'a2f', round: 'G.16', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g16-4', date: '2026-12-26', time: '17:00', home: 'Panbiscò Leonessa Altamura', away: 'Narconon Volley Melendugno', venue: 'Palasport, Altamura', competition: 'a2f', round: 'G.16', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g16-5', date: '2026-12-26', time: '17:00', home: 'Bartoccini +energia Perugia', away: 'Ferraro SMI Roma Volley', venue: 'Palasport, Perugia', competition: 'a2f', round: 'G.16', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g16-6', date: '2026-12-26', time: '17:00', home: 'Itas Trentino', away: 'Nuvolì Altafratte Padova', venue: 'BLM Group Arena, Trento', competition: 'a2f', round: 'G.16', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g16-7', date: '2026-12-26', time: '17:00', home: 'Tenaglia Altino Avastese Volley', away: 'Olio Pantaleo Volley Fasano', venue: 'Palasport, Altino', competition: 'a2f', round: 'G.16', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g16-8', date: '2026-12-26', time: '17:00', home: 'Dragons Offanengo', away: 'Clai Imola Volley', venue: 'Palasport, Offanengo', competition: 'a2f', round: 'G.16', tv: 'VBTV', streaming: ['VBTV'] },
-
-  // ===== A2 FEMMINILE - G.17 (6 gennaio 2027) =====
-  { id: 'a2f-g17-1', date: '2027-01-06', time: '17:00', home: 'Ferraro SMI Roma Volley', away: 'Sigel Seap Marsala Volley', venue: 'Palasport, Roma', competition: 'a2f', round: 'G.17', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g17-2', date: '2027-01-06', time: '17:00', home: 'C.B.L. Costa Volpino', away: 'Bartoccini +energia Perugia', venue: 'Palasport, Costa Volpino', competition: 'a2f', round: 'G.17', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g17-3', date: '2027-01-06', time: '17:00', home: 'VBC Cremonese', away: 'Futura Giovani Busto Arsizio', venue: 'Palasport, Cremona', competition: 'a2f', round: 'G.17', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g17-4', date: '2027-01-06', time: '17:00', home: 'Wash4Green Monviso Volley', away: 'Panbiscò Leonessa Altamura', venue: 'Palasport, Sanfront', competition: 'a2f', round: 'G.17', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g17-5', date: '2027-01-06', time: '17:00', home: 'Dragons Offanengo', away: 'Club Italia', venue: 'Palasport, Offanengo', competition: 'a2f', round: 'G.17', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g17-6', date: '2027-01-07', time: '17:00', home: 'Nuvolì Altafratte Padova', away: 'Olio Pantaleo Volley Fasano', venue: 'Palasport, Padova', competition: 'a2f', round: 'G.17', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g17-7', date: '2027-01-06', time: '17:00', home: 'Clai Imola Volley', away: 'Akademia Sant\'Anna Messina', venue: 'Palasport, Imola', competition: 'a2f', round: 'G.17', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g17-8', date: '2027-01-06', time: '17:00', home: 'Narconon Volley Melendugno', away: 'Tenaglia Altino Avastese Volley', venue: 'Palasport, Melendugno', competition: 'a2f', round: 'G.17', tv: 'VBTV', streaming: ['VBTV'] },
-
-  // ===== A2 FEMMINILE - G.1 RITORNO (10 gennaio 2027) =====
-  { id: 'a2f-g1r-1', date: '2027-01-10', time: '17:00', home: 'C.B.L. Costa Volpino', away: 'Sigel Seap Marsala Volley', venue: 'Palasport, Costa Volpino', competition: 'a2f', round: 'G.1 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g1r-2', date: '2027-01-10', time: '17:00', home: 'Futura Giovani Busto Arsizio', away: 'Bartoccini +energia Perugia', venue: 'Palasport, Busto Arsizio', competition: 'a2f', round: 'G.1 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g1r-3', date: '2027-01-10', time: '17:00', home: 'Panbiscò Leonessa Altamura', away: 'VBC Cremonese', venue: 'Palasport, Altamura', competition: 'a2f', round: 'G.1 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g1r-4', date: '2027-01-10', time: '17:00', home: 'Clai Imola Volley', away: 'Club Italia', venue: 'Palasport, Imola', competition: 'a2f', round: 'G.1 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g1r-5', date: '2027-01-10', time: '17:00', home: 'Ferraro SMI Roma Volley', away: 'Akademia Sant\'Anna Messina', venue: 'Palasport, Roma', competition: 'a2f', round: 'G.1 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g1r-6', date: '2027-01-10', time: '17:00', home: 'Nuvolì Altafratte Padova', away: 'Narconon Volley Melendugno', venue: 'Palasport, Padova', competition: 'a2f', round: 'G.1 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g1r-7', date: '2027-01-10', time: '17:00', home: 'Tenaglia Altino Avastese Volley', away: 'Wash4Green Monviso Volley', venue: 'Palasport, Altino', competition: 'a2f', round: 'G.1 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g1r-8', date: '2027-01-10', time: '17:00', home: 'Dragons Offanengo', away: 'Itas Trentino', venue: 'Palasport, Offanengo', competition: 'a2f', round: 'G.1 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-
-  // ===== A2 FEMMINILE - G.2 RITORNO (17 gennaio 2027) =====
-  { id: 'a2f-g2r-1', date: '2027-01-17', time: '17:00', home: 'Sigel Seap Marsala Volley', away: 'Futura Giovani Busto Arsizio', venue: 'Palasport, Marsala', competition: 'a2f', round: 'G.2 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g2r-2', date: '2027-01-17', time: '17:00', home: 'Ferraro SMI Roma Volley', away: 'C.B.L. Costa Volpino', venue: 'Palasport, Roma', competition: 'a2f', round: 'G.2 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g2r-3', date: '2027-01-17', time: '17:00', home: 'Bartoccini +energia Perugia', away: 'Panbiscò Leonessa Altamura', venue: 'Palasport, Perugia', competition: 'a2f', round: 'G.2 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g2r-4', date: '2027-01-17', time: '17:00', home: 'Akademia Sant\'Anna Messina', away: 'Club Italia', venue: 'Palasport, Messina', competition: 'a2f', round: 'G.2 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g2r-5', date: '2027-01-17', time: '17:00', home: 'Wash4Green Monviso Volley', away: 'Nuvolì Altafratte Padova', venue: 'Palasport, Sanfront', competition: 'a2f', round: 'G.2 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g2r-6', date: '2027-01-17', time: '17:00', home: 'VBC Cremonese', away: 'Tenaglia Altino Avastese Volley', venue: 'Palasport, Cremona', competition: 'a2f', round: 'G.2 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g2r-7', date: '2027-01-17', time: '17:00', home: 'Olio Pantaleo Volley Fasano', away: 'Dragons Offanengo', venue: 'Palasport, Fasano', competition: 'a2f', round: 'G.2 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g2r-8', date: '2027-01-17', time: '17:00', home: 'Itas Trentino', away: 'Clai Imola Volley', venue: 'BLM Group Arena, Trento', competition: 'a2f', round: 'G.2 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-
-  // ===== A2 FEMMINILE - G.3 RITORNO (20 gennaio 2027 - infrasettimanale) =====
-  { id: 'a2f-g3r-1', date: '2027-01-20', time: '20:30', home: 'Panbiscò Leonessa Altamura', away: 'Sigel Seap Marsala Volley', venue: 'Palasport, Altamura', competition: 'a2f', round: 'G.3 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g3r-2', date: '2027-01-20', time: '20:30', home: 'C.B.L. Costa Volpino', away: 'Akademia Sant\'Anna Messina', venue: 'Palasport, Costa Volpino', competition: 'a2f', round: 'G.3 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g3r-3', date: '2027-01-20', time: '20:30', home: 'Futura Giovani Busto Arsizio', away: 'Ferraro SMI Roma Volley', venue: 'Palasport, Busto Arsizio', competition: 'a2f', round: 'G.3 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g3r-4', date: '2027-01-20', time: '20:30', home: 'Club Italia', away: 'Itas Trentino', venue: 'Palasport, Imola', competition: 'a2f', round: 'G.3 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g3r-5', date: '2027-01-20', time: '20:30', home: 'Nuvolì Altafratte Padova', away: 'VBC Cremonese', venue: 'Palasport, Padova', competition: 'a2f', round: 'G.3 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g3r-6', date: '2027-01-20', time: '20:30', home: 'Tenaglia Altino Avastese Volley', away: 'Bartoccini +energia Perugia', venue: 'Palasport, Altino', competition: 'a2f', round: 'G.3 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g3r-7', date: '2027-01-20', time: '20:30', home: 'Dragons Offanengo', away: 'Narconon Volley Melendugno', venue: 'Palasport, Offanengo', competition: 'a2f', round: 'G.3 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g3r-8', date: '2027-01-20', time: '20:30', home: 'Clai Imola Volley', away: 'Olio Pantaleo Volley Fasano', venue: 'Palasport, Imola', competition: 'a2f', round: 'G.3 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-
-  // ===== A2 FEMMINILE - G.4 RITORNO (24 gennaio 2027) =====
-  { id: 'a2f-g4r-1', date: '2027-01-24', time: '17:00', home: 'Tenaglia Altino Avastese Volley', away: 'Sigel Seap Marsala Volley', venue: 'Palasport, Altino', competition: 'a2f', round: 'G.4 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g4r-2', date: '2027-01-24', time: '17:00', home: 'Futura Giovani Busto Arsizio', away: 'C.B.L. Costa Volpino', venue: 'Palasport, Busto Arsizio', competition: 'a2f', round: 'G.4 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g4r-3', date: '2027-01-24', time: '17:00', home: 'Panbiscò Leonessa Altamura', away: 'Ferraro SMI Roma Volley', venue: 'Palasport, Altamura', competition: 'a2f', round: 'G.4 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g4r-4', date: '2027-01-24', time: '17:00', home: 'Olio Pantaleo Volley Fasano', away: 'Club Italia', venue: 'Palasport, Fasano', competition: 'a2f', round: 'G.4 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g4r-5', date: '2027-01-24', time: '17:00', home: 'Bartoccini +energia Perugia', away: 'Nuvolì Altafratte Padova', venue: 'Palasport, Perugia', competition: 'a2f', round: 'G.4 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g4r-6', date: '2027-01-24', time: '17:00', home: 'Itas Trentino', away: 'Akademia Sant\'Anna Messina', venue: 'BLM Group Arena, Trento', competition: 'a2f', round: 'G.4 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g4r-7', date: '2027-01-24', time: '17:00', home: 'Wash4Green Monviso Volley', away: 'Dragons Offanengo', venue: 'Palasport, Sanfront', competition: 'a2f', round: 'G.4 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
-  { id: 'a2f-g4r-8', date: '2027-01-24', time: '17:00', home: 'Narconon Volley Melendugno', away: 'Clai Imola Volley', venue: 'Palasport, Melendugno', competition: 'a2f', round: 'G.4 Ritorno', tv: 'VBTV', streaming: ['VBTV'] },
 ];
 
 // ==================== HELPERS ====================
@@ -2004,18 +1655,22 @@ export default function App() {
   const [youtubeLive, setYoutubeLive] = useState<YoutubeLiveStatus>();
   const [clockNow, setClockNow] = useState(() => Date.now());
   const forecastNow = getRomeDateTime(new Date(clockNow));
+  const matchesWithoutSnapshot = useMemo(() => matches.filter(match =>
+    match.homeTeamId && match.awayTeamId && !match.restingTeam && !getTeamSnapshot(match)), [matches]);
+  const missingSnapshotIds = matchesWithoutSnapshot.filter(match => match.result ||
+    match.date < forecastNow.slice(0, 10) ||
+    (/^([01]\d|2[0-3]):[0-5]\d$/.test(match.time) && `${match.date}T${match.time}` <= forecastNow))
+    .map(match => match.id).join('\n');
+  // Il feed contiene già le condizioni pre-gara: qui si ricostruiscono solo quelle mancanti.
   const teamSnapshots = useMemo(() => {
-    const historical = matches.filter(match => match.result ||
-      match.date < forecastNow.slice(0, 10) ||
-      (/^([01]\d|2[0-3]):[0-5]\d$/.test(match.time) && `${match.date}T${match.time}` <= forecastNow));
-    const enriched = saveTeamSnapshots(matches, matches, new Date(clockNow), standings);
-    const ids = new Set(historical.map(match => match.id));
-    return new Map(enriched.flatMap(match => {
+    if (!missingSnapshotIds) return new Map<string, TeamSnapshot>();
+    const ids = new Set(missingSnapshotIds.split('\n'));
+    return new Map(saveTeamSnapshots(matches, matches, new Date(), standings).flatMap(match => {
       if (!ids.has(match.id)) return [];
       const snapshot = getTeamSnapshot(match);
       return snapshot ? [[match.id, snapshot] as const] : [];
     }));
-  }, [matches, standings, forecastNow, clockNow]);
+  }, [matches, standings, missingSnapshotIds]);
   const forecastContext = useMemo(() => ({ now: forecastNow, liveScores, clockNow, youtubeLive, teamSnapshots }), [forecastNow, liveScores, clockNow, youtubeLive, teamSnapshots]);
   const liveTickerMatches = useMemo(() => {
     return getLiveMatches(matches, liveScores, Date.now()).map(({ match, score }) => {
@@ -2103,8 +1758,8 @@ export default function App() {
     }
     setIsLoading(!cacheLoaded);
     try {
-      const loaded = await loadVerifiedFeed(import.meta.env.BASE_URL, isCalendarFeed);
-      if (loaded.revision === cachedRevision) return;
+      const loaded = await loadVerifiedFeed(import.meta.env.BASE_URL, isCalendarFeed, { cachedRevision });
+      if (!loaded) return;
       await writeCachedFeed(loaded.revision, loaded.data);
       const data = loaded.data;
       setMatches(data.matches);
@@ -2159,7 +1814,7 @@ export default function App() {
               !('data' in payload)) throw new Error('Risposta live non valida');
           const checkedAt = payload.checkedAt;
           const age = Date.now() - Date.parse(checkedAt);
-          if (!Number.isFinite(age) || age < 0 || age > 15 * 60 * 1000 ||
+          if (!Number.isFinite(age) || age < -CLOCK_SKEW_MS || age > 15 * 60 * 1000 ||
               payload.day !== getRomeDateTime(new Date()).slice(0, 10)) {
             throw new Error('Data di verifica non valida');
           }
@@ -2221,7 +1876,7 @@ export default function App() {
           throw new Error('Risposta YouTube non valida');
         }
         const age = Date.now() - Date.parse(payload.checkedAt);
-        if (!Number.isFinite(age) || age < 0 || age > 5 * 60 * 1000) throw new Error('Stato YouTube non aggiornato');
+        if (!Number.isFinite(age) || age < -CLOCK_SKEW_MS || age > 5 * 60 * 1000) throw new Error('Stato YouTube non aggiornato');
         if (!active || controller !== current) return;
         const upcoming = 'upcoming' in payload ? readYoutubeUpcoming(payload.upcoming) : undefined;
         setYoutubeLive({ checkedAt: payload.checkedAt, ids: new Set(payload.data), upcoming });

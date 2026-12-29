@@ -4,7 +4,8 @@ import { fetchText } from './fetch-text.mjs';
 import { createSourceTracker } from './source-status.mjs';
 import { parsePallavoloCalendar, parsePallavoloStandings } from './pallavolo-source.mjs';
 import { saveForecastSnapshots } from '../src/forecast-snapshots.ts';
-import { saveTeamSnapshots } from '../src/team-snapshots.ts';
+import { saveTeamSnapshots, SNAPSHOT_DAYS_AHEAD } from '../src/team-snapshots.ts';
+import { serializeFeed } from './feed-file.mjs';
 import { associateYoutubeVideos, fetchSpikeVideos, fetchYoutubeVideos } from './youtube-source.mjs';
 import { associateYoutubeHighlights, fetchYoutubeHighlights, selectYoutubeHighlights } from './youtube-highlights.mjs';
 import { isYoutubeHighlight, isYoutubeVideo } from '../src/youtube-streams.ts';
@@ -1344,11 +1345,11 @@ async function main() {
   const currentDate = getRomeDateTime(new Date()).date;
   const publishedMatches = saveTeamSnapshots(mergeCalendarFromDate(
     matchesWithYoutube, previous?.matches ?? [], currentDate,
-  ), previous?.matches ?? [], generatedAt, freshStandings);
+  ), previous?.matches ?? [], generatedAt, freshStandings, { daysAhead: SNAPSHOT_DAYS_AHEAD });
   await mkdir(outputDirectory, { recursive: true });
   await writeFile(
     `${outputDirectory}matches.json`,
-    `${JSON.stringify({ generatedAt: generatedAt.toISOString(), season: seasonStartYear, matches: publishedMatches, standings, sourceStatus: tracker.statuses }, null, 2)}\n`,
+    serializeFeed({ generatedAt: generatedAt.toISOString(), season: seasonStartYear, matches: publishedMatches, standings, sourceStatus: tracker.statuses }),
   );
   await writeFeedManifest(outputDirectory);
   await writeFile(`${outputDirectory}youtube-videos.json`, `${JSON.stringify({

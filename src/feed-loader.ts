@@ -27,66 +27,78 @@ async function fetchText(url: string, signal: AbortSignal): Promise<string> {
   return response.text();
 }
 
+async function withTimeout<T>(milliseconds: number, run: (signal: AbortSignal) => Promise<T>): Promise<T> {
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), milliseconds);
+  try {
+    return await run(controller.signal);
+  } finally {
+    window.clearTimeout(timeout);
+  }
+}
+
+async function resolveCommitBase(branch: string): Promise<string | undefined> {
+  try {
+    return await withTimeout(10000, async signal => {
+      const response = await fetch(
+        `https://api.github.com/repos/maticciofive/volley-in-tv/commits/${encodeURIComponent(branch)}`,
+        { cache: 'no-store', credentials: 'omit', signal, headers: { Accept: 'application/vnd.github+json' } },
+      );
+      if (!response.ok) return undefined;
+      const resolved: unknown = await response.json();
+      return resolved && typeof resolved === 'object' && 'sha' in resolved &&
+        typeof resolved.sha === 'string' && /^[a-f0-9]{40}$/i.test(resolved.sha)
+        ? `https://raw.githubusercontent.com/maticciofive/volley-in-tv/${resolved.sha}/public/` : undefined;
+    });
+  } catch {
+    return undefined;
+  }
+}
+
+async function loadManifest(url: string): Promise<FeedManifest> {
+  const value: unknown = JSON.parse(await withTimeout(15000, signal => fetchText(url, signal)));
+  if (!value || typeof value !== 'object') throw new Error('Manifesto non valido');
+  const { revision, generatedAt, matches } = value as Partial<FeedManifest>;
+  if (typeof revision !== 'string' || !/^[a-f0-9]{16}$/i.test(revision) ||
+      typeof generatedAt !== 'string' || !Number.isFinite(Date.parse(generatedAt)) ||
+      typeof matches !== 'number' || !Number.isInteger(matches) || matches <= 0) {
+    throw new Error('Struttura manifesto non valida');
+  }
+  return { revision: revision.toLowerCase(), generatedAt, matches };
+}
+
+/**
+ * Carica il feed verificandone la revisione. Restituisce undefined, senza scaricare
+ * il calendario, quando il manifesto coincide con la revisione già in cache.
+ */
 export async function loadVerifiedFeed<T>(
   baseUrl: string,
   validate: (value: unknown) => value is T,
-  branch = 'television-broadcast-of-volleyball-479ff',
-): Promise<LoadedFeed<T>> {
+  { cachedRevision, branch = 'television-broadcast-of-volleyball-479ff' }:
+    { cachedRevision?: string; branch?: string } = {},
+): Promise<LoadedFeed<T> | undefined> {
   const base = new URL(baseUrl, window.location.href);
-  const githubPagesBase = new URL(base.pathname, base.origin);
-  const pagesManifest = new URL('feed-manifest.json', githubPagesBase).toString();
-  const pagesFeed = new URL('matches.json', githubPagesBase).toString();
-  const rawBase = `https://raw.githubusercontent.com/maticciofive/volley-in-tv/${encodeURIComponent(branch)}/public/`;
-  let commitBase: string | undefined;
-  try {
-    const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 10000);
-    try {
-      const response = await fetch(
-        `https://api.github.com/repos/maticciofive/volley-in-tv/commits/${encodeURIComponent(branch)}`,
-        { cache: 'no-store', credentials: 'omit', signal: controller.signal, headers: { Accept: 'application/vnd.github+json' } },
-      );
-      if (response.ok) {
-        const resolved: unknown = await response.json();
-        if (resolved && typeof resolved === 'object' && 'sha' in resolved &&
-            typeof resolved.sha === 'string' && /^[a-f0-9]{40}$/i.test(resolved.sha)) {
-          commitBase = `https://raw.githubusercontent.com/maticciofive/volley-in-tv/${resolved.sha}/public/`;
-        }
-      }
-    } finally {
-      window.clearTimeout(timeout);
-    }
-  } catch {
-    commitBase = undefined;
-  }
-  const sources = [
-    { manifest: pagesManifest, feed: pagesFeed, name: 'GitHub Pages' },
-    ...(commitBase ? [{
-      manifest: `${commitBase}feed-manifest.json`,
-      feed: `${commitBase}matches.json`,
-      name: 'GitHub commit',
-    }] : []),
-    { manifest: `${rawBase}feed-manifest.json`, feed: `${rawBase}matches.json`, name: 'GitHub raw' },
+  const sources: { name: string; resolve: () => string | undefined | Promise<string | undefined> }[] = [
+    { name: 'GitHub Pages', resolve: () => new URL(base.pathname, base.origin).toString() },
+    { name: 'GitHub commit', resolve: () => resolveCommitBase(branch) },
+    {
+      name: 'GitHub raw',
+      resolve: () => `https://raw.githubusercontent.com/maticciofive/volley-in-tv/${encodeURIComponent(branch)}/public/`,
+    },
   ];
   let lastError: unknown;
   for (const source of sources) {
+    const sourceBase = await source.resolve();
+    if (!sourceBase) continue;
     for (let attempt = 1; attempt <= 3; attempt++) {
-      const controller = new AbortController();
-      const timeout = window.setTimeout(() => controller.abort(), 15000);
       try {
-        const manifestText = await fetchText(source.manifest, controller.signal);
-        const manifestValue: unknown = JSON.parse(manifestText);
-        if (!manifestValue || typeof manifestValue !== 'object') throw new Error('Manifesto non valido');
-        const manifest = manifestValue as Partial<FeedManifest>;
-        if (!manifest.revision || !/^[a-f0-9]{16}$/i.test(manifest.revision) ||
-            typeof manifest.generatedAt !== 'string' || !Number.isFinite(Date.parse(manifest.generatedAt)) ||
-            !Number.isInteger(manifest.matches) || manifest.matches! <= 0) {
-          throw new Error('Struttura manifesto non valida');
-        }
-        const rawText = await fetchText(source.feed, controller.signal);
+        const manifest = await loadManifest(new URL('feed-manifest.json', sourceBase).toString());
+        if (manifest.revision === cachedRevision) return undefined;
+        const rawText = await withTimeout(60000, signal =>
+          fetchText(new URL('matches.json', sourceBase).toString(), signal));
         if (rawText.length > MAX_FEED_CHARACTERS) throw new Error('Feed troppo grande');
         const revision = await sha256(rawText);
-        if (revision !== manifest.revision.toLowerCase()) {
+        if (revision !== manifest.revision) {
           throw new Error('Revisioni feed e manifesto non coincidono');
         }
         const data: unknown = JSON.parse(rawText);
@@ -99,8 +111,6 @@ export async function loadVerifiedFeed<T>(
       } catch (error) {
         lastError = error;
         await new Promise(resolve => window.setTimeout(resolve, attempt * 250));
-      } finally {
-        window.clearTimeout(timeout);
       }
     }
   }

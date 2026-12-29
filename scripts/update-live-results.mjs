@@ -7,6 +7,7 @@ import { fetchText } from './fetch-text.mjs';
 import { applyLiveResults, completedWomenResult } from './live-results.mjs';
 import { assertWomenFresh, womenMatchScore } from '../workers/live-source/worker.js';
 import { writeFeedManifest } from './feed-manifest.mjs';
+import { serializeFeed } from './feed-file.mjs';
 
 function romeDateTime(now) {
   const parts = new Intl.DateTimeFormat('en-GB', {
@@ -137,7 +138,7 @@ async function main() {
   const matches = applyLiveResults(feed.matches, events);
   const changed = matches.filter((match, index) => match !== feed.matches[index]).length;
   if (changed) {
-    await writeFile(path, `${JSON.stringify({ ...feed, matches }, null, 2)}\n`);
+    await writeFile(path, serializeFeed({ ...feed, matches }));
   }
   await writeFeedManifest(fileURLToPath(new URL('../public/', import.meta.url)));
   if (process.env.GITHUB_OUTPUT) {
