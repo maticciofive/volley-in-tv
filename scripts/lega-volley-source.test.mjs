@@ -50,7 +50,8 @@ test('reads live and finished scores across the three male leagues without treat
   ]);
   assert.throws(() => parseMenLiveScore(section(1, '') + section(2, '') + section(3, row(4, 'finita', 2, 2))), /non valida/);
   assert.throws(() => parseMenLiveScore(section(1, '') + section(2, row(3, 'sospesa', 1, 0)) + section(3, '')), /non riconosciuto/);
-  assert.throws(() => parseMenLiveScore(section(1, '') + section(2, '')), /non trovata/);
+  assert.equal(parseMenLiveScore(section(1, row(5, 'live', 1, 0))).length, 1);
+  assert.throws(() => parseMenLiveScore('<html></html>'), /Nessuna sezione/);
 });
 
 test('reads the current set only when the league supplies its partial score', t => {
@@ -169,4 +170,17 @@ test('rejects incomplete or duplicate official fixture lists', () => {
   assert.equal(validateLegacyFixtures(matches, ['1', '2']), matches);
   assert.throws(() => validateLegacyFixtures(matches, ['1', '2', '3']), /incompleto/);
   assert.throws(() => validateLegacyFixtures([...matches, { number: '1' }], ['1']), /duplicati/);
+});
+
+test('reads cup sections without letting an unknown layout hide the leagues', t => {
+  t.mock.method(console, 'warn', () => {});
+  const row = (id, status, home, away) => `<li class="livescore-riga stato-${status}" id="filtro_${id}">
+    <img src="https://www.legavolley.it/GetLogo.aspx?Key=6861">
+    <b class="livescore-set">${home}</b><b class="livescore-set">${away}</b>
+    <img src="https://www.legavolley.it/GetLogo.aspx?Key=6867"></li>`;
+  const section = (id, rows) => `<section id="serie_${id}"><ul>${rows}</ul></section>`;
+  assert.deepEqual(parseMenLiveScore(section(9, row(41285, 'live', 1, 0))).map(match => [match.competition, match.id]),
+    [['cup', '41285']]);
+  assert.deepEqual(parseMenLiveScore(section(1, row(1, 'live', 0, 0)) + section(9, row(2, 'sospesa', 0, 0)))
+    .map(match => match.id), ['1']);
 });

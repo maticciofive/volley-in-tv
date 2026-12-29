@@ -1,5 +1,6 @@
 import { parseMenLiveScore } from '../../scripts/lega-volley-source.mjs';
 import { parseFipavLiveScore } from '../../scripts/fipav-live-source.mjs';
+import { cupArchives, cupEvents, loadCupDay, mergeCupEvents } from '../../scripts/cup-archive-source.mjs';
 import { areCompletedSetPoints } from '../../src/set-points.ts';
 
 function romeDay(offset = 0) {
@@ -8,6 +9,12 @@ function romeDay(offset = 0) {
   }).formatToParts(new Date(Date.now() - offset));
   const part = type => parts.find(item => item.type === type)?.value;
   return `${part('year')}-${part('month')}-${part('day')}`;
+}
+
+function romeTime() {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).format(new Date());
 }
 
 const sources = {
@@ -137,6 +144,50 @@ async function readBounded(response) {
   return new Response(bounded).arrayBuffer();
 }
 
+async function loadCupPage(url) {
+  const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
+  if (!response.ok) {
+    await response.body?.cancel();
+    throw new Error(`Archivio coppe: HTTP ${response.status}`);
+  }
+  return new TextDecoder('windows-1252').decode(await readBounded(response));
+}
+
+/** Gare di coppa del giorno: a gara in corso si rilegge ogni volta, altrimenti al massimo ogni 30 minuti. */
+async function cupDay(cup, day, origin, ctx) {
+  const cacheKey = new Request(`${origin}/cup?id=${cup}&day=${day}`);
+  const cached = await caches.default.match(cacheKey);
+  if (cached) return cached.json();
+  const matches = await loadCupDay(cup, day, loadCupPage);
+  const minutes = time => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+  const now = minutes(romeTime());
+  const waits = matches.filter(match => Math.max(match.homeSets, match.awaySets) < 3)
+    .map(match => (minutes(match.time) - now) * 60);
+  const seconds = Math.min(1800, ...waits);
+  if (seconds > 0) {
+    ctx.waitUntil(caches.default.put(cacheKey, Response.json(matches, {
+      headers: { 'Cache-Control': `public, max-age=${seconds}` },
+    })).catch(error => {
+      console.error(JSON.stringify({ source: 'cup', message: 'Cache non disponibile', error: String(error) }));
+    }));
+  }
+  return matches;
+}
+
+async function readCups(day, origin, ctx) {
+  const results = await Promise.allSettled(cupArchives.map(cup => cupDay(cup, day, origin, ctx)));
+  results.forEach((result, index) => {
+    if (result.status === 'rejected') {
+      console.error(JSON.stringify({ source: 'cup', cup: cupArchives[index], error: String(result.reason) }));
+    }
+  });
+  const matches = results.flatMap(result => result.status === 'fulfilled' ? result.value : []);
+  return {
+    events: cupEvents(matches, day, romeTime()),
+    status: { today: matches.length, failed: results.filter(result => result.status === 'rejected').length },
+  };
+}
+
 async function youtubeStatus(request, env, ctx) {
   if (!env.YOUTUBE_API_KEY) {
     return Response.json({ error: 'YouTube non configurato' }, { status: 503, headers });
@@ -250,11 +301,20 @@ export default {
       if (romeDay() !== day) throw new Error('La data è cambiata durante la verifica');
       const text = new TextDecoder('utf-8').decode(bytes);
       let data;
+      let cup;
       let checkedAt = new Date().toISOString();
       if (source === 'men') {
-        if (!text.includes('data-lvsa-livescore')) throw new Error('Pagina Lega maschile non riconosciuta');
-        data = /Oggi non ci sono gare\./i.test(text)
-          ? [] : parseMenLiveScore(text).filter(match => match.status === 'live');
+        const cups = await readCups(day, new URL(request.url).origin, ctx);
+        cup = cups.status;
+        let livescore = [];
+        try {
+          if (!text.includes('data-lvsa-livescore')) throw new Error('Pagina Lega maschile non riconosciuta');
+          if (!/Oggi non ci sono gare\./i.test(text)) livescore = parseMenLiveScore(text);
+        } catch (error) {
+          if (!cups.events.length) throw error;
+          console.error(JSON.stringify({ source, message: 'Livescore non leggibile, uso l’archivio coppe', error: String(error) }));
+        }
+        data = mergeCupEvents(livescore, cups.events).filter(match => match.status === 'live');
       } else if (source === 'women') {
         const result = womenRows(text, day, Date.now());
         let oldestCheck = Date.parse(result.checkedAt);
@@ -296,7 +356,7 @@ export default {
         if (payload?.success !== true) throw new Error('Risposta FIPAV non valida');
         data = parseFipavLiveScore(payload);
       }
-      const response = Response.json({ day, checkedAt, data }, {
+      const response = Response.json({ day, checkedAt, data, ...(cup && { cup }) }, {
         headers: { ...headers, 'Cache-Control': 'public, max-age=90' },
       });
       ctx.waitUntil(cache.put(cacheKey, response.clone()).catch(error => {

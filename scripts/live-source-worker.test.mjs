@@ -81,7 +81,8 @@ test('returns extracted live scores, caches responses and reports source errors'
     <ol class="livescore-parziali"><li>25-20</li><li>18-16</li></ol></li>`;
   const html = `<div data-lvsa-livescore></div>${[1, 2, 3].map(id =>
     `<section id="serie_${id}"><ul>${id === 1 ? row : ''}</ul></section>`).join('')}`;
-  globalThis.fetch = async () => {
+  globalThis.fetch = async url => {
+    if (!String(url).includes('/livescore/')) return new Response('denied', { status: 403 });
     requests++;
     return new Response(html, { headers: { 'Content-Type': 'text/html' } });
   };

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { readFipavEvents, readMenEvents } from '../src/live-feed.ts';
 import { parseMenLiveScore } from './lega-volley-source.mjs';
 import { fetchText } from './fetch-text.mjs';
+import { cupArchives, cupEvents, loadCupDay, mergeCupEvents } from './cup-archive-source.mjs';
 import { applyLiveResults, completedWomenResult } from './live-results.mjs';
 import { assertWomenFresh, womenMatchScore } from '../workers/live-source/worker.js';
 import { writeFeedManifest } from './feed-manifest.mjs';
@@ -26,10 +27,22 @@ function finishedEvents(events, checkedAt) {
   }));
 }
 
+async function cupResults(day, now) {
+  const time = romeDateTime(now).slice(11, 16);
+  const cups = await Promise.allSettled(cupArchives.map(cup =>
+    loadCupDay(cup, day, url => fetchText(url, { encoding: 'windows-1252' }))));
+  return cups.flatMap((cup, index) => {
+    if (cup.status === 'fulfilled') return cupEvents(cup.value, day, time);
+    console.warn(`Archivio coppe ${cupArchives[index]}: ${cup.reason}`);
+    return [];
+  });
+}
+
 async function menResults(day, now) {
   const html = await fetchText('https://www.legavolley.it/livescore/');
   if (!html.includes('data-lvsa-livescore')) throw new Error('Pagina Lega maschile non riconosciuta');
-  const matches = /Oggi non ci sono gare\./i.test(html) ? [] : parseMenLiveScore(html);
+  const livescore = /Oggi non ci sono gare\./i.test(html) ? [] : parseMenLiveScore(html);
+  const matches = mergeCupEvents(livescore, await cupResults(day, now));
   const checkedAt = now.toISOString();
   const finished = matches.filter(match => match.status === 'finished')
     .map(match => ({ ...match, status: 'live' }));

@@ -46,11 +46,13 @@ function score(homeSets: unknown, awaySets: unknown, checkedAt: string, currentS
   return value;
 }
 
+const menCompetitions = ['superlega', 'a2m', 'a3m'];
+
 export function readMenEvents(data: unknown, day: string, checkedAt: string): LiveEvent[] {
   if (!Array.isArray(data)) throw new Error('Risposta Lega maschile non valida');
   return data.map(match => {
     if (!match || typeof match !== 'object' || match.status !== 'live' ||
-        !['superlega', 'a2m', 'a3m'].includes(match.competition) ||
+        ![...menCompetitions, 'cup'].includes(match.competition) ||
         typeof match.homeTeamId !== 'string' || typeof match.awayTeamId !== 'string') {
       throw new Error('Gara Lega maschile non valida');
     }
@@ -133,17 +135,23 @@ export function associateLiveEvents<T extends LiveEventIdentity>(
   fixtures: LiveFixture[], events: T[], { includeFinished = false } = {},
 ): Map<string, T> {
   const candidates = events.map(event => fixtures.filter(match => {
-    if (match.date !== event.date || (!includeFinished && match.result) || match.restingTeam || match.tournament) return false;
+    if (match.date !== event.date || (!includeFinished && match.result) || match.restingTeam) return false;
+    if (event.source === 'men') {
+      // Data e coppia ordinata di club identificano la gara anche in Coppa Italia.
+      return (event.competition === 'cup'
+        ? Boolean(match.tournament) && menCompetitions.includes(match.competition)
+        : match.competition === event.competition) &&
+        event.homeId !== undefined && event.awayId !== undefined &&
+        leagueClubId(match, match.homeTeamId) === event.homeId &&
+        leagueClubId(match, match.awayTeamId) === event.awayId;
+    }
+    if (match.tournament) return false;
     if (event.source === 'women') {
       return ['a1f', 'a2f'].includes(match.competition) &&
         normalize(match.home) === normalize(event.homeName ?? '') &&
         normalize(match.away) === normalize(event.awayName ?? '');
     }
     if (match.competition !== event.competition) return false;
-    if (event.source === 'men') {
-      return leagueClubId(match, match.homeTeamId) === event.homeId &&
-        leagueClubId(match, match.awayTeamId) === event.awayId;
-    }
     return match.id.endsWith(`-${event.id}`) &&
       match.homeTeamId === event.homeId && match.awayTeamId === event.awayId;
   }));
