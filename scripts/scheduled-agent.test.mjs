@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createOperationPlan } from './scheduled-agent.mjs';
+import { createOperationPlan, operationStatusChanged } from './scheduled-agent.mjs';
 
 test('plans live and highlight checks only inside a matchday window', () => {
   const matches = [{ date: '2026-12-28', time: '18:00' }];
@@ -18,9 +18,48 @@ test('plans no live checks outside the matchday window', () => {
   assert.deepEqual(plan.tasks.map(task => task.name), ['highlights', 'validate-feed']);
 });
 
+test('adds a calendar retry to the regular schedule when the feed is stale', () => {
+  const plan = createOperationPlan(
+    '*/15 * * * *',
+    [],
+    new Date('2026-12-28T15:00:00Z'),
+    true,
+  );
+  assert.deepEqual(plan.tasks.map(task => task.name), ['calendar', 'highlights', 'validate-feed']);
+});
+
 test('adds a calendar refresh to maintenance and manual plans', () => {
   const matches = [{ date: '2026-12-28', time: '18:00' }];
   const plan = createOperationPlan('17 9,21 * * *', matches, new Date('2026-12-28T08:00:00Z'));
   assert.equal(plan.tasks[0].name, 'calendar');
   assert.equal(plan.tasks.at(-1).name, 'validate-feed');
+});
+
+test('does not mark a skipped calendar retry as a new status change', () => {
+  const previous = {
+    matchday: false,
+    success: true,
+    lastCalendarAttemptAt: '2026-12-28T08:00:00.000Z',
+    lastCalendarAttemptSuccess: false,
+    results: [
+      { name: 'calendar', success: false, attempt: 3, output: 'Temporary upstream failure' },
+      { name: 'highlights', success: true, attempt: 1, output: 'Updated: 0' },
+      { name: 'validate-feed', success: true, attempt: 1, output: 'Valid feed' },
+    ],
+  };
+  const next = {
+    ...previous,
+    checkedAt: '2026-12-28T08:15:00.000Z',
+    results: previous.results.filter(result => result.name !== 'calendar'),
+  };
+  assert.equal(operationStatusChanged(previous, next), false);
+  assert.equal(operationStatusChanged(previous, {
+    ...next,
+    lastCalendarAttemptAt: '2026-12-28T09:00:00.000Z',
+  }), true);
+  assert.equal(operationStatusChanged(previous, {
+    ...next,
+    results: next.results.map(result => result.name === 'highlights'
+      ? { ...result, success: false, output: 'HTTP 403' } : result),
+  }), true);
 });

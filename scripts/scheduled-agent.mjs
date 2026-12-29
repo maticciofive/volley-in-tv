@@ -1,19 +1,26 @@
 import { readFile, writeFile } from 'node:fs/promises';
+import { setTimeout as delay } from 'node:timers/promises';
 import { appendFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { getRomeDateTime } from '../src/forecast.ts';
+import { mergeCalendarFromDate } from './calendar-merge.mjs';
 import { getMatchdayWindow } from './matchday-window.mjs';
 import { writeFeedManifest } from './feed-manifest.mjs';
-import { BACKUP_SCHEDULE, shouldRefreshFeed } from './refresh-policy.mjs';
+import { BACKUP_SCHEDULE, INTERVAL_SCHEDULE, shouldRefreshFeed } from './refresh-policy.mjs';
 
-export function createOperationPlan(schedule, matches, now = new Date()) {
+export function createOperationPlan(
+  schedule,
+  matches,
+  now = new Date(),
+  refreshCalendar = schedule !== INTERVAL_SCHEDULE,
+) {
   const matchday = getMatchdayWindow(matches, now);
-  const isInterval = schedule === '*/15 * * * *';
   return {
     matchday: Boolean(matchday),
     window: matchday,
     tasks: [
-      ...(schedule !== '*/15 * * * *' || schedule === 'workflow_dispatch'
+      ...(refreshCalendar
         ? [{ name: 'calendar', script: 'scripts/update-calendars.mjs', required: false }] : []),
       ...(matchday ? [
         { name: 'live-results', script: 'scripts/update-live-results.mjs', required: false },
@@ -26,18 +33,58 @@ export function createOperationPlan(schedule, matches, now = new Date()) {
   };
 }
 
-function runNode(script, retries = 2) {
-  let last;
+function getTaskOutcomes(results = []) {
+  return results
+    .filter(result => result.name !== 'calendar')
+    .map(({ name, success, attempt, output }) => ({
+      name,
+      success,
+      attempt,
+      ...(!success && { output }),
+    }));
+}
+
+export function operationStatusChanged(previous, next) {
+  if (!previous ||
+      previous.matchday !== next.matchday ||
+      previous.success !== next.success ||
+      previous.lastCalendarAttemptAt !== next.lastCalendarAttemptAt ||
+      previous.lastCalendarAttemptSuccess !== next.lastCalendarAttemptSuccess ||
+      JSON.stringify(previous.window ?? null) !== JSON.stringify(next.window ?? null)) {
+    return true;
+  }
+  return JSON.stringify(getTaskOutcomes(previous.results)) !==
+    JSON.stringify(getTaskOutcomes(next.results));
+}
+
+async function runNode(script, retries = 3) {
+  let last = '';
   for (let attempt = 1; attempt <= retries; attempt++) {
     const result = spawnSync(process.execPath, [script], {
       encoding: 'utf8',
       timeout: 180000,
       env: process.env,
     });
-    if (result.status === 0) return { success: true, attempt, output: `${result.stdout ?? ''}${result.stderr ?? ''}` };
-    last = `${result.stdout ?? ''}${result.stderr ?? ''}`.trim();
+    const output = `${result.stdout ?? ''}${result.stderr ?? ''}${result.error ? `${result.error.message}\n` : ''}`.trim();
+    if (result.status === 0) return { success: true, attempt, output };
+    last = output || `Processo terminato con stato ${result.status ?? 'sconosciuto'}`;
+    if (attempt < retries) await delay(Math.min(1000 * 2 ** (attempt - 1), 10000));
   }
   return { success: false, attempt: retries, output: last };
+}
+
+async function readPreviousStatus(path) {
+  try {
+    const previous = JSON.parse(await readFile(path, 'utf8'));
+    if (!previous || typeof previous !== 'object' || Array.isArray(previous) ||
+        (previous.results !== undefined && !Array.isArray(previous.results))) {
+      throw new Error('Lo stato degli aggiornamenti non è valido');
+    }
+    return previous;
+  } catch (error) {
+    if (error.code === 'ENOENT') return undefined;
+    throw error;
+  }
 }
 
 async function restoreVerifiedFeed(path, manifestPath, matchesPath) {
@@ -46,7 +93,7 @@ async function restoreVerifiedFeed(path, manifestPath, matchesPath) {
   await writeFile(path, result.stdout);
   const manifest = spawnSync('git', ['show', 'HEAD:public/feed-manifest.json'], { encoding: 'utf8' });
   if (manifest.status === 0) await writeFile(manifestPath, manifest.stdout);
-  const validation = runNode('scripts/validate-feed.mjs', 1);
+  const validation = await runNode('scripts/validate-feed.mjs', 1);
   if (validation.success) return true;
   const matches = spawnSync('git', ['show', 'HEAD:public/matches.json'], { encoding: 'utf8' });
   return matches.status === 0 && Boolean(matches.stdout);
@@ -56,25 +103,32 @@ async function main() {
   const matchesPath = fileURLToPath(new URL('../public/matches.json', import.meta.url));
   const manifestPath = fileURLToPath(new URL('../public/feed-manifest.json', import.meta.url));
   const statusPath = fileURLToPath(new URL('../public/operation-status.json', import.meta.url));
+  const previousStatus = await readPreviousStatus(statusPath);
   const feed = JSON.parse(await readFile(matchesPath, 'utf8'));
   if (!Array.isArray(feed.matches)) throw new Error('Feed calendario non valido');
   const schedule = process.env.SCHEDULE ?? 'workflow_dispatch';
-  let effectiveSchedule = schedule;
-  if (schedule === BACKUP_SCHEDULE &&
-      !shouldRefreshFeed(schedule, feed.generatedAt, Date.now())) {
-    effectiveSchedule = '*/15 * * * *';
-  }
-  const plan = createOperationPlan(effectiveSchedule, feed.matches);
   const startedAt = new Date();
+  const currentDate = getRomeDateTime(startedAt).slice(0, 10);
+  const previousCalendarResult = previousStatus?.results?.find(result => result.name === 'calendar');
+  const previousCalendarAttemptAt = previousStatus?.lastCalendarAttemptAt ??
+    (previousCalendarResult ? previousStatus.checkedAt : undefined);
+  const previousCalendarAttemptSuccess = previousStatus?.lastCalendarAttemptSuccess ??
+    previousCalendarResult?.success;
+  const refreshCalendar = shouldRefreshFeed(
+    schedule, feed.generatedAt, startedAt.getTime(), previousCalendarAttemptAt,
+  );
+  const effectiveSchedule = schedule === BACKUP_SCHEDULE && !refreshCalendar
+    ? INTERVAL_SCHEDULE : schedule;
+  const plan = createOperationPlan(effectiveSchedule, feed.matches, startedAt, refreshCalendar);
   const results = [];
 
   for (const task of plan.tasks) {
     if (task.name === 'validate-feed') continue;
-    const result = runNode(task.script, task.required ? 3 : 2);
+    const result = await runNode(task.script, 3);
     results.push({ name: task.name, ...result });
   }
 
-  let validation = runNode('scripts/validate-feed.mjs', 2);
+  let validation = await runNode('scripts/validate-feed.mjs', 3);
   if (!validation.success) {
     const restored = await restoreVerifiedFeed(matchesPath, manifestPath, matchesPath);
     validation = restored
@@ -83,30 +137,52 @@ async function main() {
   }
   results.push({ name: 'validate-feed', ...validation });
 
-  await writeFeedManifest(fileURLToPath(new URL('../public/', import.meta.url)));
   const refreshed = JSON.parse(await readFile(matchesPath, 'utf8'));
+  const matchesFromToday = mergeCalendarFromDate(refreshed.matches, feed.matches, currentDate);
+  const matchesChanged = JSON.stringify(refreshed.matches) !== JSON.stringify(matchesFromToday);
+  refreshed.matches = matchesFromToday;
   const failedTasks = results.filter(result => result.name !== 'validate-feed' && !result.success);
-  refreshed.sourceStatus = {
-    ...(refreshed.sourceStatus ?? {}),
-    'automation:scheduled-agent': {
-      label: 'Supervisore aggiornamenti',
-      updatedAt: new Date().toISOString(),
-      stale: !validation.success || failedTasks.length > 0,
-      tasks: results,
-    },
-  };
-  await writeFile(matchesPath, `${JSON.stringify(refreshed, null, 2)}\n`);
-
-  const status = {
+  const calendarResult = results.find(result => result.name === 'calendar');
+  const lastCalendarAttemptAt = calendarResult
+    ? startedAt.toISOString() : previousCalendarAttemptAt;
+  const lastCalendarAttemptSuccess = calendarResult?.success ?? previousCalendarAttemptSuccess;
+  const candidateStatus = {
     checkedAt: new Date().toISOString(),
     startedAt: startedAt.toISOString(),
-    schedule,
+    schedule: effectiveSchedule,
     matchday: plan.matchday,
     window: plan.window,
     success: validation.success,
     results,
+    ...(lastCalendarAttemptAt && { lastCalendarAttemptAt }),
+    ...(lastCalendarAttemptSuccess !== undefined && { lastCalendarAttemptSuccess }),
   };
-  await writeFile(statusPath, `${JSON.stringify(status, null, 2)}\n`);
+  const statusChanged = operationStatusChanged(previousStatus, candidateStatus);
+  const status = statusChanged ? candidateStatus : previousStatus;
+  const calendarFailureUnrepaired = lastCalendarAttemptSuccess === false &&
+    (!Number.isFinite(Date.parse(refreshed.generatedAt)) ||
+      !Number.isFinite(Date.parse(lastCalendarAttemptAt)) ||
+      Date.parse(refreshed.generatedAt) <= Date.parse(lastCalendarAttemptAt));
+  const automationStale = !validation.success || failedTasks.length > 0 || calendarFailureUnrepaired;
+  const automationStatus = refreshed.sourceStatus?.['automation:scheduled-agent'];
+  const automationChanged = statusChanged || !automationStatus ||
+    automationStatus.stale !== automationStale;
+  if (automationChanged) {
+    refreshed.sourceStatus = {
+      ...(refreshed.sourceStatus ?? {}),
+      'automation:scheduled-agent': {
+        label: 'Supervisore aggiornamenti',
+        updatedAt: statusChanged ? status.checkedAt : new Date().toISOString(),
+        stale: automationStale,
+        tasks: status.results,
+        ...(lastCalendarAttemptAt && { lastCalendarAttemptAt }),
+      },
+    };
+  }
+  if (matchesChanged || automationChanged) {
+    await writeFile(matchesPath, `${JSON.stringify(refreshed, null, 2)}\n`);
+  }
+  if (statusChanged) await writeFile(statusPath, `${JSON.stringify(status, null, 2)}\n`);
   await writeFeedManifest(fileURLToPath(new URL('../public/', import.meta.url)));
 
   if (process.env.GITHUB_OUTPUT) {

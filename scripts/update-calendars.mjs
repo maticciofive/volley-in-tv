@@ -9,6 +9,7 @@ import { associateYoutubeHighlights, fetchYoutubeHighlights, selectYoutubeHighli
 import { isYoutubeHighlight, isYoutubeVideo } from '../src/youtube-streams.ts';
 import { retainPreviousResults } from './live-results.mjs';
 import { writeFeedManifest } from './feed-manifest.mjs';
+import { mergeCalendarFromDate } from './calendar-merge.mjs';
 import {
   parseLegacyLeaguePage, mergeLegacyLeagueMatches, findUniqueTeamPrefix,
   parseFemaleScoreAndLink, mergeFemaleCalendarResults, validateLegacyFixtures,
@@ -1339,22 +1340,26 @@ async function main() {
     return { ...fixture, ...(youtube && { youtube }), ...(youtubeAlternates.length && { youtubeAlternates }),
       ...(youtubeHighlights?.length && { youtubeHighlights }) };
   });
+  const currentDate = getRomeDateTime(new Date()).date;
+  const publishedMatches = mergeCalendarFromDate(
+    matchesWithYoutube, previous?.matches ?? [], currentDate,
+  );
   await mkdir(outputDirectory, { recursive: true });
   await writeFile(
     `${outputDirectory}matches.json`,
-    `${JSON.stringify({ generatedAt: generatedAt.toISOString(), season: seasonStartYear, matches: matchesWithYoutube, standings, sourceStatus: tracker.statuses }, null, 2)}\n`,
+    `${JSON.stringify({ generatedAt: generatedAt.toISOString(), season: seasonStartYear, matches: publishedMatches, standings, sourceStatus: tracker.statuses }, null, 2)}\n`,
   );
   await writeFeedManifest(outputDirectory);
   await writeFile(`${outputDirectory}youtube-videos.json`, `${JSON.stringify({
     generatedAt: generatedAt.toISOString(),
-    videos: matchesWithYoutube.flatMap(match => [match.youtube, ...(match.youtubeAlternates ?? [])]
+    videos: publishedMatches.flatMap(match => [match.youtube, ...(match.youtubeAlternates ?? [])]
       .filter(Boolean).map(video => ({
         id: video.id, date: match.date, checkedAt: video.checkedAt,
         ...(video.channelId && { channelId: video.channelId }),
       }))),
   })}\n`);
   console.log(
-    `Calendari aggiornati: ${matches.length} partite da 9 categorie e ${standings.length} classifiche ufficiali, incluse le coppe pubblicate.`,
+    `Calendari aggiornati: ${publishedMatches.length} partite da 9 categorie e ${standings.length} classifiche ufficiali, incluse le coppe pubblicate.`,
   );
 }
 

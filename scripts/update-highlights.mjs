@@ -42,10 +42,13 @@ async function main() {
     found = await fetchYoutubeHighlights(process.env.YOUTUBE_API_KEY, feed.matches, seasonStartYear);
   } catch (error) {
     console.warn(`Highlights YouTube non aggiornati: ${error instanceof Error ? error.message : String(error)}`);
-    found = { videos: [], failures: [] };
+    process.exitCode = 1;
+    return;
   }
   if (found.failures.length) {
     console.warn(`Highlights YouTube parzialmente indisponibili: ${found.failures.length}`);
+    process.exitCode = 1;
+    return;
   }
   const discovered = associateYoutubeHighlights(feed.matches, found.videos, now.toISOString());
   const matches = applyDiscoveredHighlights(feed.matches, discovered, now);

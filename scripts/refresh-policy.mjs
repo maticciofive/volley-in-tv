@@ -1,8 +1,17 @@
 export const BACKUP_SCHEDULE = '17 9,21 * * *';
+export const INTERVAL_SCHEDULE = '*/15 * * * *';
+export const CALENDAR_RETRY_COOLDOWN_MS = 60 * 60 * 1000;
 
-export function shouldRefreshFeed(schedule, generatedAt, now) {
-  if (schedule !== BACKUP_SCHEDULE) return true;
+export function shouldRefreshFeed(schedule, generatedAt, now, lastCalendarAttemptAt) {
+  if (schedule !== BACKUP_SCHEDULE && schedule !== INTERVAL_SCHEDULE) return true;
   if (typeof generatedAt !== 'string') return true;
   const age = now - Date.parse(generatedAt);
-  return !Number.isFinite(age) || age < 0 || age > 60 * 60 * 1000;
+  if (!Number.isFinite(age) || age < 0 || age > CALENDAR_RETRY_COOLDOWN_MS) {
+    const lastAttempt = typeof lastCalendarAttemptAt === 'string'
+      ? Date.parse(lastCalendarAttemptAt) : Number.NaN;
+    const sinceLastAttempt = now - lastAttempt;
+    return !Number.isFinite(sinceLastAttempt) || sinceLastAttempt < 0 ||
+      sinceLastAttempt >= CALENDAR_RETRY_COOLDOWN_MS;
+  }
+  return false;
 }
