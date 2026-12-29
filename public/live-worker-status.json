@@ -1,0 +1,21 @@
+{
+  "checkedAt": "2026-12-29T19:31:12.126Z",
+  "success": false,
+  "routes": [
+    {
+      "route": "men",
+      "status": 502,
+      "success": false
+    },
+    {
+      "route": "women",
+      "status": 200,
+      "success": true
+    },
+    {
+      "route": "fipav",
+      "status": 200,
+      "success": true
+    }
+  ]
+}
