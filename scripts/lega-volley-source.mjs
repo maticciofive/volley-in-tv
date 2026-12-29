@@ -78,12 +78,22 @@ function parseMenLiveScoreSection(html, sectionId, { includeLive = true } = {}) 
   return results;
 }
 
+const liveScoreLeagues = new Map([['1', 'superlega'], ['2', 'a2m'], ['3', 'a3m']]);
+
+/** Le sezioni presenti dipendono dalle gare del giorno: quelle diverse dai campionati sono trattate come coppe. */
 export function parseMenLiveScore(html) {
-  return [
-    ...parseMenLiveScoreSection(html, 1).map(match => ({ ...match, competition: 'superlega' })),
-    ...parseMenLiveScoreSection(html, 2).map(match => ({ ...match, competition: 'a2m' })),
-    ...parseMenLiveScoreSection(html, 3).map(match => ({ ...match, competition: 'a3m' })),
-  ];
+  const sections = new Set([...html.matchAll(/<section\b[^>]*\bid=["']serie_(\d+)["']/gi)].map(([, id]) => id));
+  if (!sections.size) throw new Error('Nessuna sezione del livescore trovata');
+  return [...sections].flatMap(id => {
+    const competition = liveScoreLeagues.get(id);
+    if (competition) return parseMenLiveScoreSection(html, id).map(match => ({ ...match, competition }));
+    try {
+      return parseMenLiveScoreSection(html, id).map(match => ({ ...match, competition: 'cup' }));
+    } catch (error) {
+      console.warn(JSON.stringify({ source: 'men', section: id, message: 'Sezione coppa non riconosciuta', error: String(error) }));
+      return [];
+    }
+  });
 }
 
 export function parseSuperlegaLiveScore(html) {
