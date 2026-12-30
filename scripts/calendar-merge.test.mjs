@@ -43,3 +43,22 @@ test('seeds the full calendar when there is no previous season feed', () => {
 
   assert.deepEqual(mergeCalendarFromDate([future, past], [], '2026-12-29'), [past, future]);
 });
+
+test('adds what arrives after a past match without changing its other data', () => {
+  const past = { id: 'past', date: '2026-12-28', time: '18:00', venue: 'Old venue', forecast: { home: 60 },
+    result: { homeSets: 3, awaySets: 1, setPoints: [] }, liveResultSource: { source: 'men' } };
+  const highlight = { id: 'highlight12', checkedAt: '2026-12-29T10:00:00Z' };
+  const official = { homeSets: 3, awaySets: 1, setPoints: [[25, 20], [20, 25], [25, 20], [25, 20]] };
+  const [merged] = mergeCalendarFromDate([{ id: 'past', date: '2026-12-28', time: '19:00', venue: 'New venue',
+    result: official, detailUrl: 'https://example.com/1', youtubeHighlights: [highlight] }], [past], '2026-12-29');
+  assert.deepEqual(merged, { id: 'past', date: '2026-12-28', time: '18:00', venue: 'Old venue',
+    forecast: { home: 60 }, result: official, detailUrl: 'https://example.com/1', youtubeHighlights: [highlight] });
+});
+
+test('accepts late results and postponements for past matches still without a result', () => {
+  const late = { id: 'late', date: '2026-12-28', time: '18:00' };
+  const moved = { id: 'moved', date: '2026-12-28', time: '20:00' };
+  const lateResult = { ...late, result: { homeSets: 3, awaySets: 0 } };
+  const newDate = { ...moved, date: '2027-01-10' };
+  assert.deepEqual(mergeCalendarFromDate([newDate, lateResult], [late, moved], '2026-12-29'), [lateResult, newDate]);
+});

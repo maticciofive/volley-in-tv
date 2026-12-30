@@ -140,7 +140,8 @@ test('validates highlight links and expires stale associations', () => {
   assert.deepEqual(currentYoutubeHighlights([item], Date.parse(checkedAt) + 3600000), [item]);
   assert.deepEqual(currentYoutubeHighlights([item, { ...item, id: 'otherVideo1' }],
     Date.parse(checkedAt) + 3600000), [item]);
-  assert.deepEqual(currentYoutubeHighlights([item], Date.parse(checkedAt) + 25 * 3600000), []);
+  assert.deepEqual(currentYoutubeHighlights([item], Date.parse(checkedAt) + 6 * 24 * 3600000), [item]);
+  assert.deepEqual(currentYoutubeHighlights([item], Date.parse(checkedAt) + 8 * 24 * 3600000), []);
 });
 
 test('checks channels using the API, scans season uploads and reports isolated failures', async () => {
@@ -203,4 +204,18 @@ test('checks canonical team channels and skips upload playlists for channels wit
   assert.ok(calls.some(url => url.searchParams.get('forHandle') === '@volleysassuolo4373'));
   assert.equal(calls.some(url => url.searchParams.get('playlistId') === 'empty'), false);
   assert.equal(calls.filter(url => url.searchParams.get('playlistId') === 'uploads').length, 1);
+});
+
+test('recognizes the HL abbreviation used by the men\'s league for cup matches', () => {
+  const league = { url: 'https://www.youtube.com/@legavolley', competitions: ['superlega', 'a2m', 'a3m'], teams: [] };
+  const cup = { id: 'cup', date: '2026-12-29', time: '19:30', competition: 'superlega',
+    tournament: 'Coppa Italia SuperLega', home: 'Gas Sales Bluenergy Piacenza', away: 'Valsa Group Modena',
+    homeTeamId: 'pc', awayTeamId: 'mo', result: { homeSets: 1, awaySets: 3 } };
+  const hl = { id: '1HDhG1MlAzE', channelId: `UC${'b'.repeat(22)}`, channelTitle: 'Lega Pallavolo Serie A',
+    title: 'Gas Sales Bluenergy Piacenza vs. Valsa Group Modena - HL Del Monte Coppa Italia',
+    publishedAt: '2026-12-29T23:00:00Z', source: league };
+  const at = '2026-12-30T09:00:00Z';
+  assert.equal(associateYoutubeHighlights([cup], [hl], at).get('cup')[0].id, hl.id);
+  const full = { ...hl, title: 'Gas Sales Bluenergy Piacenza vs. Valsa Group Modena - Del Monte Coppa Italia' };
+  assert.equal(associateYoutubeHighlights([cup], [full], at).size, 0);
 });

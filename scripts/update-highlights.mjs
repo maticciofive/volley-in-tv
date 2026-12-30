@@ -6,6 +6,9 @@ import { isYoutubeHighlight } from '../src/youtube-streams.ts';
 import { writeFeedManifest } from './feed-manifest.mjs';
 import { serializeFeed } from './feed-file.mjs';
 
+/** Rinnova la verifica di un link invariato due volte al giorno, per non ripubblicare il feed ogni 15 minuti. */
+const RECHECK_AFTER = 12 * 60 * 60 * 1000;
+
 export function applyDiscoveredHighlights(matches, discovered, now = new Date()) {
   return matches.map(match => {
     if (!match.result) {
@@ -18,7 +21,7 @@ export function applyDiscoveredHighlights(matches, discovered, now = new Date())
     if (selected) {
       if (match.youtubeHighlights?.length === 1 &&
           match.youtubeHighlights[0].id === selected.id &&
-          match.youtubeHighlights[0].checkedAt === selected.checkedAt) return match;
+          now.getTime() - Date.parse(match.youtubeHighlights[0].checkedAt) < RECHECK_AFTER) return match;
       return { ...match, youtubeHighlights: [selected] };
     }
     const old = match.youtubeHighlights?.[0];
