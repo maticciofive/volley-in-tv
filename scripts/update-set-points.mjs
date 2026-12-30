@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { fetchText } from './fetch-text.mjs';
 import { writeFeedManifest } from './feed-manifest.mjs';
 import { serializeFeed } from './feed-file.mjs';
-import { detailSource, readSetPoints } from './match-detail-source.mjs';
+import { matchDetailSource, readSetPoints } from './match-detail-source.mjs';
 
 const MAX_AGE_DAYS = 45;
 const MAX_REQUESTS = 12;
@@ -13,14 +13,14 @@ export function matchesWithoutSetPoints(matches, now = new Date()) {
   const oldest = new Date(now.getTime() - MAX_AGE_DAYS * 86400000).toISOString().slice(0, 10);
   return matches.filter(match => match.result && !match.restingTeam && match.date >= oldest &&
     (match.result.setPoints?.length ?? 0) < match.result.homeSets + match.result.awaySets &&
-    detailSource(match.detailUrl))
+    matchDetailSource(match))
     .sort((a, b) => `${b.date}T${b.time}`.localeCompare(`${a.date}T${a.time}`));
 }
 
 export async function completeSetPoints(matches, load = fetchText, now = new Date()) {
   const found = new Map();
   for (const match of matchesWithoutSetPoints(matches, now).slice(0, MAX_REQUESTS)) {
-    const { url, encoding, kind } = detailSource(match.detailUrl);
+    const { url, encoding, kind } = matchDetailSource(match);
     try {
       const setPoints = readSetPoints(await load(url, { encoding }), match, kind);
       if (setPoints) found.set(match.id, setPoints);

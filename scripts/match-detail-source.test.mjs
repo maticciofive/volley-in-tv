@@ -70,3 +70,8 @@ test('spreads the expensive YouTube searches over the day', () => {
   assert.equal(youtubeCheckDue(at - 3600000, at), false);
   assert.equal(youtubeCheckDue(at - 6 * 3600000, at), true);
 });
+
+test('uses the cup match number until the official link is available', () => {
+  const { detailUrl: _link, ...noLink } = match;
+  assert.deepEqual(matchesWithoutSetPoints([noLink, { ...noLink, id: 'fipav-1' }], now).map(item => item.id), [match.id]);
+});

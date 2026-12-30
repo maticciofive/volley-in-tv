@@ -274,7 +274,10 @@ export default {
     const cached = await cache.match(cacheKey);
     if (cached) return cached;
     try {
-      const upstream = await fetch(url, { signal: AbortSignal.timeout(10000) });
+      const upstream = await fetch(url, { signal: AbortSignal.timeout(10000) }).catch(error => {
+        if (source === 'men') return new Response(null, { status: 504 });
+        throw error;
+      });
       if (source === 'fipav' && upstream.status === 404) {
         const response = Response.json(
           { day, checkedAt: new Date().toISOString(), data: { matches: [], rejected: [] } },
@@ -285,9 +288,11 @@ export default {
         }));
         return response;
       }
+      // Per la Lega maschile resta l'archivio delle coppe: decide più avanti se basta.
+      const menUnavailable = source === 'men' && !upstream.ok;
       if (!upstream.ok) {
         await upstream.body?.cancel();
-        throw new Error(`HTTP ${upstream.status}`);
+        if (!menUnavailable) throw new Error(`HTTP ${upstream.status}`);
       }
       if (source === 'women') {
         try {
@@ -297,7 +302,7 @@ export default {
           throw error;
         }
       }
-      const bytes = await readBounded(upstream);
+      const bytes = menUnavailable ? new Uint8Array() : await readBounded(upstream);
       if (romeDay() !== day) throw new Error('La data è cambiata durante la verifica');
       const text = new TextDecoder('utf-8').decode(bytes);
       let data;
@@ -308,6 +313,7 @@ export default {
         cup = cups.status;
         let livescore = [];
         try {
+          if (menUnavailable) throw new Error(`HTTP ${upstream.status}`);
           if (!text.includes('data-lvsa-livescore')) throw new Error('Pagina Lega maschile non riconosciuta');
           if (!/Oggi non ci sono gare\./i.test(text)) livescore = parseMenLiveScore(text);
         } catch (error) {
