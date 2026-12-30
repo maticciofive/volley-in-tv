@@ -234,6 +234,29 @@ function matchesClubVideo(match, video, names, days) {
   return ['home', 'away'].every((side, index) => resemblesName(teamVariants(match, side), names[index]));
 }
 
+/** "Trento" e "Itas Trentino": stessa parola o stessa radice. */
+function sameWord(a, b) {
+  return a === b || (a.length >= 6 && b.length >= 6 && a.slice(0, 5) === b.slice(0, 5));
+}
+
+/**
+ * Titoli discorsivi dei canali delle Leghe ("Trento supera Verona in rimonta | Highlights Coppa Italia"):
+ * entrambe le squadre devono essere nominate, in una gara degli ultimi 3 giorni e con lo stesso risultato.
+ */
+function matchesStoryTitle(match, video, days) {
+  if (days > 3 || !video.source.competitions.includes(match.competition)) return false;
+  // "Squadra - Squadra" e "Squadra vs Squadra" seguono solo le regole precise sui nomi.
+  if (/\s[-–]\s|\bvs?\b/i.test(video.title)) return false;
+  if (/coppa italia/i.test(video.title) !== /coppa italia/i.test(match.tournament ?? '')) return false;
+  const score = /\b([0-3])\s*[-–]\s*([0-3])\b/.exec(video.title);
+  if (score && [score[1], score[2]].sort().join() !==
+      [match.result.homeSets, match.result.awaySets].map(String).sort().join()) return false;
+  const title = normalize(video.title).split(' ');
+  return ['home', 'away'].every(side => teamVariants(match, side).some(name =>
+    normalize(name).split(' ').some(word => word.length >= 4 && !genericWords.has(word) &&
+      title.some(other => sameWord(word, other)))));
+}
+
 function matchesSource(match, source) {
   return source.competitions.includes(match.competition) ||
     source.teams.some(team => team.competition === match.competition &&
@@ -300,12 +323,12 @@ export function associateYoutubeHighlights(matches, videos, checkedAt) {
     const described = officialMatchDescription(video);
     const officialDescription = described && correction?.date ? { ...described, date: correction.date } : described;
     const published = Date.parse(video.publishedAt);
-    if (!names || !Number.isFinite(published) || published > Date.parse(checkedAt)) continue;
+    if (!Number.isFinite(published) || published > Date.parse(checkedAt)) continue;
     const dates = explicitDates(`${video.title}\n${video.description ?? ''}`);
     const publishedDay = new Intl.DateTimeFormat('en-CA', {
       timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit',
     }).format(new Date(published));
-    let candidates = matches.filter(match => {
+    let candidates = !names ? [] : matches.filter(match => {
       if (!match.result || match.restingTeam || match.date < seasonStart || match.date >= seasonEnd ||
           !matchesSource(match, video.source)) return false;
       const days = (Date.parse(`${publishedDay}T00:00:00Z`) - Date.parse(`${match.date}T00:00:00Z`)) / 86400000;
@@ -330,11 +353,17 @@ export function associateYoutubeHighlights(matches, videos, checkedAt) {
           ['home', 'away'].some(otherSide => other[`${otherSide}TeamId`] !== match[`${side}TeamId`] &&
             matchesName(teamVariants(other, otherSide), names[index]))));
     });
-    if (!candidates.length && video.source.teams.length && !officialDescription) {
+    if (names && !candidates.length && video.source.teams.length && !officialDescription) {
       candidates = matches.filter(match => {
         const days = (Date.parse(`${publishedDay}T00:00:00Z`) - Date.parse(`${match.date}T00:00:00Z`)) / 86400000;
         return match.result && !match.restingTeam && match.date >= seasonStart && match.date < seasonEnd &&
           days >= 0 && matchesClubVideo(match, video, names, days);
+      });
+    }
+    if (!candidates.length && !officialDescription) {
+      candidates = matches.filter(match => {
+        const days = (Date.parse(`${publishedDay}T00:00:00Z`) - Date.parse(`${match.date}T00:00:00Z`)) / 86400000;
+        return match.result && !match.restingTeam && days >= 0 && matchesStoryTitle(match, video, days);
       });
     }
     if (candidates.length !== 1) continue;

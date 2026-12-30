@@ -294,3 +294,29 @@ test('applies verified corrections and splits a single unspaced hyphen', () => {
     title: 'Pallavolo Padova-Tinet Prata di Pordenone 3-0 | Gli highlights della partita🤍🖤', description: '',
     publishedAt: '2026-11-17T10:00:00Z' }], '2026-12-28T10:00:00Z').size, 1);
 });
+
+test('recognizes narrative titles on the league channels', () => {
+  const league = { url: 'https://www.youtube.com/@legavolley', competitions: ['superlega', 'a2m', 'a3m'], teams: [] };
+  const cup = (id, home, away, homeSets, awaySets, extra = {}) => ({ id, date: '2026-12-30', time: '20:30',
+    competition: 'superlega', tournament: 'Coppa Italia SuperLega', home, away, homeTeamId: `${id}h`, awayTeamId: `${id}a`,
+    result: { homeSets, awaySets }, ...extra });
+  const matches = [
+    cup('perugia', 'Sir Susa Scai Perugia', 'Vero Volley Monza', 3, 0),
+    cup('lube', 'Cucine Lube Civitanova', 'Cisterna Volley', 3, 0),
+    cup('trento', 'Itas Trentino', 'Rana Verona', 3, 1),
+    cup('modena', 'Gas Sales Bluenergy Piacenza', 'Valsa Group Modena', 1, 3, { date: '2026-12-29' }),
+    cup('campionato', 'ITAS TRENTINO TN', 'RANA VERONA', 3, 1, { tournament: undefined }),
+  ];
+  const find = (title, publishedAt = '2026-12-30T21:50:00Z', source = league) => [...associateYoutubeHighlights(matches, [{
+    id: 'abcdefghijk', channelId: `UC${'b'.repeat(22)}`, channelTitle: 'Lega', title, description: '', publishedAt, source,
+  }], '2026-12-31T10:00:00Z').keys()];
+  assert.deepEqual(find('Trento supera Verona in rimonta e accede alla Final Four di Roma | Highlights Coppa Italia'), ['trento']);
+  assert.deepEqual(find('La Lube non sbaglia: 3-0 a Cisterna e qualificazione alla Final Four | Highlights Coppa Italia'), ['lube']);
+  assert.deepEqual(find('Perugia batte Monza in tre set e raggiunge la Final Four di Roma | Highlights Coppa Italia'), ['perugia']);
+  assert.deepEqual(find('Modena firma il colpo a Piacenza: 3-1 e qualificazione alla Final Four | Highlights Coppa Italia'), ['modena']);
+  assert.deepEqual(find('La Lube non sbaglia: 3-1 a Cisterna | Highlights Coppa Italia'), []);
+  assert.deepEqual(find('Trento supera Verona in rimonta'), []);
+  assert.deepEqual(find('Trento, Perugia e Modena alla Final Four | Highlights Coppa Italia'), []);
+  assert.deepEqual(find('Perugia, Monza, Trento, Verona: tutti gli highlights di Coppa Italia'), []);
+  assert.deepEqual(find('Trento supera Verona | Highlights Coppa Italia', '2027-01-04T10:00:00Z'), []);
+});
