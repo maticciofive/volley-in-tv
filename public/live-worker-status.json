@@ -1,11 +1,11 @@
 {
-  "checkedAt": "2026-12-30T21:45:36.899Z",
-  "success": false,
+  "checkedAt": "2026-12-30T22:00:37.434Z",
+  "success": true,
   "routes": [
     {
       "route": "men",
-      "status": 502,
-      "success": false
+      "status": 200,
+      "success": true
     },
     {
       "route": "women",
