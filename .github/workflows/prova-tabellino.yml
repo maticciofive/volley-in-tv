@@ -9,4 +9,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for i in 41285 41284; do curl -sS -m 30 -A "Mozilla/5.0" "https://ww2.legavolley.it/Tabellino.asp?IdGara=$i" -o t.html -w "%{http_code} %{size_download}\n"; iconv -f windows-1252 -t utf-8 t.html | gzip -9 | base64 -w 180 | sed "s/^/B$i /"; done
+          for i in 41285 41284; do curl -sS -m 30 -A "Mozilla/5.0" "https://ww2.legavolley.it/TabellinoGara.asp?IdGara=$i" -o t.html -w "%{http_code} %{size_download}\n"; iconv -f windows-1252 -t utf-8 t.html | gzip -9 | base64 -w 180 | sed "s/^/B$i /"; done
