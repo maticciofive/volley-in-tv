@@ -20,7 +20,8 @@ const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, ''
   .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
 
 function isHighlight(title) {
-  return /\b(?:highlights?|sintesi)\b/i.test(title);
+  // La Lega maschile abbrevia in "HL" i titoli di Coppa Italia.
+  return /\b(?:highlights?|sintesi)\b/i.test(title) || /\bHL\b/.test(title);
 }
 
 function youtubeLookup(url) {

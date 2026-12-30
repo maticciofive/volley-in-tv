@@ -51,11 +51,14 @@ export function isYoutubeHighlight(value: unknown): value is YoutubeHighlight {
     typeof value.checkedAt === 'string' && Number.isFinite(Date.parse(value.checkedAt));
 }
 
+/** Oltre questo periodo senza verifiche il link non viene più mostrato. */
+export const HIGHLIGHT_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
+
 export function currentYoutubeHighlights(items: YoutubeHighlight[] | undefined, now: number): YoutubeHighlight[] {
   return (items ?? []).filter(item => {
     if (!isYoutubeHighlight(item)) return false;
     const age = now - Date.parse(item.checkedAt);
-    return age >= 0 && age <= 24 * 60 * 60 * 1000;
+    return age >= -CLOCK_SKEW_MS && age <= HIGHLIGHT_MAX_AGE;
   }).slice(0, 1);
 }
 

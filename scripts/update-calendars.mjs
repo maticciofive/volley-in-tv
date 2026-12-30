@@ -8,7 +8,7 @@ import { saveTeamSnapshots, SNAPSHOT_DAYS_AHEAD } from '../src/team-snapshots.ts
 import { serializeFeed } from './feed-file.mjs';
 import { associateYoutubeVideos, fetchSpikeVideos, fetchYoutubeVideos } from './youtube-source.mjs';
 import { associateYoutubeHighlights, fetchYoutubeHighlights, selectYoutubeHighlights } from './youtube-highlights.mjs';
-import { isYoutubeHighlight, isYoutubeVideo } from '../src/youtube-streams.ts';
+import { HIGHLIGHT_MAX_AGE, isYoutubeHighlight, isYoutubeVideo } from '../src/youtube-streams.ts';
 import { retainPreviousResults } from './live-results.mjs';
 import { writeFeedManifest } from './feed-manifest.mjs';
 import { mergeCalendarFromDate } from './calendar-merge.mjs';
@@ -1327,7 +1327,7 @@ async function main() {
       const age = generatedAt.getTime() - Date.parse(item.checkedAt);
       if (!match.result || (!allHighlightsFailed && !failedHighlightSources.has(item.sourceUrl)) ||
           !isYoutubeHighlight(item) || !Number.isFinite(age) ||
-          age < 0 || age > 24 * 60 * 60 * 1000) continue;
+          age < 0 || age > HIGHLIGHT_MAX_AGE) continue;
       if (!highlights.has(match.id)) highlights.set(match.id, []);
       if (!highlights.get(match.id).some(existing => existing.id === item.id)) highlights.get(match.id).push(item);
     }
