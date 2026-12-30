@@ -199,7 +199,8 @@ async function main() {
   if (process.env.GITHUB_OUTPUT) {
     appendFileSync(process.env.GITHUB_OUTPUT, `agent_success=${status.success ? 'true' : 'false'}\n`);
   }
-  console.log(JSON.stringify(status, null, 2));
+  // Nel log va il giro appena eseguito, anche quando lo stato pubblicato resta quello precedente.
+  console.log(JSON.stringify(candidateStatus, null, 2));
   if (!status.success) process.exitCode = 1;
 }
 
