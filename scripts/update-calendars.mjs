@@ -6,6 +6,7 @@ import { parsePallavoloCalendar, parsePallavoloStandings } from './pallavolo-sou
 import { saveForecastSnapshots } from '../src/forecast-snapshots.ts';
 import { saveTeamSnapshots, SNAPSHOT_DAYS_AHEAD } from '../src/team-snapshots.ts';
 import { serializeFeed } from './feed-file.mjs';
+import { youtubeCheckDue } from './refresh-policy.mjs';
 import { associateYoutubeVideos, fetchSpikeVideos, fetchYoutubeVideos } from './youtube-source.mjs';
 import { associateYoutubeHighlights, fetchYoutubeHighlights, selectYoutubeHighlights } from './youtube-highlights.mjs';
 import { HIGHLIGHT_MAX_AGE, isYoutubeHighlight, isYoutubeVideo } from '../src/youtube-streams.ts';
@@ -1247,11 +1248,19 @@ async function main() {
       tracker.statuses[`pallavolo-standings:${key}`]?.stale === false;
   });
   const matchesWithForecasts = saveForecastSnapshots(matches, previous?.matches ?? [], generatedAt, freshStandings);
+  // La quota giornaliera di YouTube (10.000 unità) non basta per ripetere ogni ora le ricerche più costose.
+  const youtubeDue = key => {
+    const updatedAt = Date.parse(previous?.sourceStatus?.[key]?.updatedAt ?? '');
+    return youtubeCheckDue(updatedAt, generatedAt.getTime());
+  };
   const youtubeSources = [];
   const youtubeFailures = new Set();
   const failedSpikeHandles = new Set();
   let spikeChannels = [];
-  try {
+  if (!youtubeDue('youtube')) {
+    youtubeFailures.add('league');
+    tracker.statuses.youtube = previous.sourceStatus.youtube;
+  } else try {
     const videos = await fetchYoutubeVideos(process.env.YOUTUBE_API_KEY);
     youtubeSources.push(...videos);
     tracker.statuses.youtube = { label: 'YouTube', updatedAt: generatedAt.toISOString(), stale: false };
@@ -1263,7 +1272,10 @@ async function main() {
       ? { ...previousStatus, stale: true }
       : { label: 'YouTube (mai verificato)', updatedAt: generatedAt.toISOString(), stale: true };
   }
-  try {
+  if (!youtubeDue('youtube:spike')) {
+    youtubeFailures.add('spike');
+    tracker.statuses['youtube:spike'] = previous.sourceStatus['youtube:spike'];
+  } else try {
     const spike = await fetchSpikeVideos(process.env.YOUTUBE_API_KEY);
     spikeChannels = spike.channels;
     youtubeSources.push(...spike.videos);
@@ -1306,7 +1318,10 @@ async function main() {
   let highlights = new Map();
   let failedHighlightSources = new Set();
   let allHighlightsFailed = false;
-  try {
+  if (!youtubeDue('youtube:highlights')) {
+    allHighlightsFailed = true;
+    tracker.statuses['youtube:highlights'] = previous.sourceStatus['youtube:highlights'];
+  } else try {
     const found = await fetchYoutubeHighlights(process.env.YOUTUBE_API_KEY, matchesWithForecasts, seasonStartYear);
     highlights = associateYoutubeHighlights(matchesWithForecasts, found.videos, generatedAt.toISOString());
     failedHighlightSources = new Set(found.failures.map(failure => failure.url));

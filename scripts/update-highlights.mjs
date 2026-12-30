@@ -46,7 +46,8 @@ async function main() {
   const seasonStartYear = now.getUTCMonth() >= 7 ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
   let found;
   try {
-    found = await fetchYoutubeHighlights(process.env.YOUTUBE_API_KEY, feed.matches, seasonStartYear);
+    found = await fetchYoutubeHighlights(process.env.YOUTUBE_API_KEY, feed.matches, seasonStartYear, fetch,
+      { recentOnly: true });
   } catch (error) {
     console.warn(`Highlights YouTube non aggiornati: ${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = 1;
@@ -61,8 +62,8 @@ async function main() {
     }
   }
   const discovered = associateYoutubeHighlights(feed.matches, found.videos, now.toISOString());
-  const matches = applyDiscoveredHighlights(feed.matches, discovered, now,
-    new Set(found.failures.map(failure => failure.url)));
+  // Qui si vedono solo i video recenti: i link già salvati li ricontrolla la verifica completa dei calendari.
+  const matches = applyDiscoveredHighlights(feed.matches, discovered, now, { has: () => true });
   const changed = matches.filter((match, index) => match !== feed.matches[index]).length;
   if (changed) {
     await writeFile(path, serializeFeed({ ...feed, matches }));
