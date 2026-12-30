@@ -2,20 +2,25 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { appendFileSync } from 'node:fs';
 import { associateYoutubeHighlights, fetchYoutubeHighlights, selectYoutubeHighlights } from './youtube-highlights.mjs';
-import { isYoutubeHighlight } from '../src/youtube-streams.ts';
+import { HIGHLIGHT_MAX_AGE, isYoutubeHighlight } from '../src/youtube-streams.ts';
 import { writeFeedManifest } from './feed-manifest.mjs';
 import { serializeFeed } from './feed-file.mjs';
 
 /** Rinnova la verifica di un link invariato due volte al giorno, per non ripubblicare il feed ogni 15 minuti. */
 const RECHECK_AFTER = 12 * 60 * 60 * 1000;
 
-export function applyDiscoveredHighlights(matches, discovered, now = new Date()) {
+/** I link dei canali in `failedSources`, che ora non rispondono, restano fino alla scadenza. */
+export function applyDiscoveredHighlights(matches, discovered, now = new Date(), failedSources = new Set()) {
   return matches.map(match => {
     if (!match.result) {
       if (match.youtubeHighlights === undefined) return match;
       const { youtubeHighlights: _removed, ...withoutHighlights } = match;
       return withoutHighlights;
     }
+    const old = match.youtubeHighlights?.[0];
+    const age = now.getTime() - Date.parse(old?.checkedAt ?? '');
+    const usable = isYoutubeHighlight(old) && age >= 0;
+    if (usable && failedSources.has(old.sourceUrl) && age <= HIGHLIGHT_MAX_AGE) return match;
     const items = discovered.get(match.id) ?? [];
     const selected = selectYoutubeHighlights(items, match.competition);
     if (selected) {
@@ -24,9 +29,7 @@ export function applyDiscoveredHighlights(matches, discovered, now = new Date())
           now.getTime() - Date.parse(match.youtubeHighlights[0].checkedAt) < RECHECK_AFTER) return match;
       return { ...match, youtubeHighlights: [selected] };
     }
-    const old = match.youtubeHighlights?.[0];
-    const age = now.getTime() - Date.parse(old?.checkedAt ?? '');
-    if (isYoutubeHighlight(old) && Number.isFinite(age) && age >= 0 && age <= 24 * 60 * 60 * 1000) return match;
+    if (usable && age <= 24 * 60 * 60 * 1000) return match;
     if (match.youtubeHighlights === undefined) return match;
     const { youtubeHighlights: _removed, ...withoutHighlights } = match;
     return withoutHighlights;
@@ -50,12 +53,16 @@ async function main() {
     return;
   }
   if (found.failures.length) {
-    console.warn(`Highlights YouTube parzialmente indisponibili: ${found.failures.length}`);
-    process.exitCode = 1;
-    return;
+    console.warn(`Canali highlights saltati: ${found.failures.map(({ url, message }) => `${url} (${message})`).join('; ')}`);
+    // Senza alcun video il problema è generale: si riprova senza toccare i link salvati.
+    if (!found.videos.length) {
+      process.exitCode = 1;
+      return;
+    }
   }
   const discovered = associateYoutubeHighlights(feed.matches, found.videos, now.toISOString());
-  const matches = applyDiscoveredHighlights(feed.matches, discovered, now);
+  const matches = applyDiscoveredHighlights(feed.matches, discovered, now,
+    new Set(found.failures.map(failure => failure.url)));
   const changed = matches.filter((match, index) => match !== feed.matches[index]).length;
   if (changed) {
     await writeFile(path, serializeFeed({ ...feed, matches }));
