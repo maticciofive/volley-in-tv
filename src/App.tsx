@@ -2275,8 +2275,6 @@ export default function App() {
   const todayMatches = filteredMatches.filter(
     match => !match.restingTeam && match.date === getTodayString()
   ).length;
-  const hasTodayMatches = (matchesByDate[getTodayString()] ?? [])
-    .some(match => !match.restingTeam);
 
   return (
     <ForecastContext.Provider value={forecastContext}>
@@ -2811,7 +2809,8 @@ export default function App() {
           </div>
         ) : (
           <>
-            {isDailyFocus && !hasTodayMatches && previousPlayedDay && (
+            {/* Sempre prima della giornata di oggi, anche quando ci sono gare in programma. */}
+            {isDailyFocus && previousPlayedDay && (
               <PlayedMatchesAccordion
                 key={previousPlayedDay.date}
                 matches={previousPlayedDay.matches}
@@ -2856,18 +2855,6 @@ export default function App() {
                     sourceStatus={sourceStatus}
                   />
                 ))}
-                {isDailyFocus && hasTodayMatches && previousPlayedDay && (
-                  <PlayedMatchesAccordion
-                    key={previousPlayedDay.date}
-                    matches={previousPlayedDay.matches}
-                    standings={standings}
-                    firstLegs={firstLegsByMatchId}
-                    recentResultsByTeam={recentResultsByTeam}
-                    sourceStatus={sourceStatus}
-                    heading={`Gare disputate ${formatDate(previousPlayedDay.date)}`}
-                    showMatchDates={false}
-                  />
-                )}
               </>
             )}
             {!selectedTeam && (selectedGroupTable || selectedCupFilter) && (

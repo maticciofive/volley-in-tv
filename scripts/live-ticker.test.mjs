@@ -85,3 +85,11 @@ test('lets the top of the menu scroll away on small screens', async () => {
   assert.match(top, /id="calendar-date"/);
   assert.match(app, /setProperty\('--menu-top-height'/);
 });
+
+test('shows the previous played day once, before the daily schedule', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const app = await readFile(new URL('../src/App.tsx', import.meta.url), 'utf8');
+  const main = app.slice(app.indexOf('{/* Main Content */}'), app.indexOf('{/* Link calendari */}'));
+  assert.equal(main.split('previousPlayedDay.matches').length, 2);
+  assert.ok(main.indexOf('previousPlayedDay.matches') < main.indexOf('displayDates.map'));
+});
