@@ -219,3 +219,40 @@ test('recognizes the HL abbreviation used by the men\'s league for cup matches',
   const full = { ...hl, title: 'Gas Sales Bluenergy Piacenza vs. Valsa Group Modena - Del Monte Coppa Italia' };
   assert.equal(associateYoutubeHighlights([cup], [full], at).size, 0);
 });
+
+test('accepts irregular league titles and descriptions without mixing up matches', () => {
+  const women = 'UCnQA-X8zl0Mwg0Aj2XYIipw';
+  const men = { url: 'https://www.youtube.com/@legavolley', competitions: ['superlega', 'a2m', 'a3m'], teams: [] };
+  const lvf = { url: 'https://www.youtube.com/@legavolleyfemminile', competitions: ['a1f', 'a2f'], teams: [] };
+  const at = '2026-12-28T10:00:00Z';
+  const match = (id, date, competition, home, homeTeamId, away, awayTeamId) => ({ id, date, time: '17:00',
+    competition, home, away, homeTeamId, awayTeamId, result: { homeSets: 3, awaySets: 0 } });
+  const clip = (title, publishedAt, source, description = '') => ({ id: 'abcdefghijk', title, description, publishedAt,
+    channelId: source === lvf ? women : `UC${'b'.repeat(22)}`, channelTitle: 'Lega', source });
+  const find = (item, video) => associateYoutubeHighlights([].concat(item), [video], at);
+
+  const prata = match('m1', '2026-12-20', 'superlega', 'GAS SALES BLUENERGY PIACENZA', 'pc', 'TINET PRATA DI PORDENONE', '11472');
+  const cut = 'Gas Sales Bluenergy Piacenza vs. Tinet Prata di Pordenone - Superlega Credem Banca VBTV Match Highli';
+  assert.equal(find(prata, clip(cut, '2026-12-21T09:00:00Z', men)).size, 1);
+  assert.equal(find(prata, clip(cut.replace('Match Highli', 'Full Match'), '2026-12-21T09:00:00Z', men)).size, 0);
+
+  const monviso = match('w1', '2026-12-20', 'a2f', 'Wash4Green Monviso Volley', 'mv', 'C.B.L. Costa Volpino', 'cv');
+  const other = match('w2', '2026-12-20', 'a2f', 'Club Italia', 'ci', 'Tenaglia Altino Avastese Volley', 'al');
+  const noWord = 'Monviso - Costa Volpino I 15^ giornata LVF A2 Fineco I LVF 2026/2027';
+  const own = 'Watch the Match Highlights from Wash4Green Monviso Volley vs. C.B.L. Costa Volpino, 12/20/2026 00:00:00';
+  const pasted = 'Watch the Match Highlights from Club Italia vs. Tenaglia Altino Avastese Volley, 12/20/2026';
+  assert.equal(find(monviso, clip(noWord, '2026-12-21T09:00:00Z', lvf, own)).size, 1);
+  assert.equal(find(monviso, clip(noWord, '2026-12-21T09:00:00Z', lvf)).size, 0);
+  assert.deepEqual([...find([monviso, other], clip(noWord, '2026-12-21T09:00:00Z', lvf, pasted)).keys()], ['w1']);
+  assert.equal(find(monviso, clip(noWord, '2026-12-21T09:00:00Z', lvf, pasted.replace('12/20', '12/13'))).size, 0);
+
+  const messina = match('w3', '2026-12-27', 'a2f', 'Trasporti Bressan Offanengo', '11656', 'Cosedil F3 Motors Akademia Messina', '10064');
+  assert.equal(find(messina, clip('Offanengo - Messina I Highlights I 16^ giornata', '2026-12-28T08:00:00Z', lvf,
+    'Watch the Match Highlights from Dragons Offanengo vs. Cosedil Akademia Messina, 12/27/2026')).size, 1);
+  const padova = match('m2', '2026-12-20', 'superlega', 'PALLAVOLO PADOVA', '7646', 'VALSA GROUP MODENA', 'mo');
+  assert.equal(find(padova, clip('Sonepar Padova vs. Valsa Group Modena - Superlega Credem Banca VBTV Match Highlights',
+    '2026-12-21T09:00:00Z', men)).size, 1);
+  const belluno = match('m3', '2026-12-20', 'a2m', 'YUASA BATTERY GROTTAZZOLINA', '11466', 'BELLUNO VOLLEY', 'bl');
+  assert.equal(find(belluno, clip('Highlights A2 | 5a Andata | 20/12/2026: Yuasa Grottazzolina - Belluno Volley 3-1',
+    '2026-12-21T09:00:00Z', men)).size, 1);
+});
