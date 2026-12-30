@@ -264,8 +264,14 @@ export function associateYoutubeHighlights(matches, videos, checkedAt) {
         matchesName(teamVariants(match, side), names[index]));
       if (!officialDescription) return titleMatches.every(Boolean);
       // La descrizione può essere rimasta quella di un'altra gara della giornata: con entrambe
-      // le squadre nel titolo basta che la data coincida.
-      if (titleMatches.every(Boolean) && officialDescription.date === match.date) return true;
+      // le squadre nel titolo basta che la data coincida, se la descrizione non indica
+      // un'altra gara dello stesso giorno con una delle due squadre (caso ambiguo).
+      if (titleMatches.every(Boolean) && officialDescription.date === match.date &&
+          !matches.some(other => other !== match && other.date === match.date &&
+            other.competition === match.competition &&
+            [other.homeTeamId, other.awayTeamId].some(id => id === match.homeTeamId || id === match.awayTeamId) &&
+            ['home', 'away'].every((side, index) =>
+              matchesName(teamVariants(other, side), officialDescription.names[index])))) return true;
       if (officialDescription.date !== match.date ||
           !['home', 'away'].every((side, index) =>
             matchesName(teamVariants(match, side), officialDescription.names[index]))) return false;
