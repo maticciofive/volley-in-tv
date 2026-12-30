@@ -14,14 +14,28 @@ const publicChannels = [
 const rosterAliases = {
   // Official league highlight: https://www.youtube.com/watch?v=CoUDrNrW5fg
   'a2m:10549': ['Gruppo Fisiomed Macerata'],
+  // Lega maschile: https://www.youtube.com/watch?v=jmNdtM5MPf0
+  'a2m:11466': ['Yuasa Grottazzolina'],
+  // Lega maschile: https://www.youtube.com/watch?v=STv_hYeoOfI
+  'superlega:7646': ['Sonepar Padova'],
+  // Lega femminile: https://www.youtube.com/watch?v=aE2ZnhCBJLU
+  'a2f:11656': ['Dragons Offanengo'],
+  // Lega femminile: https://www.youtube.com/watch?v=urqUQAnfWF4
+  'a2f:10064': ['Cosedil Akademia Messina'],
 };
 
 const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
 
-function isHighlight(title) {
+const womenLeagueChannel = 'UCnQA-X8zl0Mwg0Aj2XYIipw';
+
+function isHighlight(title, description = '', channelId = undefined) {
   // La Lega maschile abbrevia in "HL" i titoli di Coppa Italia.
-  return /\b(?:highlights?|sintesi)\b/i.test(title) || /\bHL\b/.test(title);
+  return /\b(?:highlights?|sintesi)\b/i.test(title) || /\bHL\b/.test(title) ||
+    // YouTube taglia i titoli a 100 caratteri: "... VBTV Match Highli".
+    (title.length >= 95 && /\bmatch h(?:i(?:g(?:h(?:l(?:i(?:g(?:h(?:t)?)?)?)?)?)?)?)?$/i.test(title.trim())) ||
+    // A volte la Lega femminile dimentica "Highlights" nel titolo, ma non nella descrizione.
+    (channelId === womenLeagueChannel && /^Watch the Match Highlights from\s/im.test(description ?? ''));
 }
 
 function youtubeLookup(url) {
@@ -123,7 +137,7 @@ export async function fetchYoutubeHighlights(key, matches, seasonStartYear, fetc
         const id = item.contentDetails?.videoId;
         if (!/^[\w-]{11}$/.test(id ?? '') || item.snippet?.videoOwnerChannelId !== source.id ||
             typeof item.snippet?.title !== 'string') throw new Error('Video o autore non valido');
-        if (!isHighlight(item.snippet.title)) continue;
+        if (!isHighlight(item.snippet.title, item.snippet.description, source.id)) continue;
         videos.push({
           id, channelId: source.id, title: item.snippet.title,
           channelTitle: item.snippet.videoOwnerChannelTitle ?? item.snippet.channelTitle,
@@ -144,8 +158,9 @@ export async function fetchYoutubeHighlights(key, matches, seasonStartYear, fetc
 }
 
 function titleTeams(title) {
-  for (const part of title.replace(/\s+I\s+(?=(?:highlights?|sintesi)\b)/i, ' | ').split('|')) {
+  for (const part of title.replace(/\s+I\s+(?=(?:highlights?|sintesi)\b|\d+\^)/i, ' | ').split('|')) {
     let text = part.trim().replace(/^\s*(?:highlights?|sintesi)\s*[:–—-]?\s*/i, '')
+      .replace(/^\d{1,2}\/\d{1,2}\/20\d{2}\s*:\s*/, '')
       .replace(/\s+\d\s*[-–]\s*\d\s*$/, '');
     const versus = text.split(/\s+vs?\.?\s+/i);
     if (versus.length === 2) {
@@ -199,7 +214,7 @@ function explicitDates(text) {
 }
 
 function officialMatchDescription(video) {
-  if (video.channelId !== 'UCnQA-X8zl0Mwg0Aj2XYIipw' || typeof video.description !== 'string') return;
+  if (video.channelId !== womenLeagueChannel || typeof video.description !== 'string') return;
   const found = /^Watch the Match Highlights from\s+(.+?)\s+vs\.?\s+(.+?),\s*(\d{1,2})\/(\d{1,2})\/(20\d{2})\s*$/im
     .exec(video.description);
   if (!found) return;
@@ -230,7 +245,7 @@ export function associateYoutubeHighlights(matches, videos, checkedAt) {
   const seasonStart = `${year}-08-01`;
   const seasonEnd = `${year + 1}-08-01`;
   for (const video of videos) {
-    if (!/^[\w-]{11}$/.test(video.id ?? '') || !video.source || !isHighlight(video.title ?? '') ||
+    if (!/^[\w-]{11}$/.test(video.id ?? '') || !video.source || !isHighlight(video.title ?? '', video.description, video.channelId) ||
         typeof video.channelTitle !== 'string' || !video.channelTitle.trim()) continue;
     const names = titleTeams(video.title);
     const officialDescription = officialMatchDescription(video);
@@ -248,6 +263,9 @@ export function associateYoutubeHighlights(matches, videos, checkedAt) {
       const titleMatches = ['home', 'away'].map((side, index) =>
         matchesName(teamVariants(match, side), names[index]));
       if (!officialDescription) return titleMatches.every(Boolean);
+      // La descrizione può essere rimasta quella di un'altra gara della giornata: con entrambe
+      // le squadre nel titolo basta che la data coincida.
+      if (titleMatches.every(Boolean) && officialDescription.date === match.date) return true;
       if (officialDescription.date !== match.date ||
           !['home', 'away'].every((side, index) =>
             matchesName(teamVariants(match, side), officialDescription.names[index]))) return false;
