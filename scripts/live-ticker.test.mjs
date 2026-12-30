@@ -68,10 +68,20 @@ test('renders live teams, set scores and an empty state', async () => {
 test('keeps the live cards outside the fixed menu', async () => {
   const { readFile } = await import('node:fs/promises');
   const app = await readFile(new URL('../src/App.tsx', import.meta.url), 'utf8');
-  const start = app.indexOf('<nav className={`sticky');
+  const start = app.indexOf('<nav ref={menuRef}');
   const menu = app.slice(start, app.indexOf('</nav>', start));
   assert.ok(start > 0);
   assert.match(menu, /<LiveTicker /);
   assert.doesNotMatch(menu, /<LiveMatchCards /);
   assert.ok(app.indexOf('<LiveMatchCards ') > app.indexOf('id="favorite-teams-heading"'));
+});
+
+test('lets the top of the menu scroll away on small screens', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile(new URL('../src/index.css', import.meta.url), 'utf8');
+  const app = await readFile(new URL('../src/App.tsx', import.meta.url), 'utf8');
+  assert.match(css, /@media \(max-width: 639px\)[^}]*\.calendar-menu \{\s*top: calc\(-1 \* var\(--menu-top-height/);
+  const top = app.slice(app.indexOf('<div ref={menuTopRef}>'), app.indexOf('<CalendarStrip', app.indexOf('<div ref={menuTopRef}>')));
+  assert.match(top, /id="calendar-date"/);
+  assert.match(app, /setProperty\('--menu-top-height'/);
 });

@@ -73,6 +73,18 @@ body {
   .live-ticker-moving { animation: none; }
 }
 
+/* Schermi piccoli: settimana e campo data scorrono via, restano fissi giorni e ticker. */
+@media (max-width: 639px), (max-height: 500px) {
+  .calendar-menu {
+    top: calc(-1 * var(--menu-top-height, 0px));
+  }
+
+  .calendar-day {
+    height: 5rem;
+    padding-block: 0.25rem;
+  }
+}
+
 /* Custom scrollbar for main content */
 ::-webkit-scrollbar {
   width: 8px;
