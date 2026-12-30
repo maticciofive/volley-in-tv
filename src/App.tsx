@@ -342,7 +342,10 @@ function getCurrentWeekStart(): string {
 }
 
 function scrollToElement(element: HTMLElement) {
-  const navigationHeight = document.querySelector('nav')?.getBoundingClientRect().height ?? 0;
+  const navigation = document.querySelector('nav');
+  // Sugli schermi piccoli la parte alta del menu esce dallo schermo (top negativo): conta solo quella visibile.
+  const navigationHeight = navigation ? Math.max(0, navigation.getBoundingClientRect().height +
+    Math.min(0, parseFloat(getComputedStyle(navigation).top) || 0)) : 0;
   window.scrollTo({
     top: window.scrollY + element.getBoundingClientRect().top - navigationHeight - 12,
     behavior: 'smooth',
@@ -1500,7 +1503,7 @@ const CalendarStrip = memo(function CalendarStrip({
                     aria-label={`${formatDate(date)}: ${games} partite, ${rests} riposi`}
                     aria-pressed={selectedDate === date}
                     onClick={() => onSelectDate(date)}
-                    className={`flex h-24 min-w-0 flex-col items-center rounded-xl px-0 py-2 text-center sm:px-1 ${
+                    className={`calendar-day flex h-24 min-w-0 flex-col items-center rounded-xl px-0 py-2 text-center sm:px-1 ${
                       selectedDate === date
                         ? 'bg-blue-700 text-white ring-2 ring-blue-300'
                         : isToday
@@ -1651,6 +1654,23 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const refreshInProgress = useRef(false);
+  const menuRef = useRef<HTMLElement>(null);
+  const menuTopRef = useRef<HTMLDivElement>(null);
+  // Altezza della parte del menu che sugli schermi piccoli scorre via con la pagina (vedi index.css).
+  useEffect(() => {
+    const menu = menuRef.current;
+    const top = menuTopRef.current;
+    if (!menu || !top) return;
+    const measure = () => menu.style.setProperty('--menu-top-height', `${top.offsetHeight}px`);
+    measure();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', measure);
+      return () => window.removeEventListener('resize', measure);
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(top);
+    return () => observer.disconnect();
+  }, []);
   const [liveScores, setLiveScores] = useState<Map<string, LiveScore>>(() => new Map());
   const [youtubeLive, setYoutubeLive] = useState<YoutubeLiveStatus>();
   const [clockNow, setClockNow] = useState(() => Date.now());
@@ -2400,8 +2420,9 @@ export default function App() {
       </section>
 
       {/* Week Navigation */}
-      <nav className={`sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm ${selectedGroup ? 'hidden' : ''}`}>
+      <nav ref={menuRef} className={`calendar-menu sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm ${selectedGroup ? 'hidden' : ''}`}>
         <div className="max-w-7xl mx-auto px-4">
+          <div ref={menuTopRef}>
           <div className="flex items-center justify-between py-3">
             <button type="button" aria-label="Settimana precedente" onClick={goToPrevWeek} disabled={currentWeekStart === '0001-01-01'} className="p-2 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-40">
               <ChevronLeft size={20} />
@@ -2444,6 +2465,7 @@ export default function App() {
               }}
               className="rounded-lg border border-gray-200 px-2 py-1 text-gray-700"
             />
+          </div>
           </div>
 
           {calendarDateError && <p role="alert" className="pb-2 text-center text-xs text-red-700">{calendarDateError}</p>}

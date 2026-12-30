@@ -24,6 +24,7 @@ Tra campionati e calendari diversi, trovare la prossima partita può sembrare un
 
 - **Pianifica la settimana:** scorri orizzontalmente le date, organizzate in settimane da lunedì a domenica, e individua subito partite e riposi. Le frecce e il selettore della data restano disponibili per spostarti.
 - **Vai dritto alla gara:** seleziona una data per vedere gli incontri in programma quel giorno.
+- **Menu compatto sui telefoni:** scorrendo la pagina restano fissi solo i giorni e il ticker; settimana e campo data riappaiono tornando in alto.
 - **Gare in diretta:** sotto le date trovi il ticker delle gare con livescore disponibile e, dopo le squadre preferite, le relative schede, che scorrono con la pagina; selezionane una per aprire la relativa scheda. I filtri sotto il ticker mostrano tutte le categorie con gare live oppure soltanto quelle selezionate, indipendentemente dai filtri del calendario. Se l'elenco supera lo schermo scorre automaticamente: puoi mettere in pausa lo scorrimento o scorrerlo manualmente, anche con movimento ridotto o usando la tastiera.
 - **Esplora le date di gara:** sotto i campionati trovi fino a cinque date precedenti e cinque successive con gare dei campionati selezionati.
 - **Segui la tua squadra:** cerca per nome della squadra o dell’impianto; per una squadra riconosciuta trovi prima le gare giocate in un elenco espandibile, poi le prossime gare raggruppate per data.
