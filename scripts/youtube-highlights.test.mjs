@@ -256,3 +256,41 @@ test('accepts irregular league titles and descriptions without mixing up matches
   assert.equal(find(belluno, clip('Highlights A2 | 5a Andata | 20/12/2026: Yuasa Grottazzolina - Belluno Volley 3-1',
     '2026-12-21T09:00:00Z', men)).size, 1);
 });
+
+test('recognizes informal club titles only for their own recent match', () => {
+  const club = { url: 'https://www.youtube.com/channel/UCpgjeLkLPwJw7x0o6suD3uw', competitions: [],
+    teams: [{ competition: 'bm', id: 'casoria' }] };
+  const match = { id: 'bm1', date: '2026-12-12', time: '18:00', competition: 'bm', home: 'VOLLEY CASORIA NA',
+    away: 'OPPORTUNITY SHOP RIONETERRA NA', homeTeamId: 'casoria', awayTeamId: 'rione', result: { homeSets: 3, awaySets: 2 } };
+  const clip = { id: 'abcdefghijk', channelId: `UC${'c'.repeat(22)}`, channelTitle: 'Volley Casoria', source: club,
+    title: 'VOLLEY CASORIA - RIONE TERRA POZZUOLI 3-2 | Highlights | 9ª Giornata Pallavolo Serie B 26/27',
+    publishedAt: '2026-12-14T09:00:00Z' };
+  const count = (changes, item = match) =>
+    associateYoutubeHighlights([item], [{ ...clip, ...changes }], '2026-12-28T10:00:00Z').size;
+  assert.equal(count({}), 1);
+  assert.equal(count({ title: clip.title.replace('3-2', '3-0') }), 0);
+  assert.equal(count({ title: clip.title.replace('RIONE TERRA POZZUOLI', 'VOLLEY META') }), 0);
+  assert.equal(count({ title: clip.title.replace('Serie B', 'Under 19') }), 0);
+  assert.equal(count({ title: clip.title.replace('Serie B', 'Serie C') }), 0);
+  assert.equal(count({ publishedAt: '2026-12-22T09:00:00Z' }), 0);
+  assert.equal(count({ source: { ...club, teams: [{ competition: 'bm', id: 'other' }] } }), 0);
+  assert.equal(count({ title: 'Highlights 12 dicembre Volley Casoria VS Rione Terra 🏐' }), 1);
+  assert.equal(associateYoutubeHighlights([match, { ...match, id: 'bm2', date: '2026-12-10' }], [clip],
+    '2026-12-28T10:00:00Z').size, 0);
+});
+
+test('applies verified corrections and splits a single unspaced hyphen', () => {
+  const lvf = { url: 'https://www.youtube.com/@legavolleyfemminile', competitions: ['a1f', 'a2f'], teams: [] };
+  const match = { id: 'a2', date: '2026-10-25', time: '17:00', competition: 'a2f', home: 'C.B.L. Costa Volpino',
+    away: 'Panbiscò Leonessa Altamura', homeTeamId: 'cv', awayTeamId: 'al', result: { homeSets: 0, awaySets: 3 } };
+  const clip = { id: '70ETajP7KDs', channelId: 'UCnQA-X8zl0Mwg0Aj2XYIipw', channelTitle: 'LVF', source: lvf,
+    title: 'Roma - Altino I Highlights 5^ giornata LVF A2 Fineco I LVF 2026/2027', publishedAt: '2026-10-25T20:00:00Z',
+    description: 'Watch the Match Highlights from C.B.L. Costa Volpino vs. Panbiscò Leonessa Altamura, 10/25/2026' };
+  assert.equal(associateYoutubeHighlights([match], [clip], '2026-12-28T10:00:00Z').size, 1);
+  const padova = { ...match, id: 'sl', competition: 'superlega', date: '2026-11-16', home: 'PALLAVOLO PADOVA',
+    away: 'TINET PRATA DI PORDENONE', homeTeamId: '7646', awayTeamId: '11472', result: { homeSets: 3, awaySets: 0 } };
+  const source = { url: 'https://www.youtube.com/user/PallavoloPadova', competitions: [], teams: [{ competition: 'superlega', id: '7646' }] };
+  assert.equal(associateYoutubeHighlights([padova], [{ ...clip, id: 'abcdefghijk', channelId: `UC${'d'.repeat(22)}`, source,
+    title: 'Pallavolo Padova-Tinet Prata di Pordenone 3-0 | Gli highlights della partita🤍🖤', description: '',
+    publishedAt: '2026-11-17T10:00:00Z' }], '2026-12-28T10:00:00Z').size, 1);
+});
