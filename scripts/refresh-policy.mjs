@@ -15,3 +15,10 @@ export function shouldRefreshFeed(schedule, generatedAt, now, lastCalendarAttemp
   }
   return false;
 }
+
+/** Ricerche YouTube complete: al massimo ogni 6 ore, con un margine per i giri automatici. */
+const YOUTUBE_CHECK_INTERVAL = (6 * 60 - 10) * 60 * 1000;
+
+export function youtubeCheckDue(updatedAt, now) {
+  return !Number.isFinite(updatedAt) || updatedAt > now || now - updatedAt >= YOUTUBE_CHECK_INTERVAL;
+}

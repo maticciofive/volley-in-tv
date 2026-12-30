@@ -39,10 +39,18 @@ async function cupResults(day, now) {
 }
 
 async function menResults(day, now) {
-  const html = await fetchText('https://www.legavolley.it/livescore/');
-  if (!html.includes('data-lvsa-livescore')) throw new Error('Pagina Lega maschile non riconosciuta');
-  const livescore = /Oggi non ci sono gare\./i.test(html) ? [] : parseMenLiveScore(html);
-  const matches = mergeCupEvents(livescore, await cupResults(day, now));
+  const cups = await cupResults(day, now);
+  let livescore = [];
+  try {
+    const html = await fetchText('https://www.legavolley.it/livescore/');
+    if (!html.includes('data-lvsa-livescore')) throw new Error('Pagina Lega maschile non riconosciuta');
+    if (!/Oggi non ci sono gare\./i.test(html)) livescore = parseMenLiveScore(html);
+  } catch (error) {
+    // Le gare di coppa hanno una fonte propria: il livescore non disponibile non deve bloccarle.
+    if (!cups.length) throw error;
+    console.warn(`Livescore maschile non disponibile, uso l'archivio coppe: ${String(error).slice(0, 200)}`);
+  }
+  const matches = mergeCupEvents(livescore, cups);
   const checkedAt = now.toISOString();
   const finished = matches.filter(match => match.status === 'finished')
     .map(match => ({ ...match, status: 'live' }));

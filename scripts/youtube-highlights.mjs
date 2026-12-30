@@ -93,10 +93,15 @@ async function mapConcurrent(items, limit, callback) {
   return results;
 }
 
-export async function fetchYoutubeHighlights(key, matches, seasonStartYear, fetchImpl = fetch) {
+/**
+ * La verifica completa (tutti i canali e tutta la stagione) costa centinaia di unità di quota.
+ * Con `recentOnly` si leggono solo gli ultimi video dei canali che coprono interi campionati.
+ */
+export async function fetchYoutubeHighlights(key, matches, seasonStartYear, fetchImpl = fetch, { recentOnly = false } = {}) {
   if (!key) throw new Error('YOUTUBE_API_KEY non configurata');
   const start = `${seasonStartYear}-07-31T22:00:00Z`;
-  const requestedSources = channelSources(matches);
+  const requestedSources = recentOnly
+    ? publicChannels.map(channel => ({ ...channel, teams: [] })) : channelSources(matches);
   const resolved = await mapConcurrent(requestedSources, 8, async source => {
     const data = await youtubeApi('channels', {
       part: 'snippet,contentDetails,statistics', ...youtubeLookup(source.url),
@@ -155,7 +160,7 @@ export async function fetchYoutubeHighlights(key, matches, seasonStartYear, fetc
           publishedAt, source,
         });
       }
-      pageToken = older ? undefined : page.nextPageToken;
+      pageToken = older || recentOnly ? undefined : page.nextPageToken;
     } while (pageToken);
     return videos;
   });

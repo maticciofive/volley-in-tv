@@ -17,7 +17,7 @@ export interface SummaryMatch {
   color?: string;
   bgColor?: string;
   borderColor?: string;
-  result?: { homeSets: number; awaySets: number };
+  result?: { homeSets: number; awaySets: number; setPoints?: { home: number; away: number }[] };
   liveScore?: LiveScore;
   forecast?: string;
 }
@@ -181,8 +181,17 @@ export function MatchSummary({ matches, onSelect }: {
                           )}
                         </span>
                       ) : match.result ? (
-                        <span className="shrink-0 rounded-lg bg-green-100 px-3 py-1 text-sm font-black text-green-800">
-                          {match.result.homeSets}-{match.result.awaySets}
+                        <span className="text-center">
+                          <span className="block rounded-lg bg-green-100 px-3 py-1 text-sm font-black text-green-800">
+                            {match.result.homeSets}-{match.result.awaySets}
+                          </span>
+                          {match.result.setPoints && match.result.setPoints.length > 0 && (
+                            <span className="mt-1 flex flex-wrap justify-center gap-x-1.5 text-[10px] leading-4 text-gray-600">
+                              {match.result.setPoints.map((set, index) => (
+                                <span key={index} className="whitespace-nowrap">{set.home}-{set.away}</span>
+                              ))}
+                            </span>
+                          )}
                         </span>
                       ) : (
                         <span className="shrink-0 text-xs font-semibold text-gray-500">In programma</span>

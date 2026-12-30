@@ -28,6 +28,7 @@ export function createOperationPlan(
         { name: 'live-results', script: 'scripts/update-live-results.mjs', required: false },
         { name: 'worker-routes', script: 'scripts/verify-live-worker.mjs', required: false },
       ] : []),
+      { name: 'set-points', script: 'scripts/update-set-points.mjs', required: false },
       ...((schedule === '*/15 * * * *' || schedule === 'workflow_dispatch')
         ? [{ name: 'highlights', script: 'scripts/update-highlights.mjs', required: false }] : []),
       { name: 'validate-feed', script: 'scripts/validate-feed.mjs', required: true },
