@@ -22,6 +22,12 @@ export function detailSource(detailUrl) {
   return undefined;
 }
 
+/** Le coppe maschili hanno il numero della gara nell'identificativo: serve finché manca il link al tabellino. */
+export function matchDetailSource(match) {
+  const cup = match.id?.match(/^legavolley-cup-\d+-(\d+)$/)?.[1];
+  return detailSource(match.detailUrl ?? (cup && `https://ww2.legavolley.it/Tabellino.asp?IdGara=${cup}`));
+}
+
 export function parseMenBoxScore(html) {
   // Le stesse celle ricorrono più sotto per i giocatori: valgono solo quelle prima della data.
   const names = [...html.split(/<th>\s*Data\s*<\/th>/i)[0].matchAll(

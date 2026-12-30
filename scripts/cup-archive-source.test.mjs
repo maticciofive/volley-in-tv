@@ -61,7 +61,11 @@ test('looks for the day in the other cup phases', async () => {
   assert.equal(matches[0].id, '1015-3001');
 });
 
-test('the Worker shows the cup score from the archive when the livescore has no matches', async t => {
+for (const [reason, livescore] of [
+  ['has no matches', () => new Response('<div data-lvsa-livescore>Oggi non ci sono gare.</div>')],
+  ['is refused', () => new Response('denied', { status: 403 })],
+  ['does not answer', () => { throw new Error('timeout'); }],
+]) test(`the Worker shows the cup score from the archive when the livescore ${reason}`, async t => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-29T20:20:00Z') });
   t.mock.method(console, 'error', () => {});
   const originalCaches = globalThis.caches;
@@ -72,7 +76,7 @@ test('the Worker shows the cup score from the archive when the livescore has no 
   } };
   t.after(() => { globalThis.caches = originalCaches; });
   t.mock.method(globalThis, 'fetch', async url => {
-    if (String(url).includes('/livescore/')) return new Response('<div data-lvsa-livescore>Oggi non ci sono gare.</div>');
+    if (String(url).includes('/livescore/')) return livescore();
     if (String(url).includes('IdCampionato=1015')) return new Response(quarterfinals('1-0'));
     return new Response('denied', { status: 403 });
   });
