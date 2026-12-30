@@ -22,6 +22,16 @@ const rosterAliases = {
   'a2f:11656': ['Dragons Offanengo'],
   // Lega femminile: https://www.youtube.com/watch?v=urqUQAnfWF4
   'a2f:10064': ['Cosedil Akademia Messina'],
+  // Volley Casoria, 5ª giornata: gara in casa del 14/11/2026
+  'bm:8545': ['Volley Genzano'],
+};
+
+/** Errori della Lega nel titolo o nella data della descrizione, verificati sul video. */
+const videoCorrections = {
+  // La descrizione riporta 10/04/2026, ma la gara è del 10 ottobre.
+  '4qdkIhlPqA4': { date: '2026-10-10' },
+  // Intitolato "Roma - Altino", ma descrizione e video sono di Costa Volpino - Altamura.
+  '70ETajP7KDs': { names: ['Costa Volpino', 'Altamura'] },
 };
 
 const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -161,12 +171,15 @@ function titleTeams(title) {
   for (const part of title.replace(/\s+I\s+(?=(?:highlights?|sintesi)\b|\d+\^)/i, ' | ').split('|')) {
     let text = part.trim().replace(/^\s*(?:highlights?|sintesi)\s*[:–—-]?\s*/i, '')
       .replace(/^\d{1,2}\/\d{1,2}\/20\d{2}\s*:\s*/, '')
+      .replace(/^\d{1,2}\s+(?:gen|feb|mar|apr|mag|giu|lug|ago|set|ott|nov|dic)[a-z]*\s+(?:20\d{2}\s+)?/i, '')
       .replace(/\s+\d\s*[-–]\s*\d\s*$/, '');
     const versus = text.split(/\s+vs?\.?\s+/i);
     if (versus.length === 2) {
       text = `${versus[0]} - ${versus[1].split(/\s+[-–—]\s+/)[0]}`;
     }
-    const pair = text.split(/\s+[-–—]\s+/);
+    let pair = text.split(/\s+[-–—]\s+/);
+    // "Pallavolo Padova-Tinet Prata": trattino senza spazi, accettato solo se è l'unico.
+    if (pair.length === 1) pair = text.split(/[-–—]/);
     if (pair.length !== 2) continue;
     const names = pair.map(normalize);
     if (names.every(name => name.length >= 4)) return names;
@@ -186,6 +199,36 @@ function matchesName(variants, name) {
   });
 }
 
+const genericWords = new Set(['volley', 'pallavolo', 'pallav', 'pall', 'group', 'team', 'club', 'sport', 'serie',
+  'polisportiva', 'academy', 'school', 'femminile', 'maschile', 'highlights', 'highlight', 'sintesi', 'under']);
+
+/** Basta una parola distintiva in comune, anche scritta attaccata ("Rione Terra" e "RIONETERRA"). */
+function resemblesName(variants, name) {
+  const words = text => text.split(' ').filter(word => word.length >= 4 && !genericWords.has(word) && !/^\d+$/.test(word));
+  return variants.some(value => {
+    const full = normalize(value);
+    const [compactFull, compactName] = [full, name].map(text => text.replaceAll(' ', ''));
+    return words(name).some(word => full.split(' ').includes(word) || (word.length >= 6 && compactFull.includes(word))) ||
+      words(full).some(word => word.length >= 6 && compactName.includes(word));
+  });
+}
+
+/**
+ * Le società abbreviano molto i nomi. Sul loro canale verificato il titolo può indicare le squadre
+ * in modo approssimativo, se la gara è una sola negli ultimi 7 giorni e il risultato non è diverso.
+ */
+function matchesClubVideo(match, video, names, days) {
+  const text = video.title;
+  if (days > 7 || !video.source.teams.some(team => team.competition === match.competition &&
+        [match.homeTeamId, match.awayTeamId].includes(team.id)) ||
+      /\b(?:under|u)\s?-?\d{2}|\bserie\s+[acd]\b|\b[acd]\d?\s+(?:femminile|maschile)|divisione|giovanil|amichevol|allenamento|torneo|coppa/i.test(text)) return false;
+  const series = /\bB([12])\b/i.exec(text)?.[1];
+  if (series && match.competition !== `b${series}f`) return false;
+  const score = /(?:^|\s)([0-3])\s*[-–]\s*([0-3])(?=\s|$)/.exec(text);
+  if (score && (Number(score[1]) !== match.result.homeSets || Number(score[2]) !== match.result.awaySets)) return false;
+  return ['home', 'away'].every((side, index) => resemblesName(teamVariants(match, side), names[index]));
+}
+
 function matchesSource(match, source) {
   return source.competitions.includes(match.competition) ||
     source.teams.some(team => team.competition === match.competition &&
@@ -196,7 +239,7 @@ function teamVariants(match, side) {
   const name = match[side];
   const roster = getRosterUrl(match.competition, match[`${side}TeamId`], match.date);
   const slug = roster && new URL(roster).pathname.match(/^\/club\/([^/]+)\//)?.[1];
-  const aliases = roster ? rosterAliases[`${match.competition}:${match[`${side}TeamId`]}`] ?? [] : [];
+  const aliases = roster || match.competition.startsWith('b') ? rosterAliases[`${match.competition}:${match[`${side}TeamId`]}`] ?? [] : [];
   return [name, ...(slug ? [slug.replaceAll('-', ' ')] : []), ...aliases];
 }
 
@@ -247,15 +290,17 @@ export function associateYoutubeHighlights(matches, videos, checkedAt) {
   for (const video of videos) {
     if (!/^[\w-]{11}$/.test(video.id ?? '') || !video.source || !isHighlight(video.title ?? '', video.description, video.channelId) ||
         typeof video.channelTitle !== 'string' || !video.channelTitle.trim()) continue;
-    const names = titleTeams(video.title);
-    const officialDescription = officialMatchDescription(video);
+    const correction = videoCorrections[video.id];
+    const names = correction?.names?.map(normalize) ?? titleTeams(video.title);
+    const described = officialMatchDescription(video);
+    const officialDescription = described && correction?.date ? { ...described, date: correction.date } : described;
     const published = Date.parse(video.publishedAt);
     if (!names || !Number.isFinite(published) || published > Date.parse(checkedAt)) continue;
     const dates = explicitDates(`${video.title}\n${video.description ?? ''}`);
     const publishedDay = new Intl.DateTimeFormat('en-CA', {
       timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit',
     }).format(new Date(published));
-    const candidates = matches.filter(match => {
+    let candidates = matches.filter(match => {
       if (!match.result || match.restingTeam || match.date < seasonStart || match.date >= seasonEnd ||
           !matchesSource(match, video.source)) return false;
       const days = (Date.parse(`${publishedDay}T00:00:00Z`) - Date.parse(`${match.date}T00:00:00Z`)) / 86400000;
@@ -280,6 +325,13 @@ export function associateYoutubeHighlights(matches, videos, checkedAt) {
           ['home', 'away'].some(otherSide => other[`${otherSide}TeamId`] !== match[`${side}TeamId`] &&
             matchesName(teamVariants(other, otherSide), names[index]))));
     });
+    if (!candidates.length && video.source.teams.length && !officialDescription) {
+      candidates = matches.filter(match => {
+        const days = (Date.parse(`${publishedDay}T00:00:00Z`) - Date.parse(`${match.date}T00:00:00Z`)) / 86400000;
+        return match.result && !match.restingTeam && match.date >= seasonStart && match.date < seasonEnd &&
+          days >= 0 && matchesClubVideo(match, video, names, days);
+      });
+    }
     if (candidates.length !== 1) continue;
     const matchId = candidates[0].id;
     if (!result.has(matchId)) result.set(matchId, []);
