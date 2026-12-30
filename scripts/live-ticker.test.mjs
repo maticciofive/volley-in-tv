@@ -41,6 +41,10 @@ test('renders live teams, set scores and an empty state', async () => {
     assert.equal(toggleTickerCategory(['A2'], 'A2', categories), null);
     assert.equal(toggleTickerCategory(['A1', 'A2'], 'A3', categories), null);
     assert.deepEqual(toggleTickerCategory(['A1'], 'A3', ['A2', 'A3']), ['A3']);
+    // Le due copie del ticker stanno sulla stessa riga, dentro il contenuto che scorre.
+    const content = markup.slice(markup.indexOf('live-ticker-content'));
+    const between = content.slice(content.indexOf('live-ticker-cycle'), content.lastIndexOf('live-ticker-cycle'));
+    assert.equal((between.match(/<\/div>/g) ?? []).length, 1);
     const cards = renderToStaticMarkup(createElement(LiveMatchCards, {
       matches: [
         { id: 'one', home: 'Squadra A', away: 'Squadra B', competition: 'A1', group: 'U', bgColor: 'bg-pink-50', borderColor: 'border-pink-200', color: 'text-pink-700', score },
@@ -59,4 +63,15 @@ test('renders live teams, set scores and an empty state', async () => {
   } finally {
     await server.close();
   }
+});
+
+test('keeps the live cards outside the fixed menu', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const app = await readFile(new URL('../src/App.tsx', import.meta.url), 'utf8');
+  const start = app.indexOf('<nav className={`sticky');
+  const menu = app.slice(start, app.indexOf('</nav>', start));
+  assert.ok(start > 0);
+  assert.match(menu, /<LiveTicker /);
+  assert.doesNotMatch(menu, /<LiveMatchCards /);
+  assert.ok(app.indexOf('<LiveMatchCards ') > app.indexOf('id="favorite-teams-heading"'));
 });
