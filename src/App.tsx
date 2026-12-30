@@ -2458,7 +2458,6 @@ export default function App() {
             onSelectDate={selectCalendarDate}
           />
           <LiveTicker matches={liveTickerMatches} onSelect={openLiveMatch} />
-          <LiveMatchCards matches={liveTickerMatches} onSelect={openLiveMatch} />
         </div>
       </nav>
 
@@ -2632,6 +2631,16 @@ export default function App() {
             </div>
           )}
         </section>
+
+        {/* Fuori dal menu fisso: con molte dirette le schede devono scorrere con la pagina. */}
+        {!selectedGroup && liveTickerMatches.length > 0 && (
+          <section aria-labelledby="live-cards-heading" className="mt-3 rounded-2xl border border-red-200 bg-white p-4 shadow-sm">
+            <h2 id="live-cards-heading" className="text-lg font-bold text-gray-900">
+              Gare in diretta ({liveTickerMatches.length})
+            </h2>
+            <LiveMatchCards matches={liveTickerMatches} onSelect={openLiveMatch} />
+          </section>
+        )}
 
         {showFilters && (
           <div className="mt-3 p-4 bg-white rounded-2xl border border-gray-200 shadow-sm">

@@ -99,7 +99,6 @@ export function LiveTicker({ matches, onSelect }: {
                 </button>
               ))}
               </div>
-              </div>
               <div className="live-ticker-cycle" aria-hidden="true">
               {visibleMatches.map(({ id, home, away, competition, bgColor, borderColor, score }) => (
                 <button key={`loop-${id}`} type="button" tabIndex={-1} aria-hidden="true"
@@ -111,6 +110,7 @@ export function LiveTicker({ matches, onSelect }: {
                   <span className="ml-2 text-gray-500">{competition}</span>
                 </button>
               ))}
+              </div>
             </div>
           </div>
         )}
@@ -166,7 +166,7 @@ export function LiveMatchCards({ matches, onSelect }: {
     .join(' ');
   if (matches.length === 0) return null;
   return (
-    <div className="grid grid-cols-2 gap-2 border-t border-red-100 py-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6" aria-label="Schede gare in diretta">
+    <div className="grid grid-cols-2 gap-2 pt-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6" aria-label="Schede gare in diretta">
       {matches.map(({ id, home, away, competition, group, bgColor, borderColor, score }) => (
         <button key={id} type="button" onClick={() => onSelect(id)}
           className={`min-h-24 rounded-xl border ${borderColor} ${bgColor} px-2 py-2 text-center text-gray-900 shadow-sm hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-700`}
