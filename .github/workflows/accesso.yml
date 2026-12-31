@@ -1,0 +1,25 @@
+name: Entra nella pagina avvisi
+
+on:
+  workflow_dispatch:
+    inputs:
+      codice:
+        description: "Codice del tuo telefono (nell'app: Avvisi)"
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  codice:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Invia il codice al telefono
+        env:
+          CODICE: ${{ inputs.codice }}
+        run: node scripts/send-notice.mjs accesso

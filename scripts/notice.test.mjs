@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { isNewsInviteClosed, readNotificationKinds } from '../src/notifications.ts';
 import { AUDIENCE, verifyWorkflow } from '../workers/push/github-auth.js';
-import worker, { deviceCode, readNotice as readRequest } from '../workers/push/worker.js';
+import { deviceCode, readNotice as readRequest } from '../workers/push/notice.js';
+import worker from '../workers/push/worker.js';
 import { readNotice } from './send-notice.mjs';
 import { createHub, receiver, subscriptionRequest } from './push-test-helpers.mjs';
 
@@ -73,4 +74,53 @@ test('news are never selected by default', () => {
   assert.deepEqual(readNotificationKinds(storage(null)), ['start', 'result', 'highlights']);
   assert.deepEqual(readNotificationKinds(storage('["start","news"]')), ['start', 'news']);
   assert.equal(isNewsInviteClosed(storage(null)), false);
+});
+
+test('opens the sending page only with the code received on the phone', async () => {
+  const hub = createHub();
+  const phone = receiver();
+  const endpoint = 'https://web.push.apple.com/mario';
+  await hub.subscribe(subscriptionRequest(phone, endpoint));
+  await hub.subscribe(subscriptionRequest(receiver(), 'https://web.push.apple.com/tifoso', { events: ['news'], teams: ['bm:9'] }));
+  const device = await deviceCode(endpoint);
+  const received = () => {
+    const { payload } = hub.rows('SELECT payload FROM queue WHERE endpoint = ? ORDER BY id DESC', endpoint)[0];
+    return JSON.parse(payload).title.replace(/\D/g, '');
+  };
+  await assert.rejects(hub.access.requestCode('0000000000'), /Nessun telefono/);
+  await assert.rejects(hub.admin('login', { code: '12345678' }), /scaduto/);
+  await hub.access.requestCode(device);
+  const wrong = received() === '00000000' ? '11111111' : '00000000';
+  for (let attempt = 0; attempt < 5; attempt++) await assert.rejects(hub.admin('login', { code: wrong }), /non corretto/);
+  await assert.rejects(hub.admin('login', { code: received() }), /Troppi tentativi/);
+  await hub.access.requestCode(device);
+  const code = received();
+  await assert.rejects(hub.access.login(code, Date.now() + 11 * 60000), /scaduto/);
+  const { token } = await hub.admin('login', { code: `${code.slice(0, 4)} ${code.slice(4)}` });
+  await assert.rejects(hub.admin('login', { code }), /non richiesto/);
+  for (const action of ['state', 'count', 'send', 'test', 'logout']) {
+    assert.equal(await hub.admin(action, { title: 'x', body: 'x' }, 'falso'), undefined);
+    assert.equal(await hub.admin(action, { title: 'x', body: 'x' }, undefined), undefined);
+  }
+  assert.equal(await hub.access.isOpen(token, Date.now() + 181 * 86400000), false);
+  assert.deepEqual(await hub.admin('count', { team: 'bm:9' }, token), { recipients: 1 });
+  assert.deepEqual(await hub.admin('count', { competition: 'a1f' }, token), { recipients: 0 });
+  assert.deepEqual(await hub.admin('test', { title: 'Prova', body: 'Testo' }, token), { recipients: 1 });
+  const evening = Date.parse('2026-12-31T14:00:00Z');
+  await hub.broadcast({ title: 'Vero', body: 'Testo', team: 'bm:9', audience: 'Rione Terra' }, evening);
+  const state = await hub.admin('state', {}, token);
+  assert.deepEqual([state.devices, state.news], [2, 1]);
+  assert.deepEqual(state.history.map(item => ({ ...item })), [{ created: evening, title: 'Vero', body: 'Testo', audience: 'Rione Terra', recipients: 1 }]);
+  await hub.admin('logout', {}, token);
+  assert.equal(await hub.admin('state', {}, token), undefined);
+});
+
+test('protects the page from other websites', async () => {
+  const send = headers => worker.fetch(new Request('https://push.example/admin/send', { method: 'POST', headers, body: '{}' }), {});
+  assert.equal((await send({ Origin: 'https://example.com' })).status, 403);
+  assert.equal((await send({})).status, 403);
+  const page = await worker.fetch(new Request('https://push.example/invia'), {});
+  assert.equal(page.status, 200);
+  assert.match(page.headers.get('Content-Security-Policy'), /frame-ancestors 'none'/);
+  assert.doesNotMatch(page.headers.get('Content-Security-Policy'), /unsafe/);
 });
