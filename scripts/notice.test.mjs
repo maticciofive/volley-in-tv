@@ -127,3 +127,12 @@ test('protects the page from other websites', async () => {
   assert.match(page.headers.get('Content-Security-Policy'), /frame-ancestors 'none'/);
   assert.doesNotMatch(page.headers.get('Content-Security-Policy'), /unsafe/);
 });
+
+test('keeps an access code for ten minutes and refuses unsafe links', async () => {
+  const { readPendingLink } = await import('../src/notice-link.ts');
+  const url = 'https://push.example/invia#codice=12345678';
+  assert.equal(readPendingLink({ url, title: 'x', created: 0 }, 60000).code, '12345678');
+  assert.equal(readPendingLink({ url, title: 'x', created: 0 }, 601000), null);
+  assert.equal(readPendingLink({ url: 'https://example.com/', title: 'x', created: 0 }, 601000).code, undefined);
+  assert.equal(readPendingLink({ url: 'javascript:alert(1)', title: 'x', created: 0 }, 1), null);
+});

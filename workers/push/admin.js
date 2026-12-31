@@ -23,7 +23,7 @@ export class AdminAccess {
     const code = String(number % 100000000).padStart(8, '0');
     this.hub.saveSetting('login', { code: await hash(code), device, expires: now + CODE_MINUTES * 60000, attempts: 0 });
     await this.hub.enqueue(endpoint, { title: `Codice di accesso: ${code.slice(0, 4)} ${code.slice(4)}`, tag: 'accesso', url: `${page}#codice=${code}`,
-      body: `Tocca per aprire la pagina con il codice già inserito. Vale ${CODE_MINUTES} minuti. Se non l'hai chiesto tu, ignoralo.` }, CODE_MINUTES * 60, now);
+      body: `Tocca per copiarlo o aprire la pagina. Vale ${CODE_MINUTES} minuti. Se non l'hai chiesto tu, ignoralo.` }, CODE_MINUTES * 60, now);
   }
 
   async login(code, now = Date.now()) {

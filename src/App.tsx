@@ -17,6 +17,7 @@ import { CLOCK_SKEW_MS, getCurrentLiveScore, getLiveMatches, getOfficialLiveScor
 import { getForecastSnapshot, isForecastSnapshot, type ForecastSnapshot } from './forecast-snapshots';
 import { applyDetails, areDetailsPending, loadMonthDetails, readDetailRevisions, type DetailRevisions, type LoadedDetails } from './feed-details';
 import { InstallApp } from './InstallApp';
+import { NoticeLink } from './NoticeLink';
 import { matchesOfSeason, readSeasons, seasonLabel, seasonOf } from './seasons';
 import { NotificationSettings } from './NotificationSettings';
 import { getTeamSnapshot, isTeamSnapshot, saveTeamSnapshots, type TeamSnapshot } from './team-snapshots';
@@ -2427,6 +2428,7 @@ export default function App() {
           <InstallApp />
         </div>
       </header>
+      <NoticeLink />
 
       {loadError && (matches.length > 0 ? (
         <div role="status" className="border-b border-amber-200 bg-amber-50 px-4 py-3 text-center text-sm text-amber-900">
