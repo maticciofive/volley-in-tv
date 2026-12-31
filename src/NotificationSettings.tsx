@@ -64,24 +64,24 @@ export function NotificationSettings({ teams, matches, today }: {
   const needsInstall = !supported && isAppleMobile() && !isInstalled();
   if (!supported && !needsInstall) return null;
   return (
-    <div className={`mt-3 rounded-xl border text-sm text-gray-700 ${checked && !active
-      ? `border-amber-400 bg-amber-50 ${open ? '' : 'notice-pulse'}` : 'border-gray-200 bg-gray-50'}`}>
-      <h3>
+    <div className={`mt-3 rounded-2xl border text-sm shadow-sm text-gray-700 ${checked && !active
+      ? `border-amber-400 bg-amber-50 ${open ? '' : 'notice-pulse'}` : 'border-gray-200 bg-white'}`}>
+      <h2>
         <button
           type="button"
           onClick={() => setOpen(!open)}
           aria-expanded={open}
           aria-controls="notification-settings"
-          className="flex min-h-10 w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left font-bold text-gray-900"
+          className="flex min-h-11 w-full items-center justify-between gap-2 rounded-2xl px-4 py-2 text-left text-lg font-bold text-gray-900"
         >
           <span>
             🔔 Avvisi
-            {checked && <span className={`ml-2 font-normal ${active ? 'text-green-700' : 'text-amber-800'}`}>{active ? 'attivi' : 'da attivare'}</span>}
+            {checked && <span className={`ml-2 text-sm font-normal ${active ? 'text-green-700' : 'text-amber-800'}`}>{active ? 'attivi' : 'da attivare'}</span>}
           </span>
-          {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+          {open ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
         </button>
-      </h3>
-      {open && <div id="notification-settings" className="px-3 pb-3">
+      </h2>
+      {open && <div id="notification-settings" className="px-4 pb-4">
       <p className="mt-1 text-gray-600">
         {needsInstall
           ? 'Su iPhone e iPad gli avvisi funzionano dopo aver aggiunto l\'app alla schermata Home: tocca «Installa app sul telefono» in alto.'
