@@ -1,0 +1,10 @@
+{
+  "name": "volley-in-tv-push",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-17",
+  "observability": { "enabled": true },
+  "triggers": { "crons": ["*/5 * * * *"] },
+  // Archivio SQLite delle iscrizioni, incluso nel piano gratuito e creato insieme al Worker.
+  "durable_objects": { "bindings": [{ "name": "HUB", "class_name": "PushHub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PushHub"] }]
+}

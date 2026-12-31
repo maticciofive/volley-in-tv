@@ -198,3 +198,11 @@ quando si apre una gara di quel mese. Se i file leggeri mancano, l'app usa il ca
 
 `public/manifest.webmanifest` e `public/sw.js` permettono di aggiungere il sito alla schermata Home e di aprirlo senza
 rete: la pagina e i dettagli già visti restano nel dispositivo, il calendario era già salvato dall'app.
+
+## Avvisi sul telefono
+
+Il Worker `workers/push` controlla ogni 5 minuti `notify.json` (generato dalla build) e avvisa 15 minuti prima delle
+gare, al risultato finale e quando escono gli highlights (questi solo tra le 8 e le 23). Conserva in un archivio SQLite
+di Cloudflare l'indirizzo di notifica del browser e i codici di squadre e gare scelte: nessun nome, email o password.
+Le chiavi di firma nascono nell'archivio al primo uso, quindi non servono segreti da configurare; se l'archivio viene
+eliminato, ognuno deve riattivare gli avvisi. Il deploy avviene con gli altri Worker, a ogni pubblicazione.
