@@ -108,15 +108,14 @@ self.addEventListener('push', event => {
     badge: new URL('icons/set25-badge-96.png', scope).href,
     tag: message.tag,
     lang: 'it',
-    data: { url: message.url || '', title: message.title || '', access: message.tag === 'accesso' },
+    data: { url: message.url || '', title: message.title || '' },
   }));
 });
 
 // iPhone e iPad, al tocco, portano in primo piano solo l'app: il link si completa da lì (src/NoticeLink.tsx).
-// Il codice di accesso si mostra sempre nell'app, per poterlo copiare.
-async function openExternal(url, { title, access }) {
+async function openExternal(url, { title }) {
   const apple = /iPhone|iPad|iPod|Macintosh/.test(self.navigator.userAgent) && !/Chrome|Firefox/.test(self.navigator.userAgent);
-  if (!access && !apple) return self.clients.openWindow(url);
+  if (!apple) return self.clients.openWindow(url);
   const save = caches.open('avviso-link')
     .then(cache => cache.put(new URL('link', scope).href, Response.json({ url, title, created: Date.now() })));
   const windows = await self.clients.matchAll({ type: 'window' });

@@ -223,4 +223,4 @@ Nei registri di Actions, che sono pubblici, compaiono testo e numero di destinat
 
 ## Pagina privata per inviare gli avvisi
 
-`https://volley-in-tv-push.reportvolley.workers.dev/invia` permette di scrivere un avviso, scegliere i destinatari, provarlo sul proprio telefono e inviarlo. Si entra con il modulo GitHub «Entra nella pagina avvisi»: scrivi il codice del telefono e ricevi un avviso con 8 cifre (toccandolo, l'app mostra il codice da copiare e il pulsante per aprire la pagina), valide 10 minuti e una sola volta. L'accesso resta aperto 180 giorni su quel browser, oppure fino a «Esci». Il modulo «Invia avviso» continua a funzionare.
+`https://volley-in-tv-push.reportvolley.workers.dev/invia` permette di scrivere un avviso, scegliere i destinatari, provarlo sul proprio telefono e inviarlo. La pagina mostra un codice, valido 15 minuti: si incolla nel modulo GitHub «Entra nella pagina avvisi» e la pagina si apre da sola. Il codice da solo non dà accesso. L'accesso resta aperto 180 giorni su quel browser, oppure fino a «Esci». Il modulo «Invia avviso» continua a funzionare.
