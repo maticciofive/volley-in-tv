@@ -2367,15 +2367,6 @@ export default function App() {
               >
                 <RefreshCw size={20} className={isLoading ? 'animate-spin' : ''} />
               </button>
-              <a
-                href="https://github.com/maticciofive/volley-in-tv/actions/workflows/deploy.yml"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1 px-3 py-2.5 bg-white/10 rounded-xl hover:bg-white/20 transition-colors text-sm"
-                title="Avvia un aggiornamento su GitHub (accesso richiesto)"
-              >
-                Aggiorna su GitHub <ExternalLink size={14} />
-              </a>
               <button
                 onClick={() => setShowInfo(!showInfo)}
                 aria-expanded={showInfo}
