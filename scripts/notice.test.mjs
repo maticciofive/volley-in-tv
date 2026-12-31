@@ -133,3 +133,17 @@ test('refuses unsafe or old links', async () => {
   assert.equal(readPendingLink({ url: 'https://example.com/', title: 'x', created: 0 }, 86400001), null);
   assert.equal(readPendingLink({ url: 'javascript:alert(1)', title: 'x', created: 0 }, 1), null);
 });
+
+test('lets the phone itself open the requested match', async () => {
+  const { pushMessage, APP } = await import('../workers/push/message.js');
+  const { linkFromAddress, requestedMatchId } = await import('../src/notice-link.ts');
+  const match = pushMessage({ title: 'T', body: 'B', tag: 'x', url: `${APP}?gara=a%2Fb` });
+  assert.equal(match.web_push, 8030);
+  assert.equal(requestedMatchId(match.notification.navigate, APP), 'a/b');
+  assert.equal(pushMessage({ title: 'T', body: 'B', url: '?gara=1' }).notification.navigate, `${APP}?gara=1`);
+  assert.equal(pushMessage({ title: 'T', body: 'B' }).notification.navigate, APP);
+  const outside = pushMessage({ title: 'T', body: 'B', url: 'https://www.volleycloud.it/a?b=1&c=2' }).notification.navigate;
+  assert.equal(linkFromAddress(outside).url, 'https://www.volleycloud.it/a?b=1&c=2');
+  assert.equal(linkFromAddress(`${APP}?link=javascript:alert(1)`), null);
+  assert.equal(linkFromAddress(APP), null);
+});
