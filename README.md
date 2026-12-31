@@ -187,3 +187,9 @@ Una data sbagliata? Una partita che manca? Un'idea che farebbe comodo a tutti i 
 E se il progetto ti ha fatto trovare la partita giusta, lascia una ⭐ al [repository](https://github.com/maticciofive/volley-in-tv).
 
 **Ci vediamo sotto rete. Buon volley!** 🏐
+
+## Calendario leggero
+
+`public/matches.json` resta l'archivio completo. A ogni build `scripts/split-feed.mjs` ne ricava `calendar.json`
+(tutte le gare, con pronostici e condizioni solo per i giorni vicini a oggi) e `details/AAAA-MM.json`, scaricati
+quando si apre una gara di quel mese. Se i file leggeri mancano, l'app usa il calendario completo.

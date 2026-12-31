@@ -78,10 +78,20 @@ export async function loadVerifiedFeed<T>(
     { cachedRevision?: string; branch?: string } = {},
 ): Promise<LoadedFeed<T> | undefined> {
   const base = new URL(baseUrl, window.location.href);
-  const sources: { name: string; resolve: () => string | undefined | Promise<string | undefined> }[] = [
-    { name: 'GitHub Pages', resolve: () => new URL(base.pathname, base.origin).toString() },
-    { name: 'GitHub commit', resolve: () => resolveCommitBase(branch) },
+  const full = { manifest: 'feed-manifest.json', calendar: 'matches.json' };
+  const sources: {
+    name: string; manifest: string; calendar: string;
+    resolve: () => string | undefined | Promise<string | undefined>;
+  }[] = [
+    // Versione leggera generata dalla build; le altre sono il calendario completo, come riserva.
+    ...(import.meta.env?.DEV ? [] : [{
+      name: 'GitHub Pages leggero', manifest: 'calendar-manifest.json', calendar: 'calendar.json',
+      resolve: () => new URL(base.pathname, base.origin).toString(),
+    }]),
+    { ...full, name: 'GitHub Pages', resolve: () => new URL(base.pathname, base.origin).toString() },
+    { ...full, name: 'GitHub commit', resolve: () => resolveCommitBase(branch) },
     {
+      ...full,
       name: 'GitHub raw',
       resolve: () => `https://raw.githubusercontent.com/maticciofive/volley-in-tv/${encodeURIComponent(branch)}/public/`,
     },
@@ -92,10 +102,10 @@ export async function loadVerifiedFeed<T>(
     if (!sourceBase) continue;
     for (let attempt = 1; attempt <= 3; attempt++) {
       try {
-        const manifest = await loadManifest(new URL('feed-manifest.json', sourceBase).toString());
+        const manifest = await loadManifest(new URL(source.manifest, sourceBase).toString());
         if (manifest.revision === cachedRevision) return undefined;
         const rawText = await withTimeout(60000, signal =>
-          fetchText(new URL('matches.json', sourceBase).toString(), signal));
+          fetchText(new URL(source.calendar, sourceBase).toString(), signal));
         if (rawText.length > MAX_FEED_CHARACTERS) throw new Error('Feed troppo grande');
         const revision = await sha256(rawText);
         if (revision !== manifest.revision) {
@@ -110,6 +120,7 @@ export async function loadVerifiedFeed<T>(
         return { revision, data, rawText, source: source.name };
       } catch (error) {
         lastError = error;
+        if (error instanceof Error && error.message === 'HTTP 404') break;
         await new Promise(resolve => window.setTimeout(resolve, attempt * 250));
       }
     }

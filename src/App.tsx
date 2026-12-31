@@ -15,6 +15,7 @@ import { getRepresentativeScore, getRomeDateTime, roundForecastProbabilities } f
 import { getOfficialMatchDetailUrl } from './match-details';
 import { CLOCK_SKEW_MS, getCurrentLiveScore, getLiveMatches, getOfficialLiveScoreUrl, isLiveScore, type LiveScore } from './live-score';
 import { getForecastSnapshot, isForecastSnapshot, type ForecastSnapshot } from './forecast-snapshots';
+import { applyDetails, areDetailsPending, loadMonthDetails, readDetailRevisions, type DetailRevisions, type LoadedDetails } from './feed-details';
 import { getTeamSnapshot, isTeamSnapshot, saveTeamSnapshots, type TeamSnapshot } from './team-snapshots';
 import { MatchScore } from './MatchScore';
 import { getLiveCompetitionLabel, LiveMatchCards, LiveTicker } from './LiveTicker';
@@ -129,6 +130,7 @@ interface CalendarFeed {
   matches: Match[];
   standings: StandingsTable[];
   sourceStatus?: SourceStatus;
+  details?: unknown;
 }
 
 const ForecastContext = createContext<{
@@ -137,6 +139,8 @@ const ForecastContext = createContext<{
   clockNow: number;
   youtubeLive?: YoutubeLiveStatus;
   teamSnapshots: Map<string, TeamSnapshot>;
+  detailsPending: (date: string) => boolean;
+  requestDetails: (month: string) => void;
 } | null>(null);
 
 const FollowedMatchesContext = createContext<{
@@ -490,6 +494,7 @@ function TeamSummary({
     );
   const team = table?.teams.find(entry => entry.id === teamId);
   if (!team && !conditions) return null;
+  const pending = !snapshot && Boolean(context?.detailsPending(match.date));
   const recentResultsId = `recent-${menuId}`;
   const matchDateTime = `${match.date}T${match.time}`;
   const recentResults = conditions?.recent ?? (!historical && teamId
@@ -504,14 +509,14 @@ function TeamSummary({
   return (
     <div className={`mt-1 min-w-0 text-[11px] leading-snug text-gray-600 sm:text-xs ${align === 'right' ? 'text-right' : ''}`}>
       <div className="font-semibold text-gray-700">
-        {position !== undefined ? `#${position} in classifica` : 'Classifica non disponibile'}
+        {position !== undefined ? `#${position} in classifica` : pending ? 'Carico la classifica…' : 'Classifica non disponibile'}
       </div>
       {snapshot?.origin === 'recorded' && (
         <div className="text-gray-500">
           Dati salvati prima della gara
         </div>
       )}
-      {historical && !snapshot && <div className="text-gray-500">Dati pre-gara non disponibili</div>}
+      {historical && !snapshot && !pending && <div className="text-gray-500">Dati pre-gara non disponibili</div>}
       {recentResults.length > 0 && (
         <>
           <button
@@ -735,6 +740,12 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
   const updatedAt = getMatchUpdate(match, sourceStatus);
   const forecastSnapshot = getForecastSnapshot(match);
   const forecast = forecastSnapshot?.prediction;
+  const detailsPending = Boolean(forecastContext?.detailsPending(match.date));
+  const requestDetails = forecastContext?.requestDetails;
+  const needsDetails = detailsPending && (!match.forecastSnapshot || !match.teamSnapshot);
+  useEffect(() => {
+    if (needsDetails) requestDetails?.(match.date.slice(0, 7));
+  }, [needsDetails, requestDetails, match.date]);
   const forecastPercentages = forecast ? roundForecastProbabilities(forecast.probabilities) : [];
   const representativeScore = forecast ? getRepresentativeScore(forecast.probabilities) : undefined;
   const mostLikelyScore = forecast?.probabilities.reduce((best, item) =>
@@ -947,6 +958,8 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
                     </p>
                   )}
                 </>
+              ) : detailsPending ? (
+                <p className="mt-1">Carico il pronostico…</p>
               ) : (
                 <p className="mt-1">
                   <strong>Pronostico non disponibile.</strong>{' '}
@@ -1555,7 +1568,26 @@ const FavoriteGamesList = memo(function FavoriteGamesList({
 });
 
 export default function App() {
-  const [matches, setMatches] = useState<Match[]>([]);
+  const [feedMatches, setFeedMatches] = useState<Match[]>([]);
+  const [detailRevisions, setDetailRevisions] = useState<DetailRevisions>({});
+  const [loadedDetails, setLoadedDetails] = useState<LoadedDetails>({});
+  const matches = useMemo(() => applyDetails(feedMatches, loadedDetails), [feedMatches, loadedDetails]);
+  const detailsPending = useCallback((date: string) =>
+    areDetailsPending(date, detailRevisions, loadedDetails), [detailRevisions, loadedDetails]);
+  const detailRequests = useRef(new Set<string>());
+  const requestDetails = useCallback((month: string) => {
+    const revision = detailRevisions[month];
+    const key = `${month}:${revision}`;
+    if (!revision || detailRequests.current.has(key)) return;
+    detailRequests.current.add(key);
+    void loadMonthDetails(import.meta.env.BASE_URL, month, revision)
+      .catch((error: unknown) => {
+        console.warn(`Dettagli gare ${month} non disponibili:`, error);
+        return { revision, matches: {}, failed: true };
+      })
+      .then(details => setLoadedDetails(current => ({ ...current, [month]: details })))
+      .finally(() => detailRequests.current.delete(key));
+  }, [detailRevisions]);
   const [standings, setStandings] = useState<StandingsTable[]>([]);
   const [selectedCompetitions, setSelectedCompetitions] = useState<CompetitionKey[]>(
     competitions.map(c => c.key)
@@ -1668,7 +1700,8 @@ export default function App() {
   const [clockNow, setClockNow] = useState(() => Date.now());
   const forecastNow = getRomeDateTime(new Date(clockNow));
   const matchesWithoutSnapshot = useMemo(() => matches.filter(match =>
-    match.homeTeamId && match.awayTeamId && !match.restingTeam && !getTeamSnapshot(match)), [matches]);
+    match.homeTeamId && match.awayTeamId && !match.restingTeam && !detailsPending(match.date) &&
+    !getTeamSnapshot(match)), [matches, detailsPending]);
   const missingSnapshotIds = matchesWithoutSnapshot.filter(match => match.result ||
     match.date < forecastNow.slice(0, 10) ||
     (/^([01]\d|2[0-3]):[0-5]\d$/.test(match.time) && `${match.date}T${match.time}` <= forecastNow))
@@ -1683,7 +1716,7 @@ export default function App() {
       return snapshot ? [[match.id, snapshot] as const] : [];
     }));
   }, [matches, standings, missingSnapshotIds]);
-  const forecastContext = useMemo(() => ({ now: forecastNow, liveScores, clockNow, youtubeLive, teamSnapshots }), [forecastNow, liveScores, clockNow, youtubeLive, teamSnapshots]);
+  const forecastContext = useMemo(() => ({ now: forecastNow, liveScores, clockNow, youtubeLive, teamSnapshots, detailsPending, requestDetails }), [forecastNow, liveScores, clockNow, youtubeLive, teamSnapshots, detailsPending, requestDetails]);
   const liveTickerMatches = useMemo(() => {
     return getLiveMatches(matches, liveScores, Date.now()).map(({ match, score }) => {
       const competition = getCompetition(match.competition);
@@ -1742,6 +1775,20 @@ export default function App() {
     return () => window.clearInterval(interval);
   }, []);
 
+  const showCalendar = useCallback((data: CalendarFeed) => {
+    const revisions = readDetailRevisions(data.details);
+    setFeedMatches(data.matches);
+    setDetailRevisions(revisions);
+    // I mesi cambiati o non riusciti si riscaricano quando servono di nuovo.
+    setLoadedDetails(current => Object.fromEntries(Object.entries(current)
+      .filter(([month, details]) => !details.failed && revisions[month] === details.revision)));
+    setStandings(data.standings);
+    setSourceStatus(data.sourceStatus ?? {});
+    setLastUpdate(new Date(data.generatedAt).toLocaleString('it-IT', {
+      timeZone: 'Europe/Rome', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
+    }));
+  }, []);
+
   const refreshData = useCallback(async () => {
     if (refreshInProgress.current) return;
     refreshInProgress.current = true;
@@ -1751,20 +1798,9 @@ export default function App() {
     try {
       const cached = await readCachedFeed();
       if (cached && isCalendarFeed(cached.data)) {
-        const data = cached.data;
         cachedRevision = cached.revision;
         cacheLoaded = true;
-        setMatches(data.matches);
-        setStandings(data.standings);
-        setSourceStatus(data.sourceStatus ?? {});
-        setLastUpdate(new Date(data.generatedAt).toLocaleString('it-IT', {
-          timeZone: 'Europe/Rome',
-          day: '2-digit',
-          month: '2-digit',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-        }));
+        showCalendar(cached.data);
       }
     } catch (error) {
       console.warn('Cache calendario non disponibile:', error);
@@ -1774,25 +1810,14 @@ export default function App() {
       const loaded = await loadVerifiedFeed(import.meta.env.BASE_URL, isCalendarFeed, { cachedRevision });
       if (!loaded) return;
       await writeCachedFeed(loaded.revision, loaded.data);
-      const data = loaded.data;
-      setMatches(data.matches);
-      setStandings(data.standings);
-      setSourceStatus(data.sourceStatus ?? {});
-      setLastUpdate(new Date(data.generatedAt).toLocaleString('it-IT', {
-        timeZone: 'Europe/Rome',
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      }));
+      showCalendar(loaded.data);
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : 'Errore sconosciuto');
     } finally {
       refreshInProgress.current = false;
       setIsLoading(false);
     }
-  }, []);
+  }, [showCalendar]);
 
   useEffect(() => {
     void refreshData();
