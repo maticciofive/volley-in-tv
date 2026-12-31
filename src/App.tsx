@@ -18,6 +18,8 @@ import { getForecastSnapshot, isForecastSnapshot, type ForecastSnapshot } from '
 import { applyDetails, areDetailsPending, loadMonthDetails, readDetailRevisions, type DetailRevisions, type LoadedDetails } from './feed-details';
 import { InstallApp } from './InstallApp';
 import { NoticeLink } from './NoticeLink';
+import { TeamPage } from './TeamPage';
+import { teamFromSearch, teamSlug, type TeamRef } from './team-page';
 import { matchesOfSeason, readSeasons, seasonLabel, seasonOf } from './seasons';
 import { NotificationSettings } from './NotificationSettings';
 import { getTeamSnapshot, isTeamSnapshot, saveTeamSnapshots, type TeamSnapshot } from './team-snapshots';
@@ -153,6 +155,8 @@ const FollowedMatchesContext = createContext<{
   keys: Set<string>;
   toggle: (match: FollowedMatch) => void;
 } | null>(null);
+
+const TeamPageContext = createContext<(team: TeamRef) => void>(() => undefined);
 
 // ==================== COMPETITIONS ====================
 const competitions: Competition[] = [
@@ -773,6 +777,7 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
     ...match, liveScore: forecastContext.liveScores.get(match.id) ?? match.liveScore,
   }, Date.now()) : undefined;
 
+  const openTeam = useContext(TeamPageContext);
   const teamName = (name: string, teamId?: string) => {
     const rosterUrl = getRosterUrl(match.competition, teamId, match.date);
     const channelUrl = getClubChannelUrl(match.competition, teamId, match.date);
@@ -780,7 +785,13 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
       <div className="font-bold">
         <span className="inline-flex items-center gap-1.5">
           <TeamLogo competition={match.competition} teamId={teamId} name={name} />
-          <span>{getShortTeamName(name)}</span>
+          {teamId ? (
+            <button type="button" onClick={() => openTeam({ competition: match.competition, id: teamId })}
+              aria-label={`Pagina di ${name}`} title={name}
+              className="text-inherit font-bold decoration-blue-400 decoration-2 underline-offset-4 hover:underline focus-visible:underline">
+              {getShortTeamName(name)}
+            </button>
+          ) : <span>{getShortTeamName(name)}</span>}
         </span>{' '}
         {rosterUrl ? (
           <a
@@ -2333,6 +2344,23 @@ export default function App() {
     window.history.replaceState(null, '', window.location.pathname);
   }, [requestedMatch, matches]);
 
+  // Pagina di una squadra: ha un indirizzo proprio, quindi il tasto Indietro la chiude.
+  const [shownTeam, setShownTeam] = useState<TeamRef | null>(() =>
+    typeof window !== 'undefined' && window.location ? teamFromSearch(window.location.search) : null);
+  const openTeam = useCallback((team: TeamRef) => {
+    window.history.pushState({ squadra: true }, '', `${window.location.pathname}?squadra=${teamSlug(team)}`);
+    setShownTeam(team);
+  }, []);
+  const closeTeam = useCallback(() => {
+    window.history.pushState(null, '', window.location.pathname);
+    setShownTeam(null);
+  }, []);
+  useEffect(() => {
+    const change = () => setShownTeam(teamFromSearch(window.location.search));
+    window.addEventListener('popstate', change);
+    return () => window.removeEventListener('popstate', change);
+  }, []);
+
   const toggleCompetition = (key: CompetitionKey) => {
     setSelectedGroup('');
     setSelectedCompetitions(prev =>
@@ -2376,6 +2404,24 @@ export default function App() {
   return (
     <ForecastContext.Provider value={forecastContext}>
     <FollowedMatchesContext.Provider value={followedContext}>
+    <TeamPageContext.Provider value={openTeam}>
+    {shownTeam && (
+      <TeamPage
+        key={teamSlug(shownTeam)}
+        team={shownTeam}
+        competitionName={competitions.find(comp => comp.key === shownTeam.competition)?.name}
+        matches={matches}
+        standings={standings}
+        sourceStatus={sourceStatus}
+        today={getTodayString()}
+        loading={isLoading && matches.length === 0}
+        favorite={favoriteKeys.has(teamKey(shownTeam))}
+        onFavorite={team => toggleFavoriteTeam({ ...team, competition: shownTeam.competition as CompetitionKey })}
+        onMatch={id => { closeTeam(); openLiveMatch(id); }}
+        onTeam={openTeam}
+        onClose={closeTeam}
+      />
+    )}
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <header className="bg-gradient-to-r from-blue-900 via-indigo-900 to-purple-900 text-white shadow-xl">
@@ -2637,6 +2683,8 @@ export default function App() {
                     >
                       {team.name} <span className="text-gray-500">· {getCompetition(team.competition).shortName}{team.group ? ` · ${team.group}` : ''}</span>
                     </button>
+                    <button type="button" onClick={() => openTeam(team)} aria-label={`Pagina di ${team.name}`}
+                      className="min-h-9 px-2 text-xs font-semibold text-blue-700 hover:underline">Pagina</button>
                     <FavoriteStar team={team} favorite={favoriteKeys.has(teamKey(team))} onToggle={toggleFavoriteTeam} />
                   </div>
                 ))}
@@ -2728,6 +2776,8 @@ export default function App() {
                       />
                       <span className="break-words">{team.name} <span className="text-xs text-gray-500">· {competitions.find(comp => comp.key === team.competition)?.shortName ?? team.competition}{team.group ? ` · ${team.group}` : ''}</span></span>
                     </label>
+                    <button type="button" onClick={() => openTeam(team)} aria-label={`Pagina di ${team.name}`}
+                      className="min-h-9 px-1 text-xs font-semibold text-blue-700 hover:underline">Apri</button>
                     <FavoriteStar
                       team={team}
                       favorite
@@ -3058,6 +3108,7 @@ export default function App() {
         </div>
       </footer>
     </div>
+    </TeamPageContext.Provider>
     </FollowedMatchesContext.Provider>
     </ForecastContext.Provider>
   );
