@@ -76,31 +76,30 @@ test('news are never selected by default', () => {
   assert.equal(isNewsInviteClosed(storage(null)), false);
 });
 
-test('opens the sending page only with the code received on the phone', async () => {
+test('opens the sending page only after approval from GitHub', async () => {
   const hub = createHub();
   const phone = receiver();
   const endpoint = 'https://web.push.apple.com/mario';
   await hub.subscribe(subscriptionRequest(phone, endpoint));
   await hub.subscribe(subscriptionRequest(receiver(), 'https://web.push.apple.com/tifoso', { events: ['news'], teams: ['bm:9'] }));
   const device = await deviceCode(endpoint);
-  const received = () => {
-    const { payload } = hub.rows('SELECT payload FROM queue WHERE endpoint = ? ORDER BY id DESC', endpoint)[0];
-    const { title, url } = JSON.parse(payload);
-    const code = title.replace(/\D/g, '');
-    assert.ok(url.endsWith(`/invia#codice=${code}`));
-    return code;
-  };
-  await assert.rejects(hub.access.requestCode('0000000000'), /Nessun telefono/);
-  await assert.rejects(hub.admin('login', { code: '12345678' }), /scaduto/);
-  await hub.access.requestCode(device);
-  const wrong = received() === '00000000' ? '11111111' : '00000000';
-  for (let attempt = 0; attempt < 5; attempt++) await assert.rejects(hub.admin('login', { code: wrong }), /non corretto/);
-  await assert.rejects(hub.admin('login', { code: received() }), /Troppi tentativi/);
-  await hub.access.requestCode(device);
-  const code = received();
-  await assert.rejects(hub.access.login(code, Date.now() + 11 * 60000), /scaduto/);
-  const { token } = await hub.admin('login', { code: `${code.slice(0, 4)} ${code.slice(4)}` });
-  await assert.rejects(hub.admin('login', { code }), /non richiesto/);
+  const { code, token } = await hub.admin('start', {}, undefined);
+  assert.match(code, /^[A-HJ-NP-Z2-9]{8}$/);
+  assert.deepEqual(await hub.admin('start', {}, token), { code });
+  assert.equal(await hub.admin('state', {}, token), undefined);
+  assert.equal(await hub.admin('state', {}, code), undefined);
+  for (const wrong of ['', 'AAAA', 'AAAAAAAA', undefined]) assert.throws(() => hub.access.approve(wrong), /non trovato/);
+  assert.throws(() => hub.access.approve(code, Date.now() + 16 * 60000), /scaduto/);
+  const other = await hub.admin('start', {}, 'altro browser');
+  hub.access.approve(` ${code.slice(0, 4).toLowerCase()}-${code.slice(4)} `);
+  assert.throws(() => hub.access.approve(code), /non trovato/);
+  assert.deepEqual(await hub.admin('start', {}, token), { open: true });
+  assert.equal(await hub.admin('state', {}, other.token), undefined);
+  const queued = hub.rows('SELECT id FROM queue').length;
+  // Senza un telefono di prova il messaggio non deve mai partire verso tutti.
+  await assert.rejects(hub.admin('test', { title: 'Prova', body: 'Testo' }, token), /Nessun telefono/);
+  assert.equal(hub.rows('SELECT id FROM queue').length, queued);
+  await hub.admin('test', { title: 'Prova', body: 'Testo', device }, token);
   for (const action of ['state', 'count', 'send', 'test', 'logout']) {
     assert.equal(await hub.admin(action, { title: 'x', body: 'x' }, 'falso'), undefined);
     assert.equal(await hub.admin(action, { title: 'x', body: 'x' }, undefined), undefined);
@@ -128,11 +127,9 @@ test('protects the page from other websites', async () => {
   assert.doesNotMatch(page.headers.get('Content-Security-Policy'), /unsafe/);
 });
 
-test('keeps an access code for ten minutes and refuses unsafe links', async () => {
+test('refuses unsafe or old links', async () => {
   const { readPendingLink } = await import('../src/notice-link.ts');
-  const url = 'https://push.example/invia#codice=12345678';
-  assert.equal(readPendingLink({ url, title: 'x', created: 0 }, 60000).code, '12345678');
-  assert.equal(readPendingLink({ url, title: 'x', created: 0 }, 601000), null);
-  assert.equal(readPendingLink({ url: 'https://example.com/', title: 'x', created: 0 }, 601000).code, undefined);
+  assert.equal(readPendingLink({ url: 'https://example.com/', title: 'x', created: 0 }, 1).title, 'x');
+  assert.equal(readPendingLink({ url: 'https://example.com/', title: 'x', created: 0 }, 86400001), null);
   assert.equal(readPendingLink({ url: 'javascript:alert(1)', title: 'x', created: 0 }, 1), null);
 });

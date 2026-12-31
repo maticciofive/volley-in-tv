@@ -24,7 +24,7 @@ export function readNotice(env) {
 
 async function main() {
   const access = process.argv[2] === 'accesso';
-  const notice = access ? { device: (process.env.CODICE ?? '').trim().toUpperCase() } : readNotice(process.env);
+  const notice = access ? { code: (process.env.CODICE ?? '').trim() } : readNotice(process.env);
   const identity = await fetch(`${process.env.ACTIONS_ID_TOKEN_REQUEST_URL}&audience=${AUDIENCE}`, {
     headers: { Authorization: `Bearer ${process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}` },
   });
@@ -35,7 +35,7 @@ async function main() {
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(result.error ?? `Servizio avvisi: HTTP ${response.status}`);
-  const text = access ? 'Codice inviato al tuo telefono: scrivilo in https://volley-in-tv-push.reportvolley.workers.dev/invia' : notice.device ? 'Prova inviata al tuo telefono.' : `Avviso inviato a ${result.recipients} dispositivi.`;
+  const text = access ? 'Accesso approvato: torna alla pagina di invio, si apre da sola.' : notice.device ? 'Prova inviata al tuo telefono.' : `Avviso inviato a ${result.recipients} dispositivi.`;
   console.log(text);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## ${text}\n`);
 }

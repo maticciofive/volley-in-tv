@@ -137,13 +137,14 @@ export class PushHub {
 
   /** Richieste della pagina di invio, già limitate alla stessa origine. */
   async admin(action, value, token) {
-    if (action === 'login') return { token: await this.access.login(value.code) };
+    if (action === 'start') return this.access.start(token);
     if (!await this.access.isOpen(token)) return undefined;
     if (action === 'state') return this.access.state();
     if (action === 'count') return { recipients: this.newsRecipients(readAudience(value)).length };
     if (action === 'send') return { recipients: await this.broadcast({ ...value, device: undefined }) };
     if (action === 'test') {
       const device = value.device ?? this.setting('adminDevice');
+      if (typeof device !== 'string') throw new Error('Nessun telefono di prova: scrivi il suo codice');
       const recipients = await this.broadcast({ ...value, device });
       this.saveSetting('adminDevice', device);
       return { recipients };
@@ -238,7 +239,7 @@ export class PushHub {
         if (this.rows('SELECT 1 AS found FROM sent WHERE event = ?', `id:${id}`).length) throw new Error('Richiesta già usata');
         this.sql.exec('INSERT INTO sent (event, created) VALUES (?, ?)', `id:${id}`, Date.now());
         if (access) {
-          await this.access.requestCode(notice.device);
+          this.access.approve(notice.code);
           return Response.json({ recipients: 1 });
         }
         return Response.json({ recipients: await this.broadcast(notice) });
@@ -282,9 +283,10 @@ async function handleAdmin(request, env, pathname) {
   const response = await hub(env).fetch(`https://hub${pathname}`, { method: 'POST', body: JSON.stringify({ value: value ?? {}, token }) });
   const result = await response.json();
   const headers = { 'Cache-Control': 'no-store' };
-  if (response.ok && pathname === '/admin/login') {
-    headers['Set-Cookie'] = `${cookieName}=${result.token}; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=${SESSION_DAYS * 86400}`;
-    return Response.json({ ok: true }, { headers });
+  if (response.ok && pathname === '/admin/start') {
+    const { token: secret, ...visible } = result;
+    if (secret) headers['Set-Cookie'] = `${cookieName}=${secret}; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=${SESSION_DAYS * 86400}`;
+    return Response.json(visible, { headers });
   }
   if (response.ok && pathname === '/admin/logout') headers['Set-Cookie'] = `${cookieName}=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0`;
   return Response.json(result, { status: response.status, headers });

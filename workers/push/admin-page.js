@@ -15,7 +15,7 @@ header .link{color:#dbeafe}.tel{background:linear-gradient(160deg,#1e293b,#47556
 .avviso{display:flex;gap:10px;background:#ffffffe8;border-radius:16px;padding:11px}.avviso img{width:38px;height:38px;border-radius:9px}
 .avviso b,.avviso span{display:block;overflow-wrap:anywhere}.avviso b{font-size:14px}.avviso span{font-size:14px;color:#334155}
 .esito{border-radius:12px;padding:11px 13px;margin:12px 0 0}.ok{background:#dcfce7;color:#14532d}.no{background:#fee2e2;color:#7f1d1d}
-.pochi{background:#eff6ff;border-radius:12px;padding:10px 12px;margin-top:12px}li{margin-bottom:10px}ul{padding:0;list-style:none;margin:0}small{color:#64748b;display:block}
+.pochi{background:#eff6ff;border-radius:12px;padding:10px 12px;margin-top:12px}li{margin-bottom:10px}ul{padding:0;list-style:none;margin:0}small{color:#64748b;display:block}ol{padding-left:22px;margin:0}.codice{font-size:32px;font-weight:800;letter-spacing:3px;text-align:center;background:#eff6ff;color:#1e3a8a;border-radius:12px;padding:12px 4px;margin:0 0 14px;-webkit-user-select:all;user-select:all}.bottone{display:inline-block;background:#1d4ed8;color:#fff;font-weight:700;border-radius:12px;padding:12px 18px;text-decoration:none;margin-bottom:4px}
 `;
 
 const script = `
@@ -96,16 +96,12 @@ async function refresh() {
 }
 async function run(button, work) { button.disabled = true; try { await work(); } catch (error) { tell('esito', error.message, false); } finally { button.disabled = false; } }
 const message = () => ({title: $('titolo').value, body: $('testo').value, url: link()});
-$('f-entra').addEventListener('submit', async event => {
-  event.preventDefault(); $('b-entra').disabled = true; tell('e-entra', '');
-  try { await call('login', {code: $('codice').value}); $('codice').value = ''; await refresh(); } catch (error) { tell('e-entra', error.message, false); } finally { $('b-entra').disabled = false; }
-});
 $('scrivi').addEventListener('input', event => { draw(); if (['chi', 'campionato', 'squadra'].includes(event.target.id)) void count(); });
 $('prova').addEventListener('click', () => run($('prova'), async () => {
   const error = problem(); if (error) throw new Error(error);
   try { await call('test', message()); } catch (reason) {
     if (!/Nessun telefono/.test(reason.message)) throw reason;
-    const device = prompt('Il codice del tuo telefono è cambiato. Scrivi quello nuovo, che trovi nell\\'app sotto «Avvisi»:');
+    const device = prompt('Su quale telefono? Scrivi il suo codice di 10 caratteri: lo trovi in Volley 25 aprendo «Avvisi». Te lo chiedo solo la prima volta.');
     if (!device) return; await call('test', {...message(), device: device.trim().toUpperCase()});
   }
   tell('esito', 'Prova inviata al tuo telefono: controlla come si legge.', true);
@@ -117,16 +113,23 @@ $('invia').addEventListener('click', () => run($('invia'), async () => {
   tell('esito', 'Avviso inviato a ' + result.recipients + (result.recipients === 1 ? ' dispositivo.' : ' dispositivi.'), true);
   $('titolo').value = ''; $('testo').value = ''; draw(); await refresh();
 }).then(() => { if (!recipients) $('invia').disabled = true; }));
-$('esci').addEventListener('click', () => call('logout').then(() => show(false)).catch(error => tell('esito', error.message, false)));
-function readCode() {
-  const code = /^#codice=(\\d{8})$/.exec(location.hash)?.[1]; if (!code) return;
-  history.replaceState(null, '', location.pathname); $('codice').value = code; $('copia').hidden = false;
-  tell('e-entra', 'Codice inserito: tocca «Entra». Se vuoi usare un altro browser, copialo e incollalo lì.', true);
+$('esci').addEventListener('click', () => call('logout').then(() => { show(false); return connect(); }).catch(error => tell('esito', error.message, false)));
+let checking = false, offline = false;
+async function connect() {
+  if (checking || document.visibilityState !== 'visible' || !$('scrivi').hidden) return;
+  checking = true;
+  try {
+    const result = await call('start');
+    if (result.open) { tell('e-entra', ''); await refresh(); } else {
+      $('codice').textContent = result.code.slice(0, 4) + '-' + result.code.slice(4); $('entra').hidden = false;
+    }
+    if (offline) { offline = false; tell('e-entra', ''); }
+  } catch (error) { offline = true; $('entra').hidden = false; tell('e-entra', error.message, false); } finally { checking = false; }
 }
-$('copia').addEventListener('click', () => navigator.clipboard.writeText($('codice').value)
-  .then(() => tell('e-entra', 'Codice copiato.', true), () => { $('codice').select(); tell('e-entra', 'Tieni premuto sul codice per copiarlo.', false); }));
-addEventListener('hashchange', readCode); readCode();
-draw(); refresh().catch(error => tell('e-entra', error.message, false));
+$('copia').addEventListener('click', () => navigator.clipboard.writeText($('codice').textContent)
+  .then(() => tell('e-entra', 'Codice copiato: ora apri GitHub.', true), () => tell('e-entra', 'Tieni premuto sul codice per copiarlo.', false)));
+document.addEventListener('visibilitychange', connect); setInterval(connect, 4000);
+draw(); void connect();
 `;
 
 const options = [['superlega', 'SuperLega'], ['a1f', 'A1 femminile'], ['a2m', 'A2 maschile'], ['a2f', 'A2 femminile'], ['a3m', 'A3 maschile'],
@@ -139,8 +142,11 @@ export function adminPage() {
 <meta name="robots" content="noindex"><title>Invia avviso · VolleyCloud²⁵</title><link rel="icon" href="${app}icons/set25-192.png">
 <link rel="apple-touch-icon" href="${app}icons/set25-apple-180.png"><meta name="apple-mobile-web-app-title" content="Avvisi 25"><style nonce="${nonce}">${style}</style></head><body>
 <header><div><img src="${app}icons/set25-192.png" alt=""><h1>Invia avviso</h1><button id="esci" class="link" hidden>Esci</button></div></header><main>
-<section id="entra" hidden><h2>Entra</h2><p>Apri <a href="https://github.com/maticciofive/volley-in-tv/actions/workflows/accesso.yml" target="_blank" rel="noopener">Entra nella pagina avvisi</a> su GitHub, tocca «Run workflow» e scrivi il codice del tuo telefono. Riceverai un avviso con 8 cifre: toccalo per copiarle o tornare qui con il codice già inserito.</p>
-<form id="f-entra"><label for="codice">Codice ricevuto</label><input id="codice" inputmode="numeric" autocomplete="one-time-code" maxlength="9" required><div class="righe"><button id="b-entra" class="primo">Entra</button><button type="button" id="copia" hidden>Copia codice</button></div></form><p id="e-entra" role="alert" hidden></p></section>
+<section id="entra" hidden><h2>Collega questo dispositivo</h2><p>Si fa una volta sola: poi resta collegato per 180 giorni.</p>
+<p class="codice" id="codice" aria-label="Codice da copiare">········</p>
+<ol><li><button type="button" id="copia">Copia codice</button></li>
+<li><a class="bottone" href="https://github.com/maticciofive/volley-in-tv/actions/workflows/accesso.yml" target="_blank" rel="noopener">Apri GitHub</a><small>Tocca «Run workflow», incolla il codice e conferma con il pulsante verde.</small></li>
+<li>Torna qui: la pagina si apre da sola entro un minuto.</li></ol><p id="e-entra" role="status" hidden></p></section>
 <div id="scrivi" hidden><section><h2>1. Scrivi</h2>
 <label for="titolo">Titolo <span class="conta" id="n-titolo"></span></label><input id="titolo" autocomplete="off" placeholder="Torna la Serie B maschile">
 <label for="testo">Testo <span class="conta" id="n-testo"></span></label><textarea id="testo" placeholder="Sabato si riparte: guarda orari e gare del tuo girone."></textarea>

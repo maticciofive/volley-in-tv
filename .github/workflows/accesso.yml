@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       codice:
-        description: "Codice del tuo telefono (nell'app: Avvisi)"
+        description: "Codice mostrato nella pagina di invio"
         required: true
 
 permissions:
@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Invia il codice al telefono
+      - name: Approva l'accesso
         env:
           CODICE: ${{ inputs.codice }}
         run: node scripts/send-notice.mjs accesso
