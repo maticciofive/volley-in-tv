@@ -8,10 +8,10 @@ const repository = 'maticciofive/volley-in-tv';
 const readJson = part => JSON.parse(new TextDecoder().decode(fromBase64Url(part)));
 
 /**
- * Accetta solo il modulo «Invia avviso» avviato a mano nella repo. GitHub firma l'identità di ogni
+ * Accetta solo i moduli della repo avviati a mano («Invia avviso», «Entra nella pagina avvisi»). GitHub firma l'identità di ogni
  * esecuzione, quindi non esiste una password da custodire o che possa essere copiata.
  */
-export async function verifyWorkflow(token, { now = Date.now(), loadKeys } = {}) {
+export async function verifyWorkflow(token, { now = Date.now(), loadKeys, workflow = 'avviso.yml' } = {}) {
   const parts = typeof token === 'string' ? token.split('.') : [];
   if (parts.length !== 3) throw new Error('Identità mancante');
   const [head, claims] = [readJson(parts[0]), readJson(parts[1])];
@@ -30,7 +30,7 @@ export async function verifyWorkflow(token, { now = Date.now(), loadKeys } = {})
   const seconds = now / 1000;
   const expected = {
     iss: issuer, aud: AUDIENCE, repository, repository_id: '1509832740', repository_owner_id: '22580654',
-    ref: branch, event_name: 'workflow_dispatch', workflow_ref: `${repository}/.github/workflows/avviso.yml@${branch}`,
+    ref: branch, event_name: 'workflow_dispatch', workflow_ref: `${repository}/.github/workflows/${workflow}@${branch}`,
   };
   for (const [name, value] of Object.entries(expected)) {
     if (claims[name] !== value) throw new Error(`Identità non autorizzata: ${name}`);

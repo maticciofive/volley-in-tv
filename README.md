@@ -220,3 +220,7 @@ Actions → «Invia avviso» manda una notizia a un solo telefono (prova, con il
 chi ha scelto «Notizie di pallavolo». Il Worker accetta solo questo modulo, riconosciuto dall'identità firmata da GitHub
 (`workers/push/github-auth.js`): non ci sono password. Gli invii a tutti partono tra le 9 e le 22 e non si ripetono uguali.
 Nei registri di Actions, che sono pubblici, compaiono testo e numero di destinatari.
+
+## Pagina privata per inviare gli avvisi
+
+`https://volley-in-tv-push.reportvolley.workers.dev/invia` permette di scrivere un avviso, scegliere i destinatari, provarlo sul proprio telefono e inviarlo. Si entra con il modulo GitHub «Entra nella pagina avvisi»: scrivi il codice del telefono e ricevi un avviso con 8 cifre, valide 10 minuti e una sola volta. L'accesso resta aperto 180 giorni su quel browser, oppure fino a «Esci». Il modulo «Invia avviso» continua a funzionare.

@@ -2,7 +2,7 @@ import { appendFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { AUDIENCE } from '../workers/push/github-auth.js';
 
-const API = 'https://volley-in-tv-push.reportvolley.workers.dev/broadcast';
+const API = 'https://volley-in-tv-push.reportvolley.workers.dev';
 const competitions = {
   SuperLega: 'superlega', 'A1 femminile': 'a1f', 'A2 maschile': 'a2m', 'A2 femminile': 'a2f', 'A3 maschile': 'a3m',
   'A3 femminile': 'a3f', 'B maschile': 'bm', 'B1 femminile': 'b1f', 'B2 femminile': 'b2f',
@@ -23,18 +23,19 @@ export function readNotice(env) {
 }
 
 async function main() {
-  const notice = readNotice(process.env);
+  const access = process.argv[2] === 'accesso';
+  const notice = access ? { device: (process.env.CODICE ?? '').trim().toUpperCase() } : readNotice(process.env);
   const identity = await fetch(`${process.env.ACTIONS_ID_TOKEN_REQUEST_URL}&audience=${AUDIENCE}`, {
     headers: { Authorization: `Bearer ${process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}` },
   });
   if (!identity.ok) throw new Error(`Identità GitHub non disponibile: HTTP ${identity.status}`);
   const { value } = await identity.json();
-  const response = await fetch(API, {
+  const response = await fetch(`${API}/${access ? 'access' : 'broadcast'}`, {
     method: 'POST', headers: { Authorization: `Bearer ${value}`, 'Content-Type': 'application/json' }, body: JSON.stringify(notice),
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(result.error ?? `Servizio avvisi: HTTP ${response.status}`);
-  const text = notice.device ? 'Prova inviata al tuo telefono.' : `Avviso inviato a ${result.recipients} dispositivi.`;
+  const text = access ? 'Codice inviato al tuo telefono: scrivilo in https://volley-in-tv-push.reportvolley.workers.dev/invia' : notice.device ? 'Prova inviata al tuo telefono.' : `Avviso inviato a ${result.recipients} dispositivi.`;
   console.log(text);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## ${text}\n`);
 }

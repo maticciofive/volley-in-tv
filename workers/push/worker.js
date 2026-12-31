@@ -1,5 +1,8 @@
 import { EVENT_KINDS, findEvents, romeDateTime, wantsEvent } from './events.js';
+import { AdminAccess, SESSION_DAYS } from './admin.js';
+import { adminPage } from './admin-page.js';
 import { verifyWorkflow } from './github-auth.js';
+import { deviceCode, readAudience, readNotice, wantsNews } from './notice.js';
 import { createVapidKeys, encryptPayload, fromBase64Url, vapidHeader } from './web-push.js';
 
 const site = 'https://maticciofive.github.io/volley-in-tv/';
@@ -32,26 +35,6 @@ export function readSubscription(value) {
   };
 }
 
-/** Codice breve mostrato nell'app: serve a mandare una prova a un solo telefono. */
-export async function deviceCode(endpoint) {
-  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(endpoint)));
-  return [...digest.slice(0, 5)].map(byte => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
-}
-
-export function readNotice(value) {
-  const { title, body, url = '', device, competition } = value ?? {};
-  const text = (item, max, name) => {
-    if (typeof item !== 'string' || !item.trim()) throw new Error(`${name} mancante`);
-    if (item.trim().length > max) throw new Error(`${name} troppo lungo: massimo ${max} caratteri`);
-    return item.trim();
-  };
-  if (typeof url !== 'string' || url.length > 500 ||
-      (url && (!URL.canParse(url) || new URL(url).protocol !== 'https:'))) throw new Error('Il link deve iniziare con https://');
-  if (device !== undefined && !/^[0-9A-F]{10}$/.test(device)) throw new Error('Codice del telefono non valido');
-  if (competition !== undefined && !/^[a-z0-9]{2,12}$/.test(competition)) throw new Error('Campionato non valido');
-  return { title: text(title, 60, 'Titolo'), body: text(body, 180, 'Testo'), url, device, competition };
-}
-
 /** Un solo oggetto custodisce iscrizioni, avvisi già inviati e coda di spedizione. */
 export class PushHub {
   constructor(state) {
@@ -63,6 +46,9 @@ export class PushHub {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS sent (event TEXT PRIMARY KEY, created INTEGER NOT NULL)`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS queue (id INTEGER PRIMARY KEY AUTOINCREMENT, endpoint TEXT NOT NULL,
       payload TEXT NOT NULL, expires INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, next INTEGER NOT NULL)`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS broadcasts (created INTEGER PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL,
+      audience TEXT NOT NULL, recipients INTEGER NOT NULL)`);
+    this.access = new AdminAccess(this);
   }
 
   rows(query, ...values) {
@@ -112,28 +98,61 @@ export class PushHub {
     }
   }
 
+  async findDevice(device) {
+    for (const { endpoint } of this.rows('SELECT endpoint FROM subscriptions')) {
+      if (await deviceCode(endpoint) === device) return endpoint;
+    }
+    return undefined;
+  }
+
+  newsRecipients(audience) {
+    return this.rows('SELECT endpoint, teams, events FROM subscriptions').filter(row => wantsNews(row, audience))
+      .map(row => row.endpoint);
+  }
+
   /** Messaggio scritto a mano: a un telefono di prova, oppure a chi ha scelto le notizie. */
   async broadcast(value, now = Date.now()) {
     const notice = readNotice(value);
-    const all = this.rows('SELECT endpoint, teams, events FROM subscriptions');
-    let recipients = [];
+    let recipients;
     if (notice.device) {
-      for (const row of all) if (await deviceCode(row.endpoint) === notice.device) recipients.push(row.endpoint);
-      if (!recipients.length) throw new Error('Nessun telefono con questo codice: controllalo nell\'app, aprendo «Avvisi»');
+      const endpoint = await this.findDevice(notice.device);
+      if (!endpoint) throw new Error('Nessun telefono con questo codice: controllalo nell\'app, aprendo «Avvisi»');
+      recipients = [endpoint];
     } else {
       const hour = Number(romeDateTime(new Date(now)).slice(11, 13));
       if (hour < 9 || hour >= 22) throw new Error('Gli avvisi a tutti partono solo tra le 9 e le 22');
-      recipients = all.filter(row => JSON.parse(row.events).includes('news') && (!notice.competition ||
-        JSON.parse(row.teams).some(team => team.startsWith(`${notice.competition}:`)))).map(row => row.endpoint);
+      recipients = this.newsRecipients(notice);
       const repeated = `news:${notice.title}:${notice.body}`;
       if (this.rows('SELECT 1 AS found FROM sent WHERE event = ?', repeated).length) throw new Error('Avviso già inviato: cambia titolo o testo');
       if (!recipients.length) throw new Error('Nessuno ha ancora scelto queste notizie: non è partito nulla');
       this.sql.exec('INSERT INTO sent (event, created) VALUES (?, ?)', repeated, now);
+      this.sql.exec('INSERT OR REPLACE INTO broadcasts (created, title, body, audience, recipients) VALUES (?, ?, ?, ?, ?)',
+        now, notice.title, notice.body, notice.audience || notice.team || notice.competition || 'Tutti', recipients.length);
     }
     for (const endpoint of recipients) {
       await this.enqueue(endpoint, { title: notice.title, body: notice.body, url: notice.url, tag: `news:${now}` }, 43200, now);
     }
     return recipients.length;
+  }
+
+  /** Richieste della pagina di invio, già limitate alla stessa origine. */
+  async admin(action, value, token) {
+    if (action === 'login') return { token: await this.access.login(value.code) };
+    if (!await this.access.isOpen(token)) return undefined;
+    if (action === 'state') return this.access.state();
+    if (action === 'count') return { recipients: this.newsRecipients(readAudience(value)).length };
+    if (action === 'send') return { recipients: await this.broadcast({ ...value, device: undefined }) };
+    if (action === 'test') {
+      const device = value.device ?? this.setting('adminDevice');
+      const recipients = await this.broadcast({ ...value, device });
+      this.saveSetting('adminDevice', device);
+      return { recipients };
+    }
+    if (action === 'logout') {
+      await this.access.logout(token);
+      return { ok: true };
+    }
+    throw new Error('Richiesta non riconosciuta');
   }
 
   async check(matches, now = new Date()) {
@@ -215,10 +234,19 @@ export class PushHub {
       if (pathname === '/key') return Response.json({ publicKey: (await this.vapid()).publicKey });
       if (pathname === '/status') return Response.json({ checkedAt: this.setting('checkedAt') ?? null });
       if (pathname === '/broadcast') {
-        const { id, notice } = await request.json();
+        const { id, notice, access } = await request.json();
         if (this.rows('SELECT 1 AS found FROM sent WHERE event = ?', `id:${id}`).length) throw new Error('Richiesta già usata');
         this.sql.exec('INSERT INTO sent (event, created) VALUES (?, ?)', `id:${id}`, Date.now());
+        if (access) {
+          await this.access.requestCode(notice.device);
+          return Response.json({ recipients: 1 });
+        }
         return Response.json({ recipients: await this.broadcast(notice) });
+      }
+      if (pathname.startsWith('/admin/')) {
+        const { value, token } = await request.json();
+        const result = await this.admin(pathname.slice(7), value, token);
+        return result ? Response.json(result) : Response.json({ error: 'Accesso scaduto: entra di nuovo' }, { status: 401 });
       }
       if (pathname === '/tick') await this.tick();
       else if (pathname === '/subscribe') await this.subscribe(await request.json());
@@ -235,6 +263,33 @@ export class PushHub {
   }
 }
 
+const cookieName = '__Host-sessione';
+
+async function handleAdmin(request, env, pathname) {
+  // Stessa origine e metodo POST: un altro sito non può usare la sessione aperta nel browser.
+  if (request.method !== 'POST' || request.headers.get('Origin') !== new URL(request.url).origin) {
+    return Response.json({ error: 'Non consentito' }, { status: 403 });
+  }
+  const text = await request.text();
+  if (text.length > 4000) return Response.json({ error: 'Richiesta troppo grande' }, { status: 413 });
+  let value;
+  try {
+    value = JSON.parse(text || '{}');
+  } catch {
+    return Response.json({ error: 'Richiesta non valida' }, { status: 400 });
+  }
+  const token = (request.headers.get('Cookie') ?? '').split(/;\s*/).find(item => item.startsWith(`${cookieName}=`))?.slice(cookieName.length + 1);
+  const response = await hub(env).fetch(`https://hub${pathname}`, { method: 'POST', body: JSON.stringify({ value: value ?? {}, token }) });
+  const result = await response.json();
+  const headers = { 'Cache-Control': 'no-store' };
+  if (response.ok && pathname === '/admin/login') {
+    headers['Set-Cookie'] = `${cookieName}=${result.token}; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=${SESSION_DAYS * 86400}`;
+    return Response.json({ ok: true }, { headers });
+  }
+  if (response.ok && pathname === '/admin/logout') headers['Set-Cookie'] = `${cookieName}=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0`;
+  return Response.json(result, { status: response.status, headers });
+}
+
 const hub = env => env.HUB.get(env.HUB.idFromName('principale'));
 
 export default {
@@ -245,10 +300,14 @@ export default {
       ...(origins.has(origin) && { 'Access-Control-Allow-Origin': origin }),
       'Access-Control-Allow-Headers': 'Content-Type', 'Cache-Control': 'no-store', Vary: 'Origin', 'X-Content-Type-Options': 'nosniff',
     };
-    if (pathname === '/broadcast' && request.method === 'POST') {
+    if (pathname === '/invia' && request.method === 'GET') return adminPage();
+    if (pathname.startsWith('/admin/')) return handleAdmin(request, env, pathname);
+    if ((pathname === '/broadcast' || pathname === '/access') && request.method === 'POST') {
+      const access = pathname === '/access';
       let id;
       try {
-        id = await verifyWorkflow(request.headers.get('Authorization')?.replace(/^Bearer /, ''));
+        id = await verifyWorkflow(request.headers.get('Authorization')?.replace(/^Bearer /, ''),
+          { workflow: access ? 'accesso.yml' : 'avviso.yml' });
       } catch (error) {
         console.warn('Invio rifiutato:', String(error));
         return Response.json({ error: 'Invio non autorizzato' }, { status: 403 });
@@ -261,7 +320,7 @@ export default {
       } catch {
         return Response.json({ error: 'Richiesta non valida' }, { status: 400 });
       }
-      return hub(env).fetch('https://hub/broadcast', { method: 'POST', body: JSON.stringify({ id, notice }) });
+      return hub(env).fetch('https://hub/broadcast', { method: 'POST', body: JSON.stringify({ id, notice: notice ?? {}, access }) });
     }
     const reading = request.method === 'GET' && (pathname === '/key' || pathname === '/status');
     const writing = pathname === '/subscribe' || pathname === '/unsubscribe';
