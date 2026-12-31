@@ -17,6 +17,7 @@ import { CLOCK_SKEW_MS, getCurrentLiveScore, getLiveMatches, getOfficialLiveScor
 import { getForecastSnapshot, isForecastSnapshot, type ForecastSnapshot } from './forecast-snapshots';
 import { applyDetails, areDetailsPending, loadMonthDetails, readDetailRevisions, type DetailRevisions, type LoadedDetails } from './feed-details';
 import { InstallApp } from './InstallApp';
+import { NotificationSettings } from './NotificationSettings';
 import { getTeamSnapshot, isTeamSnapshot, saveTeamSnapshots, type TeamSnapshot } from './team-snapshots';
 import { MatchScore } from './MatchScore';
 import { getLiveCompetitionLabel, LiveMatchCards, LiveTicker } from './LiveTicker';
@@ -2261,6 +2262,26 @@ export default function App() {
     setMatchToOpen({ id: match.id, date: match.date });
   };
 
+  // Gara richiesta da un avviso: dall'indirizzo se l'app era chiusa, da un messaggio se era aperta.
+  const [requestedMatch, setRequestedMatch] = useState<string | null>(() =>
+    typeof window !== 'undefined' && window.location ? new URLSearchParams(window.location.search).get('gara') : null);
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return;
+    const receive = (event: MessageEvent) => {
+      const data: unknown = event.data;
+      if (data && typeof data === 'object' && 'type' in data && data.type === 'apri-gara' &&
+          'id' in data && typeof data.id === 'string') setRequestedMatch(data.id);
+    };
+    navigator.serviceWorker.addEventListener('message', receive);
+    return () => navigator.serviceWorker.removeEventListener('message', receive);
+  }, []);
+  useEffect(() => {
+    if (!requestedMatch || !matches.length) return;
+    openLiveMatch(requestedMatch);
+    setRequestedMatch(null);
+    window.history.replaceState(null, '', window.location.pathname);
+  }, [requestedMatch, matches]);
+
   const toggleCompetition = (key: CompetitionKey) => {
     setSelectedGroup('');
     setSelectedCompetitions(prev =>
@@ -2639,6 +2660,7 @@ export default function App() {
               </div>
             </fieldset>
           )}
+          <NotificationSettings teams={favoriteState.teams} matches={followedState.matches} today={today} />
           {showFavoriteGames && (
             <div id="favorite-games-results" className="mt-4">
               {!favoriteState.teams.some(team => team.selected) ? (

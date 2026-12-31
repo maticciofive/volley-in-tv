@@ -10,6 +10,12 @@ const TEAM_DAYS_AFTER = 10;
 
 const revisionOf = content => createHash('sha256').update(content).digest('hex').slice(0, 16);
 
+function romeDay(date) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(date);
+}
+
 function dayOffset(day, offset) {
   return new Date(Date.parse(`${day}T00:00:00Z`) + offset * 86400000).toISOString().slice(0, 10);
 }
@@ -19,9 +25,7 @@ function dayOffset(day, offset) {
  * di dettagli per mese (condizioni e pronostici salvati), scaricato quando si apre una gara.
  */
 export function splitFeed(feed) {
-  const today = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit',
-  }).format(new Date(feed.generatedAt));
+  const today = romeDay(new Date(feed.generatedAt));
   const within = (date, before, after) => date >= dayOffset(today, -before) && date <= dayOffset(today, after);
   const months = new Map();
   const matches = feed.matches.map(match => {
@@ -56,13 +60,39 @@ export function splitFeed(feed) {
   return files;
 }
 
+const competitionLabels = {
+  superlega: 'SuperLega', a1f: 'Serie A1 femminile', a2m: 'Serie A2 maschile', a2f: 'Serie A2 femminile',
+  a3m: 'Serie A3 maschile', a3f: 'Serie A3 femminile', bm: 'Serie B maschile', b1f: 'Serie B1 femminile', b2f: 'Serie B2 femminile',
+};
+
+/** Elenco minimo delle gare vicine, letto ogni 5 minuti dal Worker che spedisce gli avvisi. */
+export function notificationMatches(feed, now = new Date(feed.generatedAt)) {
+  const today = romeDay(now);
+  const from = dayOffset(today, -3);
+  const to = dayOffset(today, 2);
+  return feed.matches.filter(match => !match.restingTeam && match.date >= from && match.date <= to).map(match => {
+    const where = [...new Set([match.tv, ...(match.streaming ?? [])].filter(Boolean))].join(', ');
+    const sets = match.result?.setPoints?.map(set => `${set.home}-${set.away}`).join(', ');
+    return {
+      id: match.id, date: match.date, time: match.time, competition: match.competition,
+      home: match.home, away: match.away, homeId: match.homeTeamId, awayId: match.awayTeamId,
+      label: match.tournament ?? competitionLabels[match.competition],
+      ...(where && { where }),
+      ...(match.result && { result: `${match.result.homeSets}-${match.result.awaySets}` }),
+      ...(sets && { sets }),
+      ...(match.youtubeHighlights?.length && { video: match.youtubeHighlights[0].id }),
+    };
+  });
+}
+
 /** Plugin Vite: genera i file leggeri a ogni pubblicazione, senza salvarli nella repo. */
 export function splitFeedPlugin(source = new URL('../public/matches.json', import.meta.url)) {
   return {
     name: 'split-feed',
     apply: 'build',
     async generateBundle() {
-      const files = splitFeed(JSON.parse(await readFile(source, 'utf8')));
+      const feed = JSON.parse(await readFile(source, 'utf8'));
+      const files = { ...splitFeed(feed), 'notify.json': JSON.stringify({ matches: notificationMatches(feed) }) };
       for (const [fileName, content] of Object.entries(files)) {
         this.emitFile({ type: 'asset', fileName, source: content });
       }

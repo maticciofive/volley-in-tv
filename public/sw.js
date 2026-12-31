@@ -90,3 +90,35 @@ self.addEventListener('fetch', event => {
   else if (path.startsWith('details/')) event.respondWith(openDetails(request));
   else if (/^(?:assets|icons)\//.test(path)) event.respondWith(openShellFile(request));
 });
+
+self.addEventListener('push', event => {
+  let message = {};
+  try {
+    message = event.data?.json() ?? {};
+  } catch (error) {
+    console.warn('Avviso non leggibile:', error);
+  }
+  // Il browser richiede che ogni avviso ricevuto sia mostrato.
+  event.waitUntil(self.registration.showNotification(message.title || 'La pallavolo in TV', {
+    body: message.body || 'Ci sono novità sulle tue gare.',
+    icon: new URL('icons/icon-192.png', scope).href,
+    badge: new URL('icons/badge-96.png', scope).href,
+    tag: message.tag,
+    lang: 'it',
+    data: { url: message.url || '' },
+  }));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url || '', scope);
+  if (!url.href.startsWith(scope)) return;
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window' });
+    const open = windows.find(client => client.url.startsWith(scope));
+    if (!open) return self.clients.openWindow(url.href);
+    const matchId = url.searchParams.get('gara');
+    if (matchId) open.postMessage({ type: 'apri-gara', id: matchId });
+    return open.focus();
+  })());
+});
