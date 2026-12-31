@@ -228,3 +228,7 @@ Nei registri di Actions, che sono pubblici, compaiono testo e numero di destinat
 ## Pagina di una squadra
 
 Toccando il nome di una squadra si apre la sua pagina: prossima gara, risultati, gare in programma e classifica. L'indirizzo è `?squadra=<campionato>-<codice>`, per esempio `?squadra=bm-8387`. Il link da condividere è `squadra/bm-8387.html`: a ogni pubblicazione `scripts/split-feed.mjs` crea una piccola pagina per squadra, con titolo e immagine per l'anteprima di WhatsApp, che poi apre l'app.
+
+## Serie B: fonte di riserva a turno
+
+Quando il sito FIPAV rifiuta la lettura automatica, i gironi di B, B1 e B2 si leggono da Pallavolo.it (`scripts/source-turns.mjs`): al massimo 4 richieste per giro (2 gironi), distanziate di 3 secondi, partendo dai gironi fermi da più tempo. Se il sito risponde 429 o non risponde, si aspetta il giro successivo.

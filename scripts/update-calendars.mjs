@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { fetchText } from './fetch-text.mjs';
 import { createSourceTracker } from './source-status.mjs';
+import { createLimitedFetch, orderByTurn } from './source-turns.mjs';
 import { parsePallavoloCalendar, parsePallavoloStandings } from './pallavolo-source.mjs';
 import { saveForecastSnapshots } from '../src/forecast-snapshots.ts';
 import { saveTeamSnapshots, SNAPSHOT_DAYS_AHEAD } from '../src/team-snapshots.ts';
@@ -1009,28 +1010,27 @@ async function main() {
     fetchFipavCalendars([['A1', 'F', 'U'], ['A2', 'F', 'U']], tracker, previous, guardedFetch),
   ]);
   const standings = await fetchStandings(tracker, previous, guardedFetch);
-  let pallavoloRateLimit;
-  const fetchPallavolo = async url => {
-    if (pallavoloRateLimit) throw pallavoloRateLimit;
-    try {
-      return await fetchText(url);
-    } catch (error) {
-      if (error.status === 429) pallavoloRateLimit = error;
-      throw error;
-    }
-  };
-  for (const [series, gender, group] of fipavCalendarGroups) {
-    if (!['B', 'B1', 'B2'].includes(series)) continue;
+  const pallavolo = createLimitedFetch(fetchText);
+  const pallavoloGroups = orderByTurn(
+    fipavCalendarGroups.filter(([series]) => ['B', 'B1', 'B2'].includes(series)),
+    group => `pallavolo-calendar:${group.join(':')}`, previous?.sourceStatus,
+  );
+  for (const [series, gender, group] of pallavoloGroups) {
     const competition = getCompetitionKey(series, gender);
     const url = `https://www.pallavolo.it/calendari-serie-b/?pcn_competition=${series}&pcn_gender=${gender}&pcn_group=${group}`;
     if (tracker.statuses[`calendar:${series}:${gender}:${group}`]?.stale) {
       const oldMatches = fipavMatches.filter(match => match.competition === competition && match.group === group);
+      const answered = pallavolo.answered;
       const matches = await tracker.load(
         `pallavolo-calendar:${series}:${gender}:${group}`,
         `Pallavolo.it calendario ${series} ${gender}, girone ${group}`,
-        async () => parsePallavoloCalendar(await fetchPallavolo(`${url}&pcn_view=calendar`), oldMatches, seasonStartYear, normalizeTeamName, textContent),
+        async () => parsePallavoloCalendar(await pallavolo.fetch(`${url}&pcn_view=calendar`), oldMatches, seasonStartYear, normalizeTeamName, textContent),
         oldMatches,
       );
+      // Anche una pagina non leggibile vale come turno, altrimenti bloccherebbe gli altri gironi.
+      const turnKey = `pallavolo-calendar:${series}:${gender}:${group}`;
+      const attemptedAt = pallavolo.answered > answered ? new Date().toISOString() : previous?.sourceStatus?.[turnKey]?.attemptedAt;
+      if (attemptedAt) tracker.statuses[turnKey].attemptedAt = attemptedAt;
       fipavMatches = [
         ...fipavMatches.filter(match => match.competition !== competition || match.group !== group),
         ...matches,
@@ -1043,7 +1043,7 @@ async function main() {
       const result = await tracker.load(
         `pallavolo-standings:${series}:${gender}:${group}`,
         `Pallavolo.it classifica ${series} ${gender}, girone ${group}`,
-        async () => parsePallavoloStandings(await fetchPallavolo(`${url}&pcn_view=standings`), oldTable, seasonStartYear, normalizeTeamName, textContent),
+        async () => parsePallavoloStandings(await pallavolo.fetch(`${url}&pcn_view=standings`), oldTable, seasonStartYear, normalizeTeamName, textContent),
         { table: oldTable },
       );
       standings[index] = result.table;

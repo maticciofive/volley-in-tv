@@ -4,13 +4,14 @@ import { formatMatchUpdate, getMatchUpdate } from '../src/match-update.ts';
 
 const status = (updatedAt, stale = false) => ({ label: 'Fonte', updatedAt, stale });
 
-test('uses the oldest applicable source for mixed and retained match data', () => {
+test('uses the latest reading when the backup source replaces the Serie B calendar', () => {
   const statuses = {
     'calendar:B:M:A': status('2026-12-25T10:00:00Z', true),
     'pallavolo-calendar:B:M:A': status('2026-12-26T09:00:00Z'),
     'calendar:B:M:B': status('2026-12-01T10:00:00Z', true),
   };
-  assert.equal(getMatchUpdate({ id: 'fipav-B-M-A-1', competition: 'bm', group: 'A' }, statuses), '2026-12-25T10:00:00Z');
+  assert.equal(getMatchUpdate({ id: 'fipav-B-M-A-1', competition: 'bm', group: 'A' }, statuses), '2026-12-26T09:00:00Z');
+  assert.equal(getMatchUpdate({ id: 'fipav-B-M-B-1', competition: 'bm', group: 'B' }, statuses), '2026-12-01T10:00:00Z');
   assert.equal(formatMatchUpdate('2026-12-25T10:00:00Z'), '25/12/26 - 11:00');
 });
 
