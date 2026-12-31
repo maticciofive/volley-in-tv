@@ -224,3 +224,7 @@ Nei registri di Actions, che sono pubblici, compaiono testo e numero di destinat
 ## Pagina privata per inviare gli avvisi
 
 `https://volley-in-tv-push.reportvolley.workers.dev/invia` permette di scrivere un avviso, scegliere i destinatari, provarlo sul proprio telefono e inviarlo. La pagina mostra un codice, valido 15 minuti: si incolla nel modulo GitHub «Entra nella pagina avvisi» e la pagina si apre da sola. Il codice da solo non dà accesso. L'accesso resta aperto 180 giorni su quel browser, oppure fino a «Esci». Il modulo «Invia avviso» continua a funzionare.
+
+## Pagina di una squadra
+
+Toccando il nome di una squadra si apre la sua pagina: prossima gara, risultati, gare in programma e classifica. L'indirizzo è `?squadra=<campionato>-<codice>`, per esempio `?squadra=bm-8387`. Il link da condividere è `squadra/bm-8387.html`: a ogni pubblicazione `scripts/split-feed.mjs` crea una piccola pagina per squadra, con titolo e immagine per l'anteprima di WhatsApp, che poi apre l'app.
