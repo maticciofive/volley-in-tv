@@ -105,8 +105,9 @@ test('delivers each notice once, retries failures and forgets removed phones', a
   await hub.check([match, { ...ended, id: 'vecchia' }]);
   await hub.check([match]);
   await hub.alarm();
-  assert.deepEqual(received.map(item => item.title), ['Avvisi attivi', 'Tra poco: Trento - Verona']);
-  assert.equal(received[1].url, '?gara=gara');
+  // Gli avvisi dello stesso giro partono insieme: l'ordine di arrivo non è garantito.
+  assert.deepEqual(received.map(item => item.title).sort(), ['Avvisi attivi', 'Tra poco: Trento - Verona']);
+  assert.equal(received.find(item => item.title.startsWith('Tra poco')).url, '?gara=gara');
   t.mock.timers.setTime(Date.parse('2026-12-30T21:30:00Z'));
   status = 500;
   await hub.check([ended]);
