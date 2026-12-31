@@ -8,7 +8,7 @@ import { getTeamSnapshot, saveTeamSnapshots, SNAPSHOT_DAYS_AHEAD } from '../src/
 
 const isFeed = data => Array.isArray(data.matches);
 
-function serve(t, feed, { pagesAvailable = true } = {}) {
+function serve(t, feed, { pagesAvailable = true, lightAvailable = true } = {}) {
   const rawText = serializeFeed(feed);
   const revision = createHash('sha256').update(rawText).digest('hex').slice(0, 16);
   const requests = [];
@@ -17,10 +17,11 @@ function serve(t, feed, { pagesAvailable = true } = {}) {
   t.after(() => { globalThis.window = originalWindow; });
   t.mock.method(globalThis, 'fetch', async url => {
     requests.push(url);
-    if (url.includes('api.github.com') || (!pagesAvailable && url.startsWith('http://localhost'))) {
+    if (url.includes('api.github.com') || (!pagesAvailable && url.startsWith('http://localhost')) ||
+        (!lightAvailable && url.includes('/calendar'))) {
       return new Response('', { status: 404 });
     }
-    const body = url.endsWith('feed-manifest.json')
+    const body = url.endsWith('-manifest.json')
       ? JSON.stringify({ revision, generatedAt: feed.generatedAt, matches: feed.matches.length }) : rawText;
     return new Response(body, { headers: { 'content-type': 'application/json' } });
   });
@@ -48,7 +49,7 @@ const smallFeed = { generatedAt: '2026-12-29T09:00:00Z', matches: [{ id: 'one' }
 test('does not download the calendar again when the cached revision is current', async t => {
   const { revision, requests } = serve(t, smallFeed);
   assert.equal(await loadVerifiedFeed('/', isFeed, { cachedRevision: revision }), undefined);
-  assert.deepEqual(requests, ['http://localhost/feed-manifest.json']);
+  assert.deepEqual(requests, ['http://localhost/calendar-manifest.json']);
   assert.equal((await loadVerifiedFeed('/', isFeed, { cachedRevision: 'old' })).revision, revision);
 });
 
@@ -56,4 +57,12 @@ test('falls back to the published branch when GitHub Pages is unavailable', asyn
   serve(t, smallFeed, { pagesAvailable: false });
   const loaded = await loadVerifiedFeed('/', isFeed);
   assert.equal(loaded.source, 'GitHub raw');
+});
+
+test('uses the light calendar first and the full one when it is missing', async t => {
+  const { requests } = serve(t, smallFeed, { lightAvailable: false });
+  const loaded = await loadVerifiedFeed('/', isFeed);
+  assert.equal(loaded.source, 'GitHub Pages');
+  assert.deepEqual(requests, ['http://localhost/calendar-manifest.json',
+    'http://localhost/feed-manifest.json', 'http://localhost/matches.json']);
 });
