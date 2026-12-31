@@ -1606,6 +1606,7 @@ export default function App() {
   const deferredSearchTerm = useDeferredValue(searchTerm);
   const [chosenTeam, setChosenTeam] = useState<TeamSelection | null>(null);
   const [recentTeamSearches, setRecentTeamSearches] = useState<TeamSelection[]>([]);
+  const [showFavoriteTeams, setShowFavoriteTeams] = useState(false);
   const [showFavoriteGames, setShowFavoriteGames] = useState(false);
   const [favoriteState, setFavoriteState] = useState<{ teams: FavoriteTeam[]; error: string | null; canSave: boolean }>(() => {
     try {
@@ -2612,22 +2613,26 @@ export default function App() {
           )}
         </div>
 
-        <section aria-labelledby="favorite-teams-heading" className="mt-3 rounded-2xl border border-amber-200 bg-white p-4 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="favorite-teams-heading" tabIndex={-1} className="text-lg font-bold text-gray-900">
-              Squadre preferite ({favoriteState.teams.length})
-            </h2>
+        <section
+          aria-labelledby="favorite-teams-heading"
+          className={`mt-3 rounded-2xl border shadow-sm ${favoriteState.teams.length === 0
+            ? `border-amber-400 bg-amber-50 ${showFavoriteTeams ? '' : 'notice-pulse'}` : 'border-amber-200 bg-white'}`}
+        >
+          <h2 id="favorite-teams-heading" tabIndex={-1} className="text-lg font-bold text-gray-900">
             <button
               type="button"
-              onClick={() => setShowFavoriteGames(previous => !previous)}
-              aria-expanded={showFavoriteGames}
-              aria-controls="favorite-games-results"
-              className="inline-flex items-center gap-1 rounded-lg bg-blue-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
+              onClick={() => setShowFavoriteTeams(previous => !previous)}
+              aria-expanded={showFavoriteTeams}
+              aria-controls="favorite-teams-panel"
+              className="flex min-h-11 w-full items-center justify-between gap-2 rounded-2xl px-4 py-2 text-left"
             >
-              Gare {showFavoriteGames ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              <span>⭐ Squadre preferite ({favoriteState.teams.length})</span>
+              {showFavoriteTeams ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
             </button>
-          </div>
-          {favoriteState.error && <p role="alert" className="mt-2 text-sm text-red-700">{favoriteState.error}</p>}
+          </h2>
+          {favoriteState.error && <p role="alert" className="px-4 pb-2 text-sm text-red-700">{favoriteState.error}</p>}
+          {showFavoriteTeams && (
+          <div id="favorite-teams-panel" className="px-4 pb-4">
           {favoriteState.teams.length === 0 ? (
             <p className="mt-2 text-sm text-gray-600">Cerca una squadra e seleziona la stella per aggiungerla ai preferiti.</p>
           ) : (
@@ -2660,8 +2665,18 @@ export default function App() {
               </div>
             </fieldset>
           )}
-          <NotificationSettings teams={favoriteState.teams} matches={followedState.matches} today={today} />
-          {showFavoriteGames && (
+          {favoriteState.teams.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowFavoriteGames(previous => !previous)}
+              aria-expanded={showFavoriteGames}
+              aria-controls="favorite-games-results"
+              className="mt-3 inline-flex items-center gap-1 rounded-lg bg-blue-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
+            >
+              Gare delle squadre selezionate {showFavoriteGames ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+            </button>
+          )}
+          {showFavoriteGames && favoriteState.teams.length > 0 && (
             <div id="favorite-games-results" className="mt-4">
               {!favoriteState.teams.some(team => team.selected) ? (
                 <p className="mt-2 text-sm text-gray-600">Seleziona almeno una squadra preferita.</p>
@@ -2701,7 +2716,10 @@ export default function App() {
               )}
             </div>
           )}
+          </div>
+          )}
         </section>
+        <NotificationSettings teams={favoriteState.teams} matches={followedState.matches} today={today} />
 
         {/* Fuori dal menu fisso: con molte dirette le schede devono scorrere con la pagina. */}
         {!selectedGroup && liveTickerMatches.length > 0 && (
