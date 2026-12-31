@@ -15,7 +15,7 @@ header .link{color:#dbeafe}.tel{background:linear-gradient(160deg,#1e293b,#47556
 .avviso{display:flex;gap:10px;background:#ffffffe8;border-radius:16px;padding:11px}.avviso img{width:38px;height:38px;border-radius:9px}
 .avviso b,.avviso span{display:block;overflow-wrap:anywhere}.avviso b{font-size:14px}.avviso span{font-size:14px;color:#334155}
 .esito{border-radius:12px;padding:11px 13px;margin:12px 0 0}.ok{background:#dcfce7;color:#14532d}.no{background:#fee2e2;color:#7f1d1d}
-.pochi{background:#eff6ff;border-radius:12px;padding:10px 12px;margin-top:12px}li{margin-bottom:10px}ul{padding:0;list-style:none;margin:0}small{color:#64748b;display:block}ol{padding-left:22px;margin:0}.codice{font-size:32px;font-weight:800;letter-spacing:3px;text-align:center;background:#eff6ff;color:#1e3a8a;border-radius:12px;padding:12px 4px;margin:0 0 14px;-webkit-user-select:all;user-select:all}.bottone{display:inline-block;background:#1d4ed8;color:#fff;font-weight:700;border-radius:12px;padding:12px 18px;text-decoration:none;margin-bottom:4px}
+.pochi{background:#eff6ff;border-radius:12px;padding:10px 12px;margin-top:12px}li{margin-bottom:10px}ul{padding:0;list-style:none;margin:0}small{color:#64748b;display:block}h3{font-size:14px;margin:16px 0 6px}h3 small{display:inline;font-weight:400}.numeri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.numeri div{background:#eff6ff;border-radius:12px;padding:10px 6px}.numeri b{font-size:26px;color:#1e3a8a}.numeri small{line-height:1.25}.barre{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;align-items:end;text-align:center}.barre i{display:block;background:#2563eb;border-radius:4px 4px 0 0;min-height:1px}.barre small{font-size:11px}ol{padding-left:22px;margin:0}.codice{font-size:32px;font-weight:800;letter-spacing:3px;text-align:center;background:#eff6ff;color:#1e3a8a;border-radius:12px;padding:12px 4px;margin:0 0 14px;-webkit-user-select:all;user-select:all}.bottone{display:inline-block;background:#1d4ed8;color:#fff;font-weight:700;border-radius:12px;padding:12px 18px;text-decoration:none;margin-bottom:4px}
 `;
 
 const script = `
@@ -83,9 +83,27 @@ async function count() {
     $('invia').textContent = recipients ? 'Invia a ' + recipients : 'Invia'; $('invia').disabled = recipients === 0;
   } catch (error) { if (turn === counting) $('quanti').textContent = error.message; }
 }
+function drawVisits(visits) {
+  const [now, before] = visits.weeks, people = count => count + (count === 1 ? ' persona' : ' persone');
+  $('v-sett').textContent = now.people; $('v-torna').textContent = now.returning; $('v-app').textContent = now.installed;
+  $('v-prima').textContent = 'Settimana scorsa: ' + people(before.people) + ', di cui ' + before.returning + ' già venute prima.';
+  const top = Math.max(1, ...visits.days.map(item => item.people));
+  $('v-giorni').replaceChildren(...visits.days.map(item => {
+    const column = document.createElement('div'), value = document.createElement('small'), bar = document.createElement('i'), day = document.createElement('small');
+    value.textContent = item.people || ''; bar.style.height = Math.round(item.people / top * 70) + 'px'; day.textContent = item.day.slice(8);
+    column.title = item.day.split('-').reverse().join('/') + ': ' + people(item.people); column.append(value, bar, day); return column;
+  }));
+  $('v-nessuna').hidden = visits.teams.length > 0;
+  const list = () => $('v-squadre').replaceChildren(...visits.teams.map(item => {
+    const row = document.createElement('li'), id = item.team.replace('-', ':'), team = [...teams.values()].find(entry => entry.id === id);
+    row.textContent = (team ? team.name : item.team) + ': ' + item.opened; return row;
+  }));
+  list(); if (visits.teams.length) void loadCalendar().then(list);
+}
 async function refresh() {
   const state = await call('state'); if (!state) return; show(true);
   $('iscritti').textContent = state.devices + (state.devices === 1 ? ' dispositivo ha' : ' dispositivi hanno') + ' gli avvisi attivi, ' + state.news + ' con le notizie.';
+  drawVisits(state.visits);
   $('storico').replaceChildren(...state.history.map(item => {
     const row = document.createElement('li'), title = document.createElement('b'), body = document.createElement('span'), info = document.createElement('small');
     title.textContent = item.title; body.textContent = ' ' + item.body;
@@ -159,6 +177,9 @@ export function adminPage() {
 <p class="pochi" id="quanti">Conto i destinatari…</p></section>
 <section><h2>3. Controlla e invia</h2><div class="tel"><div class="avviso"><img src="${app}icons/set25-192.png" alt=""><div><b id="p-titolo"></b><span id="p-testo"></span></div></div></div>
 <div class="righe"><button id="prova">Prova sul mio telefono</button><button id="invia" class="primo" disabled>Invia</button></div><p id="esito" role="status" hidden></p></section>
+<section><h2>Visite</h2><div class="numeri"><div><b id="v-sett"></b><small>persone questa settimana</small></div><div><b id="v-torna"></b><small>erano già venute prima</small></div><div><b id="v-app"></b><small>dall'app salvata in Home</small></div></div>
+<p id="v-prima"></p><h3>Ultimi 14 giorni</h3><div class="barre" id="v-giorni"></div><h3>Pagine squadra aperte da un link <small>ultimi 30 giorni</small></h3><p id="v-nessuna">Ancora nessuna.</p><ol id="v-squadre"></ol>
+<small>Stima anonima: chi usa due dispositivi conta due volte.</small></section>
 <section><h2>Ultimi avvisi inviati</h2><p id="vuoto">Ancora nessuno.</p><ul id="storico"></ul><small id="iscritti"></small></section></div>
 </main><script nonce="${nonce}">${script}</script></body></html>`, { headers: {
     'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
