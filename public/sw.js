@@ -108,16 +108,31 @@ self.addEventListener('push', event => {
     badge: new URL('icons/set25-badge-96.png', scope).href,
     tag: message.tag,
     lang: 'it',
-    data: { url: message.url || '' },
+    data: { url: message.url || '', title: message.title || '', access: message.tag === 'accesso' },
   }));
 });
+
+// iPhone e iPad, al tocco, portano in primo piano solo l'app: il link si completa da lì (src/NoticeLink.tsx).
+// Il codice di accesso si mostra sempre nell'app, per poterlo copiare.
+async function openExternal(url, { title, access }) {
+  const apple = /iPhone|iPad|iPod|Macintosh/.test(self.navigator.userAgent) && !/Chrome|Firefox/.test(self.navigator.userAgent);
+  if (!access && !apple) return self.clients.openWindow(url);
+  const save = caches.open('avviso-link')
+    .then(cache => cache.put(new URL('link', scope).href, Response.json({ url, title, created: Date.now() })));
+  const windows = await self.clients.matchAll({ type: 'window' });
+  const open = windows.find(client => client.url.startsWith(scope));
+  await save;
+  if (!open) return self.clients.openWindow(scope);
+  open.postMessage({ type: 'apri-link' });
+  return open.focus();
+}
 
 self.addEventListener('notificationclick', event => {
   event.notification.close();
   const url = new URL(event.notification.data?.url || '', scope);
   if (url.protocol !== 'https:' && !url.href.startsWith(scope)) return;
   if (!url.href.startsWith(scope)) {
-    event.waitUntil(self.clients.openWindow(url.href));
+    event.waitUntil(openExternal(url.href, event.notification.data));
     return;
   }
   event.waitUntil((async () => {
