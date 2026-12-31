@@ -2339,10 +2339,13 @@ export default function App() {
             />
             <div className="text-center sm:text-left flex-1">
               <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight">
-                Il volley nazionale
+                Il Volley Nazionale
               </h1>
-              <p className="mt-1 text-blue-100 text-base sm:text-lg">
-                Partita dopo partita
+              <p className="mt-1 text-base font-semibold text-white sm:text-lg">
+                Dalla SuperLega alla Serie B
+              </p>
+              <p className="text-sm text-blue-200 sm:text-base">
+                Partita dopo Partita
               </p>
               <p className="mt-1 text-blue-300 text-xs flex items-center gap-2 justify-center sm:justify-start">
                 <RefreshCw size={12} className={isLoading ? 'animate-spin' : ''} />
@@ -2973,7 +2976,7 @@ export default function App() {
       {/* Footer */}
       <footer className="bg-gray-900 text-gray-400 py-8 mt-12">
         <div className="max-w-7xl mx-auto px-4 text-center">
-          <p className="text-sm">🏐 Il volley nazionale {getCurrentSeasonLabel()}</p>
+          <p className="text-sm">🏐 Il Volley Nazionale {getCurrentSeasonLabel()}</p>
           <p className="text-xs mt-2 text-gray-500">
             Dati da <a href="https://www.legavolley.it" target="_blank" rel="noopener noreferrer" className="underline">Lega Pallavolo Serie A</a> • 
             <a href="https://www.legavolleyfemminile.it" target="_blank" rel="noopener noreferrer" className="underline ml-1">Lega Volley Femminile</a> • 
