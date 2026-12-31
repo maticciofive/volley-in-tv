@@ -99,7 +99,7 @@ self.addEventListener('push', event => {
     console.warn('Avviso non leggibile:', error);
   }
   // Il browser richiede che ogni avviso ricevuto sia mostrato.
-  event.waitUntil(self.registration.showNotification(message.title || 'La pallavolo in TV', {
+  event.waitUntil(self.registration.showNotification(message.title || 'Volley 25', {
     body: message.body || 'Ci sono novità sulle tue gare.',
     icon: new URL('icons/set25-192.png', scope).href,
     badge: new URL('icons/set25-badge-96.png', scope).href,
