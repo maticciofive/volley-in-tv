@@ -101,8 +101,8 @@ self.addEventListener('push', event => {
   // Il browser richiede che ogni avviso ricevuto sia mostrato.
   event.waitUntil(self.registration.showNotification(message.title || 'La pallavolo in TV', {
     body: message.body || 'Ci sono novità sulle tue gare.',
-    icon: new URL('icons/vc25-192.png', scope).href,
-    badge: new URL('icons/vc25-badge-96.png', scope).href,
+    icon: new URL('icons/set25-192.png', scope).href,
+    badge: new URL('icons/set25-badge-96.png', scope).href,
     tag: message.tag,
     lang: 'it',
     data: { url: message.url || '' },
