@@ -15,15 +15,15 @@ export class AdminAccess {
     hub.sql.exec(`CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, expires INTEGER NOT NULL)`);
   }
 
-  async requestCode(device, now = Date.now()) {
+  async requestCode(device, page = 'https://volley-in-tv-push.reportvolley.workers.dev/invia', now = Date.now()) {
     if (typeof device !== 'string' || !/^[0-9A-F]{10}$/.test(device)) throw new Error('Codice del telefono non valido');
     const endpoint = await this.hub.findDevice(device);
     if (!endpoint) throw new Error('Nessun telefono con questo codice: controllalo nell\'app, aprendo «Avvisi»');
     const [number] = crypto.getRandomValues(new Uint32Array(1));
     const code = String(number % 100000000).padStart(8, '0');
     this.hub.saveSetting('login', { code: await hash(code), device, expires: now + CODE_MINUTES * 60000, attempts: 0 });
-    await this.hub.enqueue(endpoint, { title: `Codice di accesso: ${code.slice(0, 4)} ${code.slice(4)}`, tag: 'accesso', url: '',
-      body: `Scrivilo nella pagina di invio entro ${CODE_MINUTES} minuti. Se non l'hai chiesto tu, ignoralo.` }, CODE_MINUTES * 60, now);
+    await this.hub.enqueue(endpoint, { title: `Codice di accesso: ${code.slice(0, 4)} ${code.slice(4)}`, tag: 'accesso', url: `${page}#codice=${code}`,
+      body: `Tocca per aprire la pagina con il codice già inserito. Vale ${CODE_MINUTES} minuti. Se non l'hai chiesto tu, ignoralo.` }, CODE_MINUTES * 60, now);
   }
 
   async login(code, now = Date.now()) {

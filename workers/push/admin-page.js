@@ -118,6 +118,14 @@ $('invia').addEventListener('click', () => run($('invia'), async () => {
   $('titolo').value = ''; $('testo').value = ''; draw(); await refresh();
 }).then(() => { if (!recipients) $('invia').disabled = true; }));
 $('esci').addEventListener('click', () => call('logout').then(() => show(false)).catch(error => tell('esito', error.message, false)));
+function readCode() {
+  const code = /^#codice=(\\d{8})$/.exec(location.hash)?.[1]; if (!code) return;
+  history.replaceState(null, '', location.pathname); $('codice').value = code; $('copia').hidden = false;
+  tell('e-entra', 'Codice inserito: tocca «Entra». Se vuoi usare un altro browser, copialo e incollalo lì.', true);
+}
+$('copia').addEventListener('click', () => navigator.clipboard.writeText($('codice').value)
+  .then(() => tell('e-entra', 'Codice copiato.', true), () => { $('codice').select(); tell('e-entra', 'Tieni premuto sul codice per copiarlo.', false); }));
+addEventListener('hashchange', readCode); readCode();
 draw(); refresh().catch(error => tell('e-entra', error.message, false));
 `;
 
@@ -131,8 +139,8 @@ export function adminPage() {
 <meta name="robots" content="noindex"><title>Invia avviso · VolleyCloud²⁵</title><link rel="icon" href="${app}icons/set25-192.png">
 <link rel="apple-touch-icon" href="${app}icons/set25-apple-180.png"><meta name="apple-mobile-web-app-title" content="Avvisi 25"><style nonce="${nonce}">${style}</style></head><body>
 <header><div><img src="${app}icons/set25-192.png" alt=""><h1>Invia avviso</h1><button id="esci" class="link" hidden>Esci</button></div></header><main>
-<section id="entra" hidden><h2>Entra</h2><p>Apri <a href="https://github.com/maticciofive/volley-in-tv/actions/workflows/accesso.yml" target="_blank" rel="noopener">Entra nella pagina avvisi</a> su GitHub, tocca «Run workflow» e scrivi il codice del tuo telefono. Riceverai un avviso con 8 cifre.</p>
-<form id="f-entra"><label for="codice">Codice ricevuto</label><input id="codice" inputmode="numeric" autocomplete="one-time-code" maxlength="9" required><div class="righe"><button id="b-entra" class="primo">Entra</button></div></form><p id="e-entra" role="alert" hidden></p></section>
+<section id="entra" hidden><h2>Entra</h2><p>Apri <a href="https://github.com/maticciofive/volley-in-tv/actions/workflows/accesso.yml" target="_blank" rel="noopener">Entra nella pagina avvisi</a> su GitHub, tocca «Run workflow» e scrivi il codice del tuo telefono. Riceverai un avviso con 8 cifre: toccalo e il codice si inserisce da solo.</p>
+<form id="f-entra"><label for="codice">Codice ricevuto</label><input id="codice" inputmode="numeric" autocomplete="one-time-code" maxlength="9" required><div class="righe"><button id="b-entra" class="primo">Entra</button><button type="button" id="copia" hidden>Copia codice</button></div></form><p id="e-entra" role="alert" hidden></p></section>
 <div id="scrivi" hidden><section><h2>1. Scrivi</h2>
 <label for="titolo">Titolo <span class="conta" id="n-titolo"></span></label><input id="titolo" autocomplete="off" placeholder="Torna la Serie B maschile">
 <label for="testo">Testo <span class="conta" id="n-testo"></span></label><textarea id="testo" placeholder="Sabato si riparte: guarda orari e gare del tuo girone."></textarea>

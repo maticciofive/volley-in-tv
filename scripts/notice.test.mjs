@@ -85,7 +85,10 @@ test('opens the sending page only with the code received on the phone', async ()
   const device = await deviceCode(endpoint);
   const received = () => {
     const { payload } = hub.rows('SELECT payload FROM queue WHERE endpoint = ? ORDER BY id DESC', endpoint)[0];
-    return JSON.parse(payload).title.replace(/\D/g, '');
+    const { title, url } = JSON.parse(payload);
+    const code = title.replace(/\D/g, '');
+    assert.ok(url.endsWith(`/invia#codice=${code}`));
+    return code;
   };
   await assert.rejects(hub.access.requestCode('0000000000'), /Nessun telefono/);
   await assert.rejects(hub.admin('login', { code: '12345678' }), /scaduto/);
