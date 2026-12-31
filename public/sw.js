@@ -95,6 +95,8 @@ self.addEventListener('fetch', event => {
 });
 
 self.addEventListener('push', event => {
+  // Formato nuovo di iPhone e iPad: l'avviso lo mostra il telefono, che al tocco apre da solo l'indirizzo.
+  if (event.notification) return;
   let message = {};
   try {
     message = event.data?.json() ?? {};
@@ -109,37 +111,31 @@ self.addEventListener('push', event => {
     tag: message.tag,
     lang: 'it',
     data: { url: message.url || '', title: message.title || '' },
+    navigate: message.notification?.navigate,
   }));
 });
 
-// iPhone e iPad, al tocco, portano in primo piano solo l'app: il link si completa da lì (src/NoticeLink.tsx).
-async function openExternal(url, { title }) {
-  const apple = /iPhone|iPad|iPod|Macintosh/.test(self.navigator.userAgent) && !/Chrome|Firefox/.test(self.navigator.userAgent);
-  if (!apple) return self.clients.openWindow(url);
-  const save = caches.open('avviso-link')
-    .then(cache => cache.put(new URL('link', scope).href, Response.json({ url, title, created: Date.now() })));
-  const windows = await self.clients.matchAll({ type: 'window' });
-  const open = windows.find(client => client.url.startsWith(scope));
-  await save;
-  if (!open) return self.clients.openWindow(scope);
-  open.postMessage({ type: 'apri-link' });
-  return open.focus();
-}
-
+// Su iPhone e iPad meno recenti il tocco porta in primo piano solo l'app, e i messaggi alla pagina possono perdersi:
+// la richiesta si salva e l'app la legge appena torna visibile (src/NoticeLink.tsx).
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  const url = new URL(event.notification.data?.url || '', scope);
-  if (url.protocol !== 'https:' && !url.href.startsWith(scope)) return;
-  if (!url.href.startsWith(scope)) {
-    event.waitUntil(openExternal(url.href, event.notification.data));
+  const { url: address = '', title = '' } = event.notification.data ?? {};
+  const url = new URL(address, scope);
+  const inside = url.href.startsWith(scope);
+  if (url.protocol !== 'https:' && !inside) return;
+  const apple = /iPhone|iPad|iPod|Macintosh/.test(self.navigator.userAgent) && !/Chrome|Firefox/.test(self.navigator.userAgent);
+  if (!inside && !apple) {
+    event.waitUntil(self.clients.openWindow(url.href));
     return;
   }
   event.waitUntil((async () => {
+    const save = !address ? undefined : caches.open('avviso-link')
+      .then(cache => cache.put(new URL('link', scope).href, Response.json({ url: url.href, title, created: Date.now() })));
     const windows = await self.clients.matchAll({ type: 'window' });
     const open = windows.find(client => client.url.startsWith(scope));
-    if (!open) return self.clients.openWindow(url.href);
-    const matchId = url.searchParams.get('gara');
-    if (matchId) open.postMessage({ type: 'apri-gara', id: matchId });
+    await save;
+    if (!open) return self.clients.openWindow(inside ? url.href : scope);
+    open.postMessage({ type: 'apri-link' });
     return open.focus();
   })());
 });

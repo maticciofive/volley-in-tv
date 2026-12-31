@@ -1,26 +1,34 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ExternalLink, X } from 'lucide-react';
-import { readPendingLink } from './notice-link';
+import { linkFromAddress, readPendingLink, requestedMatchId } from './notice-link';
 
 // Stessi nomi usati da public/sw.js.
 const CACHE = 'avviso-link';
 const KEY = 'link';
 
 /** Link di un avviso toccato: alcuni telefoni aprono solo l'app, quindi il collegamento si completa da qui. */
-export function NoticeLink() {
-  const [link, setLink] = useState<ReturnType<typeof readPendingLink>>(null);
+export function NoticeLink({ onMatch }: { onMatch: (id: string) => void }) {
+  const [link, setLink] = useState(() => typeof window !== 'undefined' && window.location ? linkFromAddress(window.location.href) : null);
+  const openMatch = useRef(onMatch);
+  openMatch.current = onMatch;
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('link')) window.history.replaceState(null, '', window.location.pathname);
+  }, []);
   useEffect(() => {
     if (!('caches' in window) || !('serviceWorker' in navigator)) return;
     const load = async () => {
       if (!await caches.has(CACHE)) return;
       const cache = await caches.open(CACHE);
-      const address = new URL(KEY, new URL(import.meta.env.BASE_URL, window.location.href)).href;
+      const app = new URL(import.meta.env.BASE_URL, window.location.href).href;
+      const address = new URL(KEY, app).href;
       const saved = await cache.match(address);
       if (!saved) return;
       const next = readPendingLink(await saved.json());
       await cache.delete(address);
       if (!next) return;
-      setLink(next);
+      const match = requestedMatchId(next.url, app);
+      if (match) openMatch.current(match);
+      else if (!next.url.startsWith(app)) setLink(next);
     };
     const check = () => {
       if (document.visibilityState === 'visible') load().catch((error: unknown) => console.warn('Link dell\'avviso non leggibile:', error));

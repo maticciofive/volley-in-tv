@@ -3,6 +3,7 @@ import { AdminAccess, SESSION_DAYS } from './admin.js';
 import { adminPage } from './admin-page.js';
 import { verifyWorkflow } from './github-auth.js';
 import { deviceCode, readAudience, readNotice, wantsNews } from './notice.js';
+import { pushMessage } from './message.js';
 import { createVapidKeys, encryptPayload, fromBase64Url, vapidHeader } from './web-push.js';
 
 const site = 'https://maticciofive.github.io/volley-in-tv/';
@@ -77,7 +78,7 @@ export class PushHub {
 
   async enqueue(endpoint, message, ttl, now) {
     this.sql.exec('INSERT INTO queue (endpoint, payload, expires, next) VALUES (?, ?, ?, ?)',
-      endpoint, JSON.stringify(message), now + ttl * 1000, now);
+      endpoint, JSON.stringify(pushMessage(message)), now + ttl * 1000, now);
     const alarm = await this.storage.getAlarm();
     if (alarm === null || alarm > now) await this.storage.setAlarm(now);
   }

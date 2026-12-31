@@ -363,6 +363,20 @@ function scrollToElement(element: HTMLElement) {
   });
 }
 
+/** Come scrollToElement, ma riallinea se nel frattempo la pagina cambia altezza. Si ferma appena la persona la tocca. */
+function keepInView(element: HTMLElement) {
+  scrollToElement(element);
+  const stop = new AbortController();
+  for (const name of ['touchstart', 'wheel', 'keydown', 'pointerdown']) {
+    window.addEventListener(name, () => stop.abort(), { signal: stop.signal, passive: true });
+  }
+  [700, 1500, 2500].forEach((delay, index, delays) => window.setTimeout(() => {
+    if (stop.signal.aborted) return;
+    if (element.isConnected) scrollToElement(element);
+    if (index === delays.length - 1) stop.abort();
+  }, delay));
+}
+
 function isRecentResult(value: unknown): value is RecentResult {
   if (!value || typeof value !== 'object') return false;
   const result = value as Partial<RecentResult>;
@@ -2279,7 +2293,7 @@ export default function App() {
     if (!matchToOpen || searchTerm !== deferredSearchTerm || matchToOpen.date !== selectedDate) return;
     const card = document.getElementById(`calendar-match-${encodeURIComponent(matchToOpen.id)}`);
     if (card) {
-      scrollToElement(card);
+      keepInView(card);
       card.focus({ preventScroll: true });
     } else {
       console.error(`Scheda gara non trovata: ${matchToOpen.id}`);
@@ -2302,25 +2316,16 @@ export default function App() {
     setMatchToOpen({ id: match.id, date: match.date });
   };
 
-  // Gara richiesta da un avviso: dall'indirizzo se l'app era chiusa, da un messaggio se era aperta.
+  // Gara richiesta da un avviso: dall'indirizzo, oppure da NoticeLink se l'app era già aperta.
   const [requestedMatch, setRequestedMatch] = useState<string | null>(() =>
     typeof window !== 'undefined' && window.location ? new URLSearchParams(window.location.search).get('gara') : null);
-  useEffect(() => {
-    if (!('serviceWorker' in navigator)) return;
-    const receive = (event: MessageEvent) => {
-      const data: unknown = event.data;
-      if (data && typeof data === 'object' && 'type' in data && data.type === 'apri-gara' &&
-          'id' in data && typeof data.id === 'string') {
-        setArchivedSeason(previous => {
-          if (previous !== undefined) setFeedMatches([]);
-          return undefined;
-        });
-        setRequestedMatch(data.id);
-      }
-    };
-    navigator.serviceWorker.addEventListener('message', receive);
-    return () => navigator.serviceWorker.removeEventListener('message', receive);
-  }, []);
+  const openNoticeMatch = (id: string) => {
+    setArchivedSeason(previous => {
+      if (previous !== undefined) setFeedMatches([]);
+      return undefined;
+    });
+    setRequestedMatch(id);
+  };
   useEffect(() => {
     if (!requestedMatch || !matches.length) return;
     openLiveMatch(requestedMatch);
@@ -2428,7 +2433,7 @@ export default function App() {
           <InstallApp />
         </div>
       </header>
-      <NoticeLink />
+      <NoticeLink onMatch={openNoticeMatch} />
 
       {loadError && (matches.length > 0 ? (
         <div role="status" className="border-b border-amber-200 bg-amber-50 px-4 py-3 text-center text-sm text-amber-900">
