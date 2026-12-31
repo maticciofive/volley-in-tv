@@ -99,3 +99,17 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #64748b;
 }
+
+/* Avvisi ancora da attivare: la cornice pulsa piano, senza spostare nulla. */
+.notice-pulse {
+  animation: notice-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes notice-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(251 191 36 / 0); border-color: rgb(253 230 138); }
+  50% { box-shadow: 0 0 0 3px rgb(251 191 36 / 0.35); border-color: rgb(245 158 11); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notice-pulse { animation: none; }
+}

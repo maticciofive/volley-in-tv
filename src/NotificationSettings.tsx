@@ -1,3 +1,4 @@
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { isAppleMobile, isInstalled } from './app-install';
 import type { FavoriteTeam } from './favorite-teams';
@@ -20,6 +21,9 @@ export function NotificationSettings({ teams, matches, today }: {
 }) {
   const [supported] = useState(notificationsSupported);
   const [active, setActive] = useState(false);
+  // Finché lo stato non è noto non si segnala nulla, per non far lampeggiare chi ha già gli avvisi attivi.
+  const [checked, setChecked] = useState(!supported);
+  const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [kinds, setKinds] = useState<NotificationKind[]>(() =>
@@ -28,7 +32,8 @@ export function NotificationSettings({ teams, matches, today }: {
 
   useEffect(() => {
     if (!supported) return;
-    void areNotificationsActive().then(setActive).catch((reason: unknown) => console.warn('Stato avvisi non leggibile:', reason));
+    void areNotificationsActive().then(setActive).catch((reason: unknown) => console.warn('Stato avvisi non leggibile:', reason))
+      .finally(() => setChecked(true));
   }, [supported]);
 
   useEffect(() => {
@@ -59,26 +64,40 @@ export function NotificationSettings({ teams, matches, today }: {
   const needsInstall = !supported && isAppleMobile() && !isInstalled();
   if (!supported && !needsInstall) return null;
   return (
-    <div className="mt-3 border-t border-amber-100 pt-3 text-sm text-gray-700">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-bold text-gray-900">🔔 Avvisi {active && <span className="font-normal text-green-700">attivi</span>}</h3>
-        {supported && (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void change(active ? disableNotifications : () => enableNotifications(selection), !active)}
-            className={`min-h-9 rounded-lg px-3 py-1.5 font-semibold disabled:opacity-50 ${active
-              ? 'border border-gray-300 text-gray-700 hover:bg-gray-50' : 'bg-blue-700 text-white hover:bg-blue-800'}`}
-          >
-            {busy ? 'Attendi…' : active ? 'Disattiva' : 'Attiva avvisi'}
-          </button>
-        )}
-      </div>
+    <div className={`mt-3 rounded-xl border text-sm text-gray-700 ${checked && !active
+      ? `border-amber-400 bg-amber-50 ${open ? '' : 'notice-pulse'}` : 'border-gray-200 bg-gray-50'}`}>
+      <h3>
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+          aria-controls="notification-settings"
+          className="flex min-h-10 w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left font-bold text-gray-900"
+        >
+          <span>
+            🔔 Avvisi
+            {checked && <span className={`ml-2 font-normal ${active ? 'text-green-700' : 'text-amber-800'}`}>{active ? 'attivi' : 'da attivare'}</span>}
+          </span>
+          {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+        </button>
+      </h3>
+      {open && <div id="notification-settings" className="px-3 pb-3">
       <p className="mt-1 text-gray-600">
         {needsInstall
           ? 'Su iPhone e iPad gli avvisi funzionano dopo aver aggiunto l\'app alla schermata Home: tocca «Installa app sul telefono» in alto.'
           : 'Per le squadre preferite e le gare che segui, senza registrazione.'}
       </p>
+      {supported && (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void change(active ? disableNotifications : () => enableNotifications(selection), !active)}
+          className={`mt-2 min-h-9 rounded-lg px-3 py-1.5 font-semibold disabled:opacity-50 ${active
+            ? 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-100' : 'bg-blue-700 text-white hover:bg-blue-800'}`}
+        >
+          {busy ? 'Attendi…' : active ? 'Disattiva' : 'Attiva avvisi'}
+        </button>
+      )}
       {active && (
         <fieldset className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
           <legend className="sr-only">Tipi di avviso</legend>
@@ -106,6 +125,7 @@ export function NotificationSettings({ teams, matches, today }: {
         <p className="mt-1 text-amber-800">Aggiungi una squadra preferita o segui una gara per ricevere gli avvisi.</p>
       )}
       {error && <p role="alert" className="mt-2 text-red-700">{error}</p>}
+      </div>}
     </div>
   );
 }
