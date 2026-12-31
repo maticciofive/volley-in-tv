@@ -6,7 +6,7 @@ interface CachedFeed {
 
 const databaseName = 'volley-in-tv-feed';
 const storeName = 'calendar';
-const feedKey = 'current';
+export const CURRENT_FEED = 'current';
 
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -25,18 +25,18 @@ function openDatabase(): Promise<IDBDatabase> {
   });
 }
 
-export async function readCachedFeed(): Promise<CachedFeed | undefined> {
+export async function readCachedFeed(key = CURRENT_FEED): Promise<CachedFeed | undefined> {
   const database = await openDatabase();
   return new Promise((resolve, reject) => {
     const transaction = database.transaction(storeName, 'readonly');
-    const request = transaction.objectStore(storeName).get(feedKey);
+    const request = transaction.objectStore(storeName).get(key);
     request.onsuccess = () => resolve(request.result as CachedFeed | undefined);
     request.onerror = () => reject(request.error ?? new Error('Cache calendario non leggibile'));
     transaction.oncomplete = () => database.close();
   });
 }
 
-export async function writeCachedFeed(revision: string, data: unknown): Promise<void> {
+export async function writeCachedFeed(revision: string, data: unknown, key = CURRENT_FEED): Promise<void> {
   const database = await openDatabase();
   return new Promise((resolve, reject) => {
     const transaction = database.transaction(storeName, 'readwrite');
@@ -44,7 +44,7 @@ export async function writeCachedFeed(revision: string, data: unknown): Promise<
       revision,
       data,
       savedAt: Date.now(),
-    } satisfies CachedFeed, feedKey);
+    } satisfies CachedFeed, key);
     transaction.oncomplete = () => {
       database.close();
       resolve();

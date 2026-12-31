@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { serializeFeed } from './feed-file.mjs';
+import { listArchivedSeasons } from './season-archive.mjs';
 
 // Il Riepilogo generale mostra i pronostici di due settimane prima e dopo oggi.
 const FORECAST_DAYS = 15;
@@ -24,7 +26,7 @@ function dayOffset(day, offset) {
  * Divide il calendario completo in un file leggero, scaricato all'apertura, e in un file
  * di dettagli per mese (condizioni e pronostici salvati), scaricato quando si apre una gara.
  */
-export function splitFeed(feed) {
+export function splitFeed(feed, { seasons } = {}) {
   const today = romeDay(new Date(feed.generatedAt));
   const within = (date, before, after) => date >= dayOffset(today, -before) && date <= dayOffset(today, after);
   const months = new Map();
@@ -52,7 +54,7 @@ export function splitFeed(feed) {
     files[`details/${month}.json`] = text;
     details[month] = revisionOf(text);
   }
-  const calendar = serializeFeed({ ...feed, matches, details });
+  const calendar = serializeFeed({ ...feed, matches, details, seasons });
   files['calendar.json'] = calendar;
   files['calendar-manifest.json'] = `${JSON.stringify({
     revision: revisionOf(calendar), generatedAt: feed.generatedAt, matches: matches.length,
@@ -92,7 +94,15 @@ export function splitFeedPlugin(source = new URL('../public/matches.json', impor
     apply: 'build',
     async generateBundle() {
       const feed = JSON.parse(await readFile(source, 'utf8'));
-      const files = { ...splitFeed(feed), 'notify.json': JSON.stringify({ matches: notificationMatches(feed) }) };
+      const directory = fileURLToPath(new URL('./', source));
+      const archived = (await listArchivedSeasons(directory)).filter(season => season !== feed.season);
+      for (const season of archived) {
+        const old = JSON.parse(await readFile(`${directory}seasons/${season}/matches.json`, 'utf8'));
+        for (const [name, content] of Object.entries(splitFeed(old))) {
+          this.emitFile({ type: 'asset', fileName: `seasons/${season}/${name}`, source: content });
+        }
+      }
+      const files = { ...splitFeed(feed, { seasons: [...archived, feed.season] }), 'notify.json': JSON.stringify({ matches: notificationMatches(feed) }) };
       for (const [fileName, content] of Object.entries(files)) {
         this.emitFile({ type: 'asset', fileName, source: content });
       }

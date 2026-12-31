@@ -87,7 +87,7 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || !request.url.startsWith(scope)) return;
   const path = request.url.slice(scope.length);
   if (request.mode === 'navigate') event.respondWith(openPage(event));
-  else if (path.startsWith('details/')) event.respondWith(openDetails(request));
+  else if (/^(?:seasons\/\d{4}\/)?details\//.test(path)) event.respondWith(openDetails(request));
   else if (/^(?:assets|icons)\//.test(path)) event.respondWith(openShellFile(request));
 });
 

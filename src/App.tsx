@@ -17,6 +17,7 @@ import { CLOCK_SKEW_MS, getCurrentLiveScore, getLiveMatches, getOfficialLiveScor
 import { getForecastSnapshot, isForecastSnapshot, type ForecastSnapshot } from './forecast-snapshots';
 import { applyDetails, areDetailsPending, loadMonthDetails, readDetailRevisions, type DetailRevisions, type LoadedDetails } from './feed-details';
 import { InstallApp } from './InstallApp';
+import { matchesOfSeason, readSeasons, seasonLabel, seasonOf } from './seasons';
 import { NotificationSettings } from './NotificationSettings';
 import { getTeamSnapshot, isTeamSnapshot, saveTeamSnapshots, type TeamSnapshot } from './team-snapshots';
 import { MatchScore } from './MatchScore';
@@ -25,7 +26,7 @@ import { MatchSummary } from './MatchSummary';
 import { getShortTeamName } from './team-logos';
 import { TeamLogo } from './TeamLogo';
 import { associateLiveScores, readFipavEvents, readMenEvents, readWomenEvents } from './live-feed';
-import { readCachedFeed, writeCachedFeed } from './feed-cache';
+import { CURRENT_FEED, readCachedFeed, writeCachedFeed } from './feed-cache';
 import { loadVerifiedFeed } from './feed-loader';
 import { isMatchdayControlActive } from './matchday-window';
 import { followedMatchKey, readFollowedMatches, writeFollowedMatches, type FollowedMatch } from './followed-matches';
@@ -133,6 +134,8 @@ interface CalendarFeed {
   standings: StandingsTable[];
   sourceStatus?: SourceStatus;
   details?: unknown;
+  season?: number;
+  seasons?: unknown;
 }
 
 const ForecastContext = createContext<{
@@ -359,12 +362,6 @@ function scrollToElement(element: HTMLElement) {
   });
 }
 
-function getCurrentSeasonLabel(): string {
-  const now = new Date();
-  const startYear = now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1;
-  return `${startYear}/${String(startYear + 1).slice(-2)}`;
-}
-
 function isRecentResult(value: unknown): value is RecentResult {
   if (!value || typeof value !== 'object') return false;
   const result = value as Partial<RecentResult>;
@@ -419,7 +416,9 @@ function isCalendarFeed(value: unknown): value is CalendarFeed {
           typeof source.stale === 'boolean'))) &&
     Array.isArray(feed.matches) &&
     Array.isArray(feed.standings) &&
-    feed.standings.length > 0 &&
+    // A inizio stagione il calendario può uscire prima di classifiche e codici delle squadre.
+    (feed.standings.length > 0 || (feed.matches.length > 0 && feed.matches.every(match => !match.result))) &&
+    (feed.season === undefined || Number.isInteger(feed.season)) &&
     feed.standings.every(isStandingsTable) &&
     feed.matches.every(match =>
       typeof match.id === 'string' &&
@@ -428,11 +427,8 @@ function isCalendarFeed(value: unknown): value is CalendarFeed {
       typeof match.time === 'string' &&
       typeof match.home === 'string' &&
       typeof match.away === 'string' &&
-      (match.tournament !== undefined
-        ? (match.homeTeamId === undefined || typeof match.homeTeamId === 'string') &&
-          (match.awayTeamId === undefined || typeof match.awayTeamId === 'string')
-        : typeof match.homeTeamId === 'string' &&
-          (match.restingTeam !== undefined || typeof match.awayTeamId === 'string')) &&
+      (match.homeTeamId === undefined || typeof match.homeTeamId === 'string') &&
+      (match.awayTeamId === undefined || typeof match.awayTeamId === 'string') &&
       typeof match.venue === 'string' &&
       competitions.some(competition => competition.key === match.competition) &&
       typeof match.group === 'string' &&
@@ -1571,6 +1567,12 @@ const FavoriteGamesList = memo(function FavoriteGamesList({
 
 export default function App() {
   const [feedMatches, setFeedMatches] = useState<Match[]>([]);
+  // Anno sportivo scelto dall'archivio; undefined è quello in corso, aggiornato in automatico.
+  const [archivedSeason, setArchivedSeason] = useState<number>();
+  const [currentSeason, setCurrentSeason] = useState(() => seasonOf(getTodayString()));
+  const [seasons, setSeasons] = useState<number[]>([]);
+  const shownSeason = archivedSeason ?? currentSeason;
+  const seasonFolder = archivedSeason === undefined ? '' : `seasons/${archivedSeason}/`;
   const [detailRevisions, setDetailRevisions] = useState<DetailRevisions>({});
   const [loadedDetails, setLoadedDetails] = useState<LoadedDetails>({});
   const matches = useMemo(() => applyDetails(feedMatches, loadedDetails), [feedMatches, loadedDetails]);
@@ -1582,14 +1584,14 @@ export default function App() {
     const key = `${month}:${revision}`;
     if (!revision || detailRequests.current.has(key)) return;
     detailRequests.current.add(key);
-    void loadMonthDetails(import.meta.env.BASE_URL, month, revision)
+    void loadMonthDetails(`${import.meta.env.BASE_URL}${seasonFolder}`, month, revision)
       .catch((error: unknown) => {
         console.warn(`Dettagli gare ${month} non disponibili:`, error);
         return { revision, matches: {}, failed: true };
       })
       .then(details => setLoadedDetails(current => ({ ...current, [month]: details })))
       .finally(() => detailRequests.current.delete(key));
-  }, [detailRevisions]);
+  }, [detailRevisions, seasonFolder]);
   const [standings, setStandings] = useState<StandingsTable[]>([]);
   const [selectedCompetitions, setSelectedCompetitions] = useState<CompetitionKey[]>(
     competitions.map(c => c.key)
@@ -1680,7 +1682,7 @@ export default function App() {
   const [sourceStatus, setSourceStatus] = useState<NonNullable<CalendarFeed['sourceStatus']>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const refreshInProgress = useRef(false);
+  const refreshInProgress = useRef<string | null>(null);
   const menuRef = useRef<HTMLElement>(null);
   const menuTopRef = useRef<HTMLDivElement>(null);
   // Altezza della parte del menu che sugli schermi piccoli scorre via con la pagina (vedi index.css).
@@ -1780,7 +1782,7 @@ export default function App() {
 
   const showCalendar = useCallback((data: CalendarFeed) => {
     const revisions = readDetailRevisions(data.details);
-    setFeedMatches(data.matches);
+    setFeedMatches(matchesOfSeason(data.matches, data.season));
     setDetailRevisions(revisions);
     // I mesi cambiati o non riusciti si riscaricano quando servono di nuovo.
     setLoadedDetails(current => Object.fromEntries(Object.entries(current)
@@ -1793,34 +1795,48 @@ export default function App() {
   }, []);
 
   const refreshData = useCallback(async () => {
-    if (refreshInProgress.current) return;
-    refreshInProgress.current = true;
+    const request = archivedSeason === undefined ? CURRENT_FEED : `season-${archivedSeason}`;
+    if (refreshInProgress.current === request) return;
+    refreshInProgress.current = request;
+    // Se nel frattempo si sceglie un altro anno, questa risposta non serve più.
+    const isActive = () => refreshInProgress.current === request;
+    const show = (data: CalendarFeed) => {
+      if (archivedSeason === undefined) {
+        if (data.season !== undefined) setCurrentSeason(data.season);
+        setSeasons(readSeasons(data.seasons, data.season));
+      }
+      showCalendar(data);
+    };
     setLoadError(null);
     let cachedRevision: string | undefined;
     let cacheLoaded = false;
     try {
-      const cached = await readCachedFeed();
+      const cached = await readCachedFeed(request);
+      if (!isActive()) return;
       if (cached && isCalendarFeed(cached.data)) {
         cachedRevision = cached.revision;
         cacheLoaded = true;
-        showCalendar(cached.data);
+        show(cached.data);
       }
     } catch (error) {
       console.warn('Cache calendario non disponibile:', error);
     }
+    if (!isActive()) return;
     setIsLoading(!cacheLoaded);
     try {
-      const loaded = await loadVerifiedFeed(import.meta.env.BASE_URL, isCalendarFeed, { cachedRevision });
+      const loaded = await loadVerifiedFeed(import.meta.env.BASE_URL, isCalendarFeed, { cachedRevision, folder: seasonFolder });
       if (!loaded) return;
-      await writeCachedFeed(loaded.revision, loaded.data);
-      showCalendar(loaded.data);
+      await writeCachedFeed(loaded.revision, loaded.data, request);
+      if (isActive()) show(loaded.data);
     } catch (error) {
-      setLoadError(error instanceof Error ? error.message : 'Errore sconosciuto');
+      if (isActive()) setLoadError(error instanceof Error ? error.message : 'Errore sconosciuto');
     } finally {
-      refreshInProgress.current = false;
-      setIsLoading(false);
+      if (isActive()) {
+        refreshInProgress.current = null;
+        setIsLoading(false);
+      }
     }
-  }, [showCalendar]);
+  }, [showCalendar, archivedSeason, seasonFolder]);
 
   useEffect(() => {
     void refreshData();
@@ -1944,6 +1960,7 @@ export default function App() {
     };
   }, [matches, forecastNow.slice(0, 10)]);
 
+  const seasonToPosition = useRef<number | undefined>(undefined);
   const weekDates = useMemo(() => generateDateRange(currentWeekStart, 7), [currentWeekStart]);
   const calendarWeeks = useMemo(
     () => getCalendarWeekStarts(currentWeekStart, matches.map(match => match.date)),
@@ -1955,6 +1972,27 @@ export default function App() {
     setSelectedDate(date);
     setCurrentWeekStart(getWeekStartForDate(date));
   }, []);
+  const selectSeason = useCallback((season: number) => {
+    const archived = season === currentSeason ? undefined : season;
+    if (archived === archivedSeason) return;
+    setArchivedSeason(archived);
+    setFeedMatches([]);
+    setStandings([]);
+    setDetailRevisions({});
+    setLoadedDetails({});
+    setLastUpdate(null);
+    setLiveScores(new Map());
+    setChosenTeam(null);
+    setSearchTerm('');
+    selectCalendarDate(getTodayString());
+    seasonToPosition.current = archived;
+  }, [archivedSeason, currentSeason, selectCalendarDate]);
+  // Un anno concluso si apre sull'ultima giornata giocata.
+  useEffect(() => {
+    if (seasonToPosition.current === undefined || seasonToPosition.current !== archivedSeason || !matches.length) return;
+    seasonToPosition.current = undefined;
+    selectCalendarDate(matches.reduce((last, match) => match.date > last ? match.date : last, matches[0].date));
+  }, [archivedSeason, matches, selectCalendarDate]);
   const selectedGroupTable = useMemo(
     () => standings.find(table => `${table.competition}:${table.group}` === selectedGroup),
     [standings, selectedGroup]
@@ -2271,7 +2309,13 @@ export default function App() {
     const receive = (event: MessageEvent) => {
       const data: unknown = event.data;
       if (data && typeof data === 'object' && 'type' in data && data.type === 'apri-gara' &&
-          'id' in data && typeof data.id === 'string') setRequestedMatch(data.id);
+          'id' in data && typeof data.id === 'string') {
+        setArchivedSeason(previous => {
+          if (previous !== undefined) setFeedMatches([]);
+          return undefined;
+        });
+        setRequestedMatch(data.id);
+      }
     };
     navigator.serviceWorker.addEventListener('message', receive);
     return () => navigator.serviceWorker.removeEventListener('message', receive);
@@ -2307,6 +2351,7 @@ export default function App() {
   };
 
   const goToToday = () => {
+    if (archivedSeason !== undefined) selectSeason(currentSeason);
     setSelectedGroup('');
     setSelectedDate(null);
     setCalendarDateError(null);
@@ -2499,7 +2544,8 @@ export default function App() {
             </button>
           </div>
 
-          <div className="flex items-center justify-center gap-2 pb-2 text-xs text-gray-600">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pb-2 text-xs text-gray-600">
+            <span className="inline-flex items-center gap-2">
             <label htmlFor="calendar-date">Vai a una data:</label>
             <input
               id="calendar-date"
@@ -2514,7 +2560,30 @@ export default function App() {
               }}
               className="rounded-lg border border-gray-200 px-2 py-1 text-gray-700"
             />
+            </span>
+            <span className="inline-flex items-center gap-2">
+            <label htmlFor="season">Anno sportivo:</label>
+            <select
+              id="season"
+              value={shownSeason}
+              onChange={event => selectSeason(Number(event.target.value))}
+              className="rounded-lg border border-gray-200 bg-white px-2 py-1 font-semibold text-gray-700"
+            >
+              <option value={currentSeason + 1} disabled>{seasonLabel(currentSeason + 1)} · in arrivo</option>
+              {readSeasons(seasons, currentSeason).map(season => (
+                <option key={season} value={season}>{seasonLabel(season)}</option>
+              ))}
+            </select>
+            </span>
           </div>
+          {archivedSeason !== undefined && (
+            <p role="status" className="mb-2 rounded-lg bg-amber-50 px-3 py-2 text-center text-xs text-amber-900">
+              Stai guardando l'anno sportivo {seasonLabel(archivedSeason)}, concluso.{' '}
+              <button type="button" onClick={() => selectSeason(currentSeason)} className="font-semibold underline">
+                Torna al {seasonLabel(currentSeason)}
+              </button>
+            </p>
+          )}
           </div>
 
           {calendarDateError && <p role="alert" className="pb-2 text-center text-xs text-red-700">{calendarDateError}</p>}
@@ -2967,7 +3036,7 @@ export default function App() {
       {/* Footer */}
       <footer className="bg-gray-900 text-gray-400 py-8 mt-12">
         <div className="max-w-7xl mx-auto px-4 text-center">
-          <p className="text-sm">🏐 Il Volley Nazionale {getCurrentSeasonLabel()}</p>
+          <p className="text-sm">🏐 Il Volley Nazionale {seasonLabel(shownSeason)}</p>
           <p className="text-xs mt-2 text-gray-500">
             Dati da <a href="https://www.legavolley.it" target="_blank" rel="noopener noreferrer" className="underline">Lega Pallavolo Serie A</a> • 
             <a href="https://www.legavolleyfemminile.it" target="_blank" rel="noopener noreferrer" className="underline ml-1">Lega Volley Femminile</a> • 

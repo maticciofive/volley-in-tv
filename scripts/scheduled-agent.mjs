@@ -8,6 +8,7 @@ import { saveTeamSnapshots, SNAPSHOT_DAYS_AHEAD } from '../src/team-snapshots.ts
 import { mergeCalendarFromDate } from './calendar-merge.mjs';
 import { getMatchdayWindow } from './matchday-window.mjs';
 import { writeFeedManifest } from './feed-manifest.mjs';
+import { matchesOfSeason } from '../src/seasons.ts';
 import { serializeFeed } from './feed-file.mjs';
 import { BACKUP_SCHEDULE, INTERVAL_SCHEDULE, shouldRefreshFeed } from './refresh-policy.mjs';
 
@@ -114,6 +115,7 @@ async function main() {
   const previousStatus = await readPreviousStatus(statusPath);
   const feed = JSON.parse(await readFile(matchesPath, 'utf8'));
   if (!Array.isArray(feed.matches)) throw new Error('Feed calendario non valido');
+  feed.matches = matchesOfSeason(feed.matches, feed.season);
   const schedule = process.env.SCHEDULE ?? 'workflow_dispatch';
   const startedAt = new Date();
   const preTaskMatches = saveTeamSnapshots(feed.matches, feed.matches, startedAt, feed.standings);
@@ -147,9 +149,11 @@ async function main() {
   results.push({ name: 'validate-feed', ...validation });
 
   const refreshed = JSON.parse(await readFile(matchesPath, 'utf8'));
+  // Al cambio di stagione le gare vecchie restano nell'archivio e non entrano nel calendario nuovo.
+  const sameSeason = refreshed.season === feed.season;
   const matchesFromToday = saveTeamSnapshots(
-    mergeCalendarFromDate(refreshed.matches, feed.matches, currentDate),
-    preTaskMatches, new Date(), refreshed.standings, { daysAhead: SNAPSHOT_DAYS_AHEAD },
+    mergeCalendarFromDate(refreshed.matches, sameSeason ? feed.matches : [], currentDate),
+    sameSeason ? preTaskMatches : [], new Date(), refreshed.standings, { daysAhead: SNAPSHOT_DAYS_AHEAD },
   );
   const matchesChanged = JSON.stringify(refreshed.matches) !== JSON.stringify(matchesFromToday);
   refreshed.matches = matchesFromToday;

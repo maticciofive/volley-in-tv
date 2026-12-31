@@ -74,10 +74,10 @@ async function loadManifest(url: string): Promise<FeedManifest> {
 export async function loadVerifiedFeed<T>(
   baseUrl: string,
   validate: (value: unknown) => value is T,
-  { cachedRevision, branch = 'television-broadcast-of-volleyball-479ff' }:
-    { cachedRevision?: string; branch?: string } = {},
+  { cachedRevision, folder = '', branch = 'television-broadcast-of-volleyball-479ff' }:
+    { cachedRevision?: string; folder?: string; branch?: string } = {},
 ): Promise<LoadedFeed<T> | undefined> {
-  const base = new URL(baseUrl, window.location.href);
+  const base = new URL(folder, new URL(baseUrl, window.location.href));
   const full = { manifest: 'feed-manifest.json', calendar: 'matches.json' };
   const sources: {
     name: string; manifest: string; calendar: string;
@@ -89,11 +89,14 @@ export async function loadVerifiedFeed<T>(
       resolve: () => new URL(base.pathname, base.origin).toString(),
     }]),
     { ...full, name: 'GitHub Pages', resolve: () => new URL(base.pathname, base.origin).toString() },
-    { ...full, name: 'GitHub commit', resolve: () => resolveCommitBase(branch) },
+    { ...full, name: 'GitHub commit', resolve: async () => {
+      const commit = await resolveCommitBase(branch);
+      return commit && `${commit}${folder}`;
+    } },
     {
       ...full,
       name: 'GitHub raw',
-      resolve: () => `https://raw.githubusercontent.com/maticciofive/volley-in-tv/${encodeURIComponent(branch)}/public/`,
+      resolve: () => `https://raw.githubusercontent.com/maticciofive/volley-in-tv/${encodeURIComponent(branch)}/public/${folder}`,
     },
   ];
   let lastError: unknown;
