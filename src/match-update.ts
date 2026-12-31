@@ -54,8 +54,10 @@ export function getMatchUpdate(match: MatchSource, statuses: SourceStatus): stri
   const updates = keys.map(key => statuses[key]?.updatedAt).filter((value): value is string =>
     Boolean(value) && Number.isFinite(Date.parse(value))
   );
-  return updates.length ? updates.reduce((oldest, value) =>
-    Date.parse(value) < Date.parse(oldest) ? value : oldest
+  // In Serie B la seconda fonte sostituisce la prima quando non risponde: vale la lettura più recente.
+  const replaces = !match.tournament && ['bm', 'b1f', 'b2f'].includes(match.competition);
+  return updates.length ? updates.reduce((chosen, value) =>
+    (Date.parse(value) < Date.parse(chosen)) !== replaces ? value : chosen
   ) : undefined;
 }
 
