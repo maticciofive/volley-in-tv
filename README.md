@@ -232,3 +232,7 @@ Toccando il nome di una squadra si apre la sua pagina: prossima gara, risultati,
 ## Serie B: fonte di riserva a turno
 
 Quando il sito FIPAV rifiuta la lettura automatica, i gironi di B, B1 e B2 si leggono da Pallavolo.it (`scripts/source-turns.mjs`): al massimo 4 richieste per giro (2 gironi), distanziate di 3 secondi, partendo dai gironi fermi da più tempo. Se il sito risponde 429 o non risponde, si aspetta il giro successivo.
+
+## Conteggio anonimo delle visite
+
+`src/visits.ts` ricorda nel dispositivo la data dell'ultima visita e invia al Worker solo «prima apertura del giorno / della settimana», «già venuto», «app installata» e la squadra aperta da un link. `workers/push/visits.js` conserva somme giornaliere, senza identificativi né indirizzi IP, per 400 giorni. I numeri sono nella pagina privata `/invia`. Se cambia ciò che si raccoglie, va aggiornata `public/privacy.html`.

@@ -4,6 +4,7 @@ import { adminPage } from './admin-page.js';
 import { verifyWorkflow } from './github-auth.js';
 import { deviceCode, readAudience, readNotice, wantsNews } from './notice.js';
 import { pushMessage } from './message.js';
+import { Visits } from './visits.js';
 import { createVapidKeys, encryptPayload, fromBase64Url, vapidHeader } from './web-push.js';
 
 const site = 'https://maticciofive.github.io/volley-in-tv/';
@@ -50,6 +51,7 @@ export class PushHub {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS broadcasts (created INTEGER PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL,
       audience TEXT NOT NULL, recipients INTEGER NOT NULL)`);
     this.access = new AdminAccess(this);
+    this.visits = new Visits(this);
   }
 
   rows(query, ...values) {
@@ -140,7 +142,7 @@ export class PushHub {
   async admin(action, value, token) {
     if (action === 'start') return this.access.start(token);
     if (!await this.access.isOpen(token)) return undefined;
-    if (action === 'state') return this.access.state();
+    if (action === 'state') return { ...this.access.state(), visits: this.visits.summary(romeDateTime(new Date()).slice(0, 10)) };
     if (action === 'count') return { recipients: this.newsRecipients(readAudience(value)).length };
     if (action === 'send') return { recipients: await this.broadcast({ ...value, device: undefined }) };
     if (action === 'test') {
@@ -245,6 +247,10 @@ export class PushHub {
         }
         return Response.json({ recipients: await this.broadcast(notice) });
       }
+      if (pathname === '/visit') {
+        this.visits.add(await request.json(), romeDateTime(new Date()).slice(0, 10));
+        return Response.json({ ok: true });
+      }
       if (pathname.startsWith('/admin/')) {
         const { value, token } = await request.json();
         const result = await this.admin(pathname.slice(7), value, token);
@@ -326,14 +332,14 @@ export default {
       return hub(env).fetch('https://hub/broadcast', { method: 'POST', body: JSON.stringify({ id, notice: notice ?? {}, access }) });
     }
     const reading = request.method === 'GET' && (pathname === '/key' || pathname === '/status');
-    const writing = pathname === '/subscribe' || pathname === '/unsubscribe';
+    const writing = pathname === '/subscribe' || pathname === '/unsubscribe' || pathname === '/visit';
     if (!reading && !writing) return new Response('Non trovato', { status: 404, headers });
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
     let body;
     if (writing) {
       if (request.method !== 'POST' || !origins.has(origin)) return new Response('Non consentito', { status: 403, headers });
       body = await request.text();
-      if (body.length > 40000) return new Response('Richiesta troppo grande', { status: 413, headers });
+      if (body.length > (pathname === '/visit' ? 300 : 40000)) return new Response('Richiesta troppo grande', { status: 413, headers });
     }
     const response = await hub(env).fetch(`https://hub${pathname}`, { method: request.method, body });
     return new Response(response.body, { status: response.status, headers: { ...headers, 'Content-Type': 'application/json' } });
