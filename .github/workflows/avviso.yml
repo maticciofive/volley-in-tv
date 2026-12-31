@@ -1,0 +1,58 @@
+name: Invia avviso
+
+on:
+  workflow_dispatch:
+    inputs:
+      titolo:
+        description: "Titolo (massimo 60 caratteri)"
+        required: true
+      testo:
+        description: "Testo (massimo 180 caratteri)"
+        required: true
+      link:
+        description: "Pagina da aprire al tocco (https://...). Vuoto = l'app"
+        required: false
+      destinatari:
+        description: "A chi"
+        type: choice
+        options:
+          - "Solo il mio telefono (prova)"
+          - "Tutti quelli che hanno scelto le notizie"
+        default: "Solo il mio telefono (prova)"
+      codice:
+        description: "Codice del telefono, per la prova (nell'app: Avvisi)"
+        required: false
+      campionato:
+        description: "Solo chi segue una squadra di questo campionato"
+        type: choice
+        options: [tutti, SuperLega, A1 femminile, A2 maschile, A2 femminile, A3 maschile, A3 femminile, B maschile, B1 femminile, B2 femminile]
+        default: tutti
+      conferma:
+        description: "Per l'invio a tutti scrivi INVIA"
+        required: false
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: avviso
+
+jobs:
+  invia:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Invia
+        env:
+          TITOLO: ${{ inputs.titolo }}
+          TESTO: ${{ inputs.testo }}
+          LINK: ${{ inputs.link }}
+          DESTINATARI: ${{ inputs.destinatari }}
+          CODICE: ${{ inputs.codice }}
+          CAMPIONATO: ${{ inputs.campionato }}
+          CONFERMA: ${{ inputs.conferma }}
+        run: node scripts/send-notice.mjs

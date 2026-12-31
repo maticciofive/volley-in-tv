@@ -86,7 +86,10 @@ self.addEventListener('fetch', event => {
   const { request } = event;
   if (request.method !== 'GET' || !request.url.startsWith(scope)) return;
   const path = request.url.slice(scope.length);
-  if (request.mode === 'navigate') event.respondWith(openPage(event));
+  // Le altre pagine, come l'informativa, si aprono normalmente.
+  if (request.mode === 'navigate') {
+    if (!/^[^?#]*\.\w+(?:[?#]|$)/.test(path) || path.startsWith('index.html')) event.respondWith(openPage(event));
+  }
   else if (/^(?:seasons\/\d{4}\/)?details\//.test(path)) event.respondWith(openDetails(request));
   else if (/^(?:assets|icons)\//.test(path)) event.respondWith(openShellFile(request));
 });
@@ -112,7 +115,11 @@ self.addEventListener('push', event => {
 self.addEventListener('notificationclick', event => {
   event.notification.close();
   const url = new URL(event.notification.data?.url || '', scope);
-  if (!url.href.startsWith(scope)) return;
+  if (url.protocol !== 'https:' && !url.href.startsWith(scope)) return;
+  if (!url.href.startsWith(scope)) {
+    event.waitUntil(self.clients.openWindow(url.href));
+    return;
+  }
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: 'window' });
     const open = windows.find(client => client.url.startsWith(scope));

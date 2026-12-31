@@ -213,3 +213,10 @@ Un anno sportivo va dal 1° agosto al 31 luglio (`src/seasons.ts`). Da agosto gl
 nuovi: finché nessun campionato li pubblica resta visibile l'anno concluso; appena ne esce uno, `update-calendars.mjs`
 copia il vecchio calendario in `public/seasons/AAAA/` e parte quello nuovo, anche se gli altri campionati mancano.
 Il selettore «Anno sportivo» elenca da solo l'anno in corso e quelli in archivio.
+
+### Messaggi scritti a mano
+
+Actions → «Invia avviso» manda una notizia a un solo telefono (prova, con il codice che l'app mostra sotto «Avvisi») o a
+chi ha scelto «Notizie di pallavolo». Il Worker accetta solo questo modulo, riconosciuto dall'identità firmata da GitHub
+(`workers/push/github-auth.js`): non ci sono password. Gli invii a tutti partono tra le 9 e le 22 e non si ripetono uguali.
+Nei registri di Actions, che sono pubblici, compaiono testo e numero di destinatari.

@@ -1,9 +1,12 @@
 import type { FavoriteTeam } from './favorite-teams.ts';
 import type { FollowedMatch } from './followed-matches.ts';
 
-export const NOTIFICATION_KINDS = ['start', 'result', 'highlights'] as const;
+export const NOTIFICATION_KINDS = ['start', 'result', 'highlights', 'news'] as const;
 export type NotificationKind = typeof NOTIFICATION_KINDS[number];
 
+// Le notizie non riguardano le gare scelte: partono solo se la persona le seleziona.
+const DEFAULT_KINDS: NotificationKind[] = ['start', 'result', 'highlights'];
+const NEWS_INVITE_KEY = 'volley-in-tv-news-invite';
 const API = 'https://volley-in-tv-push.reportvolley.workers.dev';
 const EVENTS_KEY = 'volley-in-tv-notifications';
 const SYNC_KEY = 'volley-in-tv-notifications-sync';
@@ -16,7 +19,15 @@ export function readNotificationKinds(storage: Pick<Storage, 'getItem'>): Notifi
   } catch {
     // Dato rovinato: si riparte dalla scelta iniziale.
   }
-  return [...NOTIFICATION_KINDS];
+  return [...DEFAULT_KINDS];
+}
+
+export function isNewsInviteClosed(storage: Pick<Storage, 'getItem'>): boolean {
+  return storage.getItem(NEWS_INVITE_KEY) !== null;
+}
+
+export function closeNewsInvite(storage: Pick<Storage, 'setItem'>): void {
+  storage.setItem(NEWS_INVITE_KEY, 'chiuso');
 }
 
 export function writeNotificationKinds(storage: Pick<Storage, 'setItem'>, kinds: NotificationKind[]): void {
@@ -112,4 +123,13 @@ export async function syncNotifications(selection: NotificationSelection): Promi
     // Dato rovinato: si invia di nuovo.
   }
   await send(subscription, selection);
+}
+
+/** Codice breve del dispositivo, uguale a quello calcolato dal servizio avvisi (workers/push/worker.js). */
+export async function readDeviceCode(): Promise<string | undefined> {
+  const registration = await navigator.serviceWorker.getRegistration();
+  const subscription = await registration?.pushManager.getSubscription();
+  if (!subscription) return undefined;
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(subscription.endpoint)));
+  return [...digest.slice(0, 5)].map(byte => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
 }

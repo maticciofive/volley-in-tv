@@ -3045,6 +3045,9 @@ export default function App() {
           <p className="text-xs mt-1 text-gray-500">
             Ultimo aggiornamento del feed: {lastUpdate ?? 'non disponibile'}
           </p>
+          <p className="text-xs mt-2 text-gray-500">
+            <a href={`${import.meta.env.BASE_URL}privacy.html`} className="underline">Informativa privacy</a> • <a href="mailto:info@volleycloud.it" className="underline">info@volleycloud.it</a>
+          </p>
         </div>
       </footer>
     </div>

@@ -1,4 +1,4 @@
-export const EVENT_KINDS = ['start', 'result', 'highlights'];
+export const EVENT_KINDS = ['start', 'result', 'highlights', 'news'];
 const START_MINUTES = 15;
 
 export function romeDateTime(date) {
