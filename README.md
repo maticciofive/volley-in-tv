@@ -206,3 +206,10 @@ gare, al risultato finale e quando escono gli highlights (questi solo tra le 8 e
 di Cloudflare l'indirizzo di notifica del browser e i codici di squadre e gare scelte: nessun nome, email o password.
 Le chiavi di firma nascono nell'archivio al primo uso, quindi non servono segreti da configurare; se l'archivio viene
 eliminato, ognuno deve riattivare gli avvisi. Il deploy avviene con gli altri Worker, a ogni pubblicazione.
+
+## Anno sportivo
+
+Un anno sportivo va dal 1° agosto al 31 luglio (`src/seasons.ts`). Da agosto gli aggiornamenti cercano i calendari
+nuovi: finché nessun campionato li pubblica resta visibile l'anno concluso; appena ne esce uno, `update-calendars.mjs`
+copia il vecchio calendario in `public/seasons/AAAA/` e parte quello nuovo, anche se gli altri campionati mancano.
+Il selettore «Anno sportivo» elenca da solo l'anno in corso e quelli in archivio.

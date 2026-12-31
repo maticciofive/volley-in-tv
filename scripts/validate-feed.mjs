@@ -10,7 +10,8 @@ if (!feed || !Array.isArray(feed.matches) || !Array.isArray(feed.standings) ||
     typeof feed.generatedAt !== 'string' || !Number.isFinite(Date.parse(feed.generatedAt))) {
   throw new Error('Feed calendari non valido');
 }
-if (feed.matches.length === 0 || feed.standings.length === 0) {
+// A inizio stagione le classifiche possono non essere ancora pubblicate.
+if (feed.matches.length === 0 || (feed.standings.length === 0 && feed.matches.some(match => match?.result))) {
   throw new Error('Feed calendari incompleto');
 }
 const ids = new Set();

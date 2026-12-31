@@ -12,6 +12,8 @@ import { associateYoutubeHighlights, fetchYoutubeHighlights, selectYoutubeHighli
 import { HIGHLIGHT_MAX_AGE, isYoutubeHighlight, isYoutubeVideo } from '../src/youtube-streams.ts';
 import { retainPreviousResults } from './live-results.mjs';
 import { writeFeedManifest } from './feed-manifest.mjs';
+import { archiveSeason } from './season-archive.mjs';
+import { matchesOfSeason, seasonLabel } from '../src/seasons.ts';
 import { mergeCalendarFromDate } from './calendar-merge.mjs';
 import {
   parseLegacyLeaguePage, mergeLegacyLeagueMatches, findUniqueTeamPrefix,
@@ -212,10 +214,9 @@ async function parseLegaFemminileMatches(html, competition, {
 }
 
 async function fetchFipavGroup(series, gender, group, {
-  seasonYear = seasonStartYear,
   tournament,
 } = {}) {
-  const url = `https://media.myvolley.net/public/json/${seasonYear}/${series}/${gender}/${group}/calendario.json`;
+  const url = `https://media.myvolley.net/public/json/${seasonStartYear}/${series}/${gender}/${group}/calendario.json`;
   const body = await fetchText(url);
   const payload = JSON.parse(body);
   const calendar = payload?.data;
@@ -295,28 +296,16 @@ async function fetchFipavGroup(series, gender, group, {
 
 async function fetchFipavCupCalendar({ series, gender, group, tournament }) {
   try {
-    return { matches: await fetchFipavGroup(series, gender, group, { tournament }), previousSeason: false };
+    return await fetchFipavGroup(series, gender, group, { tournament });
   } catch (error) {
     if (!(error instanceof Error) || error.status !== 404) throw error;
-
-    const previousSeasonYear = seasonStartYear - 1;
-    console.warn(
-      `Calendario ${tournament} ${seasonStartYear} non pubblicato; ` +
-      `uso l'ultimo feed ufficiale disponibile (${previousSeasonYear}).`
-    );
-    return {
-      matches: await fetchFipavGroup(series, gender, group, {
-        seasonYear: previousSeasonYear,
-        tournament,
-      }),
-      previousSeason: true,
-    };
+    console.warn(`Calendario ${tournament} ${seasonLabel(seasonStartYear)} non ancora pubblicato.`);
+    return [];
   }
 }
 
 async function fetchFipavCupCalendars() {
-  const cups = await Promise.all(fipavCupGroups.map(fetchFipavCupCalendar));
-  return { matches: cups.flatMap(cup => cup.matches), previousSeason: cups.some(cup => cup.previousSeason) };
+  return (await Promise.all(fipavCupGroups.map(fetchFipavCupCalendar))).flat();
 }
 
 async function fetchFipavCalendars(groups, tracker, previous, guardedFetch) {
@@ -400,8 +389,9 @@ async function fetchStandings(tracker, previous, guardedFetch) {
       };
       }),
       previous?.standings.find(table => table.series === series && table.gender === gender && table.group === group),
+      null,
     )));
-    tables.push(...fetchedTables);
+    tables.push(...fetchedTables.filter(Boolean));
     if (index + 2 < standingsGroups.length) await new Promise(resolve => setTimeout(resolve, 300));
   }
 
@@ -454,7 +444,8 @@ function attachLeagueTeamIds(matches, standings) {
     const table = standings.find(entry =>
       entry.competition === match.competition && entry.group === 'U'
     );
-    if (!table) throw new Error(`Classifica ufficiale non trovata per ${match.competition}`);
+    // A inizio stagione il calendario può uscire prima della classifica: le squadre si abbinano dopo.
+    if (!table) return match;
     if (match.homeTeamId && match.awayTeamId &&
         table.teams.some(team => team.id === match.homeTeamId) &&
         table.teams.some(team => team.id === match.awayTeamId)) return match;
@@ -959,20 +950,26 @@ async function fetchCevClubCupMatches(standings) {
 async function main() {
   const outputDirectory = fileURLToPath(new URL('../public/', import.meta.url));
   let previous;
+  let concluded;
   try {
-    previous = JSON.parse(await readFile(`${outputDirectory}matches.json`, 'utf8'));
+    const content = await readFile(`${outputDirectory}matches.json`, 'utf8');
+    previous = JSON.parse(content);
     if (!Array.isArray(previous.matches) || !Array.isArray(previous.standings)) {
       throw new Error('Il feed precedente non è valido');
     }
     if (previous.season !== seasonStartYear) {
       console.warn('Il feed precedente appartiene a un’altra stagione e non sarà usato come riserva.');
+      concluded = { season: previous.season, content };
       previous = undefined;
+    } else {
+      previous.matches = matchesOfSeason(previous.matches, seasonStartYear);
     }
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
     console.warn('Nessun feed precedente disponibile per gli aggiornamenti parziali.');
   }
-  const tracker = createSourceTracker(previous);
+  const seasonStarting = Boolean(previous || concluded);
+  const tracker = createSourceTracker(previous, { allowMissing: seasonStarting });
   let fipavChallenge;
   const guardedFetch = async callback => {
     if (fipavChallenge) throw fipavChallenge;
@@ -1041,6 +1038,7 @@ async function main() {
     }
     if (tracker.statuses[`standings:${series}:${gender}:${group}`]?.stale) {
       const index = standings.findIndex(table => table.competition === competition && table.group === group);
+      if (index < 0) continue;
       const oldTable = standings[index];
       const result = await tracker.load(
         `pallavolo-standings:${series}:${gender}:${group}`,
@@ -1185,10 +1183,7 @@ async function main() {
       previousCupMatches(match => match.id.startsWith('cev-cev-volleyball-'))),
     tracker.load('cups:fipav', 'Coppe FIPAV Serie B',
       () => guardedFetch(fetchFipavCupCalendars),
-      previous && {
-        matches: previousCupMatches(match => match.id.startsWith('fipav-CIB')),
-        previousSeason: previous.sourceStatus?.['cups:fipav']?.label.includes('stagione precedente') ?? false,
-      }),
+      previousCupMatches(match => match.id.startsWith('fipav-CIB'))),
   ]);
   let maleCupMatches = initialMaleCupMatches;
   const legacyCupGroups = [
@@ -1219,13 +1214,9 @@ async function main() {
     if (merged.unmatched.length) console.warn(`${tournament}: ${merged.unmatched.length} gare non associate con certezza: ${merged.unmatched.join('; ')}`);
     maleCupMatches = [...maleCupMatches.filter(match => match.competition !== competition), ...merged.matches];
   }
-  if (fipavCups.previousSeason) {
-    tracker.statuses['cups:fipav'].label += ' (include dati della stagione precedente)';
-  }
-  const combinedMatches = [...legaMatchesWithHistoryResults, ...missingFemaleHistoryResults,
-    ...fipavMatches, ...fipavCups.matches, ...maleCupMatches,
-    ...femaleCupMatches, ...championsLeagueMatches, ...europeanClubCupMatches]
-    ;
+  const combinedMatches = matchesOfSeason([...legaMatchesWithHistoryResults, ...missingFemaleHistoryResults,
+    ...fipavMatches, ...fipavCups, ...maleCupMatches,
+    ...femaleCupMatches, ...championsLeagueMatches, ...europeanClubCupMatches], seasonStartYear);
   const uniqueMatches = [...new Map(combinedMatches.map(match => [match.id, match])).entries()]
     .map(([, match]) => match);
   for (const match of combinedMatches) {
@@ -1235,9 +1226,14 @@ async function main() {
   }
   const matches = retainPreviousResults(uniqueMatches
     .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time)), previous?.matches ?? []);
+  if (concluded && !matches.some(match => !match.tournament)) {
+    console.log(`Calendari ${seasonLabel(seasonStartYear)} non ancora pubblicati: resta la stagione ${seasonLabel(concluded.season)}.`);
+    return;
+  }
   if (matches.length === 0) throw new Error('Nessuna partita trovata nei calendari ufficiali');
   const missingCompetitions = ['superlega', 'a1f', 'a2m', 'a2f', 'a3m', 'a3f', 'bm', 'b1f', 'b2f']
-    .filter(competition => !matches.some(match => match.competition === competition));
+    .filter(competition => !matches.some(match => match.competition === competition) &&
+      (!seasonStarting || previous?.matches.some(match => match.competition === competition)));
   if (missingCompetitions.length > 0) {
     throw new Error(`Calendari senza partite: ${missingCompetitions.join(', ')}`);
   }
@@ -1362,6 +1358,10 @@ async function main() {
     matchesWithYoutube, previous?.matches ?? [], currentDate,
   ), previous?.matches ?? [], generatedAt, freshStandings, { daysAhead: SNAPSHOT_DAYS_AHEAD });
   await mkdir(outputDirectory, { recursive: true });
+  if (concluded) {
+    await archiveSeason(outputDirectory, concluded.season, concluded.content);
+    console.log(`Stagione ${seasonLabel(concluded.season)} archiviata.`);
+  }
   await writeFile(
     `${outputDirectory}matches.json`,
     serializeFeed({ generatedAt: generatedAt.toISOString(), season: seasonStartYear, matches: publishedMatches, standings, sourceStatus: tracker.statuses }),
