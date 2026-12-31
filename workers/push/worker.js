@@ -1,4 +1,5 @@
-import { EVENT_KINDS, findEvents, wantsEvent } from './events.js';
+import { EVENT_KINDS, findEvents, romeDateTime, wantsEvent } from './events.js';
+import { verifyWorkflow } from './github-auth.js';
 import { createVapidKeys, encryptPayload, fromBase64Url, vapidHeader } from './web-push.js';
 
 const site = 'https://maticciofive.github.io/volley-in-tv/';
@@ -29,6 +30,26 @@ export function readSubscription(value) {
     endpoint: url.href, p256dh, auth, teams: texts(teams, 100), matches: texts(matches, 200),
     events: texts(events, EVENT_KINDS.length).filter(kind => EVENT_KINDS.includes(kind)),
   };
+}
+
+/** Codice breve mostrato nell'app: serve a mandare una prova a un solo telefono. */
+export async function deviceCode(endpoint) {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(endpoint)));
+  return [...digest.slice(0, 5)].map(byte => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+
+export function readNotice(value) {
+  const { title, body, url = '', device, competition } = value ?? {};
+  const text = (item, max, name) => {
+    if (typeof item !== 'string' || !item.trim()) throw new Error(`${name} mancante`);
+    if (item.trim().length > max) throw new Error(`${name} troppo lungo: massimo ${max} caratteri`);
+    return item.trim();
+  };
+  if (typeof url !== 'string' || url.length > 500 ||
+      (url && (!URL.canParse(url) || new URL(url).protocol !== 'https:'))) throw new Error('Il link deve iniziare con https://');
+  if (device !== undefined && !/^[0-9A-F]{10}$/.test(device)) throw new Error('Codice del telefono non valido');
+  if (competition !== undefined && !/^[a-z0-9]{2,12}$/.test(competition)) throw new Error('Campionato non valido');
+  return { title: text(title, 60, 'Titolo'), body: text(body, 180, 'Testo'), url, device, competition };
 }
 
 /** Un solo oggetto custodisce iscrizioni, avvisi già inviati e coda di spedizione. */
@@ -89,6 +110,30 @@ export class PushHub {
       await this.enqueue(item.endpoint, { title: 'Avvisi attivi', tag: 'avvisi-attivi', url: '',
         body: 'Riceverai qui gli avvisi delle squadre preferite e delle gare che segui.' }, 3600, now);
     }
+  }
+
+  /** Messaggio scritto a mano: a un telefono di prova, oppure a chi ha scelto le notizie. */
+  async broadcast(value, now = Date.now()) {
+    const notice = readNotice(value);
+    const all = this.rows('SELECT endpoint, teams, events FROM subscriptions');
+    let recipients = [];
+    if (notice.device) {
+      for (const row of all) if (await deviceCode(row.endpoint) === notice.device) recipients.push(row.endpoint);
+      if (!recipients.length) throw new Error('Nessun telefono con questo codice: controllalo nell\'app, aprendo «Avvisi»');
+    } else {
+      const hour = Number(romeDateTime(new Date(now)).slice(11, 13));
+      if (hour < 9 || hour >= 22) throw new Error('Gli avvisi a tutti partono solo tra le 9 e le 22');
+      recipients = all.filter(row => JSON.parse(row.events).includes('news') && (!notice.competition ||
+        JSON.parse(row.teams).some(team => team.startsWith(`${notice.competition}:`)))).map(row => row.endpoint);
+      const repeated = `news:${notice.title}:${notice.body}`;
+      if (this.rows('SELECT 1 AS found FROM sent WHERE event = ?', repeated).length) throw new Error('Avviso già inviato: cambia titolo o testo');
+      if (!recipients.length) throw new Error('Nessuno ha ancora scelto queste notizie: non è partito nulla');
+      this.sql.exec('INSERT INTO sent (event, created) VALUES (?, ?)', repeated, now);
+    }
+    for (const endpoint of recipients) {
+      await this.enqueue(endpoint, { title: notice.title, body: notice.body, url: notice.url, tag: `news:${now}` }, 43200, now);
+    }
+    return recipients.length;
   }
 
   async check(matches, now = new Date()) {
@@ -169,6 +214,12 @@ export class PushHub {
     try {
       if (pathname === '/key') return Response.json({ publicKey: (await this.vapid()).publicKey });
       if (pathname === '/status') return Response.json({ checkedAt: this.setting('checkedAt') ?? null });
+      if (pathname === '/broadcast') {
+        const { id, notice } = await request.json();
+        if (this.rows('SELECT 1 AS found FROM sent WHERE event = ?', `id:${id}`).length) throw new Error('Richiesta già usata');
+        this.sql.exec('INSERT INTO sent (event, created) VALUES (?, ?)', `id:${id}`, Date.now());
+        return Response.json({ recipients: await this.broadcast(notice) });
+      }
       if (pathname === '/tick') await this.tick();
       else if (pathname === '/subscribe') await this.subscribe(await request.json());
       else if (pathname === '/unsubscribe') {
@@ -194,6 +245,24 @@ export default {
       ...(origins.has(origin) && { 'Access-Control-Allow-Origin': origin }),
       'Access-Control-Allow-Headers': 'Content-Type', 'Cache-Control': 'no-store', Vary: 'Origin', 'X-Content-Type-Options': 'nosniff',
     };
+    if (pathname === '/broadcast' && request.method === 'POST') {
+      let id;
+      try {
+        id = await verifyWorkflow(request.headers.get('Authorization')?.replace(/^Bearer /, ''));
+      } catch (error) {
+        console.warn('Invio rifiutato:', String(error));
+        return Response.json({ error: 'Invio non autorizzato' }, { status: 403 });
+      }
+      const text = await request.text();
+      if (text.length > 4000) return Response.json({ error: 'Richiesta troppo grande' }, { status: 413 });
+      let notice;
+      try {
+        notice = JSON.parse(text);
+      } catch {
+        return Response.json({ error: 'Richiesta non valida' }, { status: 400 });
+      }
+      return hub(env).fetch('https://hub/broadcast', { method: 'POST', body: JSON.stringify({ id, notice }) });
+    }
     const reading = request.method === 'GET' && (pathname === '/key' || pathname === '/status');
     const writing = pathname === '/subscribe' || pathname === '/unsubscribe';
     if (!reading && !writing) return new Response('Non trovato', { status: 404, headers });
