@@ -37,3 +37,11 @@ test('builds the initials shown when a team logo cannot be loaded', async () => 
     await server.close();
   }
 });
+
+test('falls back to the original logo when the reduced one disappears', async () => {
+  const { getOriginalLogoUrl, getTeamLogoUrl } = await import('../src/team-logos.ts');
+  const small = getTeamLogoUrl('superlega', '7290');
+  assert.match(small, /-300x229\.png$/);
+  assert.equal(getOriginalLogoUrl(small), small.replace('-300x229', ''));
+  assert.equal(getOriginalLogoUrl('https://volleybox.net/media/upload/teams/1.png'), undefined);
+});
