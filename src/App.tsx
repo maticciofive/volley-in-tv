@@ -16,6 +16,7 @@ import { getOfficialMatchDetailUrl } from './match-details';
 import { CLOCK_SKEW_MS, getCurrentLiveScore, getLiveMatches, getOfficialLiveScoreUrl, isLiveScore, type LiveScore } from './live-score';
 import { getForecastSnapshot, isForecastSnapshot, type ForecastSnapshot } from './forecast-snapshots';
 import { applyDetails, areDetailsPending, loadMonthDetails, readDetailRevisions, type DetailRevisions, type LoadedDetails } from './feed-details';
+import { InstallApp } from './InstallApp';
 import { getTeamSnapshot, isTeamSnapshot, saveTeamSnapshots, type TeamSnapshot } from './team-snapshots';
 import { MatchScore } from './MatchScore';
 import { getLiveCompetitionLabel, LiveMatchCards, LiveTicker } from './LiveTicker';
@@ -1821,7 +1822,13 @@ export default function App() {
 
   useEffect(() => {
     void refreshData();
-    return scheduleCalendarRefresh(() => void refreshData());
+    const refreshOnline = () => void refreshData();
+    window.addEventListener('online', refreshOnline);
+    const stop = scheduleCalendarRefresh(() => void refreshData());
+    return () => {
+      window.removeEventListener('online', refreshOnline);
+      stop();
+    };
   }, [refreshData]);
 
   useEffect(() => {
@@ -2350,14 +2357,19 @@ export default function App() {
               </button>
             </div>
           </div>
+          <InstallApp />
         </div>
       </header>
 
-      {loadError && (
+      {loadError && (matches.length > 0 ? (
+        <div role="status" className="border-b border-amber-200 bg-amber-50 px-4 py-3 text-center text-sm text-amber-900">
+          Senza connessione o aggiornamento non riuscito: vedi il calendario salvato{lastUpdate ? `, aggiornato al ${lastUpdate}` : ''}. Riprova con il pulsante Aggiorna.
+        </div>
+      ) : (
         <div role="alert" className="bg-red-50 border-b border-red-200 text-red-800 text-sm px-4 py-3 text-center">
           Aggiornamento calendari non riuscito: {loadError}. Riprova con il pulsante Aggiorna.
         </div>
-      )}
+      ))}
       {/* Info Panel */}
       {showInfo && (
         <div id="broadcast-info-panel" className="bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-blue-200">

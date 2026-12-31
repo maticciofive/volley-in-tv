@@ -193,3 +193,8 @@ E se il progetto ti ha fatto trovare la partita giusta, lascia una ⭐ al [repos
 `public/matches.json` resta l'archivio completo. A ogni build `scripts/split-feed.mjs` ne ricava `calendar.json`
 (tutte le gare, con pronostici e condizioni solo per i giorni vicini a oggi) e `details/AAAA-MM.json`, scaricati
 quando si apre una gara di quel mese. Se i file leggeri mancano, l'app usa il calendario completo.
+
+## App installabile
+
+`public/manifest.webmanifest` e `public/sw.js` permettono di aggiungere il sito alla schermata Home e di aprirlo senza
+rete: la pagina e i dettagli già visti restano nel dispositivo, il calendario era già salvato dall'app.
