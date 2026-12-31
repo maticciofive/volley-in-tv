@@ -19,7 +19,8 @@ import { getTeamSnapshot, isTeamSnapshot, saveTeamSnapshots, type TeamSnapshot }
 import { MatchScore } from './MatchScore';
 import { getLiveCompetitionLabel, LiveMatchCards, LiveTicker } from './LiveTicker';
 import { MatchSummary } from './MatchSummary';
-import { getShortTeamName, getTeamLogoUrl } from './team-logos';
+import { getShortTeamName } from './team-logos';
+import { TeamLogo } from './TeamLogo';
 import { associateLiveScores, readFipavEvents, readMenEvents, readWomenEvents } from './live-feed';
 import { readCachedFeed, writeCachedFeed } from './feed-cache';
 import { loadVerifiedFeed } from './feed-loader';
@@ -751,19 +752,10 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
   const teamName = (name: string, teamId?: string) => {
     const rosterUrl = getRosterUrl(match.competition, teamId, match.date);
     const channelUrl = getClubChannelUrl(match.competition, teamId, match.date);
-    const logoUrl = getTeamLogoUrl(match.competition, teamId);
     return (
       <div className="font-bold">
         <span className="inline-flex items-center gap-1.5">
-          {logoUrl && (
-            <img
-              src={logoUrl}
-              alt=""
-              loading="lazy"
-              referrerPolicy="no-referrer"
-              className="h-6 w-6 shrink-0 object-contain"
-            />
-          )}
+          <TeamLogo competition={match.competition} teamId={teamId} name={name} />
           <span>{getShortTeamName(name)}</span>
         </span>{' '}
         {rosterUrl ? (
