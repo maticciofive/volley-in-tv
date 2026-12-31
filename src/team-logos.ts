@@ -124,6 +124,17 @@ export function getTeamLogoUrl(competition: string, teamId: string | undefined):
   return map?.[teamId];
 }
 
+export function getTeamInitials(name: string): string {
+  return name
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(word => word[0])
+    .join('')
+    .toUpperCase();
+}
+
 export function getShortTeamName(name: string, maxLength = 24): string {
   if (name.length <= maxLength) return name;
   const words = name

@@ -24,3 +24,16 @@ test('returns only verified image URLs for missing and corrected Serie A teams',
     await server.close();
   }
 });
+
+test('builds the initials shown when a team logo cannot be loaded', async () => {
+  const server = await createServer({ configFile: false, server: { middlewareMode: true }, logLevel: 'silent' });
+  try {
+    const { getTeamInitials } = await server.ssrLoadModule('/src/team-logos.ts');
+    assert.equal(getTeamInitials('PALLAVOLO PADOVA'), 'PP');
+    assert.equal(getTeamInitials("Acqua Sant'Anna Cuneo"), 'AS');
+    assert.equal(getTeamInitials('Modena'), 'M');
+    assert.equal(getTeamInitials(''), '');
+  } finally {
+    await server.close();
+  }
+});

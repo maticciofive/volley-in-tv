@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { LiveScore } from './live-score';
+import { getTeamInitials } from './team-logos';
 
 export interface LiveTickerItem {
   id: string;
@@ -148,14 +149,6 @@ export function LiveMatchCards({ matches, onSelect }: {
   matches: LiveTickerItem[];
   onSelect: (id: string) => void;
 }) {
-  const initials = (name: string) => name
-    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map(word => word[0])
-    .join('')
-    .toUpperCase();
   const shortName = (name: string) => name
     .replace(/\b(?:Volley|Pallavolo|Academy|SSD|SRL|Società|C\d+)\b/gi, '')
     .replace(/\s+/g, ' ')
@@ -176,12 +169,12 @@ export function LiveMatchCards({ matches, onSelect }: {
           </span>
           <span className="mt-1 flex items-center justify-center gap-2">
             <span className="flex min-w-0 flex-1 flex-col items-center">
-              <span title={home} className="grid h-8 w-8 place-items-center rounded-full bg-white/80 text-xs font-black text-gray-800 ring-1 ring-gray-200">{initials(home)}</span>
+              <span title={home} className="grid h-8 w-8 place-items-center rounded-full bg-white/80 text-xs font-black text-gray-800 ring-1 ring-gray-200">{getTeamInitials(home)}</span>
               <span className="mt-1 max-w-full truncate text-[9px] font-bold text-gray-700">{shortName(home)}</span>
             </span>
             <span className="text-xs font-bold text-gray-400">vs</span>
             <span className="flex min-w-0 flex-1 flex-col items-center">
-              <span title={away} className="grid h-8 w-8 place-items-center rounded-full bg-white/80 text-xs font-black text-gray-800 ring-1 ring-gray-200">{initials(away)}</span>
+              <span title={away} className="grid h-8 w-8 place-items-center rounded-full bg-white/80 text-xs font-black text-gray-800 ring-1 ring-gray-200">{getTeamInitials(away)}</span>
               <span className="mt-1 max-w-full truncate text-[9px] font-bold text-gray-700">{shortName(away)}</span>
             </span>
           </span>
