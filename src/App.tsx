@@ -17,6 +17,7 @@ import { CLOCK_SKEW_MS, getCurrentLiveScore, getLiveMatches, getOfficialLiveScor
 import { getForecastSnapshot, isForecastSnapshot, type ForecastSnapshot } from './forecast-snapshots';
 import { applyDetails, areDetailsPending, loadMonthDetails, readDetailRevisions, type DetailRevisions, type LoadedDetails } from './feed-details';
 import { InstallApp } from './InstallApp';
+import { isNewVersionAvailable } from './app-version';
 import { NoticeLink } from './NoticeLink';
 import { TeamPage } from './TeamPage';
 import { teamFromSearch, teamSlug, type TeamRef } from './team-page';
@@ -1708,7 +1709,8 @@ export default function App() {
   const [sourceStatus, setSourceStatus] = useState<NonNullable<CalendarFeed['sourceStatus']>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const refreshInProgress = useRef<string | null>(null);
+  const refreshInProgress = useRef<{ request: string } | null>(null);
+  const [manualRefresh, setManualRefresh] = useState<'running' | 'new' | 'same' | null>(null);
   const menuRef = useRef<HTMLElement>(null);
   const menuTopRef = useRef<HTMLDivElement>(null);
   // Altezza della parte del menu che sugli schermi piccoli scorre via con la pagina (vedi index.css).
@@ -1820,12 +1822,14 @@ export default function App() {
     }));
   }, []);
 
-  const refreshData = useCallback(async () => {
+  /** Restituisce se sono arrivati dati nuovi; undefined se non riesce o se un'altra richiesta la sostituisce. */
+  const refreshData = useCallback(async (force = false): Promise<'new' | 'same' | undefined> => {
     const request = archivedSeason === undefined ? CURRENT_FEED : `season-${archivedSeason}`;
-    if (refreshInProgress.current === request) return;
-    refreshInProgress.current = request;
+    if (!force && refreshInProgress.current?.request === request) return;
+    const run = { request };
+    refreshInProgress.current = run;
     // Se nel frattempo si sceglie un altro anno, questa risposta non serve più.
-    const isActive = () => refreshInProgress.current === request;
+    const isActive = () => refreshInProgress.current === run;
     const show = (data: CalendarFeed) => {
       if (archivedSeason === undefined) {
         if (data.season !== undefined) setCurrentSeason(data.season);
@@ -1851,9 +1855,13 @@ export default function App() {
     setIsLoading(!cacheLoaded);
     try {
       const loaded = await loadVerifiedFeed(import.meta.env.BASE_URL, isCalendarFeed, { cachedRevision, folder: seasonFolder });
-      if (!loaded) return;
-      await writeCachedFeed(loaded.revision, loaded.data, request);
-      if (isActive()) show(loaded.data);
+      if (!isActive()) return;
+      if (!loaded) return 'same';
+      show(loaded.data);
+      // La copia per la prossima apertura non deve trattenere i dati appena arrivati.
+      writeCachedFeed(loaded.revision, loaded.data, request)
+        .catch((error: unknown) => console.warn('Copia del calendario non salvata:', error));
+      return 'new';
     } catch (error) {
       if (isActive()) setLoadError(error instanceof Error ? error.message : 'Errore sconosciuto');
     } finally {
@@ -1863,6 +1871,20 @@ export default function App() {
       }
     }
   }, [showCalendar, archivedSeason, seasonFolder]);
+
+  const refreshByHand = async () => {
+    setManualRefresh('running');
+    if (await isNewVersionAvailable()) {
+      window.location.reload();
+      return;
+    }
+    setManualRefresh(await refreshData(true) ?? null);
+  };
+  useEffect(() => {
+    if (manualRefresh !== 'new' && manualRefresh !== 'same') return;
+    const timeout = window.setTimeout(() => setManualRefresh(null), 6000);
+    return () => window.clearTimeout(timeout);
+  }, [manualRefresh]);
 
   useEffect(() => {
     void refreshData();
@@ -2456,13 +2478,13 @@ export default function App() {
             </div>
             <div className="flex gap-2">
               <button
-                onClick={refreshData}
-                disabled={isLoading}
+                onClick={() => void refreshByHand()}
+                disabled={isLoading || manualRefresh === 'running'}
                 className="p-2.5 bg-white/10 rounded-xl hover:bg-white/20 transition-colors disabled:opacity-50"
                 title="Aggiorna"
                 aria-label="Ricarica i dati pubblicati"
               >
-                <RefreshCw size={20} className={isLoading ? 'animate-spin' : ''} />
+                <RefreshCw size={20} className={isLoading || manualRefresh === 'running' ? 'animate-spin' : ''} />
               </button>
               <button
                 onClick={() => setShowInfo(!showInfo)}
@@ -2476,6 +2498,11 @@ export default function App() {
               </button>
             </div>
           </div>
+          <p role="status" className="text-center text-sm font-semibold text-blue-100 not-empty:mt-2 sm:text-left">
+            {manualRefresh === 'running' && 'Controllo gli aggiornamenti…'}
+            {manualRefresh === 'new' && '✓ Nuovi dati caricati'}
+            {manualRefresh === 'same' && '✓ Hai già i dati più recenti'}
+          </p>
           <InstallApp />
         </div>
       </header>
