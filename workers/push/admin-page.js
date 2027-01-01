@@ -179,9 +179,20 @@ function drawVisits(visits) {
   }));
   list(); if (visits.teams.length) void loadCalendar().then(list);
 }
+function drawAlerts(alerts) {
+  $('a-attivi').textContent = alerts.devices; $('a-notizie').textContent = alerts.news; $('a-oggi').textContent = alerts.today;
+  $('a-sett').textContent = 'Ultimi 7 giorni: ' + alerts.week + (alerts.week === 1 ? ' attivazione, ' : ' attivazioni, ') + alerts.left + (alerts.left === 1 ? ' disattivazione.' : ' disattivazioni.');
+  $('a-ora').textContent = 'Aggiornato alle ' + new Date().toLocaleTimeString('it-IT') + '. Si aggiorna da solo ogni 15 secondi. Chi usa due dispositivi conta due volte.';
+}
+let reading = false;
+async function numbers() {
+  if (reading || document.visibilityState !== 'visible' || $('scrivi').hidden) return;
+  reading = true;
+  try { const alerts = await call('numbers'); drawAlerts(alerts); } catch { $('a-ora').textContent = 'Numeri non aggiornati: riprovo tra poco.'; } finally { reading = false; }
+}
 async function refresh() {
   const state = await call('state'); if (!state) return; show(true);
-  $('iscritti').textContent = state.devices + (state.devices === 1 ? ' dispositivo ha' : ' dispositivi hanno') + ' gli avvisi attivi, ' + state.news + ' con le notizie.';
+  drawAlerts(state.alerts);
   drawDrafts(state.drafts); drawSchedule(state.schedule);
   drawVisits(state.visits);
   $('storico').replaceChildren(...state.history.map(item => {
@@ -242,6 +253,7 @@ async function connect() {
 $('copia').addEventListener('click', () => navigator.clipboard.writeText($('codice').textContent)
   .then(() => tell('e-entra', 'Codice copiato: ora apri GitHub.', true), () => tell('e-entra', 'Tieni premuto sul codice per copiarlo.', false)));
 document.addEventListener('visibilitychange', connect); setInterval(connect, 4000);
+document.addEventListener('visibilitychange', numbers); setInterval(numbers, 15000);
 draw(); void connect();
 `;
 
@@ -260,7 +272,9 @@ export function adminPage() {
 <ol><li><button type="button" id="copia">Copia codice</button></li>
 <li><a class="bottone" href="https://github.com/maticciofive/volley-in-tv/actions/workflows/accesso.yml" target="_blank" rel="noopener">Apri GitHub</a><small>Tocca «Run workflow», incolla il codice e conferma con il pulsante verde.</small></li>
 <li>Torna qui: la pagina si apre da sola entro un minuto.</li></ol><p id="e-entra" role="status" hidden></p></section>
-<div id="scrivi" hidden><section><h2>1. Scrivi</h2>
+<div id="scrivi" hidden><section><h2>Avvisi attivi</h2><div class="numeri"><div><b id="a-attivi"></b><small>dispositivi con gli avvisi attivi</small></div><div><b id="a-notizie"></b><small>ricevono anche le notizie</small></div><div><b id="a-oggi"></b><small>attivati oggi</small></div></div>
+<p id="a-sett"></p><small id="a-ora"></small></section>
+<section><h2>1. Scrivi</h2>
 <label for="titolo">Titolo <span class="conta" id="n-titolo"></span></label><input id="titolo" autocomplete="off" placeholder="Torna la Serie B maschile">
 <label for="testo">Testo <span class="conta" id="n-testo"></span></label><textarea id="testo" placeholder="Sabato si riparte: guarda orari e gare del tuo girone."></textarea>
 <label for="apre">Al tocco apre</label><select id="apre"><option value="app">L'app</option><option value="gara">Una gara</option><option value="link">Un link</option></select>
@@ -281,7 +295,7 @@ export function adminPage() {
 <section><h2>Visite</h2><div class="numeri"><div><b id="v-sett"></b><small>persone questa settimana</small></div><div><b id="v-torna"></b><small>erano già venute prima</small></div><div><b id="v-app"></b><small>dall'app salvata in Home</small></div></div>
 <p id="v-prima"></p><h3>Ultimi 14 giorni</h3><div class="barre" id="v-giorni"></div><h3>Pagine squadra aperte da un link <small>ultimi 30 giorni</small></h3><p id="v-nessuna">Ancora nessuna.</p><ol id="v-squadre"></ol>
 <small>Stima anonima: chi usa due dispositivi conta due volte.</small></section>
-<section><h2>Ultimi avvisi inviati</h2><p id="vuoto">Ancora nessuno.</p><ul id="storico"></ul><small id="iscritti"></small></section></div>
+<section><h2>Ultimi avvisi inviati</h2><p id="vuoto">Ancora nessuno.</p><ul id="storico"></ul></section></div>
 </main><script nonce="${nonce}">${script}</script></body></html>`, { headers: {
     'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
     'Content-Security-Policy': `default-src 'none'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}'; img-src https://maticciofive.github.io; connect-src 'self' https://maticciofive.github.io; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`,

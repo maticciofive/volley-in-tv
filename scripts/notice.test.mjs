@@ -111,7 +111,7 @@ test('opens the sending page only after approval from GitHub', async () => {
   const evening = Date.parse('2026-12-31T14:00:00Z');
   await hub.broadcast({ title: 'Vero', body: 'Testo', team: 'bm:9', audience: 'Rione Terra' }, evening);
   const state = await hub.admin('state', {}, token);
-  assert.deepEqual([state.devices, state.news], [2, 1]);
+  assert.deepEqual([state.alerts.devices, state.alerts.news], [2, 1]);
   assert.deepEqual(state.history.map(item => ({ ...item })), [{ created: evening, title: 'Vero', body: 'Testo', audience: 'Rione Terra', recipients: 1 }]);
   await hub.admin('logout', {}, token);
   assert.equal(await hub.admin('state', {}, token), undefined);

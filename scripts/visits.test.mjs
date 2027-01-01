@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { nextVisit, readVisitMemory } from '../src/visits.ts';
+import { romeDateTime } from '../workers/push/events.js';
 import worker from '../workers/push/worker.js';
-import { createHub } from './push-test-helpers.mjs';
+import { createHub, receiver, subscriptionRequest } from './push-test-helpers.mjs';
 
 test('counts each device once a day and recognises who returns', () => {
   const first = nextVisit(undefined, '2027-01-08', false, 'bm-8387');
@@ -38,4 +39,19 @@ test('accepts visits only from the app', async () => {
   const send = (Origin, body = '{}') => worker.fetch(new Request('https://push.example/visit', { method: 'POST', headers: { Origin }, body }), {});
   assert.equal((await send('https://example.com')).status, 403);
   assert.equal((await send('https://maticciofive.github.io', 'x'.repeat(301))).status, 413);
+});
+
+test('counts who turns alerts on or off', async () => {
+  const hub = createHub();
+  const today = romeDateTime(new Date()).slice(0, 10);
+  const add = (name, extra) => hub.subscribe(subscriptionRequest(receiver(), `https://web.push.apple.com/${name}`, extra));
+  await add('a');
+  await add('b', { events: ['news'] });
+  // Cambiare le scelte non è una nuova attivazione.
+  await add('a', { events: ['start'] });
+  assert.deepEqual(hub.access.numbers(today), { devices: 2, news: 1, today: 2, week: 2, left: 0 });
+  hub.unsubscribe('https://web.push.apple.com/a');
+  hub.unsubscribe('https://web.push.apple.com/a');
+  assert.deepEqual(hub.access.numbers(today), { devices: 1, news: 1, today: 2, week: 2, left: 1 });
+  assert.equal(await hub.admin('numbers', {}, 'sbagliato'), undefined);
 });

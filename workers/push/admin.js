@@ -52,11 +52,19 @@ export class AdminAccess {
     this.hub.sql.exec('DELETE FROM access WHERE token = ?', await hash(String(token)));
   }
 
-  state() {
+  /** Quanti hanno gli avvisi attivi adesso. */
+  numbers(today) {
     const events = this.hub.rows('SELECT events FROM subscriptions').map(row => JSON.parse(row.events));
     return {
       devices: events.length,
       news: events.filter(kinds => kinds.includes('news')).length,
+      ...this.hub.visits.alerts(today),
+    };
+  }
+
+  state(today) {
+    return {
+      alerts: this.numbers(today),
       history: this.hub.rows('SELECT created, title, body, audience, recipients FROM broadcasts ORDER BY created DESC LIMIT 20'),
     };
   }

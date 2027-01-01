@@ -31,10 +31,19 @@ export class Visits {
       const [{ total }] = this.hub.rows("SELECT COUNT(*) AS total FROM visits WHERE day = ? AND metric LIKE 'team:%' AND metric <> ?", today, `team:${team}`);
       if (total < MAX_TEAMS_PER_DAY) metrics.push(`team:${team}`);
     }
-    for (const metric of metrics) {
-      this.hub.sql.exec('INSERT INTO visits (day, metric, count) VALUES (?, ?, 1) ON CONFLICT (day, metric) DO UPDATE SET count = count + 1', today, metric);
-    }
+    for (const metric of metrics) this.increase(metric, today);
     this.hub.sql.exec('DELETE FROM visits WHERE day < ?', shift(today, -KEEP_DAYS));
+  }
+
+  increase(metric, today) {
+    this.hub.sql.exec('INSERT INTO visits (day, metric, count) VALUES (?, ?, 1) ON CONFLICT (day, metric) DO UPDATE SET count = count + 1', today, metric);
+  }
+
+  /** Attivazioni e disattivazioni degli avvisi: somme per giorno, come le visite. */
+  alerts(today) {
+    const rows = this.hub.rows("SELECT day, metric, count FROM visits WHERE day > ? AND metric IN ('alerts-on', 'alerts-off')", shift(today, -7));
+    const sum = (metric, from) => rows.filter(row => row.metric === metric && row.day >= from).reduce((total, row) => total + row.count, 0);
+    return { today: sum('alerts-on', today), week: sum('alerts-on', ''), left: sum('alerts-off', '') };
   }
 
   summary(today) {
