@@ -9,6 +9,8 @@ const publicChannels = [
   ...['SpikeVolley_TV', 'SpikeVolley_TV1', 'SpikeVolley_TV2'].map(handle => ({
     url: `https://www.youtube.com/@${handle}`, competitions: ['bm', 'b1f', 'b2f'],
   })),
+  // European Volleyball, canale ufficiale della CEV: solo gare delle coppe europee.
+  { url: 'https://www.youtube.com/channel/UC8XRC858pOERvclUDb_d7rg', competitions: [], europe: true },
 ];
 
 const rosterAliases = {
@@ -257,7 +259,16 @@ function matchesStoryTitle(match, video, days) {
       title.some(other => sameWord(word, other)))));
 }
 
+const isEuropeanMatch = match => typeof match.id === 'string' && match.id.startsWith('cev-');
+
+/** Un video che cita le coppe europee non è della gara di campionato tra le stesse squadre, e viceversa. */
+function fitsCompetition(match, video) {
+  if (isEuropeanMatch(match)) return video.source.europe || video.source.teams.length > 0;
+  return !video.source.europe && !/\bCEV\b|champions league|challenge cup/i.test(video.title);
+}
+
 function matchesSource(match, source) {
+  if (source.europe) return isEuropeanMatch(match);
   return source.competitions.includes(match.competition) ||
     source.teams.some(team => team.competition === match.competition &&
       [match.homeTeamId, match.awayTeamId].includes(team.id));
@@ -366,6 +377,7 @@ export function associateYoutubeHighlights(matches, videos, checkedAt) {
         return match.result && !match.restingTeam && days >= 0 && matchesStoryTitle(match, video, days);
       });
     }
+    candidates = candidates.filter(match => fitsCompetition(match, video));
     if (candidates.length !== 1) continue;
     const matchId = candidates[0].id;
     if (!result.has(matchId)) result.set(matchId, []);

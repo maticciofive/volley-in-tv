@@ -167,7 +167,7 @@ test('checks channels using the API, scans season uploads and reports isolated f
   assert.equal(associateYoutubeHighlights([fixture], result.videos, checkedAt).get(fixture.id)?.[0].id, video.id);
   assert.equal(result.failures.length, 1);
   assert.equal(result.failures[0].url, 'https://www.youtube.com/@SpikeVolley_TV2');
-  assert.equal(calls.filter(path => path.endsWith('/channels')).length, 6);
+  assert.equal(calls.filter(path => path.endsWith('/channels')).length, 7);
   assert.equal(calls.filter(path => path.endsWith('/playlistItems')).length, 1);
   await assert.rejects(fetchYoutubeHighlights('test-key', [], 2026,
     async () => new Response('', { status: 403 })), /HTTP 403/);
@@ -178,7 +178,7 @@ test('checks channels using the API, scans season uploads and reports isolated f
     return new Response('', { status: 503 });
   });
 
-  assert.equal(failedPlaylist.failures.length, 6);
+  assert.equal(failedPlaylist.failures.length, 7);
   assert.ok(failedPlaylist.failures.some(failure => failure.url === 'https://www.youtube.com/@SpikeVolley_TV2'));
 });
 

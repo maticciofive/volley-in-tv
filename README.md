@@ -250,3 +250,7 @@ Si può seguire una categoria intera o un solo girone (`src/followed-leagues.ts`
 ## Tema chiaro e scuro
 
 In automatico il tema è scuro se lo è il dispositivo, e comunque dalle 20 alle 7 (`src/theme.ts`); il pulsante in testata permette di fissarlo. I colori scuri stanno in `src/index.css`.
+
+## Coppe europee
+
+`scripts/european-cups.mjs` legge dalle pagine ufficiali CEV le classifiche dei gironi di Champions e, per ogni gara finita di una squadra italiana, statistiche di squadra e tabellino. Scrive `public/european-cups.json`, che l'app scarica solo aprendo una squadra o una gara di coppa. Al massimo 12 tabellini nuovi per giro; quelli già letti restano. CEV Cup e Challenge Cup sono a eliminazione diretta: la pagina squadra mostra i turni, ricavati dal calendario. Gli highlights arrivano dal canale YouTube ufficiale della CEV e da quelli delle società.
