@@ -236,3 +236,7 @@ Quando il sito FIPAV rifiuta la lettura automatica, i gironi di B, B1 e B2 si le
 ## Conteggio anonimo delle visite
 
 `src/visits.ts` ricorda nel dispositivo la data dell'ultima visita e invia al Worker solo «prima apertura del giorno / della settimana», «già venuto», «app installata» e la squadra aperta da un link. `workers/push/visits.js` conserva somme giornaliere, senza identificativi né indirizzi IP, per 400 giorni. I numeri sono nella pagina privata `/invia`. Se cambia ciò che si raccoglie, va aggiornata `public/privacy.html`.
+
+## Calendario degli avvisi
+
+Nella pagina privata un messaggio può partire subito o in più date e orari (`workers/push/schedule.js`). Gli orari sono italiani, tra le 9 e le 22, a passi di 5 minuti come il timer del Worker. I destinatari si calcolano al momento dell'invio. Se il servizio resta fermo per più di due ore, l'avviso non parte in ritardo e compare tra i «Non partiti».
