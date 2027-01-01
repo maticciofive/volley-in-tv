@@ -69,3 +69,18 @@ test('can change or cancel a planned notice and never sends it late', async () =
   assert.match(hub.schedule.state().skipped[0].detail, /Nessuno/);
   assert.equal(sentTitles(hub), 0);
 });
+
+test('keeps ready messages until they are deleted', async () => {
+  const hub = createHub();
+  hub.drafts.save({ title: 'Idea' }, 1);
+  hub.drafts.save({ ...notice, competition: 'bm', url: 'https://www.volleycloud.it/' }, 2);
+  const [ready, idea] = hub.drafts.list();
+  assert.deepEqual([ready.title, ready.competition, idea.title, idea.body], ['Torna la B', 'bm', 'Idea', '']);
+  hub.drafts.save({ id: idea.id, title: 'Idea', body: 'Completa' }, 3);
+  assert.deepEqual(hub.drafts.list().map(item => item.body), ['Completa', 'Si riparte']);
+  hub.drafts.remove(ready.id);
+  assert.throws(() => hub.drafts.remove(ready.id), /non c'è più/);
+  assert.throws(() => hub.drafts.save({ id: ready.id, title: 'x' }), /non c'è più/);
+  assert.throws(() => hub.drafts.save({ title: '' }), /Titolo mancante/);
+  assert.throws(() => hub.schedule.add({ title: 'Idea', body: '', times: ['2027-01-09T10:00'] }, now), /Testo mancante/);
+});

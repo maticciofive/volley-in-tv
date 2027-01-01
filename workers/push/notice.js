@@ -18,7 +18,8 @@ export function wantsNews(row, { competition, team }) {
   return !competition || teams.some(item => item.startsWith(`${competition}:`));
 }
 
-export function readNotice(value) {
+/** Con `draft` il testo può ancora mancare. */
+export function readNotice(value, { draft = false } = {}) {
   const { title, body, url = '', device, audience } = value ?? {};
   const text = (item, max, name) => {
     if (typeof item !== 'string' || !item.trim()) throw new Error(`${name} mancante`);
@@ -28,6 +29,6 @@ export function readNotice(value) {
   if (typeof url !== 'string' || url.length > 500 ||
       (url && (!URL.canParse(url) || new URL(url).protocol !== 'https:'))) throw new Error('Il link deve iniziare con https://');
   if (device !== undefined && !/^[0-9A-F]{10}$/.test(device)) throw new Error('Codice del telefono non valido');
-  return { title: text(title, 60, 'Titolo'), body: text(body, 180, 'Testo'), url, device,
+  return { title: text(title, 60, 'Titolo'), body: draft && !body?.trim?.() ? '' : text(body, 180, 'Testo'), url, device,
     ...readAudience(value ?? {}), audience: typeof audience === 'string' ? audience.slice(0, 80) : '' };
 }
