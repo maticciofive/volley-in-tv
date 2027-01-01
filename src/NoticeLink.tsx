@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ExternalLink, X } from 'lucide-react';
+import { readLeagueSlug, type FollowedLeague } from './followed-leagues';
 import { linkFromAddress, readPendingLink, requestedMatchId } from './notice-link';
 
 // Stessi nomi usati da public/sw.js.
@@ -7,10 +8,12 @@ const CACHE = 'avviso-link';
 const KEY = 'link';
 
 /** Link di un avviso toccato: alcuni telefoni aprono solo l'app, quindi il collegamento si completa da qui. */
-export function NoticeLink({ onMatch }: { onMatch: (id: string) => void }) {
+export function NoticeLink({ onMatch, onLeague }: { onMatch: (id: string) => void; onLeague: (league: FollowedLeague) => void }) {
   const [link, setLink] = useState(() => typeof window !== 'undefined' && window.location ? linkFromAddress(window.location.href) : null);
   const openMatch = useRef(onMatch);
   openMatch.current = onMatch;
+  const openLeague = useRef(onLeague);
+  openLeague.current = onLeague;
   useEffect(() => {
     if (new URLSearchParams(window.location.search).has('link')) window.history.replaceState(null, '', window.location.pathname);
   }, []);
@@ -27,7 +30,9 @@ export function NoticeLink({ onMatch }: { onMatch: (id: string) => void }) {
       await cache.delete(address);
       if (!next) return;
       const match = requestedMatchId(next.url, app);
+      const league = next.url.startsWith(app) ? readLeagueSlug(new URL(next.url).searchParams.get('campionato')) : null;
       if (match) openMatch.current(match);
+      else if (league) openLeague.current(league);
       else if (!next.url.startsWith(app)) setLink(next);
     };
     const check = () => {

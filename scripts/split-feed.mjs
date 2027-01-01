@@ -79,6 +79,7 @@ export function notificationMatches(feed, now = new Date(feed.generatedAt)) {
       id: match.id, date: match.date, time: match.time, competition: match.competition,
       home: match.home, away: match.away, homeId: match.homeTeamId, awayId: match.awayTeamId,
       label: match.tournament ?? competitionLabels[match.competition],
+      ...(match.group && { group: match.group }),
       ...(where && { where }),
       ...(match.result && { result: `${match.result.homeSets}-${match.result.awaySets}` }),
       ...(sets && { sets }),

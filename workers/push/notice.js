@@ -15,7 +15,7 @@ export function wantsNews(row, { competition, team }) {
   if (!JSON.parse(row.events).includes('news')) return false;
   const teams = JSON.parse(row.teams);
   if (team) return teams.includes(team);
-  return !competition || teams.some(item => item.startsWith(`${competition}:`));
+  return !competition || [...teams, ...JSON.parse(row.leagues ?? '[]')].some(item => item.startsWith(`${competition}:`));
 }
 
 /** Con `draft` il testo può ancora mancare. */

@@ -2,6 +2,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { isAppleMobile, isInstalled } from './app-install';
 import type { FavoriteTeam } from './favorite-teams';
+import type { FollowedLeague } from './followed-leagues';
 import type { FollowedMatch } from './followed-matches';
 import {
   areNotificationsActive, closeNewsInvite, disableNotifications, enableNotifications, getNotificationSelection, isNewsInviteClosed,
@@ -15,8 +16,9 @@ const labels: Record<NotificationKind, string> = {
   news: 'Notizie di pallavolo',
 };
 
-export function NotificationSettings({ teams, matches, today }: {
+export function NotificationSettings({ teams, leagues, matches, today }: {
   teams: FavoriteTeam[];
+  leagues: FollowedLeague[];
   matches: FollowedMatch[];
   today: string;
 }) {
@@ -32,7 +34,7 @@ export function NotificationSettings({ teams, matches, today }: {
   const [inviteClosed, setInviteClosed] = useState(() =>
     typeof window === 'undefined' || isNewsInviteClosed(window.localStorage));
   const [deviceCode, setDeviceCode] = useState<string>();
-  const selection = useMemo(() => getNotificationSelection(teams, matches, kinds, today), [teams, matches, kinds, today]);
+  const selection = useMemo(() => getNotificationSelection(teams, matches, kinds, today, leagues), [teams, matches, kinds, today, leagues]);
 
   useEffect(() => {
     if (!supported) return;
@@ -122,7 +124,7 @@ export function NotificationSettings({ teams, matches, today }: {
       <p className="mt-1 text-gray-600">
         {needsInstall
           ? 'Su iPhone e iPad gli avvisi funzionano dopo aver aggiunto l\'app alla schermata Home: tocca «Installa app sul telefono» in alto.'
-          : 'Per le squadre preferite e le gare che segui, senza registrazione.'}
+          : 'Per le squadre preferite, i campionati e le gare che segui, senza registrazione.'}
       </p>
       {supported && (
         <button
@@ -151,8 +153,11 @@ export function NotificationSettings({ teams, matches, today }: {
           ))}
         </fieldset>
       )}
-      {active && teams.length === 0 && selection.matches.length === 0 && (
-        <p className="mt-1 text-amber-800">Aggiungi una squadra preferita o segui una gara per ricevere gli avvisi.</p>
+      {active && leagues.length > 0 && (
+        <p className="mt-2 text-gray-600">Per i campionati ricevi un solo riepilogo al giorno con le gare e uno con i risultati. Gli highlights restano per le squadre e le gare.</p>
+      )}
+      {active && teams.length === 0 && leagues.length === 0 && selection.matches.length === 0 && (
+        <p className="mt-1 text-amber-800">Aggiungi una squadra preferita, oppure segui un campionato o una gara, per ricevere gli avvisi.</p>
       )}
       {error && <p role="alert" className="mt-2 text-red-700">{error}</p>}
       <p className="mt-3 text-xs text-gray-500">

@@ -19,6 +19,10 @@ import { applyDetails, areDetailsPending, loadMonthDetails, readDetailRevisions,
 import { InstallApp } from './InstallApp';
 import { isNewVersionAvailable } from './app-version';
 import { NoticeLink } from './NoticeLink';
+import { FollowedLeagues } from './FollowedLeagues';
+import {
+  addLeague, ALL_GROUPS, isInLeagues, leagueKey, ONLY_LEAGUES_KEY, readFollowedLeagues, readLeagueSlug, writeFollowedLeagues, type FollowedLeague,
+} from './followed-leagues';
 import { TeamPage } from './TeamPage';
 import { teamFromSearch, teamSlug, type TeamRef } from './team-page';
 import { matchesOfSeason, readSeasons, seasonLabel, seasonOf } from './seasons';
@@ -1635,6 +1639,30 @@ export default function App() {
   const deferredSearchTerm = useDeferredValue(searchTerm);
   const [chosenTeam, setChosenTeam] = useState<TeamSelection | null>(null);
   const [recentTeamSearches, setRecentTeamSearches] = useState<TeamSelection[]>([]);
+  const [leagues, setLeagues] = useState<FollowedLeague[]>(() => typeof window === 'undefined' ? [] : readFollowedLeagues(window.localStorage));
+  const [leaguesError, setLeaguesError] = useState<string | null>(null);
+  const [onlyLeaguesChosen, setOnlyLeaguesChosen] = useState(() => typeof window !== 'undefined' && window.localStorage.getItem(ONLY_LEAGUES_KEY) === 'si');
+  const onlyLeagues = onlyLeaguesChosen && leagues.length > 0;
+  const saveLeagues = (next: FollowedLeague[]) => {
+    setLeagues(next);
+    try {
+      writeFollowedLeagues(window.localStorage, next);
+      setLeaguesError(null);
+    } catch (error) {
+      console.error('Campionati seguiti non salvati:', error);
+      setLeaguesError('Impossibile salvare i campionati nel browser: le modifiche potrebbero andare perse alla chiusura.');
+    }
+  };
+  const changeOnlyLeagues = (only: boolean) => {
+    setOnlyLeaguesChosen(only);
+    setSelectedGroup('');
+    if (only) setSelectedCompetitions(competitions.map(comp => comp.key));
+    try {
+      window.localStorage.setItem(ONLY_LEAGUES_KEY, only ? 'si' : 'no');
+    } catch (error) {
+      console.warn('Scelta del calendario non salvata:', error);
+    }
+  };
   const [showFavoriteTeams, setShowFavoriteTeams] = useState(false);
   const [showFavoriteGames, setShowFavoriteGames] = useState(false);
   const [favoriteState, setFavoriteState] = useState<{ teams: FavoriteTeam[]; error: string | null; canSave: boolean }>(() => {
@@ -1792,6 +1820,7 @@ export default function App() {
         awayTeamId: match.awayTeamId,
         competition: getCompetition(match.competition).shortName,
         competitionKey: match.competition,
+        group: match.group,
         descriptor,
         color: getCompetition(match.competition).color,
         bgColor: getCompetition(match.competition).bgColor,
@@ -2180,9 +2209,12 @@ export default function App() {
     return firstLegs;
   }, [matches]);
 
+  // Con «mostra solo questi» il calendario si limita ai campionati seguiti; ricerche e gironi aperti restano completi.
+  const visibleMatches = useMemo(() => onlyLeagues ? matches.filter(match => isInLeagues(match, leagues)) : matches, [matches, leagues, onlyLeagues]);
+
   const calendarMatches = useMemo(() => {
     const normalizedSearch = deferredSearchTerm.trim().toLowerCase();
-    return matches.filter(m => {
+    return (normalizedSearch || selectedGroup || selectedTeam ? matches : visibleMatches).filter(m => {
       if (!selectedCompetitions.includes(m.competition)) return false;
       if (selectedGroup && !selectedGroupTable && !selectedCupFilter) return false;
       if (selectedGroupTable || selectedCupFilter) {
@@ -2215,7 +2247,7 @@ export default function App() {
       }
       return true;
     });
-  }, [matches, selectedCompetitions, deferredSearchTerm, selectedGroup, selectedGroupTable, selectedCupFilter, selectedTeam]);
+  }, [matches, visibleMatches, selectedCompetitions, deferredSearchTerm, selectedGroup, selectedGroupTable, selectedCupFilter, selectedTeam]);
 
   const calendarCounts = useMemo(() => getCalendarCounts(calendarMatches), [calendarMatches]);
   const filteredMatches = useMemo(() => {
@@ -2281,12 +2313,12 @@ export default function App() {
     return favoriteState.teams.filter(team => team.selected && !teamsWithGames.has(teamKey(team)));
   }, [favoriteGames, favoriteState.teams]);
   const recentMatchDates = useMemo(
-    () => getRecentMatchDates(matches, selectedCompetitions, today),
-    [matches, selectedCompetitions, today]
+    () => getRecentMatchDates(visibleMatches, selectedCompetitions, today),
+    [visibleMatches, selectedCompetitions, today]
   );
   const upcomingMatchDates = useMemo(
-    () => getUpcomingMatchDates(matches, selectedCompetitions, today),
-    [matches, selectedCompetitions, today]
+    () => getUpcomingMatchDates(visibleMatches, selectedCompetitions, today),
+    [visibleMatches, selectedCompetitions, today]
   );
   const previousPlayedDay = useMemo(() => {
     if (!isDailyFocus) return null;
@@ -2296,11 +2328,11 @@ export default function App() {
 
     return {
       date: previousDate,
-      matches: matches
+      matches: visibleMatches
         .filter(match => !match.restingTeam && selectedCompetitions.includes(match.competition) && match.date === previousDate)
         .sort((a, b) => a.time.localeCompare(b.time)),
     };
-  }, [matches, selectedCompetitions, isDailyFocus, recentMatchDates]);
+  }, [visibleMatches, selectedCompetitions, isDailyFocus, recentMatchDates]);
 
   const displayDates = useMemo(() => {
     if (deferredSearchTerm.trim() || selectedGroup) {
@@ -2343,6 +2375,7 @@ export default function App() {
     setChosenTeam(null);
     setSearchTerm('');
     setDateToOpen(null);
+    if (onlyLeagues && !isInLeagues(match, leagues)) setOnlyLeaguesChosen(false);
     setSelectedCompetitions(previous => previous.includes(match.competition)
       ? previous : [...previous, match.competition]);
     selectCalendarDate(match.date);
@@ -2365,6 +2398,41 @@ export default function App() {
     setRequestedMatch(null);
     window.history.replaceState(null, '', window.location.pathname);
   }, [requestedMatch, matches]);
+
+  const leagueOptions = useMemo(() => competitions.map(comp => {
+    const tables = standings.filter(table => table.competition === comp.key)
+      .sort((a, b) => a.group.localeCompare(b.group, 'it', { numeric: true }));
+    return { competition: comp.key as string, name: comp.name,
+      groups: tables.length > 1 ? tables.map(table => ({ id: table.group, label: getGroupLabel(table, table.group) })) : [] };
+  }), [standings]);
+  const [openedCompetition, setOpenedCompetition] = useState<string | null>(null);
+  const openedLeague = selectedGroup || (openedCompetition && selectedCompetitions.length === 1 && selectedCompetitions[0] === openedCompetition
+    ? `${openedCompetition}:${ALL_GROUPS}` : null);
+  const openLeague = (league: FollowedLeague | null) => {
+    setChosenTeam(null);
+    setSearchTerm('');
+    setSelectedDate(null);
+    const key = competitions.find(comp => comp.key === league?.competition)?.key;
+    setOpenedCompetition(key ?? null);
+    setSelectedCompetitions(key ? [key] : competitions.map(comp => comp.key));
+    setSelectedGroup(league && league.group !== ALL_GROUPS ? leagueKey(league) : '');
+    if (!key) return;
+    if (onlyLeagues && league && !leagues.some(item => item.competition === league.competition)) setOnlyLeaguesChosen(false);
+    setCurrentWeekStart(getCurrentWeekStart());
+    window.requestAnimationFrame(() => {
+      const results = document.getElementById('risultati-calendario');
+      if (results) keepInView(results);
+    });
+  };
+  // Campionato richiesto da un avviso riassuntivo.
+  const [requestedLeague, setRequestedLeague] = useState<FollowedLeague | null>(() =>
+    typeof window !== 'undefined' && window.location ? readLeagueSlug(new URLSearchParams(window.location.search).get('campionato')) : null);
+  useEffect(() => {
+    if (!requestedLeague || !matches.length || !standings.length) return;
+    openLeague(requestedLeague);
+    setRequestedLeague(null);
+    window.history.replaceState(null, '', window.location.pathname);
+  }, [requestedLeague, matches, standings]);
 
   // Pagina di una squadra: ha un indirizzo proprio, quindi il tasto Indietro la chiude.
   const [shownTeam, setShownTeam] = useState<TeamRef | null>(() =>
@@ -2506,7 +2574,7 @@ export default function App() {
           <InstallApp />
         </div>
       </header>
-      <NoticeLink onMatch={openNoticeMatch} />
+      <NoticeLink onMatch={openNoticeMatch} onLeague={setRequestedLeague} />
 
       {loadError && (matches.length > 0 ? (
         <div role="status" className="border-b border-amber-200 bg-amber-50 px-4 py-3 text-center text-sm text-amber-900">
@@ -2872,7 +2940,18 @@ export default function App() {
           </div>
           )}
         </section>
-        <NotificationSettings teams={favoriteState.teams} matches={followedState.matches} today={today} />
+        <FollowedLeagues
+          leagues={leagues}
+          options={leagueOptions}
+          error={leaguesError}
+          only={onlyLeagues}
+          opened={openedLeague}
+          onAdd={league => saveLeagues(addLeague(leagues, league))}
+          onRemove={league => saveLeagues(leagues.filter(item => leagueKey(item) !== leagueKey(league)))}
+          onOnly={changeOnlyLeagues}
+          onOpen={openLeague}
+        />
+        <NotificationSettings teams={favoriteState.teams} leagues={leagues} matches={followedState.matches} today={today} />
 
         {/* Fuori dal menu fisso: con molte dirette le schede devono scorrere con la pagina. */}
         {!selectedGroup && liveTickerMatches.length > 0 && (
@@ -2933,6 +3012,14 @@ export default function App() {
                     Apri la classifica ufficiale <ExternalLink size={10} />
                   </a>
                 </p>
+              )}
+              {selectedGroupTable && !isInLeagues(selectedGroupTable, leagues) && (
+                <button type="button" className="mt-2 min-h-10 rounded-xl border border-blue-300 bg-blue-50 px-3 text-sm font-semibold text-blue-800 hover:bg-blue-100"
+                  onClick={() => saveLeagues(addLeague(leagues, leagueOptions.find(item => item.competition === selectedGroupTable.competition)?.groups.length
+                    ? { competition: selectedGroupTable.competition, group: selectedGroupTable.group }
+                    : { competition: selectedGroupTable.competition, group: ALL_GROUPS }))}>
+                  🏆 Segui questo campionato
+                </button>
               )}
               {selectedCupFilter && (
                 <p className="mt-2 text-xs text-gray-600">
@@ -3002,6 +3089,7 @@ export default function App() {
             <div className="mt-4">
               <MatchSummary
                 matches={summaryMatches.filter(match => {
+                  if (onlyLeagues && !isInLeagues({ competition: match.competitionKey, group: match.group }, leagues)) return false;
                   const referenceDate = selectedDate ?? getTodayString();
                   const reference = new Date(`${referenceDate}T12:00:00`);
                   const previous = new Date(reference);
@@ -3020,7 +3108,13 @@ export default function App() {
       </div>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 py-6">
+      <main id="risultati-calendario" className="max-w-7xl mx-auto px-4 py-6">
+        {(onlyLeagues || openedLeague) && !selectedTeam && !deferredSearchTerm.trim() && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 rounded-xl border border-blue-200 bg-blue-50 px-4 py-1 text-sm text-blue-950">
+            <span className="py-1">🏆 {openedLeague ? `Vedi solo: ${selectedCupFilter?.tournament ?? [getCompetition(selectedCompetitions[0]).name, selectedGroupTable && getGroupLabel(selectedGroupTable, selectedGroupTable.group)].filter(Boolean).join(', ')}` : `Vedi solo i campionati che segui (${leagues.length})`}</span>
+            <button type="button" onClick={() => { if (openedLeague) openLeague(null); else changeOnlyLeagues(false); }} className="min-h-11 font-bold text-blue-800 underline underline-offset-4">Mostra tutti</button>
+          </div>
+        )}
         {searchTerm !== deferredSearchTerm && (
           <p role="status" className="mb-4 text-sm text-gray-600">Aggiornamento risultati...</p>
         )}
