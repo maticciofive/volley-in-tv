@@ -31,7 +31,7 @@ export function TeamLogo({ competition, teamId, name, size = 'md' }: {
           ref={image => { if (image?.complete && image.naturalWidth > 0) setLoadedUrl(source); }}
           onLoad={() => setLoadedUrl(source)}
           onError={() => setFailed(previous => [...previous, source])}
-          className={`absolute inset-0 h-full w-full object-contain ${loaded ? '' : 'opacity-0'}`}
+          className={`absolute inset-0 h-full w-full object-contain ${loaded ? 'logo-squadra' : 'opacity-0'}`}
         />
       )}
     </span>
