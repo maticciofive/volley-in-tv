@@ -3,6 +3,7 @@ import { ArrowLeft, Check, Link2, MapPin, Star } from 'lucide-react';
 import { formatMatchUpdate, type SourceStatus } from './match-update';
 import { getTeamGames, getTeamUpdate, isTeamWin, teamShareUrl, type TeamRef } from './team-page';
 import { TeamLogo } from './TeamLogo';
+import { TeamEuropeanCups } from './EuropeanCups';
 
 const APP = 'https://maticciofive.github.io/volley-in-tv/';
 const FIRST_GAMES = 5;
@@ -220,6 +221,7 @@ export function TeamPage({ team, competitionName, matches, standings, sourceStat
                 </table>
               </section>
             )}
+            <TeamEuropeanCups key={`c-${team.id}`} matches={matches} teamId={team.id} competition={team.competition} onMatch={onMatch} />
             {update && <p className="text-center text-xs text-gray-600">Dati aggiornati al {formatMatchUpdate(update)}</p>}
           </>
         )}

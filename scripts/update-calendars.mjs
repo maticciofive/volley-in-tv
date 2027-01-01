@@ -16,6 +16,7 @@ import { writeFeedManifest } from './feed-manifest.mjs';
 import { archiveSeason } from './season-archive.mjs';
 import { matchesOfSeason, seasonLabel } from '../src/seasons.ts';
 import { mergeCalendarFromDate } from './calendar-merge.mjs';
+import { isCevFixtureReady, romeTimeFromLocal, updateEuropeanCups } from './european-cups.mjs';
 import {
   parseLegacyLeaguePage, mergeLegacyLeagueMatches, findUniqueTeamPrefix,
   parseFemaleScoreAndLink, mergeFemaleCalendarResults, validateLegacyFixtures,
@@ -788,10 +789,7 @@ function createCevMatch(match, {
   const competition = homeEntry?.table.competition ?? awayEntry?.table.competition ?? preferredCompetition;
   const dateAndTime = dateTimeIsUtc
     ? getRomeDateTime(match.MatchStartDateTimeUTC)
-    : {
-        date: String(match.MatchDateTime ?? '').slice(0, 10),
-        time: String(match.MatchDateTime ?? '').slice(11, 16),
-      };
+    : romeTimeFromLocal(match.MatchDateTime, match.HomeTeam.NationId);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateAndTime.date) || !/^\d{2}:\d{2}$/.test(dateAndTime.time)) {
     throw new Error(`Data o orario CEV non validi per la partita ${match.MatchId}`);
   }
@@ -885,6 +883,7 @@ async function fetchCevChampionsLeagueMatches(standings) {
     const uniqueMatches = new Map(resultLists.flat().map(match => [match.MatchId, match]));
     for (const match of uniqueMatches.values()) {
       if (match.HomeTeam?.NationId !== 'ITA' && match.AwayTeam?.NationId !== 'ITA') continue;
+      if (!isCevFixtureReady(match)) continue;
       matches.push(createCevMatch(match, {
         source: competition.key,
         competitionName: competition.name,
@@ -935,6 +934,7 @@ async function fetchCevClubCupMatches(standings) {
       const details = await mapInBatches(candidateLinks, 4, link => fetchCevMatchDetail(link.url));
       for (const match of details) {
         if (match.HomeTeam?.NationId !== 'ITA' && match.AwayTeam?.NationId !== 'ITA') continue;
+        if (!isCevFixtureReady(match)) continue;
         matchRecords.push(createCevMatch(match, {
           source,
           competitionName,
@@ -1367,6 +1367,11 @@ async function main() {
     serializeFeed({ generatedAt: generatedAt.toISOString(), season: seasonStartYear, matches: publishedMatches, standings, sourceStatus: tracker.statuses }),
   );
   await writeFeedManifest(outputDirectory);
+  try {
+    await updateEuropeanCups(`${outputDirectory}european-cups.json`, publishedMatches, seasonStartYear);
+  } catch (error) {
+    console.warn(`Coppe europee non aggiornate: ${error instanceof Error ? error.message : String(error)}`);
+  }
   await writeFile(`${outputDirectory}youtube-videos.json`, `${JSON.stringify({
     generatedAt: generatedAt.toISOString(),
     videos: publishedMatches.flatMap(match => [match.youtube, ...(match.youtubeAlternates ?? [])]
