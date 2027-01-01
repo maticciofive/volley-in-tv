@@ -235,7 +235,7 @@ Quando il sito FIPAV rifiuta la lettura automatica, i gironi di B, B1 e B2 si le
 
 ## Conteggio anonimo delle visite
 
-`src/visits.ts` ricorda nel dispositivo la data dell'ultima visita e invia al Worker solo «prima apertura del giorno / della settimana», «già venuto», «app installata» e la squadra aperta da un link. `workers/push/visits.js` conserva somme giornaliere, senza identificativi né indirizzi IP, per 400 giorni. I numeri sono nella pagina privata `/invia`. Se cambia ciò che si raccoglie, va aggiornata `public/privacy.html`.
+`src/visits.ts` ricorda nel dispositivo la data dell'ultima visita e invia al Worker solo «prima apertura del giorno / della settimana», «già venuto», «app installata» e la squadra aperta da un link. `workers/push/visits.js` conserva somme giornaliere, senza identificativi né indirizzi IP, per 400 giorni. I numeri sono nella pagina privata `/invia`, con gli avvisi attivi in quel momento e le attivazioni e disattivazioni per giorno (`alerts-on`, `alerts-off`). Se cambia ciò che si raccoglie, va aggiornata `public/privacy.html`.
 
 ## Calendario degli avvisi
 

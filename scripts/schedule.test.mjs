@@ -28,7 +28,7 @@ test('sends every planned date once, at its time', async () => {
   assert.equal(sentTitles(hub), 1);
   await hub.schedule.sendDue(new Date('2027-01-16T17:30:00Z'));
   assert.equal(sentTitles(hub), 2);
-  assert.equal(hub.access.state().history.length, 2);
+  assert.equal(hub.access.state('2027-01-08').history.length, 2);
   assert.deepEqual(hub.schedule.state(), { waiting: [], skipped: [] });
 });
 
@@ -38,7 +38,7 @@ test('keeps two notices of the same minute distinct', async () => {
   hub.schedule.add({ ...notice, times: ['2027-01-09T10:00'] }, now);
   hub.schedule.add({ ...notice, title: 'Torna la B1', times: ['2027-01-09T10:00'] }, now);
   await hub.schedule.sendDue(new Date('2027-01-09T09:00:00Z'));
-  assert.equal(hub.access.state().history.length, 2);
+  assert.equal(hub.access.state('2027-01-08').history.length, 2);
   assert.equal(new Set(hub.rows("SELECT payload FROM queue WHERE payload LIKE '%Torna%'").map(row => JSON.parse(row.payload).tag)).size, 2);
 });
 

@@ -106,9 +106,18 @@ export class PushHub {
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, item.endpoint, item.p256dh, item.auth, JSON.stringify(item.teams),
     JSON.stringify(item.matches), JSON.stringify(item.events), now, JSON.stringify(item.leagues));
     if (!known) {
+      this.visits.increase('alerts-on', romeDateTime(new Date(now)).slice(0, 10));
       await this.enqueue(item.endpoint, { title: 'Avvisi attivi', tag: 'avvisi-attivi', url: '',
         body: 'Riceverai qui gli avvisi delle squadre, dei campionati e delle gare che segui.' }, 3600, now);
     }
+  }
+
+  unsubscribe(endpoint) {
+    if (this.rows('SELECT 1 AS found FROM subscriptions WHERE endpoint = ?', endpoint).length) {
+      this.visits.increase('alerts-off', romeDateTime(new Date()).slice(0, 10));
+    }
+    this.sql.exec('DELETE FROM subscriptions WHERE endpoint = ?', endpoint);
+    this.sql.exec('DELETE FROM queue WHERE endpoint = ?', endpoint);
   }
 
   async findDevice(device) {
@@ -153,7 +162,9 @@ export class PushHub {
   async admin(action, value, token) {
     if (action === 'start') return this.access.start(token);
     if (!await this.access.isOpen(token)) return undefined;
-    if (action === 'state') return { ...this.access.state(), schedule: this.schedule.state(), drafts: this.drafts.list(), visits: this.visits.summary(romeDateTime(new Date()).slice(0, 10)) };
+    const today = romeDateTime(new Date()).slice(0, 10);
+    if (action === 'state') return { ...this.access.state(today), schedule: this.schedule.state(), drafts: this.drafts.list(), visits: this.visits.summary(today) };
+    if (action === 'numbers') return this.access.numbers(today);
     if (action === 'count') return { recipients: this.newsRecipients(readAudience(value)).length };
     if (action === 'send') return { recipients: await this.broadcast({ ...value, device: undefined }) };
     if (action === 'test') {
@@ -230,8 +241,7 @@ export class PushHub {
       console.warn(`Avviso non consegnato a ${new URL(item.endpoint).hostname}:`, String(error));
     }
     if (status === 404 || status === 410) {
-      this.sql.exec('DELETE FROM subscriptions WHERE endpoint = ?', item.endpoint);
-      this.sql.exec('DELETE FROM queue WHERE endpoint = ?', item.endpoint);
+      this.unsubscribe(item.endpoint);
     } else if (status === 0 || status === 429 || status >= 500) {
       this.sql.exec('UPDATE queue SET attempts = attempts + 1, next = ? WHERE id = ?',
         Date.now() + 30000 * 2 ** item.attempts, item.id);
@@ -287,8 +297,7 @@ export class PushHub {
       else if (pathname === '/subscribe') await this.subscribe(await request.json());
       else if (pathname === '/unsubscribe') {
         const { endpoint } = await request.json();
-        this.sql.exec('DELETE FROM subscriptions WHERE endpoint = ?', String(endpoint));
-        this.sql.exec('DELETE FROM queue WHERE endpoint = ?', String(endpoint));
+        this.unsubscribe(String(endpoint));
       }
       return Response.json({ ok: true });
     } catch (error) {
