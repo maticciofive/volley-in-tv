@@ -182,7 +182,7 @@ function drawVisits(visits) {
 function drawAlerts(alerts) {
   $('a-attivi').textContent = alerts.devices; $('a-notizie').textContent = alerts.news; $('a-oggi').textContent = alerts.today;
   $('a-sett').textContent = 'Ultimi 7 giorni: ' + alerts.week + (alerts.week === 1 ? ' attivazione, ' : ' attivazioni, ') + alerts.left + (alerts.left === 1 ? ' disattivazione.' : ' disattivazioni.');
-  $('a-ora').textContent = 'Aggiornato alle ' + new Date().toLocaleTimeString('it-IT') + '. Si aggiorna da solo ogni 15 secondi. Chi usa due dispositivi conta due volte.';
+  $('a-ora').textContent = 'Aggiornato alle ' + new Date().toLocaleTimeString('it-IT') + '. Si aggiorna da solo ogni minuto. Chi usa due dispositivi conta due volte.';
 }
 let reading = false;
 async function numbers() {
@@ -253,7 +253,7 @@ async function connect() {
 $('copia').addEventListener('click', () => navigator.clipboard.writeText($('codice').textContent)
   .then(() => tell('e-entra', 'Codice copiato: ora apri GitHub.', true), () => tell('e-entra', 'Tieni premuto sul codice per copiarlo.', false)));
 document.addEventListener('visibilitychange', connect); setInterval(connect, 4000);
-document.addEventListener('visibilitychange', numbers); setInterval(numbers, 15000);
+document.addEventListener('visibilitychange', numbers); setInterval(numbers, 60000);
 draw(); void connect();
 `;
 
