@@ -1,4 +1,5 @@
 import type { FavoriteTeam } from './favorite-teams.ts';
+import { leagueKey, type FollowedLeague } from './followed-leagues.ts';
 import type { FollowedMatch } from './followed-matches.ts';
 
 export const NOTIFICATION_KINDS = ['start', 'result', 'highlights', 'news'] as const;
@@ -34,12 +35,13 @@ export function writeNotificationKinds(storage: Pick<Storage, 'setItem'>, kinds:
   storage.setItem(EVENTS_KEY, JSON.stringify(kinds));
 }
 
-/** Solo codici di squadre e gare: nessun nome, email o altro dato della persona. */
-export function getNotificationSelection(teams: FavoriteTeam[], matches: FollowedMatch[], kinds: NotificationKind[], today: string) {
+/** Solo codici di squadre, campionati e gare: nessun nome, email o altro dato della persona. */
+export function getNotificationSelection(teams: FavoriteTeam[], matches: FollowedMatch[], kinds: NotificationKind[], today: string, leagues: FollowedLeague[] = []) {
   return {
     teams: [...new Set(teams.map(team => `${team.competition}:${team.id}`))].sort().slice(0, 100),
     matches: [...new Set(matches.filter(match => match.date >= today).map(match => match.id))].sort().slice(0, 200),
     events: kinds,
+    leagues: leagues.map(leagueKey).sort().slice(0, 60),
   };
 }
 

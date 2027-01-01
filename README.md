@@ -242,3 +242,7 @@ Quando il sito FIPAV rifiuta la lettura automatica, i gironi di B, B1 e B2 si le
 Nella pagina privata un messaggio può partire subito o in più date e orari (`workers/push/schedule.js`). Gli orari sono italiani, tra le 9 e le 22, a passi di 5 minuti come il timer del Worker. I destinatari si calcolano al momento dell'invio. Se il servizio resta fermo per più di due ore, l'avviso non parte in ritardo e compare tra i «Non partiti».
 
 I testi senza data si conservano in «Messaggi pronti» (`workers/push/drafts.js`, al massimo 100) e restano disponibili anche dopo l'invio.
+
+## Campionati seguiti
+
+Si può seguire una categoria intera o un solo girone (`src/followed-leagues.ts`, `src/FollowedLeagues.tsx`) e limitare a questi il calendario. Gli avvisi sono riassuntivi (`findLeagueEvents` in `workers/push/events.js`): uno con le gare del giorno, dalle 9 e prima dell'inizio, e uno con i risultati, quando ci sono tutti oppure dalle 12 del giorno dopo. Il link è `?campionato=bm-F` per un girone e `?campionato=bm` per tutta la categoria.

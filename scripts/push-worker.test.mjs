@@ -106,7 +106,7 @@ test('shares only team and match codes with the notification service', () => {
     [{ competition: 'bm', id: '9', name: 'Rione Terra', selected: false }],
     [{ id: 'passata', competition: 'bm', date: '2026-12-01', home: 'A', away: 'B' },
       { id: 'futura', competition: 'bm', date: '2027-01-09', home: 'A', away: 'B' }], ['start'], '2026-12-31'),
-  { teams: ['bm:9'], matches: ['futura'], events: ['start'] });
+  { teams: ['bm:9'], matches: ['futura'], events: ['start'], leagues: [] });
   const [item] = notificationMatches({ generatedAt: '2026-12-30T10:00:00Z', matches: [{ ...match, homeTeamId: '1', awayTeamId: '2',
     tv: 'VBTV', streaming: ['VBTV', 'Rai Sport'], result: { homeSets: 3, awaySets: 1, setPoints: [{ home: 25, away: 20 }] },
     youtubeHighlights: [{ id: 'video' }] }, { ...match, date: '2027-02-01' }] });

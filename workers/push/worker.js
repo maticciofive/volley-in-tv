@@ -1,4 +1,4 @@
-import { EVENT_KINDS, findEvents, romeDateTime, wantsEvent } from './events.js';
+import { EVENT_KINDS, findEvents, findLeagueEvents, romeDateTime, wantsEvent } from './events.js';
 import { AdminAccess, SESSION_DAYS } from './admin.js';
 import { adminPage } from './admin-page.js';
 import { Drafts } from './drafts.js';
@@ -18,7 +18,7 @@ const BATCH = 40;
 const MAX_ATTEMPTS = 4;
 
 export function readSubscription(value) {
-  const { subscription, teams, matches, events } = value ?? {};
+  const { subscription, teams, matches, events, leagues = [] } = value ?? {};
   const url = URL.canParse(subscription?.endpoint) ? new URL(subscription.endpoint) : undefined;
   if (!url || url.protocol !== 'https:' || url.port || !pushHosts.test(url.hostname) || url.href.length > 1000) {
     throw new Error('Servizio di notifica non riconosciuto');
@@ -34,7 +34,7 @@ export function readSubscription(value) {
     return [...new Set(list)];
   };
   return {
-    endpoint: url.href, p256dh, auth, teams: texts(teams, 100), matches: texts(matches, 200),
+    endpoint: url.href, p256dh, auth, teams: texts(teams, 100), matches: texts(matches, 200), leagues: texts(leagues, 60),
     events: texts(events, EVENT_KINDS.length).filter(kind => EVENT_KINDS.includes(kind)),
   };
 }
@@ -47,6 +47,12 @@ export class PushHub {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS subscriptions (endpoint TEXT PRIMARY KEY, p256dh TEXT NOT NULL,
       auth TEXT NOT NULL, teams TEXT NOT NULL, matches TEXT NOT NULL, events TEXT NOT NULL, updated INTEGER NOT NULL)`);
+    try {
+      this.rows('SELECT leagues FROM subscriptions LIMIT 1');
+    } catch {
+      // Archivio creato prima dei campionati seguiti.
+      this.sql.exec("ALTER TABLE subscriptions ADD COLUMN leagues TEXT NOT NULL DEFAULT '[]'");
+    }
     this.sql.exec(`CREATE TABLE IF NOT EXISTS sent (event TEXT PRIMARY KEY, created INTEGER NOT NULL)`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS queue (id INTEGER PRIMARY KEY AUTOINCREMENT, endpoint TEXT NOT NULL,
       payload TEXT NOT NULL, expires INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, next INTEGER NOT NULL)`);
@@ -96,12 +102,12 @@ export class PushHub {
     if (!known && this.rows('SELECT COUNT(*) AS total FROM subscriptions')[0].total >= MAX_SUBSCRIPTIONS) {
       throw new Error('Numero massimo di iscrizioni raggiunto');
     }
-    this.sql.exec(`INSERT OR REPLACE INTO subscriptions (endpoint, p256dh, auth, teams, matches, events, updated)
-      VALUES (?, ?, ?, ?, ?, ?, ?)`, item.endpoint, item.p256dh, item.auth, JSON.stringify(item.teams),
-    JSON.stringify(item.matches), JSON.stringify(item.events), now);
+    this.sql.exec(`INSERT OR REPLACE INTO subscriptions (endpoint, p256dh, auth, teams, matches, events, updated, leagues)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, item.endpoint, item.p256dh, item.auth, JSON.stringify(item.teams),
+    JSON.stringify(item.matches), JSON.stringify(item.events), now, JSON.stringify(item.leagues));
     if (!known) {
       await this.enqueue(item.endpoint, { title: 'Avvisi attivi', tag: 'avvisi-attivi', url: '',
-        body: 'Riceverai qui gli avvisi delle squadre preferite e delle gare che segui.' }, 3600, now);
+        body: 'Riceverai qui gli avvisi delle squadre, dei campionati e delle gare che segui.' }, 3600, now);
     }
   }
 
@@ -113,7 +119,7 @@ export class PushHub {
   }
 
   newsRecipients(audience) {
-    return this.rows('SELECT endpoint, teams, events FROM subscriptions').filter(row => wantsNews(row, audience))
+    return this.rows('SELECT endpoint, teams, events, leagues FROM subscriptions').filter(row => wantsNews(row, audience))
       .map(row => row.endpoint);
   }
 
@@ -178,13 +184,14 @@ export class PushHub {
   }
 
   async check(matches, now = new Date()) {
-    const events = findEvents(matches, now);
+    const events = [...findEvents(matches, now), ...findLeagueEvents(matches, now)];
     const known = new Set(this.rows('SELECT event FROM sent').map(row => row.event));
     const fresh = events.filter(event => !known.has(event.key));
     // Al primo avvio risultati e highlights già usciti non sono novità.
     const firstRun = !this.setting('started');
     const subscriptions = fresh.length ? this.rows('SELECT * FROM subscriptions').map(row => ({
       endpoint: row.endpoint, teams: JSON.parse(row.teams), matches: JSON.parse(row.matches), events: JSON.parse(row.events),
+      leagues: JSON.parse(row.leagues),
     })) : [];
     for (const event of fresh) {
       this.sql.exec('INSERT OR IGNORE INTO sent (event, created) VALUES (?, ?)', event.key, now.getTime());
@@ -192,7 +199,7 @@ export class PushHub {
       for (const subscription of subscriptions) {
         if (!wantsEvent(subscription, event)) continue;
         await this.enqueue(subscription.endpoint, { title: event.title, body: event.body, tag: event.key,
-          url: `?gara=${encodeURIComponent(event.matchId)}` }, event.ttl, now.getTime());
+          url: event.url ?? `?gara=${encodeURIComponent(event.matchId)}` }, event.ttl, now.getTime());
       }
     }
     if (firstRun) this.saveSetting('started', true);
