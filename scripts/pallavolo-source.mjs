@@ -16,6 +16,7 @@ export function parsePallavoloCalendar(html, previousMatches, season, normalize,
         : /<strong class="pcn-calendar__team(?: pcn-calendar__team--away)?">([\s\S]*?)<\/strong>/g;
       const names = [...block.matchAll(teamPattern)].map(([, value]) => text(value));
       if (names.length !== 2) throw new Error('Squadre Pallavolo.it non leggibili');
+      if (names.every(name => normalize(name) === 'riposa')) continue;
       const rest = names.find(name => normalize(name) === 'riposa');
       const candidates = previousMatches.filter(match => {
         if (Number(match.round.match(/Giornata (\d+)/)?.[1]) !== round) return false;

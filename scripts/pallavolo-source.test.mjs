@@ -35,6 +35,13 @@ test('rejects unknown teams and incomplete calendars instead of guessing', () =>
   assert.throws(() => parsePallavoloCalendar('stagione 2026/27', previous, 2026, normalize, text), /incompleto/);
 });
 
+test('skips empty rows where both sides rest', () => {
+  const empty = `<div class="pcn-calendar__match"><strong class="pcn-calendar__team">RIPOSA</strong>
+    <strong class="pcn-calendar__team pcn-calendar__team--away">RIPOSA</strong></div></section>`;
+  const matches = parsePallavoloCalendar(makePage().replaceAll('</section>', empty), previous, 2026, normalize, text);
+  assert.deepEqual(matches.map(match => match.id), previous.map(match => match.id));
+});
+
 test('preserves existing set scores only when the match result is unchanged', () => {
   const withResult = [{ ...previous[0], result: { homeSets: 3, awaySets: 1, setPoints: [{ home: 25, away: 20 }] } }, ...previous.slice(1)];
   const html = makePage().replace('<span class="pcn-calendar__completed-sets">(25-20, 20-25, 25-18, 25-22)</span>', '');
