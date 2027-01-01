@@ -102,7 +102,7 @@ export function teamSharePages(feed) {
       const group = table.group && table.group !== 'U' ? `, girone ${table.group}` : '';
       const text = escapeHtml(`Gare, risultati e classifica · ${competitionLabels[table.competition]}${group}`);
       const target = `../?squadra=${slug}`;
-      files[`squadra/${slug}.html`] = `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+      files[`squadra/${slug}.html`] = `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
 <title>${title} · Volley 25</title><meta name="description" content="${text}">
 <meta property="og:type" content="website"><meta property="og:locale" content="it_IT"><meta property="og:site_name" content="VolleyCloud²⁵">
 <meta property="og:title" content="${title}"><meta property="og:description" content="${text}"><meta property="og:url" content="${APP}squadra/${slug}.html">

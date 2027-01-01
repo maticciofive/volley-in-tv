@@ -6,6 +6,17 @@
     <title>VolleyCloud²⁵</title>
     <meta name="description" content="Calendario del volley italiano: date, orari, risultati e dove vedere in TV e streaming le partite dalla SuperLega alla Serie B." />
     <meta name="theme-color" content="#1e3a8a" />
+    <script>
+      // Prima del disegno, per non far lampeggiare la pagina bianca. Stessa regola di src/theme.ts.
+      (function () {
+        var mode = 'auto', hour = new Date().getHours();
+        try { mode = localStorage.getItem('volley-in-tv-theme') || 'auto'; } catch (error) { /* resta automatico */ }
+        if (mode === 'dark' || (mode !== 'light' && (matchMedia('(prefers-color-scheme: dark)').matches || hour >= 20 || hour < 7))) {
+          document.documentElement.classList.add('scuro');
+          document.documentElement.style.backgroundColor = '#0e1626';
+        }
+      })();
+    </script>
     <link rel="canonical" href="https://maticciofive.github.io/volley-in-tv/" />
     <link rel="icon" type="image/png" href="/icons/sito-192.png" />
     <link rel="apple-touch-icon" href="/icons/set25-apple-180.png" />

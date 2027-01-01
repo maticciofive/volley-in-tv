@@ -246,3 +246,7 @@ I testi senza data si conservano in «Messaggi pronti» (`workers/push/drafts.js
 ## Campionati seguiti
 
 Si può seguire una categoria intera o un solo girone (`src/followed-leagues.ts`, `src/FollowedLeagues.tsx`) e limitare a questi il calendario. Gli avvisi sono riassuntivi (`findLeagueEvents` in `workers/push/events.js`): uno con le gare del giorno, dalle 9 e prima dell'inizio, e uno con i risultati, quando ci sono tutti oppure dalle 12 del giorno dopo. Il link è `?campionato=bm-F` per un girone e `?campionato=bm` per tutta la categoria.
+
+## Tema chiaro e scuro
+
+In automatico il tema è scuro se lo è il dispositivo, e comunque dalle 20 alle 7 (`src/theme.ts`); il pulsante in testata permette di fissarlo. I colori scuri stanno in `src/index.css`.

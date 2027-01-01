@@ -19,6 +19,7 @@ import { applyDetails, areDetailsPending, loadMonthDetails, readDetailRevisions,
 import { InstallApp } from './InstallApp';
 import { isNewVersionAvailable } from './app-version';
 import { NoticeLink } from './NoticeLink';
+import { ThemeButton } from './ThemeButton';
 import { FollowedLeagues } from './FollowedLeagues';
 import {
   addLeague, ALL_GROUPS, isInLeagues, leagueKey, ONLY_LEAGUES_KEY, readFollowedLeagues, readLeagueSlug, writeFollowedLeagues, type FollowedLeague,
@@ -1901,6 +1902,13 @@ export default function App() {
     }
   }, [showCalendar, archivedSeason, seasonFolder]);
 
+  const [themeMessage, setThemeMessage] = useState('');
+  useEffect(() => {
+    if (!themeMessage) return;
+    const timeout = window.setTimeout(() => setThemeMessage(''), 5000);
+    return () => window.clearTimeout(timeout);
+  }, [themeMessage]);
+
   const refreshByHand = async () => {
     setManualRefresh('running');
     if (await isNewVersionAvailable()) {
@@ -2544,7 +2552,7 @@ export default function App() {
                 </span>
               </p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap justify-center gap-2">
               <button
                 onClick={() => void refreshByHand()}
                 disabled={isLoading || manualRefresh === 'running'}
@@ -2554,6 +2562,7 @@ export default function App() {
               >
                 <RefreshCw size={20} className={isLoading || manualRefresh === 'running' ? 'animate-spin' : ''} />
               </button>
+              <ThemeButton onChange={setThemeMessage} />
               <button
                 onClick={() => setShowInfo(!showInfo)}
                 aria-expanded={showInfo}
@@ -2567,6 +2576,7 @@ export default function App() {
             </div>
           </div>
           <p role="status" className="text-center text-sm font-semibold text-blue-100 not-empty:mt-2 sm:text-left">
+            {manualRefresh === null && themeMessage}
             {manualRefresh === 'running' && 'Controllo gli aggiornamenti…'}
             {manualRefresh === 'new' && '✓ Nuovi dati caricati'}
             {manualRefresh === 'same' && '✓ Hai già i dati più recenti'}
