@@ -4,6 +4,7 @@ import { adminPage } from './admin-page.js';
 import { verifyWorkflow } from './github-auth.js';
 import { deviceCode, readAudience, readNotice, wantsNews } from './notice.js';
 import { pushMessage } from './message.js';
+import { Schedule } from './schedule.js';
 import { Visits } from './visits.js';
 import { createVapidKeys, encryptPayload, fromBase64Url, vapidHeader } from './web-push.js';
 
@@ -52,6 +53,7 @@ export class PushHub {
       audience TEXT NOT NULL, recipients INTEGER NOT NULL)`);
     this.access = new AdminAccess(this);
     this.visits = new Visits(this);
+    this.schedule = new Schedule(this);
   }
 
   rows(query, ...values) {
@@ -114,7 +116,7 @@ export class PushHub {
   }
 
   /** Messaggio scritto a mano: a un telefono di prova, oppure a chi ha scelto le notizie. */
-  async broadcast(value, now = Date.now()) {
+  async broadcast(value, now = Date.now(), { planned = false } = {}) {
     const notice = readNotice(value);
     let recipients;
     if (notice.device) {
@@ -126,9 +128,10 @@ export class PushHub {
       if (hour < 9 || hour >= 22) throw new Error('Gli avvisi a tutti partono solo tra le 9 e le 22');
       recipients = this.newsRecipients(notice);
       const repeated = `news:${notice.title}:${notice.body}`;
-      if (this.rows('SELECT 1 AS found FROM sent WHERE event = ?', repeated).length) throw new Error('Avviso già inviato: cambia titolo o testo');
+      // Lo stesso messaggio in più date del calendario è voluto.
+      if (!planned && this.rows('SELECT 1 AS found FROM sent WHERE event = ?', repeated).length) throw new Error('Avviso già inviato: cambia titolo o testo');
       if (!recipients.length) throw new Error('Nessuno ha ancora scelto queste notizie: non è partito nulla');
-      this.sql.exec('INSERT INTO sent (event, created) VALUES (?, ?)', repeated, now);
+      this.sql.exec('INSERT OR REPLACE INTO sent (event, created) VALUES (?, ?)', repeated, now);
       this.sql.exec('INSERT OR REPLACE INTO broadcasts (created, title, body, audience, recipients) VALUES (?, ?, ?, ?, ?)',
         now, notice.title, notice.body, notice.audience || notice.team || notice.competition || 'Tutti', recipients.length);
     }
@@ -142,7 +145,7 @@ export class PushHub {
   async admin(action, value, token) {
     if (action === 'start') return this.access.start(token);
     if (!await this.access.isOpen(token)) return undefined;
-    if (action === 'state') return { ...this.access.state(), visits: this.visits.summary(romeDateTime(new Date()).slice(0, 10)) };
+    if (action === 'state') return { ...this.access.state(), schedule: this.schedule.state(), visits: this.visits.summary(romeDateTime(new Date()).slice(0, 10)) };
     if (action === 'count') return { recipients: this.newsRecipients(readAudience(value)).length };
     if (action === 'send') return { recipients: await this.broadcast({ ...value, device: undefined }) };
     if (action === 'test') {
@@ -151,6 +154,11 @@ export class PushHub {
       const recipients = await this.broadcast({ ...value, device });
       this.saveSetting('adminDevice', device);
       return { recipients };
+    }
+    if (action === 'schedule') return { planned: this.schedule.add(value) };
+    if (action === 'cancel') {
+      this.schedule.cancel(value.id);
+      return { ok: true };
     }
     if (action === 'logout') {
       await this.access.logout(token);
@@ -224,6 +232,8 @@ export class PushHub {
   }
 
   async tick() {
+    // Prima il calendario: non dipende dall'elenco delle gare.
+    await this.schedule.sendDue();
     const response = await fetch(`${site}notify.json?t=${Math.floor(Date.now() / 60000)}`, { signal: AbortSignal.timeout(15000) });
     if (!response.ok) throw new Error(`Elenco gare non disponibile: HTTP ${response.status}`);
     const { matches } = await response.json();

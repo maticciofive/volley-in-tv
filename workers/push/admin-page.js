@@ -15,14 +15,14 @@ header .link{color:#dbeafe}.tel{background:linear-gradient(160deg,#1e293b,#47556
 .avviso{display:flex;gap:10px;background:#ffffffe8;border-radius:16px;padding:11px}.avviso img{width:38px;height:38px;border-radius:9px}
 .avviso b,.avviso span{display:block;overflow-wrap:anywhere}.avviso b{font-size:14px}.avviso span{font-size:14px;color:#334155}
 .esito{border-radius:12px;padding:11px 13px;margin:12px 0 0}.ok{background:#dcfce7;color:#14532d}.no{background:#fee2e2;color:#7f1d1d}
-.pochi{background:#eff6ff;border-radius:12px;padding:10px 12px;margin-top:12px}li{margin-bottom:10px}ul{padding:0;list-style:none;margin:0}small{color:#64748b;display:block}h3{font-size:14px;margin:16px 0 6px}h3 small{display:inline;font-weight:400}.numeri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.numeri div{background:#eff6ff;border-radius:12px;padding:10px 6px}.numeri b{font-size:26px;color:#1e3a8a}.numeri small{line-height:1.25}.barre{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;align-items:end;text-align:center}.barre i{display:block;background:#2563eb;border-radius:4px 4px 0 0;min-height:1px}.barre small{font-size:11px}ol{padding-left:22px;margin:0}.codice{font-size:32px;font-weight:800;letter-spacing:3px;text-align:center;background:#eff6ff;color:#1e3a8a;border-radius:12px;padding:12px 4px;margin:0 0 14px;-webkit-user-select:all;user-select:all}.bottone{display:inline-block;background:#1d4ed8;color:#fff;font-weight:700;border-radius:12px;padding:12px 18px;text-decoration:none;margin-bottom:4px}
+.pochi{background:#eff6ff;border-radius:12px;padding:10px 12px;margin-top:12px}li{margin-bottom:10px}ul{padding:0;list-style:none;margin:0}small{color:#64748b;display:block}h3{font-size:14px;margin:16px 0 6px}h3 small{display:inline;font-weight:400}.numeri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.numeri div{background:#eff6ff;border-radius:12px;padding:10px 6px}.numeri b{font-size:26px;color:#1e3a8a}.numeri small{line-height:1.25}.barre{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;align-items:end;text-align:center}.barre i{display:block;background:#2563eb;border-radius:4px 4px 0 0;min-height:1px}.barre small{font-size:11px}ol{padding-left:22px;margin:0}.scelta{display:grid;grid-template-columns:1fr 1fr;gap:8px}.scelta [aria-pressed=true]{background:#1e3a8a;color:#fff;border-color:#1e3a8a}.largo{width:100%;margin-top:12px}.date{margin-top:12px}.date li{display:flex;align-items:center;justify-content:space-between;background:#eff6ff;border-radius:12px;padding:6px 6px 6px 12px;margin-bottom:6px}.date button{padding:6px 10px}.giorno{border-left:4px solid #1d4ed8;padding-left:12px;margin-bottom:14px}.giorno h3{margin:0 0 6px;color:#1e3a8a}.giorno article{margin-bottom:10px}.giorno p{margin:0;overflow-wrap:anywhere}.azioni{display:flex;gap:14px}.righe>div{min-width:0}.codice{font-size:32px;font-weight:800;letter-spacing:3px;text-align:center;background:#eff6ff;color:#1e3a8a;border-radius:12px;padding:12px 4px;margin:0 0 14px;-webkit-user-select:all;user-select:all}.bottone{display:inline-block;background:#1d4ed8;color:#fff;font-weight:700;border-radius:12px;padding:12px 18px;text-decoration:none;margin-bottom:4px}
 `;
 
 const script = `
 const app = ${JSON.stringify(app)};
 const $ = id => document.getElementById(id);
 const labels = {superlega:'SuperLega',a1f:'A1 femminile',a2m:'A2 maschile',a2f:'A2 femminile',a3m:'A3 maschile',a3f:'A3 femminile',bm:'B maschile',b1f:'B1 femminile',b2f:'B2 femminile'};
-let teams = new Map(), games = new Map(), loading, recipients = 0, counting = 0;
+let teams = new Map(), games = new Map(), loading, recipients = 0, counting = 0, later = false, times = [], editing;
 async function call(action, value = {}) {
   const response = await fetch('/admin/' + action, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(value)});
   const result = await response.json().catch(() => ({}));
@@ -74,14 +74,71 @@ function draw() {
   if ($('chi').value === 'squadra' || $('apre').value === 'gara') loadCalendar();
 }
 async function count() {
-  const turn = ++counting, value = audience(); $('invia').disabled = true;
+  const turn = ++counting, value = audience(); recipients = 0; buttons();
   if (!value) { $('quanti').textContent = 'Scegli la squadra dall\\'elenco.'; return; }
   try {
     const result = await call('count', value); if (turn !== counting) return;
     recipients = result.recipients;
     $('quanti').textContent = recipients === 0 ? 'Nessuno ha ancora scelto queste notizie.' : recipients === 1 ? 'Lo riceverà 1 dispositivo.' : 'Lo riceveranno ' + recipients + ' dispositivi.';
-    $('invia').textContent = recipients ? 'Invia a ' + recipients : 'Invia'; $('invia').disabled = recipients === 0;
+    buttons();
   } catch (error) { if (turn === counting) $('quanti').textContent = error.message; }
+}
+const day = time => new Date(time.slice(0, 10) + 'T12:00:00').toLocaleDateString('it-IT', {weekday:'long', day:'numeric', month:'long', year: time.slice(0, 4) === String(new Date().getFullYear()) ? undefined : 'numeric'});
+function node(tag, text, className) { const item = document.createElement(tag); item.textContent = text; if (className) item.className = className; return item; }
+function buttons() {
+  $('q-ora').setAttribute('aria-pressed', String(!later)); $('q-dopo').setAttribute('aria-pressed', String(later)); $('r-date').hidden = !later;
+  $('h-invia').textContent = later ? '4. Controlla e programma' : '4. Controlla e invia';
+  $('invia').textContent = editing ? 'Salva modifica' : later ? (times.length > 1 ? 'Programma ' + times.length + ' invii' : 'Programma') : recipients ? 'Invia a ' + recipients : 'Invia';
+  $('invia').disabled = later ? !times.length : recipients === 0; $('lascia').hidden = !editing;
+  $('date').replaceChildren(...times.map(time => {
+    const row = document.createElement('li'), remove = node('button', 'Togli'); remove.type = 'button';
+    remove.setAttribute('aria-label', 'Togli ' + day(time) + ' alle ' + time.slice(11));
+    remove.addEventListener('click', () => { times = times.filter(item => item !== time); buttons(); });
+    row.append(node('span', day(time) + ', ore ' + time.slice(11)), remove); return row;
+  }));
+}
+function addTimes() {
+  tell('e-date', ''); const date = $('data').value, clock = $('ora').value.slice(0, 5);
+  if (!date || !clock) return tell('e-date', 'Scegli data e ora.', false);
+  const [hour, minute] = clock.split(':').map(Number), rounded = String(hour).padStart(2, '0') + ':' + String(Math.floor(minute / 5) * 5).padStart(2, '0');
+  if (hour < 9 || hour >= 22) return tell('e-date', 'Scegli un orario tra le 9 e le 22.', false);
+  if (new Date(date + 'T' + rounded) <= new Date()) return tell('e-date', 'Questa data è già passata.', false);
+  const step = Number($('ripeti').value), total = step ? Number($('volte').value) : 1, [year, month, number] = date.split('-').map(Number);
+  const added = Array.from({length: total}, (_, index) => new Date(Date.UTC(year, month - 1, number + index * step)).toISOString().slice(0, 10) + 'T' + rounded);
+  const all = [...new Set([...times, ...added])].sort();
+  if (all.length > 30) return tell('e-date', 'Al massimo 30 date per volta.', false);
+  times = all; buttons();
+}
+function clean() { $('titolo').value = ''; $('testo').value = ''; times = []; editing = undefined; draw(); buttons(); }
+async function edit(item) {
+  editing = item.id; later = true; times = [item.time]; $('data').value = item.time.slice(0, 10); $('ora').value = item.time.slice(11); $('ripeti').value = '0'; $('r-volte').hidden = true;
+  $('titolo').value = item.title; $('testo').value = item.body; $('chi').value = item.team ? 'squadra' : item.competition ? 'campionato' : 'tutti';
+  if (item.competition) $('campionato').value = item.competition;
+  const game = item.url.startsWith(app + '?gara=') ? new URL(item.url).searchParams.get('gara') : undefined;
+  if (item.team || game) await loadCalendar();
+  if (item.team) $('squadra').value = [...teams].find(([, team]) => team.id === item.team)?.[0] ?? '';
+  const known = game && [...games].find(([, id]) => id === game);
+  $('apre').value = known ? 'gara' : item.url ? 'link' : 'app'; $('gara').value = known ? known[0] : ''; $('link').value = known ? '' : item.url;
+  draw(); await count(); tell('esito', 'Stai modificando l\\'avviso di ' + day(item.time) + ', ore ' + item.time.slice(11) + '. Per cambiare data togli quella attuale e aggiungi la nuova.', true); $('scrivi').scrollIntoView({behavior: 'smooth'});
+}
+function drawSchedule(schedule) {
+  $('c-vuoto').hidden = schedule.waiting.length > 0; const days = new Map();
+  for (const item of schedule.waiting) days.set(item.time.slice(0, 10), [...(days.get(item.time.slice(0, 10)) ?? []), item]);
+  $('calendario').replaceChildren(...[...days.values()].map(items => {
+    const box = document.createElement('div'); box.className = 'giorno'; box.append(node('h3', day(items[0].time)));
+    for (const item of items) {
+      const row = document.createElement('article'), actions = document.createElement('div'), change = node('button', 'Modifica', 'link'), cancel = node('button', 'Annulla invio', 'link'); actions.className = 'azioni';
+      change.addEventListener('click', () => edit(item).catch(error => tell('esito', error.message, false)));
+      cancel.addEventListener('click', async () => {
+        if (!confirm('Annullare «' + item.title + '» di ' + day(item.time) + ', ore ' + item.time.slice(11) + '?')) return;
+        cancel.disabled = true; try { await call('cancel', {id: item.id}); if (editing === item.id) clean(); await refresh(); } catch (error) { alert(error.message); cancel.disabled = false; }
+      });
+      const title = node('p', item.time.slice(11) + ' · '); title.append(node('b', item.title)); actions.append(change, cancel);
+      row.append(title, node('p', item.body), node('small', 'A: ' + (item.audience || 'Tutti')), actions); box.append(row);
+    }
+    return box;
+  }));
+  $('c-saltati').replaceChildren(...(schedule.skipped.length ? [node('h3', 'Non partiti')] : []), ...schedule.skipped.map(item => node('small', day(item.time) + ', ore ' + item.time.slice(11) + ' · ' + item.title + ': ' + item.detail)));
 }
 function drawVisits(visits) {
   const [now, before] = visits.weeks, people = count => count + (count === 1 ? ' persona' : ' persone');
@@ -103,6 +160,7 @@ function drawVisits(visits) {
 async function refresh() {
   const state = await call('state'); if (!state) return; show(true);
   $('iscritti').textContent = state.devices + (state.devices === 1 ? ' dispositivo ha' : ' dispositivi hanno') + ' gli avvisi attivi, ' + state.news + ' con le notizie.';
+  drawSchedule(state.schedule);
   drawVisits(state.visits);
   $('storico').replaceChildren(...state.history.map(item => {
     const row = document.createElement('li'), title = document.createElement('b'), body = document.createElement('span'), info = document.createElement('small');
@@ -126,11 +184,20 @@ $('prova').addEventListener('click', () => run($('prova'), async () => {
 }));
 $('invia').addEventListener('click', () => run($('invia'), async () => {
   const error = problem(), to = audience(); if (error || !to) throw new Error(error || 'Scegli i destinatari.');
+  if (later) {
+    const changed = editing, result = await call('schedule', {...message(), ...to, times, replaces: editing}); clean(); await refresh();
+    tell('esito', changed ? 'Modifica salvata nel calendario.' : result.planned === 1 ? 'Avviso programmato: lo trovi nel calendario.' : result.planned + ' invii programmati: li trovi nel calendario.', true); return;
+  }
   if (!confirm('Inviare «' + $('titolo').value.trim() + '» a ' + recipients + (recipients === 1 ? ' dispositivo' : ' dispositivi') + '? Non si può ritirare.')) return;
   const result = await call('send', {...message(), ...to});
   tell('esito', 'Avviso inviato a ' + result.recipients + (result.recipients === 1 ? ' dispositivo.' : ' dispositivi.'), true);
-  $('titolo').value = ''; $('testo').value = ''; draw(); await refresh();
-}).then(() => { if (!recipients) $('invia').disabled = true; }));
+  clean(); await refresh();
+}).then(buttons));
+$('q-ora').addEventListener('click', () => { later = false; editing = undefined; buttons(); });
+$('q-dopo').addEventListener('click', () => { later = true; if (!$('data').value) $('data').value = new Date(Date.now() + 864e5).toLocaleDateString('en-CA'); buttons(); });
+$('ripeti').addEventListener('change', () => { $('r-volte').hidden = $('ripeti').value === '0'; });
+$('aggiungi').addEventListener('click', addTimes);
+$('lascia').addEventListener('click', () => { clean(); tell('esito', ''); });
 $('esci').addEventListener('click', () => call('logout').then(() => { show(false); return connect(); }).catch(error => tell('esito', error.message, false)));
 let checking = false, offline = false;
 async function connect() {
@@ -175,8 +242,13 @@ export function adminPage() {
 <div id="r-campionato" hidden><label for="campionato">Campionato</label><select id="campionato">${options}</select></div>
 <div id="r-squadra" hidden><label for="squadra">Squadra</label><input id="squadra" list="squadre" placeholder="Scrivi il nome"><datalist id="squadre"></datalist></div>
 <p class="pochi" id="quanti">Conto i destinatari…</p></section>
-<section><h2>3. Controlla e invia</h2><div class="tel"><div class="avviso"><img src="${app}icons/set25-192.png" alt=""><div><b id="p-titolo"></b><span id="p-testo"></span></div></div></div>
-<div class="righe"><button id="prova">Prova sul mio telefono</button><button id="invia" class="primo" disabled>Invia</button></div><p id="esito" role="status" hidden></p></section>
+<section><h2>3. Scegli quando</h2><div class="scelta" role="group" aria-label="Quando"><button type="button" id="q-ora" aria-pressed="true">Adesso</button><button type="button" id="q-dopo" aria-pressed="false">Programma</button></div>
+<div id="r-date" hidden><div class="righe"><div><label for="data">Data</label><input id="data" type="date"></div><div><label for="ora">Ora (9-22)</label><input id="ora" type="time" step="300" min="09:00" max="21:55" value="10:00"></div></div>
+<div class="righe"><div><label for="ripeti">Ripeti</label><select id="ripeti"><option value="0">Una volta</option><option value="7">Ogni settimana</option><option value="1">Ogni giorno</option></select></div><div id="r-volte" hidden><label for="volte">Quante volte</label><select id="volte">${Array.from({ length: 11 }, (_, index) => `<option>${index + 2}</option>`).join('')}</select></div></div>
+<button type="button" id="aggiungi" class="largo">+ Aggiungi data</button><p id="e-date" role="alert" hidden></p><ul id="date" class="date"></ul><small>Puoi aggiungere più date e orari diversi per lo stesso messaggio. L'avviso parte entro 5 minuti dall'orario scelto.</small></div></section>
+<section><h2 id="h-invia">4. Controlla e invia</h2><div class="tel"><div class="avviso"><img src="${app}icons/set25-192.png" alt=""><div><b id="p-titolo"></b><span id="p-testo"></span></div></div></div>
+<div class="righe"><button id="prova">Prova sul mio telefono</button><button id="invia" class="primo" disabled>Invia</button></div><button type="button" id="lascia" class="largo" hidden>Lascia com'era</button><p id="esito" role="status" hidden></p></section>
+<section><h2>Calendario degli invii</h2><p id="c-vuoto">Nessun avviso programmato.</p><div id="calendario"></div><div id="c-saltati"></div></section>
 <section><h2>Visite</h2><div class="numeri"><div><b id="v-sett"></b><small>persone questa settimana</small></div><div><b id="v-torna"></b><small>erano già venute prima</small></div><div><b id="v-app"></b><small>dall'app salvata in Home</small></div></div>
 <p id="v-prima"></p><h3>Ultimi 14 giorni</h3><div class="barre" id="v-giorni"></div><h3>Pagine squadra aperte da un link <small>ultimi 30 giorni</small></h3><p id="v-nessuna">Ancora nessuna.</p><ol id="v-squadre"></ol>
 <small>Stima anonima: chi usa due dispositivi conta due volte.</small></section>
