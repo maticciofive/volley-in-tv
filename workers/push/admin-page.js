@@ -22,7 +22,7 @@ const script = `
 const app = ${JSON.stringify(app)};
 const $ = id => document.getElementById(id);
 const labels = {superlega:'SuperLega',a1f:'A1 femminile',a2m:'A2 maschile',a2f:'A2 femminile',a3m:'A3 maschile',a3f:'A3 femminile',bm:'B maschile',b1f:'B1 femminile',b2f:'B2 femminile'};
-let teams = new Map(), games = new Map(), loading, recipients = 0, counting = 0, later = false, times = [], editing;
+let teams = new Map(), games = new Map(), loading, recipients = 0, counting = 0, later = false, times = [], editing, draft;
 async function call(action, value = {}) {
   const response = await fetch('/admin/' + action, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(value)});
   const result = await response.json().catch(() => ({}));
@@ -89,7 +89,8 @@ function buttons() {
   $('q-ora').setAttribute('aria-pressed', String(!later)); $('q-dopo').setAttribute('aria-pressed', String(later)); $('r-date').hidden = !later;
   $('h-invia').textContent = later ? '4. Controlla e programma' : '4. Controlla e invia';
   $('invia').textContent = editing ? 'Salva modifica' : later ? (times.length > 1 ? 'Programma ' + times.length + ' invii' : 'Programma') : recipients ? 'Invia a ' + recipients : 'Invia';
-  $('invia').disabled = later ? !times.length : recipients === 0; $('lascia').hidden = !editing;
+  $('invia').disabled = later ? !times.length : recipients === 0; $('lascia').hidden = !editing && !draft;
+  $('salva').hidden = Boolean(editing); $('salva').textContent = draft ? 'Aggiorna il messaggio pronto' : 'Salva tra i messaggi pronti';
   $('date').replaceChildren(...times.map(time => {
     const row = document.createElement('li'), remove = node('button', 'Togli'); remove.type = 'button';
     remove.setAttribute('aria-label', 'Togli ' + day(time) + ' alle ' + time.slice(11));
@@ -109,9 +110,8 @@ function addTimes() {
   if (all.length > 30) return tell('e-date', 'Al massimo 30 date per volta.', false);
   times = all; buttons();
 }
-function clean() { $('titolo').value = ''; $('testo').value = ''; times = []; editing = undefined; draw(); buttons(); }
-async function edit(item) {
-  editing = item.id; later = true; times = [item.time]; $('data').value = item.time.slice(0, 10); $('ora').value = item.time.slice(11); $('ripeti').value = '0'; $('r-volte').hidden = true;
+function clean() { $('titolo').value = ''; $('testo').value = ''; times = []; editing = undefined; draft = undefined; $('apre').value = 'app'; draw(); buttons(); }
+async function load(item) {
   $('titolo').value = item.title; $('testo').value = item.body; $('chi').value = item.team ? 'squadra' : item.competition ? 'campionato' : 'tutti';
   if (item.competition) $('campionato').value = item.competition;
   const game = item.url.startsWith(app + '?gara=') ? new URL(item.url).searchParams.get('gara') : undefined;
@@ -119,7 +119,29 @@ async function edit(item) {
   if (item.team) $('squadra').value = [...teams].find(([, team]) => team.id === item.team)?.[0] ?? '';
   const known = game && [...games].find(([, id]) => id === game);
   $('apre').value = known ? 'gara' : item.url ? 'link' : 'app'; $('gara').value = known ? known[0] : ''; $('link').value = known ? '' : item.url;
-  draw(); await count(); tell('esito', 'Stai modificando l\\'avviso di ' + day(item.time) + ', ore ' + item.time.slice(11) + '. Per cambiare data togli quella attuale e aggiungi la nuova.', true); $('scrivi').scrollIntoView({behavior: 'smooth'});
+  draw(); await count(); $('scrivi').scrollIntoView({behavior: 'smooth'});
+}
+async function edit(item) {
+  editing = item.id; draft = undefined; later = true; times = [item.time]; $('data').value = item.time.slice(0, 10); $('ora').value = item.time.slice(11); $('ripeti').value = '0'; $('r-volte').hidden = true;
+  await load(item); tell('esito', 'Stai modificando l\\'avviso di ' + day(item.time) + ', ore ' + item.time.slice(11) + '. Per cambiare data togli quella attuale e aggiungi la nuova.', true);
+}
+async function use(item) {
+  editing = undefined; draft = item.id; later = true; times = [];
+  if (!$('data').value) $('data').value = new Date(Date.now() + 864e5).toLocaleDateString('en-CA');
+  await load(item); tell('esito', 'Messaggio caricato: scegli data e ora al punto 3, oppure tocca «Adesso».', true);
+}
+function drawDrafts(drafts) {
+  $('m-vuoto').hidden = drafts.length > 0;
+  $('pronti').replaceChildren(...drafts.map(item => {
+    const row = document.createElement('article'), actions = document.createElement('div'), pick = node('button', 'Usa o modifica', 'link'), remove = node('button', 'Elimina', 'link'); row.className = 'giorno'; actions.className = 'azioni';
+    pick.addEventListener('click', () => use(item).catch(error => tell('esito', error.message, false)));
+    remove.addEventListener('click', async () => {
+      if (!confirm('Eliminare il messaggio pronto «' + item.title + '»? Gli invii già in calendario restano.')) return;
+      remove.disabled = true; try { await call('undraft', {id: item.id}); if (draft === item.id) { draft = undefined; buttons(); } await refresh(); } catch (error) { alert(error.message); remove.disabled = false; }
+    });
+    const title = document.createElement('p'); title.append(node('b', item.title)); actions.append(pick, remove);
+    row.append(title, node('p', item.body || 'Testo da scrivere'), node('small', 'A: ' + (item.audience || 'Tutti')), actions); return row;
+  }));
 }
 function drawSchedule(schedule) {
   $('c-vuoto').hidden = schedule.waiting.length > 0; const days = new Map();
@@ -160,7 +182,7 @@ function drawVisits(visits) {
 async function refresh() {
   const state = await call('state'); if (!state) return; show(true);
   $('iscritti').textContent = state.devices + (state.devices === 1 ? ' dispositivo ha' : ' dispositivi hanno') + ' gli avvisi attivi, ' + state.news + ' con le notizie.';
-  drawSchedule(state.schedule);
+  drawDrafts(state.drafts); drawSchedule(state.schedule);
   drawVisits(state.visits);
   $('storico').replaceChildren(...state.history.map(item => {
     const row = document.createElement('li'), title = document.createElement('b'), body = document.createElement('span'), info = document.createElement('small');
@@ -193,6 +215,12 @@ $('invia').addEventListener('click', () => run($('invia'), async () => {
   tell('esito', 'Avviso inviato a ' + result.recipients + (result.recipients === 1 ? ' dispositivo.' : ' dispositivi.'), true);
   clean(); await refresh();
 }).then(buttons));
+$('salva').addEventListener('click', () => run($('salva'), async () => {
+  const to = audience(); if (!$('titolo').value.trim()) throw new Error('Scrivi almeno il titolo.'); if (!to) throw new Error('Scegli i destinatari.');
+  const error = $('testo').value.trim() ? problem() : ''; if (error) throw new Error(error);
+  const changed = draft; await call('draft', {...message(), url: link() || '', ...to, id: draft}); clean(); await refresh();
+  tell('esito', changed ? 'Messaggio pronto aggiornato.' : 'Salvato tra i messaggi pronti.', true);
+}));
 $('q-ora').addEventListener('click', () => { later = false; editing = undefined; buttons(); });
 $('q-dopo').addEventListener('click', () => { later = true; if (!$('data').value) $('data').value = new Date(Date.now() + 864e5).toLocaleDateString('en-CA'); buttons(); });
 $('ripeti').addEventListener('change', () => { $('r-volte').hidden = $('ripeti').value === '0'; });
@@ -247,7 +275,8 @@ export function adminPage() {
 <div class="righe"><div><label for="ripeti">Ripeti</label><select id="ripeti"><option value="0">Una volta</option><option value="7">Ogni settimana</option><option value="1">Ogni giorno</option></select></div><div id="r-volte" hidden><label for="volte">Quante volte</label><select id="volte">${Array.from({ length: 11 }, (_, index) => `<option>${index + 2}</option>`).join('')}</select></div></div>
 <button type="button" id="aggiungi" class="largo">+ Aggiungi data</button><p id="e-date" role="alert" hidden></p><ul id="date" class="date"></ul><small>Puoi aggiungere più date e orari diversi per lo stesso messaggio. L'avviso parte entro 5 minuti dall'orario scelto.</small></div></section>
 <section><h2 id="h-invia">4. Controlla e invia</h2><div class="tel"><div class="avviso"><img src="${app}icons/set25-192.png" alt=""><div><b id="p-titolo"></b><span id="p-testo"></span></div></div></div>
-<div class="righe"><button id="prova">Prova sul mio telefono</button><button id="invia" class="primo" disabled>Invia</button></div><button type="button" id="lascia" class="largo" hidden>Lascia com'era</button><p id="esito" role="status" hidden></p></section>
+<div class="righe"><button id="prova">Prova sul mio telefono</button><button id="invia" class="primo" disabled>Invia</button></div><button type="button" id="salva" class="largo">Salva tra i messaggi pronti</button><button type="button" id="lascia" class="largo" hidden>Lascia com'era</button><p id="esito" role="status" hidden></p></section>
+<section><h2>Messaggi pronti</h2><p id="m-vuoto">Nessun messaggio salvato. Scrivine uno e tocca «Salva tra i messaggi pronti»: potrai dargli data e ora quando vuoi.</p><div id="pronti"></div></section>
 <section><h2>Calendario degli invii</h2><p id="c-vuoto">Nessun avviso programmato.</p><div id="calendario"></div><div id="c-saltati"></div></section>
 <section><h2>Visite</h2><div class="numeri"><div><b id="v-sett"></b><small>persone questa settimana</small></div><div><b id="v-torna"></b><small>erano già venute prima</small></div><div><b id="v-app"></b><small>dall'app salvata in Home</small></div></div>
 <p id="v-prima"></p><h3>Ultimi 14 giorni</h3><div class="barre" id="v-giorni"></div><h3>Pagine squadra aperte da un link <small>ultimi 30 giorni</small></h3><p id="v-nessuna">Ancora nessuna.</p><ol id="v-squadre"></ol>

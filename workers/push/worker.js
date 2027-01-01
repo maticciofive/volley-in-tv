@@ -1,6 +1,7 @@
 import { EVENT_KINDS, findEvents, romeDateTime, wantsEvent } from './events.js';
 import { AdminAccess, SESSION_DAYS } from './admin.js';
 import { adminPage } from './admin-page.js';
+import { Drafts } from './drafts.js';
 import { verifyWorkflow } from './github-auth.js';
 import { deviceCode, readAudience, readNotice, wantsNews } from './notice.js';
 import { pushMessage } from './message.js';
@@ -54,6 +55,7 @@ export class PushHub {
     this.access = new AdminAccess(this);
     this.visits = new Visits(this);
     this.schedule = new Schedule(this);
+    this.drafts = new Drafts(this);
   }
 
   rows(query, ...values) {
@@ -145,7 +147,7 @@ export class PushHub {
   async admin(action, value, token) {
     if (action === 'start') return this.access.start(token);
     if (!await this.access.isOpen(token)) return undefined;
-    if (action === 'state') return { ...this.access.state(), schedule: this.schedule.state(), visits: this.visits.summary(romeDateTime(new Date()).slice(0, 10)) };
+    if (action === 'state') return { ...this.access.state(), schedule: this.schedule.state(), drafts: this.drafts.list(), visits: this.visits.summary(romeDateTime(new Date()).slice(0, 10)) };
     if (action === 'count') return { recipients: this.newsRecipients(readAudience(value)).length };
     if (action === 'send') return { recipients: await this.broadcast({ ...value, device: undefined }) };
     if (action === 'test') {
@@ -156,6 +158,14 @@ export class PushHub {
       return { recipients };
     }
     if (action === 'schedule') return { planned: this.schedule.add(value) };
+    if (action === 'draft') {
+      this.drafts.save(value);
+      return { ok: true };
+    }
+    if (action === 'undraft') {
+      this.drafts.remove(value.id);
+      return { ok: true };
+    }
     if (action === 'cancel') {
       this.schedule.cancel(value.id);
       return { ok: true };
