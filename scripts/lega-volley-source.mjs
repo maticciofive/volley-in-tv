@@ -154,6 +154,11 @@ export function validateLegacyFixtures(matches, expectedNumbers) {
   return matches;
 }
 
+/** «Palasport di Cuneo Cuneo (CN)» → «Palasport di Cuneo (CN)»: la città non va ripetuta. */
+export function venueName(value) {
+  return value.replace(/(^|\s)(\S.*?) \2(?= \([A-Z]{2}\)$)/i, '$1$2');
+}
+
 export function parseLegacyLeaguePage(html, championship, season, phase, { allowEmpty = false } = {}) {
   if (!options(html, 'Anno').some(option => option.selected && option.value === String(season))) {
     throw new Error(`Stagione Lega Volley inattesa: ${season}`);
@@ -194,7 +199,7 @@ export function parseLegacyLeaguePage(html, championship, season, phase, { allow
       const date = dateParts?.map((part, index) => index ? part.padStart(2, '0') : part).join('-');
       const time = (note.match(/\bore\s+(\d{1,2}:\d{2})/i)?.[1] ?? headerTime)?.padStart(5, '0');
       matches.push({
-        number, home, away, date, time, round: heading.split(/\s+-\s+/)[0], venue: text(cells[5]),
+        number, home, away, date, time, round: heading.split(/\s+-\s+/)[0], venue: venueName(text(cells[5])),
         ...(result && { result }),
         ...(matchId && { detailUrl: `https://ww2.legavolley.it/Tabellino.asp?IdGara=${matchId}` }),
       });

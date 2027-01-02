@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { findUniqueTeamPrefix, mergeFemaleCalendarResults, mergeLegacyLeagueMatches, parseFemaleScoreAndLink, parseLegacyLeaguePage, parseMenLiveScore, parseSuperlegaLiveScore, validateLegacyFixtures } from './lega-volley-source.mjs';
+import { findUniqueTeamPrefix, mergeFemaleCalendarResults, mergeLegacyLeagueMatches, parseFemaleScoreAndLink, parseLegacyLeaguePage, parseMenLiveScore, parseSuperlegaLiveScore, validateLegacyFixtures, venueName } from './lega-volley-source.mjs';
 import { getOfficialMatchDetailUrl } from '../src/match-details.ts';
 
 const page = (rows, phase = '1') => `
@@ -194,4 +194,10 @@ test('reads cup sections without letting an unknown layout hide the leagues', t 
     [['cup', '41285']]);
   assert.deepEqual(parseMenLiveScore(section(1, row(1, 'live', 0, 0)) + section(9, row(2, 'sospesa', 0, 0)))
     .map(match => match.id), ['1']);
+});
+
+test('does not repeat the city in league venue names', () => {
+  assert.equal(venueName('Palasport di Cuneo Cuneo (CN)'), 'Palasport di Cuneo (CN)');
+  assert.equal(venueName('Palazzetto dello sport Porto Viro Porto Viro (RO)'), 'Palazzetto dello sport Porto Viro (RO)');
+  assert.equal(venueName('Palajacazzi Aversa (CE)'), 'Palajacazzi Aversa (CE)');
 });
