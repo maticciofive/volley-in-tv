@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
 import { getCupPath, loadEuropeanCups, type BoxScore, type EuropeanCups, type PlayerStats, type TeamStats } from './european-cups';
 
-function useEuropeanCups(enabled: boolean): { cups?: EuropeanCups; failed: boolean } {
+export function useEuropeanCups(enabled: boolean): { cups?: EuropeanCups; failed: boolean } {
   const [state, setState] = useState<{ cups?: EuropeanCups; failed: boolean }>({ failed: false });
   useEffect(() => {
     if (!enabled) return;
@@ -15,13 +15,15 @@ function useEuropeanCups(enabled: boolean): { cups?: EuropeanCups; failed: boole
   return state;
 }
 
-const cupName = (tournament: string) => tournament.replace(/\s*\|\s*(?:Men|Women)\s*$/i, '');
+export const cupName = (tournament: string) => tournament.replace(/\s*\|\s*(?:Men|Women)\s*$/i, '');
 
 type PathMatches = Parameters<typeof getCupPath>[0];
 
 /** Coppe europee nella pagina squadra: classifica del girone e turni a eliminazione. */
-export function TeamEuropeanCups({ matches, teamId, competition, onMatch }: {
+export function TeamEuropeanCups({ matches, teamId, competition, onMatch, renderPlayed }: {
   matches: PathMatches; teamId: string; competition: string; onMatch: (id: string) => void;
+  /** Gare già giocate nel girone di una coppa, mostrate sotto la sua classifica. */
+  renderPlayed: (tournament: string) => ReactNode;
 }) {
   const plays = matches.some(match => match.id.startsWith('cev-') && match.competition === competition &&
     (match.homeTeamId === teamId || match.awayTeamId === teamId));
@@ -64,6 +66,7 @@ export function TeamEuropeanCups({ matches, teamId, competition, onMatch }: {
               ))}
             </tbody>
           </table>
+          {renderPlayed(pool.tournament)}
           <OfficialLink url={pool.url} />
         </section>
       ))}

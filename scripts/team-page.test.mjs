@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { getTeamGames, getTeamUpdate, isTeamWin, readTeamSlug, teamFromSearch, teamShareUrl, teamSlug } from '../src/team-page.ts';
+import { getTeamGames, getTeamSeason, getTeamUpdate, isTeamWin, readTeamSlug, teamFromSearch, teamShareUrl, teamSlug } from '../src/team-page.ts';
 import { teamSharePages } from './split-feed.mjs';
 
 const team = { competition: 'bm', id: '8387' };
@@ -25,6 +25,17 @@ test('separates results from upcoming games of one team', () => {
   assert.equal(isTeamWin(lost, '2'), true);
   assert.equal(isTeamWin(played[1], '8387'), undefined);
   assert.equal(getTeamUpdate(upcoming, {}), undefined);
+});
+
+test('sums every competition and keeps the league first', () => {
+  const won = { result: { homeSets: 3, awaySets: 1 } };
+  const lost = { result: { homeSets: 1, awaySets: 3 } };
+  const played = [game('4', '2027-01-04'), game('3', '2027-01-03', won), game('2', '2027-01-02', { ...lost, tournament: 'Coppa' }), game('1', '2027-01-01', { ...won, tournament: 'Europa' })];
+  const season = getTeamSeason(played, '8387', { played: 3, won: 2, lost: 1 });
+  assert.deepEqual(season.total, { played: 5, won: 3, lost: 2 });
+  assert.deepEqual(season.competitions.map(item => [item.tournament, item.won, item.lost]), [[undefined, 2, 1], ['Europa', 1, 0], ['Coppa', 0, 1]]);
+  assert.deepEqual(getTeamSeason(played, '8387').total, { played: 3, won: 2, lost: 1 });
+  assert.equal(getTeamSeason([], '8387', { played: 0, won: 0, lost: 0 }).competitions.length, 1);
 });
 
 test('creates a preview page that matches the shared link', () => {

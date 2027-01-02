@@ -58,6 +58,31 @@ export function isTeamWin(match: TeamPageMatch, teamId: string): boolean | undef
   return match.homeTeamId === teamId ? homeWins : !homeWins;
 }
 
+export interface CompetitionRecord { tournament?: string; played: number; won: number; lost: number }
+
+/**
+ * Bilancio della stagione: totale e divisione per competizione, campionato per primo.
+ * Il campionato segue la classifica ufficiale, a meno che le gare con risultato siano già di più.
+ */
+export function getTeamSeason(played: TeamPageMatch[], teamId: string, table?: { played: number; won: number; lost: number }) {
+  const records = new Map<string, CompetitionRecord>();
+  if (table) records.set('', { played: 0, won: 0, lost: 0 });
+  for (const match of [...played].reverse()) {
+    const win = isTeamWin(match, teamId);
+    if (win === undefined) continue;
+    const key = match.tournament ?? '';
+    const record = records.get(key) ?? { ...(match.tournament && { tournament: match.tournament }), played: 0, won: 0, lost: 0 };
+    record.played += 1;
+    record[win ? 'won' : 'lost'] += 1;
+    records.set(key, record);
+  }
+  const league = records.get('');
+  if (league && table && table.played > league.played) records.set('', { played: table.played, won: table.won, lost: table.lost });
+  const competitions = [...records.values()].sort((a, b) => Number(Boolean(a.tournament)) - Number(Boolean(b.tournament)));
+  const sum = (key: 'played' | 'won' | 'lost') => competitions.reduce((total, record) => total + record[key], 0);
+  return { total: { played: sum('played'), won: sum('won'), lost: sum('lost') }, competitions };
+}
+
 /** Aggiornamento più recente tra le fonti della squadra. */
 export function getTeamUpdate(matches: TeamPageMatch[], statuses: SourceStatus): string | undefined {
   return matches.filter(match => !match.tournament).map(match => getMatchUpdate(match, statuses))
