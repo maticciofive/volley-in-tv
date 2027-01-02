@@ -21,6 +21,7 @@ import {
   parseLegacyLeaguePage, mergeLegacyLeagueMatches, findUniqueTeamPrefix,
   parseFemaleScoreAndLink, mergeFemaleCalendarResults, validateLegacyFixtures,
 } from './lega-volley-source.mjs';
+import { applyVenueChanges } from './venue-changes.mjs';
 
 const seasonStartYear = new Date().getUTCMonth() >= 7
   ? new Date().getUTCFullYear()
@@ -1101,7 +1102,15 @@ async function main() {
     });
     const teams = standings.find(table => table.competition === competition && table.group === group)?.teams ?? [];
     const merged = mergeLegacyLeagueMatches(retained, legacyRegular[index], name =>
-      findStandingsTeam(name, teams) ?? findUniqueTeamPrefix(name, teams, getMeaningfulTeamTokens));
+      findStandingsTeam(name, teams) ?? findUniqueTeamPrefix(name, teams, getMeaningfulTeamTokens), {
+      updateSchedule: tracker.statuses[`calendar:${series}:M:${group}`]?.stale === true,
+    });
+    for (const [position, match] of merged.matches.entries()) {
+      const before = retained[position];
+      for (const field of ['venue', 'date', 'time']) {
+        if (match[field] !== before[field]) console.log(`Spostamento Lega ${match.id} ${field}: ${before[field]} -> ${match[field]}`);
+      }
+    }
     if (merged.unmatched.length) console.warn(`Lega Volley ${series} ${group}: ${merged.unmatched.length} gare non associate con certezza: ${merged.unmatched.join('; ')}`);
     fipavMatches = [
       ...fipavMatches.filter(match => match.competition !== competition || match.group !== group),
@@ -1224,7 +1233,7 @@ async function main() {
     const cupIndex = uniqueMatches.findIndex(item => item.id === match.id);
     if (cupIndex >= 0) uniqueMatches[cupIndex] = match;
   }
-  const matches = retainPreviousResults(uniqueMatches
+  const matches = retainPreviousResults(applyVenueChanges(uniqueMatches)
     .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time)), previous?.matches ?? []);
   if (concluded && !matches.some(match => !match.tournament)) {
     console.log(`Calendari ${seasonLabel(seasonStartYear)} non ancora pubblicati: resta la stagione ${seasonLabel(concluded.season)}.`);

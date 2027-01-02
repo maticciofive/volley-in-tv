@@ -204,7 +204,11 @@ export function parseLegacyLeaguePage(html, championship, season, phase, { allow
   return { phases: phases.map(option => option.value), matches };
 }
 
-export function mergeLegacyLeagueMatches(previous, incoming, resolveTeam, { cup = false, createMatch } = {}) {
+/**
+ * Con `updateSchedule` campo, data e ora delle gare da giocare seguono la Lega: serve quando il
+ * calendario FIPAV non è raggiungibile e non riceve più gli spostamenti.
+ */
+export function mergeLegacyLeagueMatches(previous, incoming, resolveTeam, { cup = false, createMatch, updateSchedule = false } = {}) {
   const matches = [...previous];
   const unmatched = [];
   for (const entry of incoming) {
@@ -232,6 +236,10 @@ export function mergeLegacyLeagueMatches(previous, incoming, resolveTeam, { cup 
     const { liveResultSource: _liveResultSource, ...withoutLiveResult } = match;
     matches[index] = {
       ...(entry.result ? withoutLiveResult : match),
+      ...(updateSchedule && !entry.result && !match.result && {
+        ...(entry.venue && { venue: entry.venue }),
+        ...(entry.date && entry.time && { date: entry.date, time: entry.time }),
+      }),
       ...(entry.result && { result: sameScore ? match.result : entry.result }),
       ...(entry.detailUrl && { detailUrl: entry.detailUrl }),
     };
