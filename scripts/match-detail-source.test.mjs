@@ -26,6 +26,7 @@ test('reads completed sets from the men box score and ignores the unplayed ones'
   const box = parseMenBoxScore(page(complete));
   assert.equal(box.date, '2026-12-30');
   assert.deepEqual(box.setPoints, [{ home: 25, away: 20 }, { home: 25, away: 19 }, { home: 25, away: 20 }]);
+  assert.equal(parseMenBoxScore(page(complete, { date: '6/12/2026' })).date, '2026-12-06');
   assert.throws(() => parseMenBoxScore('<html>Object moved</html>'));
 });
 

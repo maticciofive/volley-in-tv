@@ -268,3 +268,7 @@ In automatico il tema è scuro se lo è il dispositivo, e comunque dalle 20 alle
 ## Coppe europee
 
 `scripts/european-cups.mjs` legge dalle pagine ufficiali CEV le classifiche dei gironi di Champions e, per ogni gara finita di una squadra italiana, statistiche di squadra e tabellino. Scrive `public/european-cups.json`, che l'app scarica solo aprendo una squadra o una gara di coppa. Al massimo 12 tabellini nuovi per giro; quelli già letti restano. CEV Cup e Challenge Cup sono a eliminazione diretta: la pagina squadra mostra i turni, ricavati dal calendario. Gli highlights arrivano dal canale YouTube ufficiale della CEV e da quelli delle società.
+
+## Statistiche e tabellino in Serie A
+
+Le gare finite di SuperLega, A1 femminile, A2 maschile e femminile e A3 maschile mostrano la stessa voce «Statistiche e tabellino» delle coppe europee; il link «Dettagli partita» resta sotto il risultato. `scripts/update-box-scores.mjs` legge i tabellini ufficiali delle due Leghe (`scripts/league-box-score.mjs`) e scrive un file per gara in `public/box-scores/<stagione>/`, scaricato solo aprendo la voce. A ogni giro legge al massimo 12 tabellini delle ultime due settimane; quello letto il giorno della gara si rilegge una volta dal giorno dopo. `node scripts/update-box-scores.mjs --tutti` recupera l'intera stagione. L'A3 femminile non ha la voce: la Federazione non pubblica il tabellino.

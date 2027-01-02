@@ -50,7 +50,7 @@ jobs:
       - name: Save refreshed calendars
         id: save-calendars
         run: |
-          if git diff --quiet -- public/matches.json public/feed-manifest.json public/youtube-videos.json public/operation-status.json public/live-worker-status.json && [ -f public/youtube-videos.json ] && git ls-files --error-unmatch public/youtube-videos.json >/dev/null 2>&1; then
+          if git diff --quiet -- public/matches.json public/feed-manifest.json public/youtube-videos.json public/operation-status.json public/live-worker-status.json public/box-scores && [ -f public/youtube-videos.json ] && git ls-files --error-unmatch public/youtube-videos.json >/dev/null 2>&1; then
             echo "Calendar data is unchanged."
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
@@ -59,6 +59,9 @@ jobs:
             git add public/matches.json public/feed-manifest.json public/youtube-videos.json public/operation-status.json
             if [ -f public/european-cups.json ]; then
               git add public/european-cups.json
+            fi
+            if [ -d public/box-scores ]; then
+              git add public/box-scores
             fi
             if [ -d public/seasons ]; then
               git add public/seasons
