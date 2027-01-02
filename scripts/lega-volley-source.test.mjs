@@ -125,6 +125,17 @@ test('preserves partials for the same score, does not overwrite with 0-0, and re
   assert.equal(mergeLegacyLeagueMatches([previous], [], teams).matches[0], previous);
 });
 
+test('follows league venue and date changes only for unplayed matches when asked', () => {
+  const upcoming = { ...previous, result: undefined, venue: 'Vecchio campo', date: '2026-10-18', time: '18:00' };
+  const unplayed = parseLegacyLeaguePage(page(row(1, '0-0')), '999', 2026).matches;
+  const [moved] = mergeLegacyLeagueMatches([upcoming], unplayed, teams, { updateSchedule: true }).matches;
+  assert.deepEqual([moved.venue, moved.date, moved.time], ['Palazzetto', '2026-10-17', '20:30']);
+  const [kept] = mergeLegacyLeagueMatches([upcoming], unplayed, teams).matches;
+  assert.deepEqual([kept.venue, kept.date, kept.time], ['Vecchio campo', '2026-10-18', '18:00']);
+  const played = { ...upcoming, result: previous.result };
+  assert.equal(mergeLegacyLeagueMatches([played], unplayed, teams, { updateSchedule: true }).matches[0].venue, 'Vecchio campo');
+});
+
 test('accepts only official HTTPS match detail links', () => {
   assert.ok(getOfficialMatchDetailUrl('https://www.legavolleyfemminile.it/match-center/123/'));
   assert.ok(getOfficialMatchDetailUrl('https://ww2.legavolley.it/Tabellino.asp?IdGara=42'));
