@@ -3,95 +3,41 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>La pallavolo in TV</title>
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-    />
-    <style>
-      /* 内联样式确保主题色立即生效，避免闪烁 */
-      html,
-      body {
-        margin: 0;
-        padding: 0;
-        width: 100%;
-        height: 100%;
-      }
-      html.light,
-      html.light body {
-        background-color: #ffffff !important;
-        color: #000000;
-      }
-      html.dark,
-      html.dark body {
-        background-color: #1a1a1a !important;
-        color: #ffffff;
-      }
-    </style>
+    <title>VolleyCloud²⁵</title>
+    <meta name="description" content="Calendario del volley italiano: date, orari, risultati e dove vedere in TV e streaming le partite dalla SuperLega alla Serie B." />
+    <meta name="theme-color" content="#1e3a8a" />
     <script>
-      // 在 React 加载前立即设置主题，避免闪烁
+      // Prima del disegno, per non far lampeggiare la pagina bianca. Stessa regola di src/theme.ts.
       (function () {
-        const isInIframe = window.self !== window.top;
-
-        function applyThemeToDOM(theme) {
-          document.documentElement.classList.remove("light", "dark");
-          document.documentElement.classList.add(theme);
-          document.documentElement.setAttribute("data-theme", theme);
-        }
-
-        if (isInIframe) {
-          // 监听父窗口主动推送的主题消息
-          window.addEventListener("message", function (event) {
-            if (event.data && typeof event.data.theme === "string") {
-              const theme = event.data.theme;
-              if (theme === "light" || theme === "dark") {
-                applyThemeToDOM(theme);
-              }
-            }
-          });
-        } else {
-          // 非 iframe 环境，使用默认 light 主题
-          applyThemeToDOM("light");
+        var mode = 'auto', hour = new Date().getHours();
+        try { mode = localStorage.getItem('volley-in-tv-theme') || 'auto'; } catch (error) { /* resta automatico */ }
+        if (mode === 'dark' || (mode !== 'light' && (matchMedia('(prefers-color-scheme: dark)').matches || hour >= 20 || hour < 7))) {
+          document.documentElement.classList.add('scuro');
+          document.documentElement.style.backgroundColor = '#0e1626';
         }
       })();
     </script>
-      <script>
-      (function () {
-        if (window.self === window.top) return;
-        var reported = {};
-        window.addEventListener("error", function (event) {
-          // 资源加载失败的 error 事件没有 message，此处仅上报 JS 运行时错误
-          if (!event || !event.message) return;
-          var key =
-            event.message + "|" + (event.filename || "") + "|" + (event.lineno || 0);
-          if (reported[key]) return; // 相同错误只上报一次，避免渲染循环刷屏
-          reported[key] = true;
-          try {
-            window.parent.postMessage(
-              {
-                type: "sandbox-runtime-error",
-                payload: {
-                  message: String(event.message).slice(0, 500),
-                  filename: event.filename || "",
-                  lineno: event.lineno || 0,
-                  colno: event.colno || 0,
-                  stack:
-                    event.error && event.error.stack
-                      ? String(event.error.stack).slice(0, 2000)
-                      : ""
-                }
-              },
-              "*"
-            );
-          } catch (e) {
-            /* 上报失败不影响页面运行 */
-          }
-        });
-      })();
-    </script>
+    <link rel="canonical" href="https://maticciofive.github.io/volley-in-tv/" />
+    <link rel="icon" type="image/png" href="/icons/sito-192.png" />
+    <link rel="apple-touch-icon" href="/icons/set25-apple-180.png" />
+    <link rel="preconnect" href="https://www.legavolley.it" />
+    <link rel="preconnect" href="https://ww5.legavolleyfemminile.it" />
+    <link rel="preconnect" href="https://volleybox.net" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="Volley 25" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="it_IT" />
+    <meta property="og:title" content="VolleyCloud²⁵" />
+    <meta property="og:description" content="Date, orari, risultati e dove vedere le partite del volley italiano." />
+    <meta property="og:url" content="https://maticciofive.github.io/volley-in-tv/" />
+    <meta property="og:site_name" content="VolleyCloud²⁵" />
+    <meta property="og:image" content="https://maticciofive.github.io/volley-in-tv/icons/anteprima.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

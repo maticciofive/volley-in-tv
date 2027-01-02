@@ -1,0 +1,13 @@
+{
+  // Copia del sito su Cloudflare (Workers Builds): vale per il ramo principale e per le anteprime.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "volley-in-tv",
+  "compatibility_date": "2026-12-17",
+  "observability": { "enabled": true },
+  // Richiesto da "wrangler preview", usato da Workers Builds per i rami secondari.
+  "previews": {},
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
