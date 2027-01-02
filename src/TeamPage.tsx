@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Check, Link2, MapPin, Star } from 'lucide-react';
 import { formatMatchUpdate, type SourceStatus } from './match-update';
-import { getTeamGames, getTeamUpdate, isTeamWin, teamShareUrl, type TeamRef } from './team-page';
+import { getTeamGames, getTeamSeason, getTeamUpdate, isTeamWin, teamShareUrl, type TeamRef } from './team-page';
 import { TeamLogo } from './TeamLogo';
-import { TeamEuropeanCups } from './EuropeanCups';
+import { cupName, TeamEuropeanCups, useEuropeanCups } from './EuropeanCups';
 
 const APP = 'https://maticciofive.github.io/volley-in-tv/';
 const FIRST_GAMES = 5;
@@ -135,6 +135,9 @@ export function TeamPage({ team, competitionName, matches, standings, sourceStat
   const anyGame = upcoming[0] ?? played[0];
   const name = row?.name ?? (anyGame && (anyGame.homeTeamId === team.id ? anyGame.home : anyGame.away));
   const next = upcoming[0];
+  const season = getTeamSeason(played, team.id, row);
+  const { cups } = useEuropeanCups([...played, ...upcoming].some(match => match.id.startsWith('cev-')));
+  const otherCups = [...new Set(played.filter(match => match.tournament && !match.id.startsWith('cev-')).map(match => match.tournament!))];
   const update = getTeamUpdate([...played, ...upcoming], sourceStatus);
   const group = table?.group ?? anyGame?.group;
   const where = next && [...new Set([next.tv, ...(next.streaming ?? [])].filter(Boolean))].join(', ');
@@ -153,7 +156,34 @@ export function TeamPage({ team, competitionName, matches, standings, sourceStat
             <>
               <h2 className="mt-1 break-words text-2xl font-extrabold">{name}</h2>
               <p className="mt-1 text-sm text-blue-200">{competitionName}{group && group !== 'U' ? ` · Girone ${group}` : ''}</p>
-              {row && (
+              {season.competitions.length > 1 ? (
+                <div className="mt-3">
+                  <h3 className="text-xs font-bold uppercase tracking-wide text-blue-200">Totale stagione</h3>
+                  <p className="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+                    <span><b className="text-xl">{season.total.played}</b> giocate</span>
+                    <span><b className="text-xl">{season.total.won}</b> vinte</span>
+                    <span><b className="text-xl">{season.total.lost}</b> perse</span>
+                  </p>
+                  <ul className="mt-3 divide-y divide-white/15 border-t border-white/15">
+                    {season.competitions.map(record => {
+                      const pool = record.tournament ? cups?.pools.find(item => item.tournament === record.tournament &&
+                        item.competition === team.competition && item.teams.some(item => item.id === team.id)) : undefined;
+                      const place = record.tournament ? pool?.teams.find(item => item.id === team.id) : row;
+                      return (
+                        <li key={record.tournament ?? ''} className="py-2 text-sm">
+                          <span className="block font-semibold">{record.tournament ? cupName(record.tournament) : competitionName}
+                            {pool && <span className="font-normal text-blue-200"> · {pool.name.replace(/^Pool\b/i, 'Girone')}</span>}</span>
+                          <span className="mt-0.5 flex flex-wrap gap-x-4">
+                            {place && <><span><b>{place.position}°</b> posto</span><span><b>{place.points}</b> {place.points === 1 ? 'punto' : 'punti'}</span></>}
+                            <span><b>{record.won}</b> {record.won === 1 ? 'vinta' : 'vinte'}</span>
+                            <span><b>{record.lost}</b> {record.lost === 1 ? 'persa' : 'perse'}</span>
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ) : row && (
                 <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
                   <span><b className="text-xl">{row.position}°</b> posto</span>
                   <span><b className="text-xl">{row.points}</b> punti</span>
@@ -221,7 +251,22 @@ export function TeamPage({ team, competitionName, matches, standings, sourceStat
                 </table>
               </section>
             )}
-            <TeamEuropeanCups key={`c-${team.id}`} matches={matches} teamId={team.id} competition={team.competition} onMatch={onMatch} />
+            <TeamEuropeanCups key={`c-${team.id}`} matches={matches} teamId={team.id} competition={team.competition} onMatch={onMatch}
+              renderPlayed={tournament => {
+                const games = played.filter(match => match.tournament === tournament && /\bPool\b/i.test(match.round));
+                return games.length > 0 && (
+                  <div className="border-t border-gray-200">
+                    <h4 className="px-3 pt-3 text-sm font-bold text-blue-900">Gare giocate ({games.length})</h4>
+                    <ul className="divide-y divide-gray-100">
+                      {games.map(match => <GameRow key={match.id} match={match} teamId={team.id} onMatch={onMatch} />)}
+                    </ul>
+                  </div>
+                );
+              }} />
+            {otherCups.map(tournament => (
+              <GameList key={`${tournament}-${team.id}`} title={`${tournament} · gare giocate`} empty="" teamId={team.id} onMatch={onMatch}
+                games={played.filter(match => match.tournament === tournament)} />
+            ))}
             {update && <p className="text-center text-xs text-gray-600">Dati aggiornati al {formatMatchUpdate(update)}</p>}
           </>
         )}
