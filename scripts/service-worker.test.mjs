@@ -39,7 +39,7 @@ function start() {
     navigator: { locks: { request: (_name, task) => { const run = queue.then(task); queue = run.catch(() => {}); return run; } } },
     clients: { claim: async () => {}, matchAll: async () => [{ postMessage: message => messages.push(message.type) }] },
   };
-  vm.runInNewContext(code, { self, caches, fetch, URL, Response, AbortSignal, console: { info() {}, warn() {} } });
+  vm.runInNewContext(code, { self, caches, fetch, URL, Response, AbortController, setTimeout, clearTimeout, console: { info() {}, warn() {} } });
   const dispatch = (type, event = {}) => {
     const work = [];
     let response;
@@ -47,7 +47,7 @@ function start() {
     return { response, done: async () => { await response; await Promise.all(work); } };
   };
   const openApp = () => dispatch('fetch', { request: { method: 'GET', mode: 'navigate', url: scope } });
-  return { site, messages, dispatch, openApp, files: async () => (await (await open('volley-shell-v1')).keys()).map(item => item.url.slice(scope.length)) };
+  return { site, messages, dispatch, openApp, files: async () => (await (await open('volley-shell-v2')).keys()).map(item => item.url.slice(scope.length)) };
 }
 
 test('opens the saved page without waiting for the network', async () => {
@@ -97,12 +97,17 @@ test('has the new version ready before the page reloads, and says when it is not
 });
 
 test('saving the same version again keeps the files of the one still open', async () => {
-  const { site, dispatch, openApp, files } = start();
+  const { site, messages, dispatch, openApp, files } = start();
   await dispatch('install').done();
   site.version = 'B';
   await openApp().done();
   await dispatch('install').done();
+  assert.deepEqual(messages, ['nuova-versione']);
   assert.deepEqual((await files()).sort(), ['', 'assets/index-A.js', 'assets/index-B.js']);
+  // Anche un nuovo service worker avvisa la pagina aperta con la versione precedente.
+  site.version = 'C';
+  await dispatch('install').done();
+  assert.deepEqual(messages, ['nuova-versione', 'nuova-versione']);
 });
 
 test('overlapping saves never leave a page without its files', async () => {
@@ -122,7 +127,7 @@ test('overlapping saves never leave a page without its files', async () => {
 test('ignores a page that is not the app', async () => {
   const { site, messages, dispatch, openApp } = start();
   await dispatch('install').done();
-  site.html = '<html>Accedi alla rete Wi-Fi</html>';
+  site.html = '<link rel="icon" href="/app/icons/a.png"><html>Accedi alla rete Wi-Fi</html>';
   await openApp().done();
   assert.deepEqual(messages, []);
   assert.equal(await (await openApp().response).text(), page('A'));

@@ -1,6 +1,7 @@
 // Apertura immediata, anche senza rete: conserva la pagina, i suoi file e i dettagli delle gare già visti.
 // Il calendario è già salvato dall'app nel dispositivo (src/feed-cache.ts).
-const SHELL = 'volley-shell-v1';
+// Il nome cambia se cambia il modo di salvare: il service worker precedente non deve toccare questa copia.
+const SHELL = 'volley-shell-v2';
 const DETAILS = 'volley-details-v1';
 const scope = self.registration.scope;
 
@@ -15,47 +16,56 @@ function oneAtATime(task) {
   return self.navigator?.locks ? self.navigator.locks.request('volley-shell', task) : task();
 }
 
-/** Conserva la pagina e i suoi file. Restituisce se è diversa da quella già salvata. */
+/** Conserva la pagina e i suoi file. Restituisce la pagina se ne ha sostituita una diversa. */
 async function saveShell(response) {
   const html = await response.clone().text();
   const files = shellFiles(html);
   // Per esempio la pagina di accesso di una rete Wi-Fi.
-  if (!files.length) throw new Error('La pagina ricevuta non è l\'app');
+  if (!/<script[^>]+src="[^"]*\/assets\/[^"]+\.js"/.test(html)) throw new Error('La pagina ricevuta non è l\'app');
   const cache = await caches.open(SHELL);
   const previous = await (await cache.match(scope))?.text();
-  if (previous === html) return false;
   const keep = new Set([scope, ...files, ...shellFiles(previous ?? '')]);
   const missing = [];
   for (const file of files) if (!await cache.match(file)) missing.push(file);
   await cache.addAll(missing);
+  if (previous === html) return undefined;
   await cache.put(scope, response);
   // La versione appena sostituita resta: una pagina che si sta aprendo può ancora chiederne i file.
   for (const request of await cache.keys()) {
     if (!keep.has(request.url)) await cache.delete(request);
   }
-  return true;
+  return previous && html;
 }
 
-/** Scarica la pagina e la conserva per la prossima apertura. Restituisce se è cambiata. */
+/** Scarica la pagina e la conserva per la prossima apertura. */
 function refreshShell() {
   return oneAtATime(async () => {
-    const response = await fetch(scope, { cache: 'no-cache', signal: AbortSignal.timeout(20000) });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    return saveShell(response);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    try {
+      const response = await fetch(scope, { cache: 'no-cache', signal: controller.signal });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return await saveShell(response);
+    } finally {
+      clearTimeout(timeout);
+    }
   });
 }
 
-async function refreshAfterOpening() {
-  if (!await refreshShell()) return;
+async function refreshAndNotify() {
+  const html = await refreshShell();
+  if (!html) return;
   // La pagina appena aperta può passare subito alla versione nuova (src/app-version.ts).
-  for (const client of await self.clients.matchAll({ type: 'window' })) client.postMessage({ type: 'nuova-versione' });
+  for (const client of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) {
+    client.postMessage({ type: 'nuova-versione', html });
+  }
 }
 
 // La copia salvata si mostra subito, senza aspettare la rete; la versione nuova si cerca intanto.
 async function openPage(event) {
   const cached = await caches.match(scope, { cacheName: SHELL });
   if (cached) {
-    event.waitUntil(refreshAfterOpening().catch(error => console.info('Versione nuova non controllata:', error)));
+    event.waitUntil(refreshAndNotify().catch(error => console.info('Versione nuova non controllata:', error)));
     return cached;
   }
   const response = await fetch(scope, { cache: 'no-cache' });
@@ -88,7 +98,7 @@ async function openDetails(request) {
 
 self.addEventListener('install', event => {
   self.skipWaiting();
-  event.waitUntil(refreshShell());
+  event.waitUntil(refreshAndNotify());
 });
 
 self.addEventListener('activate', event => {

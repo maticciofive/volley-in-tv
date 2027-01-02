@@ -8,17 +8,19 @@ export function readAppIcon(html: string): string | undefined {
   return /<link[^>]+rel="icon"[^>]+href="([^"]+)"/.exec(html)?.[1];
 }
 
+function isOtherVersion(html: string): boolean {
+  const current = document.querySelector('script[type="module"][src*="/assets/"]')?.getAttribute('src');
+  const latest = readAppScript(html);
+  const icon = document.querySelector('link[rel="icon"]')?.getAttribute('href');
+  return Boolean(current) && latest !== undefined && (latest !== current || readAppIcon(html) !== icon);
+}
+
 export async function isNewVersionAvailable(): Promise<boolean> {
-  const current = document.querySelector<HTMLScriptElement>('script[type="module"][src*="/assets/"]')?.getAttribute('src');
-  if (!current) return false;
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), 8000);
   try {
     const response = await fetch(import.meta.env.BASE_URL, { cache: 'no-store', credentials: 'omit', signal: controller.signal });
-    const html = response.ok ? await response.text() : '';
-    const latest = readAppScript(html);
-    const icon = document.querySelector('link[rel="icon"]')?.getAttribute('href');
-    return latest !== undefined && (latest !== current || readAppIcon(html) !== icon);
+    return response.ok && isOtherVersion(await response.text());
   } catch {
     // Senza rete si continua con la versione già aperta.
     return false;
@@ -64,7 +66,8 @@ export function switchToNewVersionAtOpening(): void {
     window.addEventListener(type, keepPageOpen, { once: true, passive: true, capture: true });
   }
   navigator.serviceWorker.addEventListener('message', event => {
-    if ((event.data as { type?: unknown } | null)?.type !== 'nuova-versione') return;
+    const message = event.data as { type?: unknown; html?: unknown } | null;
+    if (message?.type !== 'nuova-versione' || typeof message.html !== 'string' || !isOtherVersion(message.html)) return;
     if (!untouched || performance.now() > JUST_OPENED || document.visibilityState !== 'visible') return;
     try {
       // Mai due volte di seguito, anche se i server rispondono con versioni diverse.
