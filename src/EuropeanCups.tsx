@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
+import { BoxScorePanel, SetTabs } from './BoxScorePanel';
 import { getCupPath, loadEuropeanCups, type BoxScore, type EuropeanCups, type PlayerStats, type TeamStats } from './european-cups';
 
 export function useEuropeanCups(enabled: boolean): { cups?: EuropeanCups; failed: boolean } {
@@ -150,12 +151,7 @@ function BoxScoreView({ box, home, away }: { box: BoxScore; home: string; away: 
   const shown = set ? box.sets[set - 1] : box.total;
   return (
     <>
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Statistiche per set">
-        {['Gara', ...box.sets.map((_, index) => `Set ${index + 1}`)].map((label, index) => (
-          <button key={label} type="button" aria-pressed={set === index} onClick={() => setSet(index)}
-            className={`min-h-9 rounded-full border px-3 text-xs font-semibold ${set === index ? 'border-blue-700 bg-blue-700 text-white' : 'border-gray-200 bg-white text-blue-700'}`}>{label}</button>
-        ))}
-      </div>
+      <SetTabs sets={box.sets.length} selected={set} onSelect={setSet} />
       <table className="mt-3 w-full text-sm">
         <thead className="text-xs text-gray-900"><tr><th scope="col" className="w-1/3 pb-1 text-left">{home}</th><td /><th scope="col" className="w-1/3 pb-1 text-right">{away}</th></tr></thead>
         <tbody>
@@ -182,21 +178,12 @@ export function EuropeanBoxScore({ matchId, home, away }: { matchId: string; hom
   const [open, setOpen] = useState(false);
   const { cups, failed } = useEuropeanCups(open);
   const box = cups?.boxScores[matchId];
-  const panel = `tabellino-${matchId}`;
   return (
-    <>
-      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls={panel}
-        className="mt-3 flex w-full items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-left text-sm font-semibold text-blue-900 hover:bg-blue-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">
-        {open ? <ChevronUp size={12} /> : <ChevronDown size={12} />} Statistiche e tabellino
-      </button>
-      {open && (
-        <div id={panel} className="mt-2 rounded-lg border border-blue-100 bg-white px-3 py-3 text-sm text-gray-700">
-          {box ? <BoxScoreView box={box} home={home} away={away} /> : (
-            <p role="status">{failed ? 'Statistiche non raggiungibili: riprova tra poco.'
-              : cups ? 'La CEV non ha ancora pubblicato le statistiche di questa gara.' : 'Caricamento delle statistiche…'}</p>
-          )}
-        </div>
+    <BoxScorePanel matchId={matchId} open={open} onToggle={() => setOpen(!open)}>
+      {box ? <BoxScoreView box={box} home={home} away={away} /> : (
+        <p role="status">{failed ? 'Statistiche non raggiungibili: riprova tra poco.'
+          : cups ? 'La CEV non ha ancora pubblicato le statistiche di questa gara.' : 'Caricamento delle statistiche…'}</p>
       )}
-    </>
+    </BoxScorePanel>
   );
 }

@@ -27,6 +27,8 @@ import {
 } from './followed-leagues';
 import { TeamPage } from './TeamPage';
 import { EuropeanBoxScore } from './EuropeanCups';
+import { LeagueBoxScorePanel } from './LeagueBoxScore';
+import { hasLeagueBoxScore } from './league-box-score';
 import { teamFromSearch, teamSlug, type TeamRef } from './team-page';
 import { matchesOfSeason, readSeasons, seasonLabel, seasonOf } from './seasons';
 import { NotificationSettings } from './NotificationSettings';
@@ -927,6 +929,7 @@ function MatchDetailsCard({ match, comp, isToday, standings, firstLeg, recentRes
         ))}
       </div>
       {match.result && match.id.startsWith('cev-') && <EuropeanBoxScore matchId={match.id} home={match.home} away={match.away} />}
+      {match.result && hasLeagueBoxScore(match) && <LeagueBoxScorePanel match={match} />}
       <>
           <button
             type="button"

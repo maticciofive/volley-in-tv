@@ -31,9 +31,9 @@ export function matchDetailSource(match) {
 export function parseMenBoxScore(html) {
   // Le stesse celle ricorrono più sotto per i giocatori: valgono solo quelle prima della data.
   const names = [...html.split(/<th>\s*Data\s*<\/th>/i)[0].matchAll(
-    /<td\b[^>]*\bclass=["']DettaglioA["'][^>]*>([\s\S]*?)<\/td>\s*<td\b[^>]*\bid=["']HighCol["'][^>]*>([\s\S]*?)<\/td>/gi)]
+    /<td\b[^>]*\bclass=["']DettaglioA["'][^>]*>([\s\S]*?)<\/td>\s*<td\b[^>]*\b(?:id|class)=["']HighCol["'][^>]*>([\s\S]*?)<\/td>/gi)]
     .map(([, name, sets]) => ({ name: text(name), sets: text(sets) }));
-  const date = html.match(/<th>\s*Data\s*<\/th>[\s\S]*?<td\b[^>]*>\s*(\d{2})\/(\d{2})\/(\d{4})/i);
+  const date = html.match(/<th>\s*Data\s*<\/th>[\s\S]*?<td\b[^>]*>\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/i);
   const table = html.match(/<th\b[^>]*>\s*Set\.*\s*<\/th>\s*<th\b[^>]*>\s*Durata\s*<\/th>([\s\S]*?)<th\b[^>]*>\s*TOT\s*<\/th>/i)?.[1];
   if (names.length !== 2 || !names.every(team => team.name && /^[0-3]$/.test(team.sets)) || !date || !table) {
     throw new Error('Tabellino maschile non riconosciuto');
@@ -48,9 +48,14 @@ export function parseMenBoxScore(html) {
     setPoints.push({ home: Number(points[1]), away: Number(points[2]) });
   }
   return {
-    home: names[0].name, away: names[1].name, date: `${date[3]}-${date[2]}-${date[1]}`,
+    home: names[0].name, away: names[1].name, date: `${date[3]}-${date[2].padStart(2, '0')}-${date[1].padStart(2, '0')}`,
     homeSets: Number(names[0].sets), awaySets: Number(names[1].sets), setPoints,
   };
+}
+
+export function sameTeam(first, second) {
+  const [a, b] = [normalize(first), normalize(second)];
+  return a === b || a.split(' ').some(word => word.length >= 5 && word !== 'volley' && b.split(' ').includes(word));
 }
 
 /** Parziali della gara indicata, solo se squadre, data e risultato coincidono; altrimenti niente. */
@@ -60,10 +65,7 @@ export function readSetPoints(html, match, kind) {
     score = completedWomenResult(womenMatchScore(html, { home: match.home, away: match.away }, match.date));
   } else {
     const box = parseMenBoxScore(html);
-    const same = ['home', 'away'].every(side => {
-      const [a, b] = [normalize(box[side]), normalize(match[side])];
-      return a === b || a.split(' ').some(word => word.length >= 5 && word !== 'volley' && b.split(' ').includes(word));
-    });
+    const same = ['home', 'away'].every(side => sameTeam(box[side], match[side]));
     if (box.date !== match.date || !same) throw new Error(`Tabellino di un'altra gara: ${box.home} - ${box.away}, ${box.date}`);
     score = box;
   }
