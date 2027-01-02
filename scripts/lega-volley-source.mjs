@@ -210,8 +210,8 @@ export function parseLegacyLeaguePage(html, championship, season, phase, { allow
 }
 
 /**
- * Con `updateSchedule` campo, data e ora delle gare da giocare seguono la Lega: serve quando il
- * calendario FIPAV non è raggiungibile e non riceve più gli spostamenti.
+ * Con `updateSchedule` campo, data e ora delle gare da giocare seguono la Lega, che per la
+ * Serie A maschile è il riferimento; il calendario FIPAV resta di riserva.
  */
 export function mergeLegacyLeagueMatches(previous, incoming, resolveTeam, { cup = false, createMatch, updateSchedule = false } = {}) {
   const matches = [...previous];
