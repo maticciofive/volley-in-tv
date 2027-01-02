@@ -3,6 +3,11 @@ export function readAppScript(html: string): string | undefined {
   return /<script[^>]+src="([^"]*\/assets\/[^"]+\.js)"/.exec(html)?.[1];
 }
 
+/** Icona della scheda: può cambiare anche quando il file principale resta uguale. */
+export function readAppIcon(html: string): string | undefined {
+  return /<link[^>]+rel="icon"[^>]+href="([^"]+)"/.exec(html)?.[1];
+}
+
 export async function isNewVersionAvailable(): Promise<boolean> {
   const current = document.querySelector<HTMLScriptElement>('script[type="module"][src*="/assets/"]')?.getAttribute('src');
   if (!current) return false;
@@ -10,8 +15,10 @@ export async function isNewVersionAvailable(): Promise<boolean> {
   const timeout = window.setTimeout(() => controller.abort(), 8000);
   try {
     const response = await fetch(import.meta.env.BASE_URL, { cache: 'no-store', credentials: 'omit', signal: controller.signal });
-    const latest = response.ok ? readAppScript(await response.text()) : undefined;
-    return latest !== undefined && latest !== current;
+    const html = response.ok ? await response.text() : '';
+    const latest = readAppScript(html);
+    const icon = document.querySelector('link[rel="icon"]')?.getAttribute('href');
+    return latest !== undefined && (latest !== current || readAppIcon(html) !== icon);
   } catch {
     // Senza rete si continua con la versione già aperta.
     return false;
