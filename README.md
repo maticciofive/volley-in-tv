@@ -22,7 +22,7 @@
 
 ## A che ora gioca la mia squadra? E dove la vedo?
 
-Un calendario qui, un altro là, il canale chissà dove: a volte trovare una partita è più combattuto di un tie-break. **La Pallavolo in TV** mette in campo **oltre 5.000 partite** di **9 campionati** e chiude il punto in pochi secondi.
+Un calendario qui, un altro là, il canale chissà dove: a volte trovare una partita è più combattuto di un tie-break. **La Pallavolo in TV** mette in campo **oltre 5.000 partite** di **9 campionati**, più le **coppe europee** delle squadre italiane, e chiude il punto in pochi secondi.
 
 Niente app da installare, niente registrazione. Apri la pagina, cerchi la tua squadra, sei pronto per il fischio d'inizio.
 
@@ -49,6 +49,14 @@ Niente app da installare, niente registrazione. Apri la pagina, cerchi la tua sq
 | Serie B | Serie B1 |
 | | Serie B2 |
 
+| Coppe europee maschili | Coppe europee femminili |
+| --- | --- |
+| Champions League | Champions League |
+| CEV Cup | CEV Cup |
+| Challenge Cup | Challenge Cup |
+
+Delle coppe europee trovi le gare delle squadre italiane, con i dati ufficiali della CEV. Si possono seguire come un campionato.
+
 Ci sono i big match del sabato sera e c'è la B del palazzetto sotto casa. Compaiono anche le gare di Coppa Italia presenti nelle fonti.
 
 ## Dati veri, niente palloni a caso
@@ -59,13 +67,13 @@ Ci sono i big match del sabato sera e c'è la B del palazzetto sotto casa. Compa
 
 Le fonti possono ritardare o non essere raggiungibili: in quel caso restano gli ultimi dati validi, con la data di aggiornamento su ogni scheda.
 
-> Progetto indipendente: non è un sito ufficiale e non è affiliato a FIPAV o alle Leghe.
+> Progetto indipendente: non è un sito ufficiale e non è affiliato a FIPAV, alle Leghe o alla CEV.
 
 ## Come funziona
 
 ```mermaid
 flowchart LR
-    A["Fonti FIPAV, Leghe e YouTube"] --> B["Script di aggiornamento"]
+    A["Fonti FIPAV, Leghe, CEV e YouTube"] --> B["Script di aggiornamento"]
     B --> C["public/matches.json"]
     C --> D["Build Vite"]
     D --> E["GitHub Pages"]
