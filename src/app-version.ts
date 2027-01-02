@@ -27,6 +27,48 @@ export async function isNewVersionAvailable(): Promise<boolean> {
   }
 }
 
+/** Il service worker apre la copia salvata: prima di ricaricare deve avere quella nuova. */
+export async function reloadWithNewVersion(): Promise<void> {
+  const worker = navigator.serviceWorker?.controller;
+  if (worker) {
+    await new Promise<void>(resolve => {
+      const channel = new MessageChannel();
+      channel.port1.onmessage = () => resolve();
+      window.setTimeout(resolve, 5000);
+      worker.postMessage({ type: 'aggiorna' }, [channel.port2]);
+    });
+  }
+  window.location.reload();
+}
+
+const JUST_OPENED = 10_000;
+const RELOADED_KEY = 'volley-in-tv-ricaricata';
+
+/**
+ * L'app si apre subito con la copia salvata. Se intanto arriva una versione nuova si passa a quella,
+ * ma solo appena aperta e non ancora toccata; altrimenti comparirà alla prossima apertura.
+ */
+export function switchToNewVersionAtOpening(): void {
+  if (!('serviceWorker' in navigator)) return;
+  // Un indirizzo con una gara o una squadra viene consumato dall'app: ricaricando si perderebbe.
+  let untouched = window.location.search === '';
+  for (const type of ['pointerdown', 'touchstart', 'wheel', 'keydown']) {
+    window.addEventListener(type, () => { untouched = false; }, { once: true, passive: true, capture: true });
+  }
+  navigator.serviceWorker.addEventListener('message', event => {
+    if ((event.data as { type?: unknown } | null)?.type !== 'nuova-versione') return;
+    if (!untouched || performance.now() > JUST_OPENED || document.visibilityState !== 'visible') return;
+    try {
+      // Mai due volte di seguito, anche se i server rispondono con versioni diverse.
+      if (Date.now() - Number(window.sessionStorage.getItem(RELOADED_KEY) ?? 0) < 60_000) return;
+      window.sessionStorage.setItem(RELOADED_KEY, String(Date.now()));
+    } catch {
+      return;
+    }
+    window.location.reload();
+  });
+}
+
 const AWAY_BEFORE_RELOAD = 10 * 60_000;
 
 /** L'app salvata in Home può restare in memoria per giorni: al ritorno, dopo una pausa, si carica la versione nuova. */
@@ -38,6 +80,6 @@ export function reloadWhenOutdated(): void {
       return;
     }
     if (!hiddenAt || Date.now() - hiddenAt < AWAY_BEFORE_RELOAD) return;
-    void isNewVersionAvailable().then(available => { if (available) window.location.reload(); });
+    void isNewVersionAvailable().then(available => { if (available) void reloadWithNewVersion(); });
   });
 }

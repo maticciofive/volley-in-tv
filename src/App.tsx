@@ -17,7 +17,7 @@ import { CLOCK_SKEW_MS, getCurrentLiveScore, getLiveMatches, getOfficialLiveScor
 import { getForecastSnapshot, isForecastSnapshot, type ForecastSnapshot } from './forecast-snapshots';
 import { applyDetails, areDetailsPending, loadMonthDetails, readDetailRevisions, type DetailRevisions, type LoadedDetails } from './feed-details';
 import { InstallApp } from './InstallApp';
-import { isNewVersionAvailable } from './app-version';
+import { isNewVersionAvailable, reloadWithNewVersion } from './app-version';
 import { NoticeLink } from './NoticeLink';
 import { ThemeButton } from './ThemeButton';
 import { EUROPEAN_CUPS, europeanCupOf } from './european-cup-codes';
@@ -1915,7 +1915,7 @@ export default function App() {
   const refreshByHand = async () => {
     setManualRefresh('running');
     if (await isNewVersionAvailable()) {
-      window.location.reload();
+      await reloadWithNewVersion();
       return;
     }
     setManualRefresh(await refreshData(true) ?? null);

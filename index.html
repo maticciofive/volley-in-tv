@@ -38,7 +38,24 @@
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Prima schermata, visibile mentre l'app si carica: stessa testata di src/App.tsx, che la sostituisce. -->
+    <div id="root">
+      <div class="min-h-screen bg-gray-50">
+        <header class="bg-gradient-to-r from-blue-900 via-indigo-900 to-purple-900 text-white shadow-xl">
+          <div class="max-w-7xl mx-auto px-4 py-6 sm:py-8">
+            <div class="flex flex-col sm:flex-row items-center gap-4">
+              <img src="/icons/set25-apple-180.png" alt="VolleyCloud 25" width="88" height="88" class="h-20 w-20 shrink-0 rounded-[22%] shadow-lg ring-1 ring-white/25 sm:h-[88px] sm:w-[88px]" />
+              <div class="text-center sm:text-left flex-1">
+                <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight">Il Volley Nazionale</h1>
+                <p class="mt-1 text-base font-semibold text-white sm:text-lg">Dalla SuperLega alla Serie B</p>
+                <p class="text-sm text-blue-200 sm:text-base">Partita dopo Partita</p>
+                <p class="mt-1 text-blue-300 text-xs">Caricamento calendari...</p>
+              </div>
+            </div>
+          </div>
+        </header>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

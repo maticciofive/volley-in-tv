@@ -1,9 +1,8 @@
-// Apertura senza rete: conserva la pagina, i suoi file e i dettagli delle gare già visti.
+// Apertura immediata, anche senza rete: conserva la pagina, i suoi file e i dettagli delle gare già visti.
 // Il calendario è già salvato dall'app nel dispositivo (src/feed-cache.ts).
 const SHELL = 'volley-shell-v1';
 const DETAILS = 'volley-details-v1';
 const scope = self.registration.scope;
-const NETWORK_TIMEOUT = 5000;
 
 function shellFiles(html) {
   const files = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(match => new URL(match[1], scope))
@@ -16,31 +15,44 @@ async function saveShell(response) {
   const files = shellFiles(html);
   if (!files.length) return;
   const cache = await caches.open(SHELL);
+  const previous = await cache.match(scope);
+  const keep = new Set([scope, ...files, ...(previous ? shellFiles(await previous.text()) : [])]);
   const missing = [];
   for (const file of files) if (!await cache.match(file)) missing.push(file);
   await cache.addAll(missing);
   await cache.put(scope, response);
-  // La versione precedente si elimina solo quando la nuova è completa.
+  // La versione appena sostituita resta: una pagina che si sta aprendo può ancora chiederne i file.
   for (const request of await cache.keys()) {
-    if (request.url !== scope && !files.includes(request.url)) await cache.delete(request);
+    if (!keep.has(request.url)) await cache.delete(request);
   }
 }
 
+/** Scarica la pagina e, se è cambiata, la conserva per la prossima apertura. Restituisce se è cambiata. */
+async function refreshShell() {
+  const response = await fetch(scope, { cache: 'no-cache' });
+  if (!response.ok) return false;
+  const saved = await caches.match(scope, { cacheName: SHELL });
+  if (saved && await saved.text() === await response.clone().text()) return false;
+  await saveShell(response);
+  return true;
+}
+
+async function refreshAfterOpening() {
+  if (!await refreshShell()) return;
+  // La pagina appena aperta può passare subito alla versione nuova (src/app-version.ts).
+  for (const client of await self.clients.matchAll({ type: 'window' })) client.postMessage({ type: 'nuova-versione' });
+}
+
+// La copia salvata si mostra subito, senza aspettare la rete; la versione nuova si cerca intanto.
 async function openPage(event) {
   const cached = await caches.match(scope, { cacheName: SHELL });
-  const controller = new AbortController();
-  const timeout = cached && setTimeout(() => controller.abort(), NETWORK_TIMEOUT);
-  try {
-    const response = await fetch(scope, { cache: 'no-cache', signal: controller.signal });
-    if (!response.ok) return cached ?? response;
-    event.waitUntil(saveShell(response.clone()).catch(error => console.warn('Copia offline non aggiornata:', error)));
-    return response;
-  } catch (error) {
-    if (cached) return cached;
-    throw error;
-  } finally {
-    clearTimeout(timeout);
+  if (cached) {
+    event.waitUntil(refreshAfterOpening().catch(error => console.info('Versione nuova non controllata:', error)));
+    return cached;
   }
+  const response = await fetch(scope, { cache: 'no-cache' });
+  if (response.ok) event.waitUntil(saveShell(response.clone()).catch(error => console.warn('Copia offline non aggiornata:', error)));
+  return response;
 }
 
 async function openShellFile(request) {
@@ -92,6 +104,14 @@ self.addEventListener('fetch', event => {
   }
   else if (/^(?:seasons\/\d{4}\/)?details\//.test(path)) event.respondWith(openDetails(request));
   else if (/^(?:assets|icons)\//.test(path)) event.respondWith(openShellFile(request));
+});
+
+// Prima di ricaricarsi, la pagina chiede che la versione nuova sia già salvata.
+self.addEventListener('message', event => {
+  if (event.data?.type !== 'aggiorna') return;
+  event.waitUntil(refreshShell()
+    .catch(error => console.warn('Versione nuova non salvata:', error))
+    .then(() => event.ports[0]?.postMessage('fatto')));
 });
 
 self.addEventListener('push', event => {

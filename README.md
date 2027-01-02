@@ -208,6 +208,8 @@ quando si apre una gara di quel mese. Se i file leggeri mancano, l'app usa il ca
 
 `public/manifest.webmanifest` e `public/sw.js` permettono di aggiungere il sito alla schermata Home e di aprirlo senza
 rete: la pagina e i dettagli già visti restano nel dispositivo, il calendario era già salvato dall'app.
+L'app si apre subito con la copia salvata e cerca intanto la versione nuova: se la trova passa a quella, purché sia
+appena aperta e non ancora toccata, altrimenti la mostra alla prossima apertura.
 
 ## Avvisi sul telefono
 
