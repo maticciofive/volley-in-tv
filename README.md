@@ -1,4 +1,6 @@
-<h1 align="center">🏐 La Pallavolo in TV</h1>
+<h1 align="center">🏐 La Pallavolo Nazionale</h1>
+
+<h3 align="center">VolleyCloud²⁵</h3>
 
 <p align="center">
   <strong>Tutto il volley italiano. Una pagina sola.</strong>
@@ -17,12 +19,12 @@
 </p>
 
 <p align="center">
-  <a href="https://maticciofive.github.io/volley-in-tv/"><img alt="La Pallavolo in TV: calendario settimanale con ricerca, squadre preferite e filtri per campionato" src="docs/screenshot.png" width="900"></a>
+  <a href="https://maticciofive.github.io/volley-in-tv/"><img alt="VolleyCloud²⁵: calendario settimanale con ricerca, squadre preferite e filtri per campionato" src="docs/screenshot.png" width="900"></a>
 </p>
 
 ## A che ora gioca la mia squadra? E dove la vedo?
 
-Un calendario qui, un altro là, il canale chissà dove: a volte trovare una partita è più combattuto di un tie-break. **La Pallavolo in TV** mette in campo **oltre 5.000 partite** di **9 campionati**, più le **coppe europee** delle squadre italiane, e chiude il punto in pochi secondi.
+Un calendario qui, un altro là, il canale chissà dove: a volte trovare una partita è più combattuto di un tie-break. **VolleyCloud²⁵** mette in campo **oltre 5.000 partite** di **9 campionati**, più le **coppe europee** delle squadre italiane, e chiude il punto in pochi secondi.
 
 Niente app da installare, niente registrazione. Apri la pagina, cerchi la tua squadra, sei pronto per il fischio d'inizio.
 
