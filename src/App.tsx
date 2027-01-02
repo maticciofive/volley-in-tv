@@ -20,7 +20,8 @@ import { InstallApp } from './InstallApp';
 import { isNewVersionAvailable } from './app-version';
 import { NoticeLink } from './NoticeLink';
 import { ThemeButton } from './ThemeButton';
-import { FollowedLeagues } from './FollowedLeagues';
+import { EUROPEAN_CUPS, europeanCupOf } from './european-cup-codes';
+import { FollowedLeagues, type LeagueOption } from './FollowedLeagues';
 import {
   addLeague, ALL_GROUPS, isInLeagues, leagueKey, ONLY_LEAGUES_KEY, readFollowedLeagues, readLeagueSlug, writeFollowedLeagues, type FollowedLeague,
 } from './followed-leagues';
@@ -2089,15 +2090,19 @@ export default function App() {
       value: string;
       competition: CompetitionKey;
       tournament: string;
+      name?: string;
     }>();
     for (const match of matches) {
       if (!match.tournament) continue;
-      const value = `cup:${match.competition}:${match.tournament}`;
+      const european = europeanCupOf(match.id);
+      // Le coppe europee usano lo stesso codice dei campionati seguiti.
+      const value = european ? leagueKey({ competition: european.code, group: ALL_GROUPS }) : `cup:${match.competition}:${match.tournament}`;
       if (!filters.has(value)) {
         filters.set(value, {
           value,
           competition: match.competition,
           tournament: match.tournament,
+          ...(european && { name: european.name }),
         });
       }
     }
@@ -2108,7 +2113,13 @@ export default function App() {
     );
   }, [matches]);
   const selectedCupFilter = useMemo(
-    () => cupFilters.find(cup => cup.value === selectedGroup),
+    () => {
+      const found = cupFilters.find(cup => cup.value === selectedGroup);
+      if (found) return found;
+      // Coppa senza squadre italiane in calendario: resta apribile, ma vuota.
+      const european = EUROPEAN_CUPS.find(cup => leagueKey({ competition: cup.code, group: ALL_GROUPS }) === selectedGroup);
+      return european && { value: selectedGroup, competition: european.competition, tournament: european.name, name: european.name };
+    },
     [cupFilters, selectedGroup]
   );
 
@@ -2409,12 +2420,12 @@ export default function App() {
     window.history.replaceState(null, '', window.location.pathname);
   }, [requestedMatch, matches]);
 
-  const leagueOptions = useMemo(() => competitions.map(comp => {
+  const leagueOptions = useMemo<LeagueOption[]>(() => [...competitions.map(comp => {
     const tables = standings.filter(table => table.competition === comp.key)
       .sort((a, b) => a.group.localeCompare(b.group, 'it', { numeric: true }));
     return { competition: comp.key as string, name: comp.name,
       groups: tables.length > 1 ? tables.map(table => ({ id: table.group, label: getGroupLabel(table, table.group) })) : [] };
-  }), [standings]);
+  }), ...EUROPEAN_CUPS.map(cup => ({ competition: cup.code, name: cup.name, groups: [], european: true }))], [standings]);
   const [openedCompetition, setOpenedCompetition] = useState<string | null>(null);
   const openedLeague = selectedGroup || (openedCompetition && selectedCompetitions.length === 1 && selectedCompetitions[0] === openedCompetition
     ? `${openedCompetition}:${ALL_GROUPS}` : null);
@@ -2422,10 +2433,11 @@ export default function App() {
     setChosenTeam(null);
     setSearchTerm('');
     setSelectedDate(null);
-    const key = competitions.find(comp => comp.key === league?.competition)?.key;
-    setOpenedCompetition(key ?? null);
+    const cup = EUROPEAN_CUPS.find(item => item.code === league?.competition);
+    const key = cup?.competition ?? competitions.find(comp => comp.key === league?.competition)?.key;
+    setOpenedCompetition(cup ? null : key ?? null);
     setSelectedCompetitions(key ? [key] : competitions.map(comp => comp.key));
-    setSelectedGroup(league && league.group !== ALL_GROUPS ? leagueKey(league) : '');
+    setSelectedGroup(league && (cup || league.group !== ALL_GROUPS) ? leagueKey(league) : '');
     if (!key) return;
     if (onlyLeagues && league && !leagues.some(item => item.competition === league.competition)) setOnlyLeaguesChosen(false);
     setCurrentWeekStart(getCurrentWeekStart());
@@ -3035,7 +3047,7 @@ export default function App() {
               )}
               {selectedCupFilter && (
                 <p className="mt-2 text-xs text-gray-600">
-                  Mostra le prossime gare non disputate di {selectedCupFilter.tournament} per {getCompetition(selectedCupFilter.competition).name}. Le gare giocate sono raccolte nell’elenco qui sotto.
+                  Mostra le prossime gare non disputate di {selectedCupFilter.name ?? selectedCupFilter.tournament} per {getCompetition(selectedCupFilter.competition).name}. Le gare giocate sono raccolte nell’elenco qui sotto.
                 </p>
               )}
             </div>
@@ -3101,7 +3113,7 @@ export default function App() {
             <div className="mt-4">
               <MatchSummary
                 matches={summaryMatches.filter(match => {
-                  if (onlyLeagues && !isInLeagues({ competition: match.competitionKey, group: match.group }, leagues)) return false;
+                  if (onlyLeagues && !isInLeagues({ id: match.id, competition: match.competitionKey, group: match.group }, leagues)) return false;
                   const referenceDate = selectedDate ?? getTodayString();
                   const reference = new Date(`${referenceDate}T12:00:00`);
                   const previous = new Date(reference);
@@ -3123,7 +3135,7 @@ export default function App() {
       <main id="risultati-calendario" className="max-w-7xl mx-auto px-4 py-6">
         {(onlyLeagues || openedLeague) && !selectedTeam && !deferredSearchTerm.trim() && (
           <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 rounded-xl border border-blue-200 bg-blue-50 px-4 py-1 text-sm text-blue-950">
-            <span className="py-1">🏆 {openedLeague ? `Vedi solo: ${selectedCupFilter?.tournament ?? [getCompetition(selectedCompetitions[0]).name, selectedGroupTable && getGroupLabel(selectedGroupTable, selectedGroupTable.group)].filter(Boolean).join(', ')}` : `Vedi solo i campionati che segui (${leagues.length})`}</span>
+            <span className="py-1">🏆 {openedLeague ? `Vedi solo: ${selectedCupFilter?.name ?? selectedCupFilter?.tournament ?? [getCompetition(selectedCompetitions[0]).name, selectedGroupTable && getGroupLabel(selectedGroupTable, selectedGroupTable.group)].filter(Boolean).join(', ')}` : `Vedi solo i campionati che segui (${leagues.length})`}</span>
             <button type="button" onClick={() => { if (openedLeague) openLeague(null); else changeOnlyLeagues(false); }} className="min-h-11 font-bold text-blue-800 underline underline-offset-4">Mostra tutti</button>
           </div>
         )}
@@ -3164,7 +3176,9 @@ export default function App() {
                 <div className="text-6xl mb-4">🏐</div>
                 <h3 className="text-xl font-bold text-gray-700">Nessuna partita trovata</h3>
                 <p className="text-gray-500 mt-2">
-                  {selectedGroup || selectedTeam
+                  {selectedCupFilter?.name && !playedMatches.length
+                    ? 'In questa coppa non ci sono gare di squadre italiane in calendario.'
+                    : selectedGroup || selectedTeam
                     ? 'Non ci sono altre partite future per questa selezione. Prova un altro girone o una squadra.'
                     : 'Prova a modificare i filtri o cambiare settimana'}
                 </p>

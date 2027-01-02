@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { addLeague, isInLeagues, readFollowedLeagues, readLeagueSlug } from '../src/followed-leagues.ts';
-import { findLeagueEvents } from '../workers/push/events.js';
+import { findLeagueEvents, wantsEvent } from '../workers/push/events.js';
 import { createHub, receiver, subscriptionRequest } from './push-test-helpers.mjs';
 
 const F = { competition: 'bm', group: 'F' };
@@ -75,4 +75,27 @@ test('sends one summary only to those who follow the championship', async () => 
   await hub.check(games.map(item => ({ ...item, result: '3-0' })), at('10T09:00'));
   assert.deepEqual(titles(other), ['Avvisi attivi']);
   assert.deepEqual(hub.newsRecipients({ competition: 'bm' }), [other]);
+});
+
+test('follows the European cups like a championship', () => {
+  const cup = (id, extra = {}) => game(id, { competition: 'superlega', group: 'Coppe Europee', label: 'CEV Champions League 2027 | Men', ...extra });
+  const champions = cup('cev-champions-league-men-1');
+  const challenge = cup('cev-cev-volleyball-challenge-cup-women-2', { competition: 'a1f' });
+  const CLM = { competition: 'clm', group: '*' };
+  assert.equal(isInLeagues(champions, [CLM]), true);
+  assert.equal(isInLeagues(champions, [{ competition: 'superlega', group: '*' }]), true);
+  assert.equal(isInLeagues(challenge, [CLM]), false);
+  assert.equal(isInLeagues(challenge, [{ competition: 'chf', group: '*' }]), true);
+  assert.equal(isInLeagues(cup('cev-cev-volleyball-cup-men-3'), [{ competition: 'cevm', group: '*' }]), true);
+  assert.deepEqual(readLeagueSlug('clm'), CLM);
+
+  const [day] = pick(findLeagueEvents([champions], at('09T10:00')), 'clm:*');
+  assert.equal(day.title, 'Oggi: Champions League maschile');
+  assert.equal(day.url, '?campionato=clm');
+  const follower = leagues => ({ events: ['start', 'result'], teams: [], matches: [], leagues });
+  const received = (games, leagues) => findLeagueEvents(games, at('09T10:00')).filter(event => wantsEvent(follower(leagues), event)).map(event => event.league);
+  assert.deepEqual(received([champions], ['clm:*']), ['clm:*']);
+  // Stesse gare: un riepilogo solo. Con anche il campionato nello stesso giorno restano distinti.
+  assert.deepEqual(received([champions], ['clm:*', 'superlega:*']), ['superlega:*']);
+  assert.deepEqual(received([champions, game('9', { competition: 'superlega', group: 'U' })], ['clm:*', 'superlega:*']).sort(), ['clm:*', 'superlega:*']);
 });

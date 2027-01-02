@@ -7,6 +7,7 @@ export interface LeagueOption {
   name: string;
   /** Vuoto se il campionato ha un girone unico. */
   groups: { id: string; label: string }[];
+  european?: boolean;
 }
 
 export function FollowedLeagues({ leagues, options, error, only, opened, onAdd, onRemove, onOnly, onOpen }: {
@@ -49,7 +50,11 @@ export function FollowedLeagues({ leagues, options, error, only, opened, onAdd, 
               <select value={competition} onChange={event => { setCompetition(event.target.value); setGroup(ALL_GROUPS); }}
                 className="mt-1 w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 font-normal text-gray-800">
                 <option value="">Scegli…</option>
-                {options.map(item => <option key={item.competition} value={item.competition}>{item.name}</option>)}
+                {[{ label: 'Campionati', european: false }, { label: 'Coppe europee', european: true }].map(({ label, european }) => (
+                  <optgroup key={label} label={label}>
+                    {options.filter(item => Boolean(item.european) === european).map(item => <option key={item.competition} value={item.competition}>{item.name}</option>)}
+                  </optgroup>
+                ))}
               </select>
             </label>
             <label className={`block font-semibold text-gray-900 ${option?.groups.length ? '' : 'hidden sm:invisible sm:block'}`}>
@@ -65,6 +70,7 @@ export function FollowedLeagues({ leagues, options, error, only, opened, onAdd, 
               {option && followed ? 'Già seguito' : 'Segui'}
             </button>
           </div>
+          {option?.european && <p className="mt-2 text-xs text-gray-600">Delle coppe europee trovi le gare delle squadre italiane.</p>}
           {leagues.length > 0 && (
             <>
               <ul className="mt-3 space-y-2">

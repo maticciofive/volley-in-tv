@@ -1,3 +1,5 @@
+import { EUROPEAN_CUPS, europeanCupOf } from '../../src/european-cup-codes.ts';
+
 export const EVENT_KINDS = ['start', 'result', 'highlights', 'news'];
 const START_MINUTES = 15;
 
@@ -41,6 +43,7 @@ export function findEvents(matches, now) {
 const leagueNames = {
   superlega: 'SuperLega', a1f: 'Serie A1 femminile', a2m: 'Serie A2 maschile', a2f: 'Serie A2 femminile', a3m: 'Serie A3 maschile',
   a3f: 'Serie A3 femminile', bm: 'Serie B maschile', b1f: 'Serie B1 femminile', b2f: 'Serie B2 femminile',
+  ...Object.fromEntries(EUROPEAN_CUPS.map(cup => [cup.code, cup.name])),
 };
 
 function listGames(texts) {
@@ -67,16 +70,20 @@ export function findLeagueEvents(matches, now) {
     if (match.date !== today && match.date !== yesterday) continue;
     // Le coppe rientrano solo in chi segue tutta la categoria.
     const groups = ['*', ...(/^[A-Za-z0-9]{1,3}$/.test(match.group ?? '') ? [match.group] : [])];
-    for (const group of groups) {
-      const id = `${match.competition}:${group}:${match.date}`;
-      if (!days.has(id)) days.set(id, { id, competition: match.competition, group, date: match.date, games: [] });
+    const cup = europeanCupOf(match.id);
+    const leagues = [...groups.map(group => ({ competition: match.competition, group })), ...(cup ? [{ competition: cup.code, group: '*', cup }] : [])];
+    for (const { competition, group, cup } of leagues) {
+      const id = `${competition}:${group}:${match.date}`;
+      if (!days.has(id)) days.set(id, { id, competition, group, cup, date: match.date, games: [] });
       days.get(id).games.push(match);
     }
   }
-  return [...days.values()].flatMap(({ id, competition, group, date, games }) => {
+  return [...days.values()].flatMap(({ id, competition, group, cup, date, games }) => {
     const labels = [...new Set(games.map(game => game.label))];
-    const name = `${labels.length === 1 ? labels[0] : leagueNames[competition] ?? competition}${group === '*' || group === 'U' ? '' : `, girone ${group}`}`;
-    const base = { league: `${competition}:${group}`, url: `?campionato=${competition}${group === '*' ? '' : `-${group}`}` };
+    const name = `${labels.length === 1 && !cup ? labels[0] : leagueNames[competition] ?? competition}${group === '*' || group === 'U' ? '' : `, girone ${group}`}`;
+    // Se quel giorno la categoria ha solo le gare di questa coppa, chi segue entrambe riceve un riepilogo solo.
+    const sameAs = cup && days.get(`${cup.competition}:*:${date}`).games.length === games.length ? `${cup.competition}:*` : undefined;
+    const base = { league: `${competition}:${group}`, ...(sameAs && { sameAs }), url: `?campionato=${competition}${group === '*' ? '' : `-${group}`}` };
     const times = games.map(game => game.time).filter(time => time !== '00:00').sort();
     const played = games.filter(game => game.result);
     const events = [];
@@ -99,7 +106,10 @@ export function findLeagueEvents(matches, now) {
 
 export function wantsEvent(subscription, event) {
   if (!subscription.events.includes(event.kind)) return false;
-  if (event.league) return (subscription.leagues ?? []).includes(event.league);
+  if (event.league) {
+    const leagues = subscription.leagues ?? [];
+    return leagues.includes(event.league) && !leagues.includes(event.sameAs);
+  }
   const { match } = event;
   return subscription.matches.includes(match.id) || subscription.teams.some(team =>
     team === `${match.competition}:${match.homeId}` || team === `${match.competition}:${match.awayId}`);

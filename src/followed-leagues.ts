@@ -1,3 +1,5 @@
+import { europeanCupOf } from './european-cup-codes.ts';
+
 /** Campionato seguito: tutta la categoria (group «*») oppure un solo girone. */
 export interface FollowedLeague {
   competition: string;
@@ -36,8 +38,10 @@ export function addLeague(leagues: FollowedLeague[], league: FollowedLeague): Fo
   return [...(league.group === ALL_GROUPS ? leagues.filter(item => item.competition !== league.competition) : leagues), league];
 }
 
-export function isInLeagues(match: { competition: string; group?: string }, leagues: FollowedLeague[]): boolean {
-  return leagues.some(league => league.competition === match.competition && (league.group === ALL_GROUPS || league.group === match.group));
+/** Una gara europea rientra sia nella sua coppa sia nella categoria della squadra italiana. */
+export function isInLeagues(match: { id?: string; competition: string; group?: string }, leagues: FollowedLeague[]): boolean {
+  const cup = europeanCupOf(match.id)?.code;
+  return leagues.some(league => (cup !== undefined && league.competition === cup) || league.competition === match.competition && (league.group === ALL_GROUPS || league.group === match.group));
 }
 
 /** Nei link: «bm-F» per un girone, «bm» per tutta la categoria. */

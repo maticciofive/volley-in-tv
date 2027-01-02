@@ -1,3 +1,5 @@
+import { EUROPEAN_CUPS } from '../../src/european-cup-codes.ts';
+
 const app = 'https://maticciofive.github.io/volley-in-tv/';
 
 const style = `
@@ -21,7 +23,7 @@ header .link{color:#dbeafe}.tel{background:linear-gradient(160deg,#1e293b,#47556
 const script = `
 const app = ${JSON.stringify(app)};
 const $ = id => document.getElementById(id);
-const labels = {superlega:'SuperLega',a1f:'A1 femminile',a2m:'A2 maschile',a2f:'A2 femminile',a3m:'A3 maschile',a3f:'A3 femminile',bm:'B maschile',b1f:'B1 femminile',b2f:'B2 femminile'};
+const labels = {superlega:'SuperLega',a1f:'A1 femminile',a2m:'A2 maschile',a2f:'A2 femminile',a3m:'A3 maschile',a3f:'A3 femminile',bm:'B maschile',b1f:'B1 femminile',b2f:'B2 femminile',...${JSON.stringify(Object.fromEntries(EUROPEAN_CUPS.map(cup => [cup.code, cup.name])))}};
 let teams = new Map(), games = new Map(), loading, recipients = 0, counting = 0, later = false, times = [], editing, draft;
 async function call(action, value = {}) {
   const response = await fetch('/admin/' + action, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(value)});
@@ -258,7 +260,7 @@ draw(); void connect();
 `;
 
 const options = [['superlega', 'SuperLega'], ['a1f', 'A1 femminile'], ['a2m', 'A2 maschile'], ['a2f', 'A2 femminile'], ['a3m', 'A3 maschile'],
-  ['a3f', 'A3 femminile'], ['bm', 'B maschile'], ['b1f', 'B1 femminile'], ['b2f', 'B2 femminile']]
+  ['a3f', 'A3 femminile'], ['bm', 'B maschile'], ['b1f', 'B1 femminile'], ['b2f', 'B2 femminile'], ...EUROPEAN_CUPS.map(cup => [cup.code, cup.name])]
   .map(([value, label]) => `<option value="${value}">${label}</option>`).join('');
 
 export function adminPage() {
