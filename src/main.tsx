@@ -3,7 +3,7 @@ import ReactDOM from "react-dom/client";
 import "./index.css";
 import App from "./App.tsx";
 import { registerServiceWorker } from "./app-install";
-import { reloadWhenOutdated } from "./app-version";
+import { reloadWhenOutdated, switchToNewVersionAtOpening } from "./app-version";
 import { startTheme } from "./theme";
 import { startVisitCount } from "./visits";
 
@@ -11,5 +11,6 @@ import { startVisitCount } from "./visits";
 startVisitCount();
 ReactDOM.createRoot(document.getElementById("root")!).render(<App />);
 registerServiceWorker();
+switchToNewVersionAtOpening();
 reloadWhenOutdated();
 startTheme();
