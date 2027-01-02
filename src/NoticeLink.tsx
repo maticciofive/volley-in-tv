@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ExternalLink, X } from 'lucide-react';
+import { keepPageOpen } from './app-version';
 import { readLeagueSlug, type FollowedLeague } from './followed-leagues';
 import { linkFromAddress, readPendingLink, requestedMatchId } from './notice-link';
 
@@ -26,6 +27,8 @@ export function NoticeLink({ onMatch, onLeague }: { onMatch: (id: string) => voi
       const address = new URL(KEY, app).href;
       const saved = await cache.match(address);
       if (!saved) return;
+      // Da qui il link esiste solo in questa pagina.
+      keepPageOpen();
       const next = readPendingLink(await saved.json());
       await cache.delete(address);
       if (!next) return;

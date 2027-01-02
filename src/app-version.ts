@@ -27,22 +27,30 @@ export async function isNewVersionAvailable(): Promise<boolean> {
   }
 }
 
-/** Il service worker apre la copia salvata: prima di ricaricare deve avere quella nuova. */
-export async function reloadWithNewVersion(): Promise<void> {
+/**
+ * Il service worker apre la copia salvata: si ricarica solo quando ha quella nuova.
+ * Restituisce false se non è riuscito a prepararla: la pagina aperta resta com'è.
+ */
+export async function reloadWithNewVersion(): Promise<boolean> {
   const worker = navigator.serviceWorker?.controller;
-  if (worker) {
-    await new Promise<void>(resolve => {
-      const channel = new MessageChannel();
-      channel.port1.onmessage = () => resolve();
-      window.setTimeout(resolve, 5000);
-      worker.postMessage({ type: 'aggiorna' }, [channel.port2]);
-    });
-  }
-  window.location.reload();
+  const ready = !worker || await new Promise<boolean>(resolve => {
+    const channel = new MessageChannel();
+    channel.port1.onmessage = event => resolve(event.data === 'fatto');
+    window.setTimeout(() => resolve(false), 10_000);
+    worker.postMessage({ type: 'aggiorna' }, [channel.port2]);
+  });
+  if (ready) window.location.reload();
+  return ready;
 }
 
 const JUST_OPENED = 10_000;
 const RELOADED_KEY = 'volley-in-tv-ricaricata';
+let untouched = true;
+
+/** Da chiamare quando la pagina mostra qualcosa che ricaricando si perderebbe. */
+export function keepPageOpen(): void {
+  untouched = false;
+}
 
 /**
  * L'app si apre subito con la copia salvata. Se intanto arriva una versione nuova si passa a quella,
@@ -51,9 +59,9 @@ const RELOADED_KEY = 'volley-in-tv-ricaricata';
 export function switchToNewVersionAtOpening(): void {
   if (!('serviceWorker' in navigator)) return;
   // Un indirizzo con una gara o una squadra viene consumato dall'app: ricaricando si perderebbe.
-  let untouched = window.location.search === '';
-  for (const type of ['pointerdown', 'touchstart', 'wheel', 'keydown']) {
-    window.addEventListener(type, () => { untouched = false; }, { once: true, passive: true, capture: true });
+  if (window.location.search) keepPageOpen();
+  for (const type of ['pointerdown', 'touchstart', 'wheel', 'keydown', 'click']) {
+    window.addEventListener(type, keepPageOpen, { once: true, passive: true, capture: true });
   }
   navigator.serviceWorker.addEventListener('message', event => {
     if ((event.data as { type?: unknown } | null)?.type !== 'nuova-versione') return;

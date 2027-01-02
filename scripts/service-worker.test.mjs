@@ -12,13 +12,14 @@ function start() {
   const stores = new Map();
   const listeners = {};
   const messages = [];
+  let queue = Promise.resolve();
   const site = { version: 'A', online: true, requests: [] };
   const fetch = async input => {
     const url = typeof input === 'string' ? input : input.url;
     site.requests.push(url);
     if (site.wait) await site.wait;
     if (!site.online) throw new TypeError('senza rete');
-    return new Response(url === scope ? page(site.version) : url);
+    return new Response(url === scope ? site.html ?? page(site.version) : url);
   };
   const open = async name => {
     if (!stores.has(name)) stores.set(name, new Map());
@@ -35,9 +36,10 @@ function start() {
   const caches = { open, keys: async () => [...stores.keys()], match: async (request, { cacheName }) => (await open(cacheName)).match(request) };
   const self = {
     registration: { scope }, skipWaiting() {}, addEventListener: (type, listener) => { listeners[type] = listener; },
+    navigator: { locks: { request: (_name, task) => { const run = queue.then(task); queue = run.catch(() => {}); return run; } } },
     clients: { claim: async () => {}, matchAll: async () => [{ postMessage: message => messages.push(message.type) }] },
   };
-  vm.runInNewContext(code, { self, caches, fetch, URL, Response, console: { info() {}, warn() {} } });
+  vm.runInNewContext(code, { self, caches, fetch, URL, Response, AbortSignal, console: { info() {}, warn() {} } });
   const dispatch = (type, event = {}) => {
     const work = [];
     let response;
@@ -79,7 +81,7 @@ test('saves a new version while the previous one opens, and keeps the files stil
   assert.deepEqual((await files()).sort(), ['', 'assets/index-B.js', 'assets/index-C.js']);
 });
 
-test('has the new version ready before the page reloads, and answers even without network', async () => {
+test('has the new version ready before the page reloads, and says when it is not', async () => {
   const { site, dispatch, openApp } = start();
   await dispatch('install').done();
   const ask = async () => {
@@ -91,5 +93,37 @@ test('has the new version ready before the page reloads, and answers even withou
   assert.deepEqual(await ask(), ['fatto']);
   assert.equal(await (await openApp().response).text(), page('B'));
   site.online = false;
-  assert.deepEqual(await ask(), ['fatto']);
+  assert.deepEqual(await ask(), ['errore']);
+});
+
+test('saving the same version again keeps the files of the one still open', async () => {
+  const { site, dispatch, openApp, files } = start();
+  await dispatch('install').done();
+  site.version = 'B';
+  await openApp().done();
+  await dispatch('install').done();
+  assert.deepEqual((await files()).sort(), ['', 'assets/index-A.js', 'assets/index-B.js']);
+});
+
+test('overlapping saves never leave a page without its files', async () => {
+  const { site, dispatch, openApp, files } = start();
+  await dispatch('install').done();
+  site.version = 'B';
+  const first = openApp();
+  const second = dispatch('install');
+  site.version = 'C';
+  const third = openApp();
+  await Promise.all([first.done(), second.done(), third.done()]);
+  const saved = /index-\w+\.js/.exec(await (await openApp().response).text())[0];
+  assert.equal(saved, 'index-C.js');
+  assert.ok((await files()).includes(`assets/${saved}`));
+});
+
+test('ignores a page that is not the app', async () => {
+  const { site, messages, dispatch, openApp } = start();
+  await dispatch('install').done();
+  site.html = '<html>Accedi alla rete Wi-Fi</html>';
+  await openApp().done();
+  assert.deepEqual(messages, []);
+  assert.equal(await (await openApp().response).text(), page('A'));
 });

@@ -1915,8 +1915,7 @@ export default function App() {
   const refreshByHand = async () => {
     setManualRefresh('running');
     if (await isNewVersionAvailable()) {
-      await reloadWithNewVersion();
-      return;
+      if (await reloadWithNewVersion()) return;
     }
     setManualRefresh(await refreshData(true) ?? null);
   };

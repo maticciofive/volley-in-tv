@@ -10,13 +10,21 @@ function shellFiles(html) {
   return [...new Set(files.map(url => url.href))];
 }
 
+/** Un salvataggio alla volta, anche tra il service worker vecchio e quello che si sta installando. */
+function oneAtATime(task) {
+  return self.navigator?.locks ? self.navigator.locks.request('volley-shell', task) : task();
+}
+
+/** Conserva la pagina e i suoi file. Restituisce se è diversa da quella già salvata. */
 async function saveShell(response) {
   const html = await response.clone().text();
   const files = shellFiles(html);
-  if (!files.length) return;
+  // Per esempio la pagina di accesso di una rete Wi-Fi.
+  if (!files.length) throw new Error('La pagina ricevuta non è l\'app');
   const cache = await caches.open(SHELL);
-  const previous = await cache.match(scope);
-  const keep = new Set([scope, ...files, ...(previous ? shellFiles(await previous.text()) : [])]);
+  const previous = await (await cache.match(scope))?.text();
+  if (previous === html) return false;
+  const keep = new Set([scope, ...files, ...shellFiles(previous ?? '')]);
   const missing = [];
   for (const file of files) if (!await cache.match(file)) missing.push(file);
   await cache.addAll(missing);
@@ -25,16 +33,16 @@ async function saveShell(response) {
   for (const request of await cache.keys()) {
     if (!keep.has(request.url)) await cache.delete(request);
   }
+  return true;
 }
 
-/** Scarica la pagina e, se è cambiata, la conserva per la prossima apertura. Restituisce se è cambiata. */
-async function refreshShell() {
-  const response = await fetch(scope, { cache: 'no-cache' });
-  if (!response.ok) return false;
-  const saved = await caches.match(scope, { cacheName: SHELL });
-  if (saved && await saved.text() === await response.clone().text()) return false;
-  await saveShell(response);
-  return true;
+/** Scarica la pagina e la conserva per la prossima apertura. Restituisce se è cambiata. */
+function refreshShell() {
+  return oneAtATime(async () => {
+    const response = await fetch(scope, { cache: 'no-cache', signal: AbortSignal.timeout(20000) });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return saveShell(response);
+  });
 }
 
 async function refreshAfterOpening() {
@@ -51,7 +59,8 @@ async function openPage(event) {
     return cached;
   }
   const response = await fetch(scope, { cache: 'no-cache' });
-  if (response.ok) event.waitUntil(saveShell(response.clone()).catch(error => console.warn('Copia offline non aggiornata:', error)));
+  const copy = response.clone();
+  if (response.ok) event.waitUntil(oneAtATime(() => saveShell(copy)).catch(error => console.warn('Copia offline non aggiornata:', error)));
   return response;
 }
 
@@ -79,10 +88,7 @@ async function openDetails(request) {
 
 self.addEventListener('install', event => {
   self.skipWaiting();
-  event.waitUntil(fetch(scope, { cache: 'no-cache' }).then(response => {
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    return saveShell(response);
-  }));
+  event.waitUntil(refreshShell());
 });
 
 self.addEventListener('activate', event => {
@@ -109,9 +115,10 @@ self.addEventListener('fetch', event => {
 // Prima di ricaricarsi, la pagina chiede che la versione nuova sia già salvata.
 self.addEventListener('message', event => {
   if (event.data?.type !== 'aggiorna') return;
-  event.waitUntil(refreshShell()
-    .catch(error => console.warn('Versione nuova non salvata:', error))
-    .then(() => event.ports[0]?.postMessage('fatto')));
+  event.waitUntil(refreshShell().then(() => 'fatto', error => {
+    console.warn('Versione nuova non salvata:', error);
+    return 'errore';
+  }).then(answer => event.ports[0]?.postMessage(answer)));
 });
 
 self.addEventListener('push', event => {
