@@ -1,4 +1,4 @@
-<h1 align="center">🏐 La Pallavolo in TV</h1>
+<h1 align="center">🏐 La Pallavolo Nazionale</h1>
 
 <p align="center">
   <strong>Tutto il volley italiano. Una pagina sola.</strong>
