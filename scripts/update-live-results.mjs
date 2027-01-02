@@ -9,6 +9,7 @@ import { applyLiveResults, completedWomenResult } from './live-results.mjs';
 import { assertWomenFresh, womenMatchScore } from '../workers/live-source/worker.js';
 import { writeFeedManifest } from './feed-manifest.mjs';
 import { serializeFeed } from './feed-file.mjs';
+import { applyLeagueStandings } from './league-standings.mjs';
 
 function romeDateTime(now) {
   const parts = new Intl.DateTimeFormat('en-GB', {
@@ -159,7 +160,7 @@ async function main() {
   const matches = applyLiveResults(feed.matches, events);
   const changed = matches.filter((match, index) => match !== feed.matches[index]).length;
   if (changed) {
-    await writeFile(path, serializeFeed({ ...feed, matches }));
+    await writeFile(path, serializeFeed({ ...feed, matches, standings: applyLeagueStandings(feed.standings, matches) }));
   }
   await writeFeedManifest(fileURLToPath(new URL('../public/', import.meta.url)));
   if (process.env.GITHUB_OUTPUT) {

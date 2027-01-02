@@ -22,6 +22,7 @@ import {
   parseFemaleScoreAndLink, mergeFemaleCalendarResults, validateLegacyFixtures,
 } from './lega-volley-source.mjs';
 import { applyVenueChanges } from './venue-changes.mjs';
+import { applyLeagueStandings } from './league-standings.mjs';
 
 const seasonStartYear = new Date().getUTCMonth() >= 7
   ? new Date().getUTCFullYear()
@@ -1089,7 +1090,17 @@ async function main() {
   const previousById = new Map((previous?.matches ?? []).map(match => [match.id, match]));
   for (const [index, [series, group]] of legacyRegularGroups.entries()) {
     const competition = getCompetitionKey(series, 'M');
-    const current = fipavMatches.filter(match => match.competition === competition && match.group === group);
+    const legacyStatus = tracker.statuses[`league-legacy:${series}:M:${group}`];
+    // Se la Lega non risponde, per due giorni vale ciò che aveva già indicato; poi subentra la FIPAV.
+    const keepLeagueSchedule = legacyStatus?.stale === true &&
+      Date.now() - Date.parse(legacyStatus.updatedAt) < 48 * 60 * 60 * 1000;
+    const current = fipavMatches.filter(match => match.competition === competition && match.group === group)
+      .map(match => {
+        const old = previousById.get(match.id);
+        return keepLeagueSchedule && old && !old.result && !match.result && !match.restingTeam &&
+          old.homeTeamId === match.homeTeamId && old.awayTeamId === match.awayTeamId
+          ? { ...match, venue: old.venue, date: old.date, time: old.time } : match;
+      });
     const retained = current.map(match => {
       const old = previousById.get(match.id);
       if (!old || old.date !== match.date || old.homeTeamId !== match.homeTeamId ||
@@ -1103,7 +1114,7 @@ async function main() {
     const teams = standings.find(table => table.competition === competition && table.group === group)?.teams ?? [];
     const merged = mergeLegacyLeagueMatches(retained, legacyRegular[index], name =>
       findStandingsTeam(name, teams) ?? findUniqueTeamPrefix(name, teams, getMeaningfulTeamTokens), {
-      updateSchedule: tracker.statuses[`calendar:${series}:M:${group}`]?.stale === true,
+      updateSchedule: true,
     });
     for (const [position, match] of merged.matches.entries()) {
       const before = retained[position];
@@ -1158,6 +1169,9 @@ async function main() {
             })),
           }),
         };
+    // Il risultato della Lega prevale; dalla FIPAV si prendono i parziali se il punteggio coincide.
+    if (match.result && !match.liveResultSource &&
+        (match.result.homeSets !== result.homeSets || match.result.awaySets !== result.awaySets)) return match;
     const { liveResultSource: _liveResultSource, ...withoutLiveResult } = match;
     return { ...withoutLiveResult, result };
   });
@@ -1247,8 +1261,13 @@ async function main() {
     throw new Error(`Calendari senza partite: ${missingCompetitions.join(', ')}`);
   }
   const generatedAt = new Date();
+  const leagueStandings = applyLeagueStandings(standings, matches, table =>
+    tracker.statuses[`standings:${table.series}:${table.gender}:${table.group}`]?.stale === false);
+  standings.splice(0, standings.length, ...leagueStandings);
   const freshStandings = standings.filter(table => {
     const key = `${table.series}:${table.gender}:${table.group}`;
+    const league = table.gender === 'F' ? `league:${table.competition}` : `league-legacy:${key}`;
+    if (tracker.statuses[league]?.stale === false) return true;
     return tracker.statuses[`standings:${key}`]?.stale === false ||
       tracker.statuses[`pallavolo-standings:${key}`]?.stale === false;
   });

@@ -43,10 +43,7 @@ export function getMatchUpdate(match: MatchSource, statuses: SourceStatus): stri
     if (match.competition === 'a1f' || match.competition === 'a2f') {
       keys.push(`league:${match.competition}`);
     } else if (gender === 'M' && ['A1', 'A2', 'A3'].includes(series)) {
-      keys.push(`league:${series}:${gender}:${group}`);
-      if (match.detailUrl?.startsWith('https://ww2.legavolley.it/')) {
-        keys.push(`league-legacy:${series}:${gender}:${group}`);
-      }
+      keys.push(`league:${series}:${gender}:${group}`, `league-legacy:${series}:${gender}:${group}`);
     } else if (['B', 'B1', 'B2'].includes(series)) {
       keys.push(`pallavolo-calendar:${series}:${gender}:${group}`);
     }
@@ -54,8 +51,8 @@ export function getMatchUpdate(match: MatchSource, statuses: SourceStatus): stri
   const updates = keys.map(key => statuses[key]?.updatedAt).filter((value): value is string =>
     Boolean(value) && Number.isFinite(Date.parse(value))
   );
-  // In Serie B la seconda fonte sostituisce la prima quando non risponde: vale la lettura più recente.
-  const replaces = !match.tournament && ['bm', 'b1f', 'b2f'].includes(match.competition);
+  // In campionato una fonte sostituisce l'altra quando non risponde: vale la lettura più recente.
+  const replaces = !match.tournament;
   return updates.length ? updates.reduce((chosen, value) =>
     (Date.parse(value) < Date.parse(chosen)) !== replaces ? value : chosen
   ) : undefined;

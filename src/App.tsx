@@ -179,7 +179,7 @@ const competitions: Competition[] = [
       { label: 'DAZN', url: 'https://www.dazn.com/it-IT' },
       { label: 'RaiPlay', url: 'https://www.raiplay.it/dirette/raisport' },
     ],
-    federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/A1/M/U',
+    federvolleyUrl: 'https://www.legavolley.it/calendario/?stagione=2026&campionato=999',
     groups: ['Girone Unico'],
   },
   {
@@ -207,7 +207,7 @@ const competitions: Competition[] = [
     broadcastLinks: [
       { label: 'DAZN', url: 'https://www.dazn.com/it-IT' },
     ],
-    federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/A2/M/U',
+    federvolleyUrl: 'https://www.legavolley.it/calendario/?stagione=2026&campionato=1000',
     groups: ['Girone Unico'],
   },
   {
@@ -234,7 +234,7 @@ const competitions: Competition[] = [
     broadcastLinks: [
       { label: 'YouTube LegaVolley', url: 'https://www.youtube.com/@LegaVolley' },
     ],
-    federvolleyUrl: 'https://www.federvolley.it/campionati/serie-a-b#home/2026/A3/M/A',
+    federvolleyUrl: 'https://www.legavolley.it/calendario/?stagione=2026&campionato=1001',
     groups: ['Girone A', 'Girone B'],
   },
   {
